@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    container_name: compuzells-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: compuzells
+      POSTGRES_PASSWORD: compuzells
+      POSTGRES_DB: compuzells
+    ports:
+      - "5433:5432"
+    volumes:
+      - compuzells_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U compuzells -d compuzells"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  compuzells_pgdata:

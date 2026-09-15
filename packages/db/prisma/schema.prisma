@@ -1,0 +1,319 @@
+// COMPUZELLS — Esquema de base de datos
+// PostgreSQL + PostGIS. 9 tablas definidas con el stack: NestJS + Prisma.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMINISTRADOR
+  TECNICO_CAMPO
+}
+
+enum EstadoUsuario {
+  ACTIVO
+  INACTIVO
+}
+
+enum EstadoOperativo {
+  OPERATIVO
+  MANTENIMIENTO
+  FALLA
+}
+
+// Clasificación en 6 capas (volverse de ingeniero, validado con el usuario)
+enum ClasificacionDispositivo {
+  ENERGIA // ⚡ UPS, fuentes, baterías, PoE
+  RED_ACTIVA // 🌐 switches, routers, controladores
+  RADIO_RF // 📡 antenas, radios de enlace
+  CABLEADO_PASIVO // 🔌 cables, conectores, patch panels
+  PROTECCION // 🛡️ breakers, supresores, CCTV
+  INFRAESTRUCTURA // 🏗️ racks, torres, mástiles
+}
+
+// Tipo específico; extensible agregando valores
+enum TipoDispositivo {
+  SWITCH
+  ROUTER
+  ANTENA
+  RADIO_ENLACE
+  UPS
+  FUENTE
+  BATERIA
+  CABLE
+  CONECTOR
+  PATCH_PANEL
+  TORRE
+  RACK
+  CCTV
+  REGULADOR
+  OTRO
+}
+
+enum EstadoInstancia {
+  OPERATIVO
+  MANTENIMIENTO
+  FALLA
+  RETIRADO
+}
+
+enum TipoMedio {
+  RADIOENLACE_RF
+  FIBRA_OPTICA
+}
+
+enum EstadoEnlace {
+  ACTIVO
+  INACTIVO
+  DEGRADADO
+  CAIDO
+}
+
+enum ProtocoloConexion {
+  STP
+  RSTP
+  MSTP
+  LACP
+}
+
+enum TipoCable {
+  UTP_CAT5E
+  UTP_CAT6
+  FIBRA_MONOMODO
+  FIBRA_MULTIMODO
+  COAXIAL
+}
+
+enum TipoReporte {
+  FALLO
+  VISITA
+  REPARACION
+  MANTENIMIENTO
+}
+
+enum EstadoReporte {
+  EN_REVISION
+  PENDIENTE
+  VALIDADA
+  RECHAZADA
+  TERMINADA
+}
+
+enum TipoDocumento {
+  MANUAL
+  DIAGRAMA
+  FOTO
+  CERTIFICADO
+  OTRO
+}
+
+// ---------------------------------------------------------------------------
+// Modelos
+// ---------------------------------------------------------------------------
+
+model Rol {
+  id       String   @id @default(uuid()) @db.Uuid
+  nombre   Role     @unique
+  usuarios Usuario[]
+
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
+  deleted_at DateTime? @map("deleted_at")
+
+  @@map("rol")
+}
+
+model Usuario {
+  id            String   @id @default(uuid()) @db.Uuid
+  nombre        String
+  email         String   @unique
+  passwordHash  String   @map("password_hash")
+  rolId         String   @map("id_rol_fk") @db.Uuid
+  estado        EstadoUsuario @default(ACTIVO)
+  rol           Rol      @relation(fields: [rolId], references: [id])
+
+  reportesGenerados Reporte[] @relation("reportes_generados")
+  reportesAsignados Reporte[] @relation("reportes_asignados")
+  documentos        Documento[]
+
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
+  deleted_at DateTime? @map("deleted_at")
+
+  @@map("usuario")
+}
+
+model Nodo {
+  id              String           @id @default(uuid()) @db.Uuid
+  nombreNodo      String           @map("nombre_nodo")
+  latitud         Decimal          @db.Decimal(10, 8)
+  longitud        Decimal          @db.Decimal(11, 8)
+  direccionFisica String?          @map("direccion_fisica")
+  direccionIp     String?          @map("direccion_ip")
+  macAddress      String?          @map("mac_address")
+  potenciaDbm     Decimal?         @map("potencia_dbm") @db.Decimal(5, 2)
+  frecuenciaGhz   Decimal?         @map("frecuencia_ghz") @db.Decimal(4, 2)
+  estadoOperativo EstadoOperativo  @default(OPERATIVO) @map("estado_operativo")
+  alturaM         Decimal?         @map("altura_m") @db.Decimal(5, 1)
+  accesoFisico    String?          @map("acceso_fisico")
+  responsable     String?
+
+  instancias InstanciaDispositivo[]
+  enlacesOrigen  EnlaceInternodo[] @relation("enlace_origen")
+  enlacesDestino EnlaceInternodo[] @relation("enlace_destino")
+  reportes   Reporte[]
+  documentos Documento[]
+
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
+  deleted_at DateTime? @map("deleted_at")
+
+  @@map("nodo")
+}
+
+// Catálogo flexible: campos fijos para filtrar + caracteristicas JSONB libres
+model CatalogoDispositivo {
+  id                   String                  @id @default(uuid()) @db.Uuid
+  nombreModelo         String                  @map("nombre_modelo")
+  marca                String?
+  modelo               String?
+  tipoDispositivo      TipoDispositivo         @map("tipo_dispositivo")
+  clasificacion        ClasificacionDispositivo
+  caracteristicas      Json? // JSONB libre según tipo (puertos, ganancia, VA...)
+  descripcion          String?
+  imagenes             Json? // JSONB array de URLs de fotos
+  alimentacionElectrica String?                @map("alimentacion_electrica")
+  urlManualPdf         String?                 @map("url_manual_pdf")
+
+  instancias InstanciaDispositivo[]
+
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
+  deleted_at DateTime? @map("deleted_at")
+
+  @@map("catalogo_dispositivo")
+}
+
+model InstanciaDispositivo {
+  id             String          @id @default(uuid()) @db.Uuid
+  nodoId         String          @map("id_nodo_fk") @db.Uuid
+  catalogoId     String          @map("id_catalogo_fk") @db.Uuid
+  numeroSerie    String?         @map("numero_serie")
+  ubicacionSitio String?         @map("ubicacion_sitio")
+  posicionX      Int?            @map("posicion_x")
+  posicionY      Int?            @map("posicion_y")
+  ipGestion      String?         @map("ip_gestion")
+  fechaInstalacion DateTime?     @map("fecha_instalacion") @db.Date
+  estadoInstancia EstadoInstancia @default(OPERATIVO) @map("estado_instancia")
+  configuracion  Json? // JSONB configuración real del equipo instalado (IP, VLAN, SSID...)
+  notas          String?
+
+  nodo      Nodo                @relation(fields: [nodoId], references: [id])
+  catalogo  CatalogoDispositivo @relation(fields: [catalogoId], references: [id])
+
+  conexionesOrigen  ConexionInterna[] @relation("conexion_origen")
+  conexionesDestino ConexionInterna[] @relation("conexion_destino")
+
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
+  deleted_at DateTime? @map("deleted_at")
+
+  @@map("instancia_dispositivo")
+}
+
+model EnlaceInternodo {
+  id            String     @id @default(uuid()) @db.Uuid
+  nodoOrigenId  String     @map("id_nodo_origen_fk") @db.Uuid
+  nodoDestinoId String     @map("id_nodo_destino_fk") @db.Uuid
+  equipoEmisor  String?    @map("equipo_emisor")
+  equipoReceptor String?   @map("equipo_receptor")
+  tipoMedio     TipoMedio  @map("tipo_medio")
+  estadoEnlace  EstadoEnlace @default(ACTIVO) @map("estado_enlace")
+  distanciaKm   Decimal?   @map("distancia_km") @db.Decimal(7, 2)
+  gananciaTxDb  Decimal?   @map("ganancia_tx_db") @db.Decimal(5, 2)
+  gananciaRxDb  Decimal?   @map("ganancia_rx_db") @db.Decimal(5, 2)
+  perdidaDb     Decimal?   @map("perdida_db") @db.Decimal(5, 2)
+  frecuenciaGhz Decimal?   @map("frecuencia_ghz") @db.Decimal(4, 2)
+
+  nodoOrigen  Nodo      @relation("enlace_origen", fields: [nodoOrigenId], references: [id])
+  nodoDestino Nodo      @relation("enlace_destino", fields: [nodoDestinoId], references: [id])
+  reportes    Reporte[]
+
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
+  deleted_at DateTime? @map("deleted_at")
+
+  @@map("enlace_internodo")
+}
+
+model ConexionInterna {
+  id                 String   @id @default(uuid()) @db.Uuid
+  instanciaOrigenId  String   @map("id_instancia_origen_fk") @db.Uuid
+  puertoOrigen       String   @map("puerto_origen")
+  instanciaDestinoId String   @map("id_instancia_destino_fk") @db.Uuid
+  puertoDestino      String   @map("puerto_destino")
+  protocolo          ProtocoloConexion?
+  tipoCable          TipoCable? @map("tipo_cable")
+  colorCable         String?  @map("color_cable")
+  etiqueta           String?  @map("etiqueta")
+
+  instanciaOrigen  InstanciaDispositivo @relation("conexion_origen", fields: [instanciaOrigenId], references: [id])
+  instanciaDestino InstanciaDispositivo @relation("conexion_destino", fields: [instanciaDestinoId], references: [id])
+
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
+  deleted_at DateTime? @map("deleted_at")
+
+  @@map("conexion_interna")
+}
+
+model Reporte {
+  id                      String        @id @default(uuid()) @db.Uuid
+  nodoId                  String?       @map("id_nodo_fk") @db.Uuid
+  enlaceId                String?       @map("id_enlace_fk") @db.Uuid
+  tipoReporte             TipoReporte   @map("tipo_reporte")
+  asunto                  String
+  clasificacionDispositivo String?      @map("clasificacion_dispositivo")
+  observaciones           String?
+  tecnicoId               String?       @map("id_tecnico_fk") @db.Uuid
+  creadoPorId             String?       @map("id_usuario_fk") @db.Uuid
+  fechaAtencion           DateTime?     @map("fecha_atencion") @db.Date
+  horaAtencion            DateTime?     @map("hora_atencion") @db.Time
+  estadoReporte           EstadoReporte @default(EN_REVISION) @map("estado_reporte")
+
+  nodo      Nodo?    @relation(fields: [nodoId], references: [id])
+  enlace    EnlaceInternodo? @relation(fields: [enlaceId], references: [id])
+  tecnico   Usuario? @relation("reportes_asignados", fields: [tecnicoId], references: [id])
+  creadoPor Usuario? @relation("reportes_generados", fields: [creadoPorId], references: [id])
+
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
+  deleted_at DateTime? @map("deleted_at")
+
+  @@map("reporte")
+}
+
+model Documento {
+  id             String        @id @default(uuid()) @db.Uuid
+  nodoId         String?       @map("id_nodo_fk") @db.Uuid
+  subidoPorId    String?       @map("subido_por_fk") @db.Uuid
+  nombreArchivo  String        @map("nombre_archivo")
+  tipoDocumento  TipoDocumento @map("tipo_documento")
+  urlArchivo     String        @map("url_archivo")
+  fechaSubida    DateTime      @default(now()) @map("fecha_subida")
+
+  nodo      Nodo?    @relation(fields: [nodoId], references: [id])
+  subidoPor Usuario? @relation(fields: [subidoPorId], references: [id])
+
+  @@map("documento")
+}

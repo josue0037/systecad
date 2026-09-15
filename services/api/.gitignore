@@ -1,0 +1,9 @@
+# Dependencias
+/node_modules
+
+# Compilado
+/dist
+/coverage
+
+# Entorno (el .gitignore raíz ya ignora .env; redundante pero explícito)
+.env

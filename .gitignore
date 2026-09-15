@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+.turbo/
+
+# Expo
+.expo/
+.expo-shared/
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/web-build/
+*.orig.*
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Env files
+.env
+.env.local
+.env.*.local
+
+# Editor / OS
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+
+# App legacy (proyecto IntelliJ vacío, sin uso)
+/App/
+
+# Repos de referencia (terceros, clonados para estudio) — no se versionan
+/reference/
+
+# Documento de inventario consolidado del usuario (fuente de datos, no código)
+/inventario_consolidado_2020_2026.docx

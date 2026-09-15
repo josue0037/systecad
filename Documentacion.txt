@@ -1,0 +1,156 @@
+COMPUZELLS — Documentación de avance
+======================================
+
+(Registro paso a paso del proyecto. Se actualiza en cada sesión.)
+
+Última actualización: 2026-09-15
+
+----------------------------------------------------------------------
+2026-09-15
+----------------------------------------------------------------------
+
+1. Definición de arquitectura (acordada con el usuario)
+   - Una sola app React Native + Expo -> iOS, Android y web (react-native-web)
+   - Técnicos: offline-first (WatermelonDB, MapLibre+OSM, GPS, cámara) -> APK para técnicos en fase posterior
+   - Admin: escritorio por navegador (programa principal, primero en construirse)
+   - Backend: NestJS + Prisma
+   - BD: PostgreSQL + PostGIS (Supabase free de inicio; migrable a servidor propio)
+   - Login: JWT propio en NestJS (portabilidad al migrar)
+   - Catálogo de dispositivos flexible: campos fijos de clasificación + características en JSONB
+   - Clasificación en 6 capas validada: Energia, Red activa, Radio/RF, Cableado/pasivo, Proteccion, Infraestructura
+   - Precarga del catálogo inicial desde el documento de inventario consolidado (pendiente de compartir)
+
+2. Fundación del monorepo (D:\Compuzells)
+   - git init (rama main)
+   - package.json (pnpm workspace root; scripts turbo)
+   - pnpm-workspace.yaml (apps/*, packages/*, services/*)
+   - turbo.json, tsconfig.base.json, .npmrc, .gitignore, .env.example
+   - docker-compose.dev.yml (postgis/postgis:16-3.5 en puerto 5433)
+   - pnpm install -> turbo 2.10.13 + typescript 5.9.3
+   - docker compose up -d db -> PostgreSQL 16.9 + PostGIS OK
+
+3. SIGUIENTE: schema Prisma (9 tablas) en packages/db
+
+4. PENDIENTE usuario: compartir documento de inventario consolidado para precargar catálogo.
+
+----------------------------------------------------------------------
+ENTREGABLE 1 — WEB DE ADMINISTRACIÓN (sesión 2026-09-15)
+----------------------------------------------------------------------
+
+5. Base de datos (packages/db) — HECHA
+   - 9 modelos: ROL, USUARIO, NODO, CATALOGO_DISPOSITIVO, INSTANCIA_DISPOSITIVO,
+     ENLACE_INTERNODO, CONEXION_INTERNA, REPORTE, DOCUMENTO
+   - 15 enums Prisma (estados, capas, tipos, medios...)
+   - Timestamps snake_case literales (created_at/updated_at/deleted_at) para sync offline
+   - PostGIS: latitud/longitud DECIMAL + columna geom Point(4326) GENERATED STORED
+     + índice GiST; consultas de radio con ST_DWithin via $queryRaw
+   - Catálogo flexible: campos fijos de filtro + caracteristicas JSONB + índice GIN
+   - Migración inicial aplicada; seed con 5 nodos CDMX reales, catálogo real
+     (Ubiquiti/TP-LINK/CyberPower), instancias, enlace RF, reporte
+   - Admin seed: admin@compuzells.local / CambiarMe123!
+   - Fix: paquete @compuzells/db compila a CommonJS (module: commonjs) para
+     el runtime de NestJS; @types/node agregado
+
+6. API NestJS (services/api) — HECHA
+   - 12 módulos: auth, nodos, catalogo, instancias, enlaces, conexiones,
+     reportes, usuarios, documentos + prisma + health
+   - Auth JWT propio: access 15 min + refresh 7 días, bcrypt, Guards globales
+     (JwtAuthGuard + RolesGuard) con @Public() en login/refresh/health
+   - Soft delete en todas las tablas con deleted_at (excepto DOCUMENTO)
+   - Validación global con class-validator (whitelist + forbidNonWhitelisted)
+   - Serialización de Prisma Decimal a number (helpers toJson/asNumber)
+   - Guardas de rol: ADMINISTRADOR puede todo; CRUD normal solo admin por ahora
+   - Búsqueda de nodos por radio: ST_DWithin (verificado con coords CDMX)
+
+7. Web Admin (apps/mobile + react-native-web) — HECHA
+   - Login con JWT + Zustand persist (localStorage)
+   - React Query para data fetching + mutaciones
+   - 7 pantallas: Dashboard (stats + mapa), Nodos, Catálogo, Instancias,
+     Enlaces RF, Reportes, Usuarios
+   - Mapa MapLibre GL + tiles OSM con marcadores por estado (web); fallback en mobile
+   - CRUD completo con modales, AutoSelect (buscador), pills de enums,
+     editor de JSONB (caracteristicas / configuracion)
+   - Problema resuelto: react-dom versionado a 19.2.3 + export estático
+     (expo export) + serve-static.mjs propio en :8081 (evita conflicto de
+     react-dom del dev server de Expo)
+   - Rutas protegidas por estado de auth; logout en sidebar
+
+8. Verificación (HECHA)
+   - Typecheck y builds limpios (turbo build)
+   - API :3000: /health OK, login admin devuelve JWT (15m)
+   - Web :8081: sirve HTTP 200
+   - PRUEBA MANUAL PENDIENTE: abrir http://localhost:8081, login
+     admin@compuzells.local / CambiarMe123!, probar mapa y CRUD
+
+9. SIGUIENTES PASOS
+   a) Probar en navegador el entregable 1
+   b) Commit de todo el avance
+   c) Topología interna (drag & drop XYFlow) — pendiente
+   d) Precarga catálogo real desde inventario consolidado (pendiente que
+      el usuario comparta el documento)
+   e) Fase 2: app móvil técnicos (WatermelonDB, GPS, APK)
+
+----------------------------------------------------------------------
+SESIÓN 2026-09-15 (cont.) — PRUEBAS DE VULNERABILIDAD + PARCHEOS
+----------------------------------------------------------------------
+
+10. Pantallazo blanco en http://localhost:8081 — RESUELTO
+    - Causa: en el puerto 8081 había un SERVIDOR VIEJO (de la sesión
+      anterior, no nuestro serve-static.mjs) que servía los bundles .js
+      con Content-Type text/html + X-Content-Type-Options: nosniff.
+      El navegador bloqueaba el script -> página en blanco sin errores.
+    - Fix: se mató el proceso (PID 24060) y se relanzó nuestro
+      serve-static.mjs endurecido:
+      * MIME correcto por extensión (JS -> text/javascript)
+      * Assets inexistentes responden 404 (antes devolvían index.html
+        como si fueran .js, lo que causaba el falso text/html)
+      * SPA fallback SOLO para rutas sin extensión (/nodos, /reportes)
+      * Header X-Content-Type-Options: nosniff
+      * Guarda anti path-traversal
+    - Verificado: JS bundle -> text/javascript; asset inexistente -> 404
+
+11. Auditoría de vulnerabilidades (pnpm audit + revisión manual)
+    - CRITICO: maplibre-gl <=6.4.0 -> XSS en sanitizer DOM
+      (GHSA-jrc7-96c5-q579). Fix: upgrade a ^6.4.1
+    - ALTO x3: multer <2.3.0 -> DoS (via @nestjs/platform-express).
+      Fix: override a ^2.3.0
+    - ALTO: deepmerge-ts <8 -> stack exhaustion. Fix: override ^8
+    - MOD: uuid <11.1.1 -> buffer bounds. Fix: override ^11.1.1
+    - XSS propio: NodoMapa usaba Popup.setHTML() interpolando
+      nombreNodo/direccionFisica (datos de la BD, stored XSS).
+      Fix: popup construido con DOM + textContent (sanitización por
+      construcción, no confía en el sanitizer de maplibre)
+    - RESULTADO: pnpm audit -> 0 vulnerabilidades
+
+12. Endurecimiento de diseño (API)
+    - JWT secrets: helper secrets.ts -> en NODE_ENV=production se
+      REQUIEREN JWT_SECRET y JWT_REFRESH_SECRET (>=16 chars); sin ellos
+      la app NO arranca (antes usaba fallback dev-only-* incluso en
+      prod -> tokens falsificables)
+    - CORS whitelist: antes origin:true (cualquier origen) + credentials.
+      Ahora lista CORS_ORIGINS (default localhost:8081/127.0.0.1:8081),
+      en dev se acepta cualquier localhost, en prod solo la lista. Origen
+      no permitido -> 403 (preflight sin Access-Control-Allow-Origin)
+    - Rate limiting: @nestjs/throttler global (100 req/min/IP) + login
+      con máx 5 intentos/min por IP (anti fuerza bruta, verificado 429)
+    - .env.example documentado con NODE_ENV, CORS_ORIGINS y notas de
+      generación de secretos
+
+13. Repo de referencia clonado: https://github.com/affaan-m/ECC.git
+    -> D:\Compuzells\reference\ECC
+    - Advertencia: ECC resultó ser "agent harness OS" (tooling de agentes
+      de IA), NO software de telecom/RF. Se usó solo como referencia de
+      proceso (SECURITY.md, gitleaks, disclosure). El valor real para
+      COMPUZELLS fue la auditoría manual sobre NUESTRO código (punto 11-12)
+
+14. SIGUIENTES PASOS actualizados
+    a) Probar en navegador (hard reload) el entregable 1 — parcheado
+    b) Commit de todo el avance
+    c) NOVEDAD del usuario: modelo de CONEXIONES DIRECCIONALES por leg
+       (instancia emisora/receptora por enlace, estado evaluado por leg,
+       falla asimétrica: una antena puede quedar rota como transmisora y
+       seguir recibiendo; mapa y tabla muestran el flujo por sentido).
+       Requiere ajustes en BD/API si procede.
+    d) Topología interna (drag & drop XYFlow)
+    e) Precarga catálogo real desde inventario consolidado
+    f) Fase 2: app móvil técnicos (WatermelonDB, GPS, APK)
