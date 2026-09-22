@@ -7,14 +7,12 @@ import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { NodosModule } from './nodos/nodos.module';
-import { CatalogoModule } from './catalogo/catalogo.module';
-import { InstanciasModule } from './instancias/instancias.module';
 import { EnlacesModule } from './enlaces/enlaces.module';
-import { ConexionesModule } from './conexiones/conexiones.module';
 import { ReportesModule } from './reportes/reportes.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { DocumentosModule } from './documentos/documentos.module';
 import { HealthController } from './health.controller';
+import { TopologiaModule } from './topologia/topologia.module';
 
 @Module({
   imports: [
@@ -27,13 +25,11 @@ import { HealthController } from './health.controller';
     PrismaModule,
     AuthModule,
     NodosModule,
-    CatalogoModule,
-    InstanciasModule,
     EnlacesModule,
-    ConexionesModule,
     ReportesModule,
     UsuariosModule,
     DocumentosModule,
+    TopologiaModule,
   ],
   controllers: [HealthController],
   providers: [

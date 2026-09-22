@@ -1,12 +1,15 @@
-import React from 'react';
+import { EquipoIcono } from '../components/EquipoIcono';
+import React, { useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, shadow, spacing } from '../theme';
 import { useNodos } from '../api/resources';
-import { useCatalogo } from '../api/resources';
-import { useEnlaces } from '../api/resources';
+import { useInstancias } from '../api/resources';
+import { useEnlaces, useEnlaceMutations } from '../api/resources';
 import { useReportes } from '../api/resources';
 import { useUsuarios } from '../api/resources';
 import { NodoMapa } from '../components/NodoMapa';
+import { EnlaceOverlay } from '../components/EnlaceOverlay';
+import { confirmar } from '../lib/confirm';
 
 function StatCard({
   icono,
@@ -21,7 +24,7 @@ function StatCard({
 }) {
   return (
     <View style={styles.statCard}>
-      <Text style={styles.statIcon}>{icono}</Text>
+      <EquipoIcono valor={icono} color={color} size={28} />
       <View style={{ flex: 1 }}>
         <Text style={styles.statValue}>{value}</Text>
         <Text style={styles.statLabel}>{label}</Text>
@@ -35,10 +38,24 @@ function StatCard({
 
 export function DashboardScreen() {
   const { data: nodos } = useNodos();
-  const { data: catalogo } = useCatalogo();
+  const { data: dispositivos } = useInstancias();
   const { data: enlaces } = useEnlaces();
   const { data: reportes } = useReportes();
   const { data: usuarios } = useUsuarios();
+  const { eliminar: eliminarEnlace } = useEnlaceMutations();
+  // Enlace seleccionado al hacer clic en su línea del mapa (overlay RF-13).
+  const [enlaceSelId, setEnlaceSelId] = useState<string | null>(null);
+  const enlaceSel = (enlaces ?? []).find((e) => e.id === enlaceSelId) ?? null;
+
+  const eliminarEnlaceSel = (id: string) => {
+    const e = (enlaces ?? []).find((x) => x.id === id);
+    const nombre = e
+      ? `${e.nodoOrigen?.nombreNodo ?? ''} ➜ ${e.nodoDestino?.nombreNodo ?? ''}`
+      : 'enlace';
+    if (!confirmar(`¿Eliminar el enlace ${nombre}?`)) return;
+    eliminarEnlace.mutate(id);
+    setEnlaceSelId(null);
+  };
 
   const reportesPendientes = (reportes ?? []).filter(
     (r) => r.estadoReporte === 'EN_REVISION' || r.estadoReporte === 'PENDIENTE',
@@ -47,32 +64,48 @@ export function DashboardScreen() {
     (e) => e.estadoEnlace === 'ACTIVO',
   ).length;
 
+  // Memoizado: si `centro` fuera un objeto literal nuevo por render, NodoMapa
+  // (cuyo effect depende de él) reconstruiría el mapa en cada render y las
+  // líneas de enlaces nunca llegarían a dibujarse estables.
+  const centro = useMemo(() => ({ lat: 19.4326, lng: -99.1332 }), []);
+
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scroll}>
       {/* ── Estadísticas ────────────────────────────────────────────── */}
       <View style={styles.statsRow}>
-        <StatCard icono="🗼" label="Nodos" value={nodos?.length ?? 0} color={colors.primary} />
-        <StatCard icono="📦" label="Catálogo" value={catalogo?.length ?? 0} color={colors.accent} />
-        <StatCard icono="📡" label="Enlaces activos" value={enlacesActivos} color="#7C3AED" />
-        <StatCard icono="📋" label="Reportes pendientes" value={reportesPendientes} color={colors.warning} />
-        <StatCard icono="👤" label="Usuarios" value={usuarios?.length ?? 0} color={colors.textMuted} />
+        <StatCard icono="tower" label="Nodos" value={nodos?.length ?? 0} color={colors.primary} />
+        <StatCard icono="server" label="Dispositivos" value={dispositivos?.length ?? 0} color={colors.accent} />
+        <StatCard icono="radio" label="Enlaces activos" value={enlacesActivos} color="#7C3AED" />
+        <StatCard icono="clipboard" label="Reportes pendientes" value={reportesPendientes} color={colors.warning} />
+        <StatCard icono="user" label="Usuarios" value={usuarios?.length ?? 0} color={colors.textMuted} />
       </View>
 
       {/* ── Mapa ────────────────────────────────────────────────────── */}
       <View style={styles.mapCard}>
-        <Text style={styles.sectionTitle}>📍 Ubicación de nodos</Text>
+        <Text style={styles.sectionTitle}>Ubicación de nodos</Text>
         <View style={styles.mapBox}>
           <NodoMapa
             nodos={nodos ?? []}
-            centro={{ lat: 19.4326, lng: -99.1332 }}
+            enlaces={enlaces ?? []}
+            onSelectEnlace={(e) => setEnlaceSelId(e.id)}
+            centro={centro}
           />
         </View>
         <Text style={styles.mapHint}>
           Marcadores: <Text style={{ color: '#188A42' }}>●</Text> Operativo ·{' '}
           <Text style={{ color: '#F59E0B' }}>●</Text> Mantenimiento ·{' '}
           <Text style={{ color: '#D93025' }}>●</Text> Falla
+          {'\n'}Líneas: TX origen➜destino · RX destino➜origen (clic en la línea
+          para ver emisor ➜ receptor)
         </Text>
       </View>
+      {enlaceSel ? (
+        <EnlaceOverlay
+          enlace={enlaceSel}
+          onCerrar={() => setEnlaceSelId(null)}
+          onEliminar={eliminarEnlaceSel}
+        />
+      ) : null}
     </ScrollView>
   );
 }

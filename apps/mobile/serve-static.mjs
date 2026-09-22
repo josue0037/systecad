@@ -1,9 +1,11 @@
 // Serve estático del export web (dist/) — dev guard: corre `pnpm web:build && pnpm web:serve`
 // Endurecido: MIME correcto por extensión, 404 para assets inexistentes (no
-// re-servir index.html como si fuera un .js), y anti path-traversal.
+// re-servir index.html como si fuera un .js), anti path-traversal y caché
+// explícita (index.html no-store; assets con hash inmutables + ETag/304).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'dist');
@@ -25,13 +27,39 @@ const mime = {
   '.map': 'application/json; charset=utf-8',
 };
 
-function send(res, status, file, contentType) {
-  res.writeHead(status, {
+// ETag estable por contenido (hash del archivo) para validación de caché.
+function etiquetaEtag(file) {
+  const data = fs.readFileSync(file);
+  return `"${crypto.createHash('md5').update(data).digest('hex')}"`;
+}
+
+/** ¿Es un bundle con hash de Expo (assets inmutables)? Ej: /_expo/static/js/web/{nombre}.{hash}.js */
+function esAssetHaseado(url) {
+  return /\/_expo\/static\//.test(url) || /[0-9a-h]{16,}\.(?:js|css)$/.test(url);
+}
+
+function headersBase(file, contentType, cacheControl, etag) {
+  const headers = {
     'Content-Type': contentType,
     'X-Content-Type-Options': 'nosniff',
-    'Cache-Control': 'no-cache',
-  });
+    'Cache-Control': cacheControl,
+  };
+  if (etag) headers['ETag'] = etag;
+  return headers;
+}
+
+function send(res, status, file, contentType, cacheControl, etag) {
+  if (etag && reqIfNoneMatch(res, etag)) {
+    res.writeHead(304, headersBase(file, contentType, cacheControl, etag));
+    res.end();
+    return;
+  }
+  res.writeHead(status, headersBase(file, contentType, cacheControl, etag));
   fs.createReadStream(file).pipe(res);
+}
+
+function reqIfNoneMatch(res, etag) {
+  return res.req?.headers?.['if-none-match'] === etag;
 }
 
 http
@@ -49,7 +77,19 @@ http
     }
 
     if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
-      send(res, 200, resolved, mime[path.extname(resolved).toLowerCase()] ?? 'application/octet-stream');
+      // index.html SIEMPRE no-store (tras un deploy el navegador pide el HTML
+      // nuevo, que referencia los hashes inmutables correctos). Assets con hash:
+      // caché inmutable + ETag (304). El resto: no-cache.
+      const esIndex = resolved === path.join(root, 'index.html');
+      const haseado = !esIndex && esAssetHaseado(url);
+      send(
+        res,
+        200,
+        resolved,
+        mime[path.extname(resolved).toLowerCase()] ?? 'application/octet-stream',
+        esIndex ? 'no-store' : haseado ? 'public, max-age=31536000, immutable' : 'no-cache',
+        haseado ? etiquetaEtag(resolved) : undefined,
+      );
       return;
     }
 
@@ -59,7 +99,9 @@ http
     if (!path.extname(url)) {
       const idx = path.join(root, 'index.html');
       if (fs.existsSync(idx)) {
-        send(res, 200, idx, mime['.html']);
+        // index.html SIEMPRE no-store: garantiza que tras un deploy el navegador
+        // pida el HTML nuevo (que referencia los hashes inmutables correctos).
+        send(res, 200, idx, mime['.html'], 'no-store');
         return;
       }
     }

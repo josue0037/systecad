@@ -1,3 +1,4 @@
+import { EquipoIcono } from './EquipoIcono';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing } from '../theme';
@@ -7,30 +8,26 @@ import { etiqueta } from '../lib/labels';
 export type Seccion =
   | 'dashboard'
   | 'nodos'
-  | 'catalogo'
-  | 'instancias'
   | 'enlaces'
   | 'reportes'
-  | 'usuarios';
+  | 'usuarios'
+  | 'estructura';
 
 const ITEMS: { id: Seccion; icono: string; label: string }[] = [
-  { id: 'dashboard', icono: '📊', label: 'Tablero' },
-  { id: 'nodos', icono: '🗼', label: 'Nodos y Mapa' },
-  { id: 'catalogo', icono: '📦', label: 'Catálogo de equipos' },
-  { id: 'instancias', icono: '🔩', label: 'Instancias en sitio' },
-  { id: 'enlaces', icono: '📡', label: 'Enlaces RF' },
-  { id: 'reportes', icono: '📋', label: 'Reportes' },
-  { id: 'usuarios', icono: '👤', label: 'Usuarios' },
+  { id: 'dashboard', icono: 'chart', label: 'Tablero' },
+  { id: 'nodos', icono: 'tower', label: 'Nodos y Mapa' },
+  { id: 'enlaces', icono: 'radio', label: 'Enlaces RF' },
+  { id: 'reportes', icono: 'clipboard', label: 'Reportes' },
+  { id: 'usuarios', icono: 'user', label: 'Usuarios' },
 ];
 
 const TITULOS: Record<Seccion, string> = {
   dashboard: 'Tablero',
   nodos: 'Nodos y Mapa',
-  catalogo: 'Catálogo de equipos',
-  instancias: 'Instancias en sitio',
   enlaces: 'Enlaces RF',
   reportes: 'Reportes',
   usuarios: 'Usuarios',
+  estructura: 'Estructura del nodo',
 };
 
 export function Layout({
@@ -55,14 +52,17 @@ export function Layout({
 
         <ScrollView style={{ flex: 1 }}>
           {ITEMS.map((item) => {
-            const active = item.id === seccion;
+            const active =
+              item.id === seccion ||
+              // El lienzo de estructura pertenece a "Nodos y Mapa"
+              (item.id === 'nodos' && seccion === 'estructura');
             return (
               <Pressable
                 key={item.id}
                 onPress={() => onSeccion(item.id)}
                 style={[styles.navItem, active && styles.navItemActive]}
               >
-                <Text style={styles.navIcon}>{item.icono}</Text>
+                <EquipoIcono valor={item.icono} color={active ? '#2dd4bf' : '#cbd5e1'} />
                 <Text
                   style={[styles.navLabel, active && { color: colors.primary }]}
                 >

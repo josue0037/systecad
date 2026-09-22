@@ -11,12 +11,12 @@ export const LABEL: Record<string, string> = {
   FALLA: 'Falla',
   RETIRADO: 'Retirado',
   // Clasificación en capas
-  ENERGIA: '⚡ Energía',
-  RED_ACTIVA: '🌐 Red activa',
-  RADIO_RF: '📡 Radio RF',
-  CABLEADO_PASIVO: '🔌 Cableado pasivo',
-  PROTECCION: '🛡️ Protección',
-  INFRAESTRUCTURA: '🏗️ Infraestructura',
+  ENERGIA: 'Energía',
+  RED_ACTIVA: 'Red activa',
+  RADIO_RF: 'Radio RF',
+  CABLEADO_PASIVO: 'Cableado pasivo',
+  PROTECCION: 'Protección',
+  INFRAESTRUCTURA: 'Infraestructura',
   // Tipo de dispositivo
   SWITCH: 'Switch',
   ROUTER: 'Router',

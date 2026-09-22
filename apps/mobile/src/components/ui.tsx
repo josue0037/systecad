@@ -1,3 +1,4 @@
+import { EquipoIcono } from './EquipoIcono';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -67,7 +68,10 @@ export function Btn({
       {loading ? (
         <ActivityIndicator color={fg} size="small" />
       ) : (
-        <Text style={[styles.btnText, { color: fg }]}>{label}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {/Editar|Eliminar|Cerrar/.test(label) ? <EquipoIcono valor={label.includes('Eliminar') ? 'trash' : label.includes('Editar') ? 'edit' : 'close'} size={16} color={fg} /> : null}
+            <Text style={[styles.btnText, { color: fg }]}>{label.replace(/^[✏✕]\s*/, '')}</Text>
+          </View>
       )}
     </Pressable>
   );
@@ -111,11 +115,13 @@ export function Field({
 export function SelectPills<T extends string>({
   label,
   options,
+  optionLabels,
   value,
   onChange,
 }: {
   label?: string;
   options: readonly T[];
+  optionLabels?: Record<string, string>;
   value: T | null;
   onChange: (v: T) => void;
 }) {
@@ -140,7 +146,7 @@ export function SelectPills<T extends string>({
                   selected && { color: colors.white },
                 ]}
               >
-                {etiqueta(opt)}
+                {optionLabels?.[opt] ?? etiqueta(opt)}
               </Text>
             </Pressable>
           );
@@ -222,22 +228,24 @@ export function ModalForm({
   title,
   children,
   width = 520,
+  contained = false,
 }: {
   visible: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
   width?: number;
+  contained?: boolean;
 }) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <ModalHost visible={visible} onClose={onClose} contained={contained}>
       <View style={styles.modalOverlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={[styles.modalCard, { maxWidth: width }]}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{title}</Text>
             <Pressable onPress={onClose} hitSlop={10}>
-              <Text style={styles.modalClose}>✕</Text>
+              <EquipoIcono valor="close" />
             </Pressable>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled">
@@ -245,7 +253,7 @@ export function ModalForm({
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </ModalHost>
   );
 }
 
@@ -272,7 +280,7 @@ export function EmptyState({ texto }: { texto: string }) {
 export function ErrorHint({ mensaje }: { mensaje: string }) {
   return (
     <View style={styles.errorHint}>
-      <Text style={styles.errorHintText}>⚠️ {mensaje}</Text>
+      <Text style={styles.errorHintText}>{mensaje}</Text>
     </View>
   );
 }
@@ -460,3 +468,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#EEF1F5',
   },
 });
+function ModalHost({ visible, onClose, contained, children }: { visible: boolean; onClose: () => void; contained: boolean; children: React.ReactNode }) {
+  if (!visible) return null;
+  if (contained) return <View style={[StyleSheet.absoluteFill, { zIndex: 5000, overflow: 'hidden' }]}>{children}</View>;
+  return <Modal visible transparent animationType="fade" onRequestClose={onClose}>{children}</Modal>;
+}

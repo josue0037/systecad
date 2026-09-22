@@ -150,7 +150,205 @@ SESIÓN 2026-09-15 (cont.) — PRUEBAS DE VULNERABILIDAD + PARCHEOS
        (instancia emisora/receptora por enlace, estado evaluado por leg,
        falla asimétrica: una antena puede quedar rota como transmisora y
        seguir recibiendo; mapa y tabla muestran el flujo por sentido).
-       Requiere ajustes en BD/API si procede.
+       Requiere ajustes en BD/API si procede. -> IMPLEMENTADO (punto 15)
     d) Topología interna (drag & drop XYFlow)
     e) Precarga catálogo real desde inventario consolidado
     f) Fase 2: app móvil técnicos (WatermelonDB, GPS, APK)
+
+----------------------------------------------------------------------
+SESIÓN 2026-09-15 (cont.) — ENLACES RF DIRECCIONALES POR LEG
+----------------------------------------------------------------------
+
+15. Modelo direccional por leg (ENLACE_INTERNODO) — IMPLEMENTADO
+    Semántica (documentada en schema y UI): la orientación del enlace es
+    origen->destino. estadoLegTx = sentido origen->destino (radia la
+    instancia del nodo origen); estadoLegRx = sentido destino->origen
+    (radia la instancia del nodo destino). Cada instancia es a la vez
+    emisora de un sentido y receptora del otro -> es la asimetría pedida:
+    una antena puede quedar rota como transmisora y seguir recibiendo.
+    - Schema Prisma: EnlaceInternodo + id_instancia_emisora_fk /
+      id_instancia_receptora_fk (UUID nullables, @map snake_case),
+      estado_leg_tx / estado_leg_rx (EstadoEnlace, default ACTIVO);
+      relations instanciaEmisora/instanciaReceptora + inversas
+      enlacesEmisora/enlacesReceptora en InstanciaDispositivo.
+      Se MANTIENE estado_enlace (columna agregada; la API la recalcula).
+    - Migración 20260915180000_enlace_direccional (manuscrita, NO
+      destructiva): 2 columnas de leg + 2 FKs de instancia + backfill
+      (legs heredan estado actual) + CHECK enlace_estado_agregado que
+      fuerza estado_enlace = peor(legs) con CAST explícito a la enum
+      (antes fallaba con 42883). No toca geom/PostGIS.
+    - Fix de drift preexistente EVITADO: Prisma quiere dropear el índice
+      y default de la columna geom (generada en SQL, no declarada en el
+      datamodel). Se aplicó la migración con `migrate deploy` (sin drift
+      check) en lugar de `migrate dev`, y NO se declara geom en schema.
+    - API enlaces: DTOs con @IsUUID (nodos e instancias) y legs
+      (estadoLegTx/estadoLegRx), se retiró estadoEnlace del input;
+      service recalcula SIEMPRE estadoEnlace = estadoAgregado(legs) con
+      mapa explícito (CAIDO>DEGRADADO>INACTIVO>ACTIVO), incluye las
+      instancias (select id/serie/catalogo) en las 4 respuestas, valida
+      origen!=destino y pertenencia de cada instancia al nodo de su leg
+      (PATCH contra el registro existente), traduce P2003->400/P2025->404
+      con Prisma.PrismaClientKnownRequestError; refuerza los campos
+      legacy equipoEmisor/equipoReceptor con la etiqueta de la instancia.
+    - Web admin: EnlaceInterface ampliada (legs + instancias); tabla
+      Enlaces con 2 badges TX-> / <-RX + columna de dispositivos; modal
+      con AutoSelect de instancia emisora/receptora filtradas client-side
+      por nodo elegido (labels marca modelo · serie · id corto). NodoMapa
+      dibuja el flujo por sentido: 2 capas line con line-offset ±12px,
+      color por leg via propiedad data-driven (leg: tx/rx) ; segundo
+      useEffect con estado mapReady para resolver el race entre el import
+      async de maplibre y el dibujo (sin recrear el mapa); onSelect
+      memoizado con useCallback en NodosScreen. Dashboard y Nodos
+      pasan enlaces al mapa.
+    - serve-static.mjs: caché explícita — index.html SIEMPRE no-store;
+      assets con hash (_expo/static/**) -> public, max-age=31536000,
+      immutable + ETag (md5) con respuesta 304. Evita el incidente de
+      pantalla blanca tras deploy (HTML viejo referenciando hashes viejos).
+    - Seed: antena nueva en Torre Norte (contraparte del enlace) +
+      enlace direccional con instanciaEmisora=antena Centro y
+      instanciaReceptora=antena Norte, legs ACTIVO/ACTIVO.
+    - VERIFICACIÓN — HECHA (puntos del checklist del plan):
+      * Migracion aplicada no destructiva (migrate deploy) + cliente
+        regenerado. Nota: `prisma migrate reset` está bloqueado para agentes
+        de IA (Prisma pide consentimiento explícito: borra toda la BD); se
+        hizo un patch SQL no destructivo (antena de Torre Norte + enlace del
+        enlace demo) equivalente al seed nuevo. prisma/patch-enlace-direccional.sql
+        quedó documentado y ya se eliminó.
+      * typecheck 4/4 limpio; build (nest) limpio; `expo export` web OK.
+      * API verificada por HTTP: login 200; GET /enlaces muestra legs +
+        instancias (id/serie/catalogo) anidadas; POST con legs asimétricos
+        (TX DEGRADADO / RX CAIDO) -> estadoEnlace=CAIDO (gana el peor);
+        PATCH con instancia de otro nodo -> 400 "La instancia receptora
+        debe pertenecer al nodo destino"; enlace de prueba limpiado.
+      * CHECK en BD (psql): UPDATE incoherente estado_leg_tx='CAIDO' con
+        estado_enlace ACTIVO -> viola enlace_estado_agregado (rechazado).
+      * serve-static.mjs relanzado (el proceso viejo servía el módulo
+        anterior): / e index.html -> no-store; asset con hash ->
+        public,max-age=31536000,immutable + ETag y 304 correcto; el HTML
+        sirve el bundle nuevo index-2a0f63d6f8cb1c1f8752d1d66aae16f1.js.
+      * PENDIENTE del usuario: hard reload de http://localhost:8081 y ver
+        la tabla de Enlaces (2 badges por leg + dispositivos) y el mapa del
+        Dashboard con el flujo por sentido.
+
+16. SIGUIENTES PASOS actualizados
+    a) Revisión manual en navegador (hard reload) del punto 15
+    b) Commit de todo el avance (incl. enlaces direccionales)
+    c) Topología interna (drag & drop XYFlow)
+    d) Precarga catálogo real desde inventario consolidado
+    e) Fase 2: app móvil técnicos (WatermelonDB, GPS, APK)
+
+----------------------------------------------------------------------
+SESIÓN 2026-09-15 (cont.) — HELPER SCHEMA ⚡ PANTALLAS
+----------------------------------------------------------------------
+
+17. Flujo "schema → API → pantallas" (helper) — HECHO Y VERIFICADO
+    Pedido del usuario: que cuando cambie el schema de Prisma, haya un
+    flujo/helper que detecte los cambios y propague los campos nuevos a la
+    API y a las pantallas del admin (typecheck incluido). Se construyó en
+    dos piezas:
+    - SKILL `schema-sync` (.claude/skills/schema-sync/SKILL.md): codifica el
+      procedimiento completo en 6 pasos: (1) detectar vía git diff del
+      schema + `migrate diff` SOLO para previsualizar; (2) migración
+      MANUSCRITA (nunca `migrate dev` por el drift de `geom`; aplicar con
+      `migrate deploy`; CAST explícito en enums dentro de CASE/CHECK ->
+      42883; FKs RESTRICT/CASCADE; resolve --rolled-back si falla);
+      (3) parar API en :3000 antes de `prisma generate` (EPERM del DLL en
+      Windows) + typecheck; (4) propagar a API (DTOs + INCLUDE + toJson +
+      validación de negocio); (5) propagar a pantallas (interfaz espejo en
+      resources.ts + screens que consumen el hook + NodoMapa si toca +
+      `pnpm web:build` + hard reload por caché no-store/immutable);
+      (6) verificación (health + login + script + navegador).
+    - SCRIPT mecánico `scripts/schema-check.sh` (bash): corre sin tocar la
+      BD: Postgres arriba (docker) -> `prisma validate` -> `prisma generate`
+      -> `pnpm typecheck` (turbo) -> lista qué pantallas consumen cada
+      recurso (grep de useXxx) -> recordatorio de web:build + docs. Con la
+      API corriendo, `generate` falla con EPERM (DLL del query engine
+      bloqueado): el script detecta EPERM y avisa cómo proceder (parar API,
+      reintentar, relanzar). Se usa: `bash scripts/schema-check.sh`.
+    - NUEVO gotcha registrado: `prisma generate` da EPERM si la API de
+      :3000 está corriendo (el fix de hoy: parar API bn00l2st7 -> regenerate
+      OK 98ms -> relanzar API b6v7mcr2z). Verificado de punta a punta:
+      4/4 en verde con la API parada, y con la API corriendo el paso 3
+      falla con el aviso correcto de EPERM (comportamiento esperado).
+    - VERIFICACIÓN — HECHA: script 4/4 en verde; API :3000 /health 200;
+      web :8081 200 (relanzada igual; el navegador requiere hard reload).
+
+----------------------------------------------------------------------
+SESIÓN 2026-09-15 (cont.) — CONTENEDORES Y REGLAS DE CONEXIÓN
+----------------------------------------------------------------------
+
+18. Jerarquía de contenedores en la topología + reglas de conexión —
+    IMPLEMENTADO y VERIFICADO
+    Pedido del usuario: "meter switches en un rack", "no poder conectar una
+    antena a un gabinete rack mediante UTP", "no poder meter una antena en la
+    caja de la torre" (o sí, pero con lógica). Resolución: modelos del
+    catálogo cargan flags `esContenedor` (puede contener equipos) y
+    `esConectable` (extremo de conexión interna); las instancias pueden
+    anidarse en un contenedor con un CONTRATO DE COORDENADAS RELATIVAS.
+    Decisiones acordadas con el usuario (widgets): anidar = arrastrar y
+    soltar sobre la caja; dibujo = CAJA ANIDADA (el contenedor es un
+    rectángulo que engloba a sus hijos); mover contenedor = se lleva al
+    contenido (posiciones de hijos relativas al box); reglas configurables
+    por modelo; eliminar contenedor = el contenido se LIBERA al lienzo (no
+    se borra en cascada).
+    - Schema: CatalogoDispositivo += es_contenedor (default false) y
+      es_conectable (default true); backfill de semántica existente
+      (RACK/TORRE -> contenedor, no conectable). InstanciaDispositivo +=
+      self-FK jerarquia_padre (instancia_padre_id, onDelete Restrict) +
+      índice. Migración 20260915183000_contenedores_y_jerarquia (manuscrita,
+      aplicada con `migrate deploy`; NO toca geom). NUNCA `migrate dev`.
+    - Contrato de coordenadas: raíz sin padre -> posicionX/Y ABSOLUTAS;
+      hijo -> posicionX/Y OFFSET relativos al origen (top-left) del box del
+      padre; la absoluta de una instancia = suma a lo largo de la cadena de
+      ancestros (resolverAbsoluta). Mover un contenedor = 1 sola PATCH.
+      Datos existentes eran raíces -> sin migración de datos.
+    - Backend instancias: tratarError (P2003->400, P2025->404);
+      validarJerarquia (padre existe+vivo, mismo nodo, catálogo esContenedor,
+      no self, sin ciclos por caminata de ancestros); create y update validan.
+      LIBERAR desde panel = PATCH {instanciaPadreId:null} sin posiciones ->
+      el service convierte offset->absoluta (quedó 340,306 en la prueba).
+      remove(): tras el soft-delete, los hijos DIRECTOS quedan como raíces en
+      el mismo punto (offset->absoluta; offset null -> solo null). NO cascade.
+    - Backend conexiones: validarExtremo (existe+vivo, esConectable &&
+      !esContenedor -> 400 "contenedor sin puertos"); create/update validan
+      extremos, origen!=destino y mismo nodo; P2003/P2025 traducidos.
+    - Frontend cantidad: resources.ts (Instancia.instanciaPadreId,
+      CatalogoItem.esContenedor/esConectable), CatalogoScreen (pills Sí/No
+      por flag con regla: esContenedor fuerza esConectable=false y bloquea la
+      fila; badge "📦 Contenedor" en la tabla), constants (BOX_*, Z_CAJA=5),
+      layout.ts nuevo (resolverLayout: dims del box por offsets de hijos +
+      DFS desde raíces con overrides optimistas; esDescendiente para ciclos),
+      ContenedorBox.tsx nuevo (rectángulo punteado de la capa +
+      header draggable; el box no roba gestos, solo el header), CanvasTopologia
+      (layout en vez de getPos; hit-test jerárquico por área mínima al soltar:
+      dentro->offset clampeado, fuera->libera a raíz; poda de overrides contra
+      resolverLayout sin overrides), EstructuraScreen (ubicadas=padre!=null ||
+      raíz con pos; sinUbicar=raíz sin pos; bloqueo de conexión de no
+      conectables; aviso al borrar contenedor que libera contenido; panel con
+      "Sacar de contenedor"; paleta badge). Seed: Gabinete Rack 12U =
+      esContenedor + no conectable; jerarquía de ejemplo (rack con router y
+      switch anidados vía offsets).
+    - VERIFICACIÓN — HECHA (scripts/test-jerarquia.mjs, todas pasan):
+      login; catálogo con flags; anidar por PATCH y create (GET refleja);
+      400 en: no-contenedor, self, nodo cruzado, ciclo; liberar desde panel
+      deja absoluta convertida (340,306); DELETE del contenedor libera sus
+      hijos directos (SW 340,306 y RACK2 340,382) sin cascade, el contenedor
+      queda 404; conexión con contenedor de extremo -> 400, origen=destino
+      -> 400, nodos distintos -> 400, conexión válida -> 201.
+    - Builds OK: API (nest build) limpio; typecheck turbo 4/4; schema-check
+      ítems 1-4 en verde; web export a dist OK (hard reload pendiente del
+      usuario en :8081). El proceso `nest start --watch` VIEJO quedó vivo y
+      relanzó la API en :3000 con el código nuevo (por eso arrancar dist
+      chocó con EADDRINUSE en la prueba; se reutilizó esa instancia para las
+      pruebas y debe matarse al cerrar sesión — es el PID del watcher).
+
+19. SIGUIENTES PASOS actualizados
+    a) Revisión manual en navegador (hard reload) de la topología con
+       contenedores (rack anidando switch/router), del catálogo con flags y
+       del bloqueo de conexión sobre contenedores.
+    b) Commit de todo el avance pendiente (enlaces direccionales + topología
+       HU-03 + contenedores/reglas).
+    c) Matar el watcher de la API (nest start --watch) al terminar la sesión
+       para dejar limpio.
+    d) Precarga catálogo real desde inventario consolidado.
+    e) Fase 2: app móvil técnicos (WatermelonDB, GPS, APK).

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { Prisma } from '@compuzells/db';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateDocumentoDto } from './dto/create-documento.dto';
@@ -17,6 +17,40 @@ export class DocumentosService {
 
   create(dto: CreateDocumentoDto) {
     return this.prisma.documento.create({ data: dto });
+  }
+
+  /** Genera una URL firmada para subir una foto directamente a Supabase Storage.
+   * El token de servicio nunca se expone al cliente móvil/web. */
+  async crearUrlCarga(nombreArchivo: string, contentType: string) {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const bucket = process.env.SUPABASE_MEDIA_BUCKET ?? 'compuzells-media';
+    if (!url || !key) {
+      throw new ServiceUnavailableException('Supabase Storage no está configurado');
+    }
+    if (!contentType.startsWith('image/')) {
+      throw new BadRequestException('Solo se permiten archivos de imagen');
+    }
+    const limpio = nombreArchivo.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `imagenes/${Date.now()}-${limpio}`;
+    const response = await fetch(
+      `${url}/storage/v1/object/upload/sign/${encodeURIComponent(bucket)}/${encodeURIComponent(path)}`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      },
+    );
+    if (!response.ok) {
+      throw new ServiceUnavailableException('No se pudo preparar la carga de la foto');
+    }
+    const data = await response.json() as { url?: string };
+    if (!data.url) throw new ServiceUnavailableException('Supabase no devolvió una URL de carga');
+    return {
+      path,
+      uploadUrl: `${url}/storage/v1${data.url}`,
+      publicUrl: `${url}/storage/v1/object/public/${bucket}/${path}`,
+    };
   }
 
   findAll() {

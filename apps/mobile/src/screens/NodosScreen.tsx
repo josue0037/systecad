@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, ScrollView, TextInput, View } from 'react-native';
 import { colors, radius, spacing, shadow } from '../theme';
 import {
@@ -14,8 +14,9 @@ import {
   Badge,
 } from '../components/ui';
 import { estadoColor } from '../theme';
-import { useNodos, useNodoMutations, Nodo } from '../api/resources';
+import { useNodos, useNodoMutations, useEnlaces, useEnlaceMutations, Nodo } from '../api/resources';
 import { NodoMapa } from '../components/NodoMapa';
+import { EnlaceOverlay } from '../components/EnlaceOverlay';
 import { confirmar } from '../lib/confirm';
 
 const EstadoOperativo = ['OPERATIVO', 'MANTENIMIENTO', 'FALLA'] as const;
@@ -35,7 +36,11 @@ const INITIAL_FORM = {
   responsable: '',
 };
 
-export function NodosScreen() {
+export function NodosScreen({
+  onEstructura,
+}: {
+  onEstructura?: (n: Nodo) => void;
+}) {
   const [buscar, setBuscar] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [editing, setEditing] = useState<Nodo | null>(null);
@@ -44,7 +49,43 @@ export function NodosScreen() {
   const [selectedNodo, setSelectedNodo] = useState<Nodo | null>(null);
 
   const { data: nodos, isLoading, error } = useNodos(buscar || undefined);
+  const { data: enlaces } = useEnlaces();
   const { crear, actualizar, eliminar } = useNodoMutations();
+  const { eliminar: eliminarEnlace } = useEnlaceMutations();
+  // Enlace seleccionado al hacer clic en su línea del mapa (overlay RF-13).
+  const [enlaceSelId, setEnlaceSelId] = useState<string | null>(null);
+  const enlaceSel = (enlaces ?? []).find((e) => e.id === enlaceSelId) ?? null;
+
+  // Escape cierra el overlay del enlace.
+  useEffect(() => {
+    if (!enlaceSel) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEnlaceSelId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enlaceSel]);
+
+  const eliminarEnlaceSel = (id: string) => {
+    const e = (enlaces ?? []).find((x) => x.id === id);
+    const nombre = e
+      ? `${e.nodoOrigen?.nombreNodo ?? ''} ➜ ${e.nodoDestino?.nombreNodo ?? ''}`
+      : 'enlace';
+    if (!confirmar(`¿Eliminar el enlace ${nombre}?`)) return;
+    eliminarEnlace.mutate(id);
+    setEnlaceSelId(null);
+  };
+  // Memoizado: NodoMapa se reconstruye si onSelect es una closure nueva
+  const handleSeleccionNodo = useCallback((n: Nodo) => openEditar(n), []);
+  // centro memoizado: objeto literal nuevo por render cambiaría la dep del
+  // effect del mapa y forzaría reconstruirlo (y las líneas de enlaces, con él)
+  const centro = useMemo(
+    () =>
+      selectedNodo
+        ? { lat: selectedNodo.latitud, lng: selectedNodo.longitud }
+        : { lat: 19.4326, lng: -99.1332 },
+    [selectedNodo],
+  );
 
   const openCrear = () => {
     setEditing(null);
@@ -128,14 +169,22 @@ export function NodosScreen() {
       <View style={styles.mapCard}>
         <NodoMapa
           nodos={nodos ?? []}
-          onSelect={(n) => openEditar(n)}
-          centro={
-            selectedNodo
-              ? { lat: selectedNodo.latitud, lng: selectedNodo.longitud }
-              : { lat: 19.4326, lng: -99.1332 }
-          }
+          enlaces={enlaces ?? []}
+          onSelect={handleSeleccionNodo}
+          onSelectEnlace={(e) => setEnlaceSelId(e.id)}
+          centro={centro}
         />
       </View>
+
+      {/* Overlay del enlace: qué torre emite, con qué dispositivo, hacia qué
+          dispositivo y qué torre recibe (clic en la línea del mapa) */}
+      {enlaceSel ? (
+        <EnlaceOverlay
+          enlace={enlaceSel}
+          onCerrar={() => setEnlaceSelId(null)}
+          onEliminar={eliminarEnlaceSel}
+        />
+      ) : null}
 
       {/* Búsqueda y tabla */}
       <View style={styles.filtrosRow}>
@@ -158,7 +207,7 @@ export function NodosScreen() {
           {(nodos ?? []).map((nodo) => (
             <TableRow
               key={nodo.id}
-              columnaW={['28%', '18%', '18%', '12%', '16%', '8%']}
+              columnaW={['24%', '14%', '16%', '12%', '15%', '19%']}
               onPress={() => openEditar(nodo)}
             >
               <Badge valor={null} color={estadoColor[nodo.estadoOperativo]} text={nodo.nombreNodo} />
@@ -167,8 +216,9 @@ export function NodosScreen() {
               <Badge valor={null} text={nodo.alturaM != null ? `${nodo.alturaM}` : '—'} />
               <Badge valor={null} text={nodo.responsable ?? '—'} />
               <View style={{ flexDirection: 'row' }}>
-                <Btn label="✏️" variant="ghost" onPress={() => openEditar(nodo)} />
-                <Btn label="🗑️" variant="ghost" onPress={() => confirmarEliminar(nodo)} />
+                <Btn label="Topología" variant="ghost" onPress={() => onEstructura?.(nodo)} />
+                <Btn label="Editar" variant="ghost" onPress={() => openEditar(nodo)} />
+                <Btn label="Eliminar" variant="ghost" onPress={() => confirmarEliminar(nodo)} />
               </View>
             </TableRow>
           ))}

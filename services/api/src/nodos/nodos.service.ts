@@ -7,7 +7,6 @@ import { UpdateNodoDto } from './dto/update-nodo.dto';
 import { asNumber, toJson } from '../common/helpers';
 
 const vivosNodo: Prisma.NodoWhereInput = { deleted_at: null };
-const vivosInstancia: Prisma.InstanciaDispositivoWhereInput = { deleted_at: null };
 const vivosEnlace: Prisma.EnlaceInternodoWhereInput = { deleted_at: null };
 
 // Nombres reales de las columnas (snake_case) para la consulta PostGIS
@@ -37,11 +36,11 @@ export class NodosService {
           : {}),
       },
       orderBy: { created_at: 'desc' },
-      include: { instancias: { where: vivosInstancia } },
+      include: { diagramaTopologia: { include: { dispositivos: true } } },
     });
     return nodos.map((n) => ({
       ...toJson(n),
-      instanciasN: n.instancias.length,
+      instanciasN: n.diagramaTopologia?.dispositivos.length ?? 0,
     }));
   }
 
@@ -49,10 +48,7 @@ export class NodosService {
     const nodo = await this.prisma.nodo.findFirst({
       where: { id, ...vivosNodo },
       include: {
-        instancias: {
-          where: vivosInstancia,
-          include: { catalogo: true },
-        },
+        diagramaTopologia: { include: { dispositivos: { include: { modelo: true } }, contenedores: true } },
         enlacesOrigen: { where: vivosEnlace },
         enlacesDestino: { where: vivosEnlace },
       },

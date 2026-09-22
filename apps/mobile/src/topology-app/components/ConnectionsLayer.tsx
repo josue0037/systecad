@@ -1,0 +1,193 @@
+import React, { useRef } from "react";
+import { View, StyleSheet, PanResponder, GestureResponderEvent } from "react-native";
+import Svg, { Path, Defs, Marker } from "react-native-svg";
+import { Connection } from "../types";
+
+interface NodePos {
+  x: number;
+  y: number;
+}
+
+interface Props {
+  connections: Connection[];
+  getDevicePos: (deviceId: string) => NodePos | null;
+  width: number;
+  height: number;
+  /** esquina superior-izquierda del lienzo en coordenadas de ventana/pantalla.
+   *  Permite convertir pageX/pageY de un gesto en posición del lienzo. */
+  canvasOrigin: { x: number; y: number };
+  /** tap sobre un trazo → abrir su edición */
+  onPressConnection?: (id: string) => void;
+}
+
+const ANCHOR = { x: 40, y: 30 };
+const HIT = 14; // grosor del área táctil alrededor del trazo
+const TAP_MOVE = 8; // si el dedo se mueve menos que esto, es un tap
+const SAMPLES = 24; // puntos usados para detectar el toque sobre la curva
+
+function clamp(v: number, lo: number, hi: number) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+/** Curvas suaves automáticas (cúbica de Bézier) entre dos nodos, como en
+ *  Miro / Node-RED / Blender: cada trazo usa el punto inicial, el final y
+ *  dos puntos de control *intermedios* calculados en automático. Los
+ *  controles se alinean con la dirección dominante (horizontal o vertical)
+ *  y su "tensión" K crece con la distancia entre los extremos, así el
+ *  recorrido queda natural: unos cuantos puntos lejos → curva amplia;
+ *  nodos cercanos → curva suave y discreta. */
+function bezierControls(a: NodePos, b: NodePos): { c1: NodePos; c2: NodePos } {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    const k = clamp(Math.abs(dx) * 0.45, 36, 220) * (dx > 0 ? 1 : -1);
+    return {
+      c1: { x: a.x + k, y: a.y },
+      c2: { x: b.x - k, y: b.y },
+    };
+  }
+  const k = clamp(Math.abs(dy) * 0.45, 36, 220) * (dy > 0 ? 1 : -1);
+  return {
+    c1: { x: a.x, y: a.y + k },
+    c2: { x: b.x, y: b.y - k },
+  };
+}
+
+function cubicAt(t: number, p0: NodePos, p1: NodePos, p2: NodePos, p3: NodePos): NodePos {
+  const u = 1 - t;
+  return {
+    x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+    y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+  };
+}
+
+function sampleCurve(a: NodePos, c1: NodePos, c2: NodePos, b: NodePos): NodePos[] {
+  const pts: NodePos[] = [];
+  for (let i = 0; i <= SAMPLES; i++) pts.push(cubicAt(i / SAMPLES, a, c1, c2, b));
+  return pts;
+}
+
+/** Detecta si el punto p está a menos de HIT px de la curva muestreada. */
+function nearestLineId(p: NodePos, lines: { connectionId: string; pts: NodePos[] }[]): string | null {
+  let best: string | null = null;
+  let bestD = HIT;
+  for (const line of lines) {
+    for (const q of line.pts) {
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d <= bestD) {
+        best = line.connectionId;
+        bestD = d;
+      }
+    }
+    // también el tramo final → ahorra muestras cerca de la flecha
+  }
+  return best;
+}
+
+/** Dibuja las conexiones como curvas suaves automáticas (Bézier cúbica).
+ *
+ *  El recorrido se genera SOLO con los extremos y dos puntos de control:
+ *  no hay vértices manuales que mover. Tocar un trazo abre su formulario
+ *  para editar atributos. El arte va en un <Svg> sin eventos, con una capa
+ *  transparente encima que solo reacciona al tacto cerca de un trazo. */
+export default function ConnectionsLayer({
+  connections,
+  getDevicePos,
+  width,
+  height,
+  canvasOrigin,
+  onPressConnection,
+}: Props) {
+  const canvasOriginRef = useRef(canvasOrigin);
+  canvasOriginRef.current = canvasOrigin;
+  const onPressRef = useRef(onPressConnection);
+  onPressRef.current = onPressConnection;
+
+  const toCanvas = (e: GestureResponderEvent) => ({
+    x: e.nativeEvent.pageX - canvasOriginRef.current.x,
+    y: e.nativeEvent.pageY - canvasOriginRef.current.y,
+  });
+
+  // --- geometría derivada: path + curva muestreada por conexión ---
+  const lines: { connectionId: string; pts: NodePos[] }[] = [];
+  const art: { c: Connection; d: string }[] = [];
+  for (const c of connections) {
+    const aRaw = getDevicePos(c.sourceDeviceId);
+    const bRaw = getDevicePos(c.targetDeviceId);
+    if (!aRaw || !bRaw) continue;
+    const A: NodePos = { x: aRaw.x + ANCHOR.x, y: aRaw.y + ANCHOR.y };
+    const B: NodePos = { x: bRaw.x + ANCHOR.x, y: bRaw.y + ANCHOR.y };
+    const { c1, c2 } = bezierControls(A, B);
+    const d = `M ${A.x},${A.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${B.x},${B.y}`;
+    art.push({ c, d });
+    lines.push({ connectionId: c.id, pts: sampleCurve(A, c1, c2, B) });
+  }
+  const linesRef = useRef(lines);
+  linesRef.current = lines;
+
+  const gesture = useRef<{ connectionId: string; start: NodePos; active: boolean } | null>(null);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: (evt) => nearestLineId(toCanvas(evt), linesRef.current) !== null,
+      onPanResponderGrant: (evt) => {
+        const p = toCanvas(evt);
+        const id = nearestLineId(p, linesRef.current);
+        gesture.current = id ? { connectionId: id, start: p, active: false } : null;
+      },
+      onPanResponderMove: (evt) => {
+        const g = gesture.current;
+        if (!g) return;
+        const p = toCanvas(evt);
+        if (Math.hypot(p.x - g.start.x, p.y - g.start.y) >= TAP_MOVE) g.active = true;
+      },
+      onPanResponderRelease: () => {
+        const g = gesture.current;
+        gesture.current = null;
+        if (!g || g.active) return;
+        onPressRef.current?.(g.connectionId);
+      },
+      onPanResponderTerminate: () => {
+        gesture.current = null;
+      },
+    })
+  ).current;
+
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width={width} height={height}>
+        <Defs>
+          {art.map(({ c }) => (
+            <Marker
+              key={`arrow-${c.id}`}
+              id={`arrow-${c.id}`}
+              markerUnits="userSpaceOnUse"
+              markerWidth={12}
+              markerHeight={12}
+              viewBox="0 0 12 12"
+              refX={10}
+              refY={6}
+              orient="auto"
+            >
+              <Path d="M2,2 L10,6 L2,10 Z" fill={c.color || "#374151"} />
+            </Marker>
+          ))}
+        </Defs>
+        {art.map(({ c, d }) => (
+          <Path
+            key={c.id}
+            d={d}
+            fill="none"
+            stroke={c.color || "#374151"}
+            strokeWidth={3}
+            strokeLinecap="round"
+            markerEnd={`url(#arrow-${c.id})`}
+          />
+        ))}
+      </Svg>
+
+      {/* capa de tacto: solo reacciona cerca de un trazo (tap → editar) */}
+      <View style={StyleSheet.absoluteFill} {...panResponder.panHandlers} />
+    </View>
+  );
+}

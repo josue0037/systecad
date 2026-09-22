@@ -32,8 +32,9 @@ export interface Nodo {
   alturaM: number | null;
   accesoFisico: string | null;
   responsable: string | null;
+  indicaciones?: string | null;
+  imagenes?: unknown[] | null;
   created_at: string;
-  instancias?: Instancia[];
   instanciasN?: number;
 }
 
@@ -79,104 +80,41 @@ export function useNodoMutations() {
   return { crear, actualizar, eliminar };
 }
 
-// ---------------------------------------------------------------------------
-// Catálogo de dispositivos
-// ---------------------------------------------------------------------------
-export interface CatalogoItem {
-  id: string;
-  nombreModelo: string;
-  marca: string | null;
-  modelo: string | null;
-  tipoDispositivo: string;
-  clasificacion: string;
-  caracteristicas: Record<string, unknown> | null;
-  descripcion: string | null;
-  imagenes: unknown[] | null;
-  alimentacionElectrica: string | null;
-  urlManualPdf: string | null;
-  created_at: string;
-}
-
-export function useCatalogo(filtros?: { marca?: string; tipoDispositivo?: string; clasificacion?: string; buscar?: string }) {
-  return useQuery<CatalogoItem[]>({
-    queryKey: ['catalogo', filtros],
-    queryFn: () => apiFetch(`/catalogo?${qs(filtros)}`),
-  });
-}
-
-export function useCatalogoMutations() {
-  const qc = useQueryClient();
-  const crear = useMutation({
-    mutationFn: (data: Record<string, unknown>) =>
-      apiFetch('/catalogo', { method: 'POST', body: JSON.stringify(data) }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['catalogo'] }),
-  });
-  const actualizar = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
-      apiFetch(`/catalogo/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['catalogo'] }),
-  });
-  const eliminar = useMutation({
-    mutationFn: (id: string) => apiFetch(`/catalogo/${id}`, { method: 'DELETE' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['catalogo'] }),
-  });
-  return { crear, actualizar, eliminar };
-}
-
-// ---------------------------------------------------------------------------
-// Instancias de dispositivos
-// ---------------------------------------------------------------------------
+// Dispositivos de la topología disponibles como extremos de enlaces RF.
 export interface Instancia {
   id: string;
   nodoId: string;
-  catalogoId: string;
   numeroSerie: string | null;
-  ubicacionSitio: string | null;
-  posicionX: number | null;
-  posicionY: number | null;
-  ipGestion: string | null;
-  fechaInstalacion: string | null;
-  estadoInstancia: string;
-  configuracion: Record<string, unknown> | null;
-  notas: string | null;
-  created_at: string;
-  catalogo?: CatalogoItem;
-  nodo?: { id: string; nombreNodo: string };
+  catalogo?: { nombreModelo: string; marca: string | null };
 }
 
-export function useInstancias(filtros?: Record<string, string>) {
+export function useInstancias() {
   return useQuery<Instancia[]>({
-    queryKey: ['instancias', filtros],
-    queryFn: () => apiFetch(`/instancias?${qs(filtros)}`),
+    queryKey: ['topologia', 'dispositivos'],
+    queryFn: () => apiFetch('/topologia/dispositivos'),
   });
 }
 
-export function useInstanciaMutations() {
-  const qc = useQueryClient();
-  const crear = useMutation({
-    mutationFn: (data: Record<string, unknown>) =>
-      apiFetch('/instancias', { method: 'POST', body: JSON.stringify(data) }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['instancias'] }),
-  });
-  const actualizar = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
-      apiFetch(`/instancias/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['instancias'] }),
-  });
-  const eliminar = useMutation({
-    mutationFn: (id: string) => apiFetch(`/instancias/${id}`, { method: 'DELETE' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['instancias'] }),
-  });
-  return { crear, actualizar, eliminar };
-}
 
 // ---------------------------------------------------------------------------
 // Enlaces RF entre nodos
 // ---------------------------------------------------------------------------
+/** Instancia referenciada por un leg del enlace (dispositivo que radia). */
+export interface InstanciaRef {
+  id: string;
+  numeroSerie: string | null;
+  modelo?: { nombre: string; marca: string | null };
+}
+
 export interface Enlace {
   id: string;
   nodoOrigenId: string;
   nodoDestinoId: string;
+  instanciaEmisoraId: string | null;
+  instanciaReceptoraId: string | null;
+  // Estado por leg: TX = sentido origen→destino; RX = sentido destino→origen
+  estadoLegTx: string;
+  estadoLegRx: string;
   equipoEmisor: string | null;
   equipoReceptor: string | null;
   tipoMedio: string;
@@ -189,6 +127,8 @@ export interface Enlace {
   created_at: string;
   nodoOrigen?: { id: string; nombreNodo: string };
   nodoDestino?: { id: string; nombreNodo: string };
+  instanciaEmisora?: InstanciaRef;
+  instanciaReceptora?: InstanciaRef;
 }
 
 export function useEnlaces() {
@@ -216,6 +156,7 @@ export function useEnlaceMutations() {
   });
   return { crear, actualizar, eliminar };
 }
+
 
 // ---------------------------------------------------------------------------
 // Reportes

@@ -1,0 +1,136 @@
+import React, { useEffect, useRef } from "react";
+import { StyleSheet, PanResponder, Animated } from "react-native";
+import { useDoubleTap } from "../utils/useDoubleTap";
+
+interface Props {
+  x: number;
+  y: number;
+  onMove: (x: number, y: number) => void;
+  /** tap sencillo (ej. seleccionar origen/destino en modo conectar) */
+  onTap?: () => void;
+  /** doble tap → abre la edición del objeto */
+  onDoubleTap?: () => void;
+  /** posición viva durante el arrastre (para resaltar zonas de drop) */
+  onDragMove?: (x: number, y: number) => void;
+  /** se dispara al soltar un arrastre real, con las coordenadas finales
+   *  (para decidir si el objeto "cae" dentro de un edificio/contenedor) */
+  onDrop?: (x: number, y: number) => void;
+  /** se dispara si el gesto de arrastre se cancela (p. ej. lo roba otro
+   *  gesto del sistema): permite limpiar el resaltado de zonas de drop */
+  onDragCancel?: () => void;
+  children: React.ReactNode;
+  zIndex?: number;
+  /** Las cajas tienen hijos pulsables; ellos deben recibir el tap inicial. */
+  captureTap?: boolean;
+}
+
+/** Da posicionamiento absoluto + arrastre + tap/doble tap a cualquier
+ *  contenido hijo. Un movimiento pequeño se interpreta como tap(s); un
+ *  movimiento real reposiciona el elemento en el lienzo y al soltar
+ *  notifica en qué coordenadas quedó (onDrop) para poder contenerlo.
+ *
+ *  El movimiento se mide SIEMPRE desde la primera pulsación del gesto
+ *  (gestureState.x0/y0), aunque el responder se conceda más tarde, para
+ *  que arrastrar un elemento que tiene un hijo pulsable (p. ej. el
+ *  encabezado de una caja con su propio TouchableOpacity) no se confunda
+ *  con un tap y abra menús sin querer. */
+export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragMove, onDrop, onDragCancel, children, zIndex, captureTap = true }: Props) {
+  const pan = useRef(new Animated.ValueXY({ x, y })).current;
+  const dragging = useRef(false);
+  const startPos = useRef({ x, y });
+  // desplazamiento del gesto YA consumido cuando el responder se concedió
+  // (difiere de 0 si un hijo capturó la pulsación antes y luego cedió el
+  // responder por movimiento). Se resta en cada evento para medir desde
+  // el origen real de la pulsación.
+  const grantDelta = useRef({ dx: 0, dy: 0 });
+
+  // Refs para que el PanResponder (creado una vez) siempre llame a los
+  // handlers más recientes sin quedar con valores de la primera renderizada.
+  const onMoveRef = useRef(onMove);
+  const onTapRef = useRef(onTap);
+  const onDoubleTapRef = useRef(onDoubleTap);
+  const onDragMoveRef = useRef(onDragMove);
+  const onDropRef = useRef(onDrop);
+  const onDragCancelRef = useRef(onDragCancel);
+  onMoveRef.current = onMove;
+  onTapRef.current = onTap;
+  onDoubleTapRef.current = onDoubleTap;
+  onDragMoveRef.current = onDragMove;
+  onDropRef.current = onDrop;
+  onDragCancelRef.current = onDragCancel;
+
+  // Si la posición cambia desde el store (ej. se contiene dentro de una caja)
+  // sin arrastre activo, sincronizamos el valor animado.
+  useEffect(() => {
+    if (!dragging.current) pan.setValue({ x, y });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [x, y]);
+
+  const triggerTap = useDoubleTap({
+    onSingleTap: () => onTapRef.current?.(),
+    onDoubleTap: () => onDoubleTapRef.current?.(),
+  });
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => captureTap,
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4,
+      onPanResponderGrant: (_, g) => {
+        dragging.current = false;
+        startPos.current = { x: (pan.x as any)._value, y: (pan.y as any)._value };
+        grantDelta.current = { dx: g.dx, dy: g.dy };
+      },
+      onPanResponderMove: (_, g) => {
+        const tx = g.dx - grantDelta.current.dx;
+        const ty = g.dy - grantDelta.current.dy;
+        if (Math.abs(tx) > 4 || Math.abs(ty) > 4) dragging.current = true;
+        const nx = startPos.current.x + tx;
+        const ny = startPos.current.y + ty;
+        pan.setValue({ x: nx, y: ny });
+        // el hover/resaltado solo importa una vez que el gesto ya es un
+        // arrastre real (evita resaltar cajas con un simple tap)
+        if (dragging.current) onDragMoveRef.current?.(nx, ny);
+      },
+      onPanResponderRelease: (evt, g) => {
+        const tx = g.dx - grantDelta.current.dx;
+        const ty = g.dy - grantDelta.current.dy;
+        const nx = startPos.current.x + tx;
+        const ny = startPos.current.y + ty;
+        const moved = Math.hypot(tx, ty);
+        // un micro-movimiento (p. ej. un tap con wobble) se trata como tap
+        // para no contener objetos accidentalmente
+        if (!dragging.current || moved < 12) {
+          dragging.current = false;
+          const { pageX, pageY } = evt.nativeEvent;
+          triggerTap(pageX, pageY);
+          return;
+        }
+        dragging.current = false;
+        onMoveRef.current?.(nx, ny);
+        onDropRef.current?.(nx, ny);
+      },
+      onPanResponderTerminate: () => {
+        dragging.current = false;
+        // el gesto se canceló: volvemos a donde empezó la posición y
+        // limpiamos el resaltado de zonas de drop
+        pan.setValue({ x: startPos.current.x, y: startPos.current.y });
+        onDragCancelRef.current?.();
+      },
+    })
+  ).current;
+
+  return (
+    <Animated.View
+      style={[styles.wrap, { transform: pan.getTranslateTransform(), zIndex }]}
+      {...panResponder.panHandlers}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  // userSelect evita que el navegador seleccione el texto/icono del hijo
+  // al pulsarlo, cosa que "roba" el gesto e impide arrastrar el elemento.
+  wrap: { position: "absolute", userSelect: "none" } as any,
+});
