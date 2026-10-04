@@ -13,7 +13,7 @@ export function labelConector(conector: Conector): string {
   if (conector.familia === 'MC4') return `MC4 ${conector.genero}`;
   if (conector.familia === 'TERMINAL') return `Terminal ${conector.tipo || 'borne'}`;
   if (conector.familia === 'AC') return 'Toma 110 Vca';
-  return 'RJ45';
+  return conector.familia;
 }
 
 export function reglaMismoEquipo(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {

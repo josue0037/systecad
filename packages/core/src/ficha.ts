@@ -6,14 +6,15 @@ const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga']);
 export type Magnitud = z.infer<typeof magnitud>;
 
 const conector: z.ZodType<Conector> = z.object({
-  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45']),
+  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45', 'DC-JACK', 'SFP', 'SC', 'LC', 'RP-SMA', 'N']),
   genero: z.enum(['macho', 'hembra']).optional(),
   tipo: texto.optional(),
 });
 
 const quimica: z.ZodType<Quimica> = z.enum(['AGM', 'GEL', 'LiFePO4']);
 const polaridad: z.ZodType<Polaridad> = z.enum(['+', '-']);
-const rol: z.ZodType<Rol> = z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'carga']);
+const rol: z.ZodType<Rol> = z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'carga',
+  'radio', 'router', 'switch', 'inyector-poe', 'antena', 'fibra', 'infraestructura']);
 
 export type Condicion =
   | { conectado: string }
@@ -55,9 +56,9 @@ const puerto = z.object({
   voc: z.number().finite().optional(),
   imax: z.number().finite().optional(),
   quimicas: z.array(quimica).optional(),
-  poe: texto.optional(),
+  poe: z.enum(['pasivo-24', 'pasivo-48', 'af', 'at', 'bt']).optional(),
   banda: texto.optional(),
-  pulido: texto.optional(),
+  pulido: z.enum(['UPC', 'APC']).optional(),
   protocolo: texto.optional(),
   nota: texto.optional(),
 });

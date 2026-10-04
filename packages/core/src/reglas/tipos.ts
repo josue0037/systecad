@@ -2,11 +2,12 @@ import type { FichaModelo } from '../ficha';
 
 export type Nivel = 'OK' | 'AVISO' | 'BLOQUEO';
 export type Polaridad = '+' | '-';
-export type Rol = 'panel-fv' | 'controlador-mppt' | 'bateria' | 'inversor' | 'cargador' | 'carga';
+export type Rol = 'panel-fv' | 'controlador-mppt' | 'bateria' | 'inversor' | 'cargador' | 'carga'
+  | 'radio' | 'router' | 'switch' | 'inyector-poe' | 'antena' | 'fibra' | 'infraestructura';
 export type Quimica = 'AGM' | 'GEL' | 'LiFePO4';
 
 export interface Conector {
-  familia: 'MC4' | 'TERMINAL' | 'AC' | 'RJ45';
+  familia: 'MC4' | 'TERMINAL' | 'AC' | 'RJ45' | 'DC-JACK' | 'SFP' | 'SC' | 'LC' | 'RP-SMA' | 'N';
   genero?: 'macho' | 'hembra';
   tipo?: string;
 }
