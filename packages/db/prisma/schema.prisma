@@ -19,6 +19,13 @@ datasource db {
 enum Role {
   ADMINISTRADOR
   TECNICO_CAMPO
+  TECNICO_EXPERTO
+}
+
+enum EstadoFicha {
+  BORRADOR
+  EN_REVISION
+  VALIDADA
 }
 
 enum EstadoUsuario {
@@ -386,6 +393,7 @@ model CatalogoTopologia {
 model ModeloCatalogoGeneral {
   id String @id @default(uuid())
   clave String @unique
+  slug String? @unique
   nombre String
   clasificacionId String @map("id_clasificacion")
   tipoId String @map("id_tipo")
@@ -396,6 +404,16 @@ model ModeloCatalogoGeneral {
   icono String?
   foto String?
   urlManual String? @map("url_manual")
+  especificaciones Json @default("[]")
+  fuente String?
+  mvp Boolean @default(false)
+  ficha Json?
+  fichaEstado EstadoFicha @default(BORRADOR) @map("ficha_estado")
+  fichaVersion Int @default(0) @map("ficha_version")
+  fichaEditadaPorId String? @map("ficha_editada_por_id") @db.Uuid
+  validadoPorId String? @map("validado_por_id") @db.Uuid
+  validadoEn DateTime? @map("validado_en")
+  motivoRechazo String? @map("motivo_rechazo")
   clasificacion EntradaCatalogoGeneral @relation("modelo_clasificacion", fields: [clasificacionId], references: [id], onDelete: Restrict)
   tipo EntradaCatalogoGeneral @relation("modelo_tipo", fields: [tipoId], references: [id], onDelete: Restrict)
   referencias ModeloDispositivoTopologia[]
