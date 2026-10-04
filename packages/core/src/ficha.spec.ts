@@ -20,6 +20,26 @@ describe('FichaModeloSchema', () => {
     const ficha = { ...FICHA_TRACER4210AN, estados: [{ si: 'eval(true)', entonces: {} }] };
     expect(FichaModeloSchema.safeParse(ficha).success).toBe(false);
   });
+
+  test('acepta radio PoE pasivo y router con SFP y alimentación DC', () => {
+    const radio = {
+      ...FICHA_TRACER4210AN, id: 'radio-prueba', modelo: 'Radio de prueba', vista: 'radio-cpe', rol: 'radio',
+      puertos: [{ id: 'eth0', nombre: 'Ethernet PoE', tipo: 'poe-in', conector: { familia: 'RJ45' }, poe: 'pasivo-24' }],
+      estados: [],
+    };
+    const router = {
+      ...FICHA_TRACER4210AN, id: 'router-prueba', modelo: 'Router de prueba', vista: 'router', rol: 'router',
+      puertos: [
+        { id: 'eth0', nombre: 'Ethernet', tipo: 'datos', conector: { familia: 'RJ45' } },
+        { id: 'sfp1', nombre: 'SFP', tipo: 'sfp', conector: { familia: 'SFP' }, pulido: 'UPC' },
+        { id: 'dc-p', nombre: 'Alimentación', tipo: 'bateria', conector: { familia: 'DC-JACK' }, polaridad: '+' },
+      ], estados: [],
+    };
+    expect(FichaModeloSchema.safeParse(radio).success).toBe(true);
+    expect(FichaModeloSchema.safeParse(router).success).toBe(true);
+    expect(FichaModeloSchema.safeParse({ ...radio, puertos: [{ ...radio.puertos[0], poe: 'desconocido' }] }).success).toBe(false);
+    expect(FichaModeloSchema.safeParse({ ...router, puertos: [{ ...router.puertos[1], pulido: 'PC' }] }).success).toBe(false);
+  });
 });
 
 describe('evaluarEstados', () => {

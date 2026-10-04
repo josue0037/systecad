@@ -5,7 +5,7 @@ interface Props {
   visible: boolean;
   title: string;
   onClose: () => void;
-  onSave: () => void;
+  onSave?: () => void;
   onDelete?: () => void;
   children: React.ReactNode;
   saveLabel?: string;
@@ -21,9 +21,9 @@ export default function FormModal({ visible, title, onClose, onSave, onDelete, c
             <Text style={styles.cancel}>Cancelar</Text>
           </TouchableOpacity>
           <Text style={styles.title}>{title}</Text>
-          <TouchableOpacity disabled={saving} accessibilityState={{ disabled: saving }} onPress={onSave}>
+          {onSave ? <TouchableOpacity disabled={saving} accessibilityState={{ disabled: saving }} onPress={onSave}>
             <Text style={styles.save}>{saving ? "Guardando…" : saveLabel}</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> : <View style={{ width: 64 }} />}
         </View>
         <ScrollView style={styles.body} contentContainerStyle={{ paddingBottom: 40 }}>
           {children}
@@ -57,4 +57,3 @@ const styles = StyleSheet.create({
   deleteBtn: { marginTop: 24, padding: 14, alignItems: "center" },
   deleteText: { color: "#DC2626", fontWeight: "700", fontSize: 15 },
 });
-

@@ -28,6 +28,11 @@ describe('Catálogo general', () => {
     db.modeloCatalogoGeneral.create.mockRejectedValue({ code: 'P2002' });
     await expect(service.guardarModelo(input)).rejects.toBeInstanceOf(ConflictException);
   });
+  it('asigna slug estable al crear un modelo manual para su ficha', async () => {
+    db.modeloCatalogoGeneral.create.mockImplementation(({ data }) => ({ id: 'm', ...data }));
+    const saved = await service.guardarModelo(input);
+    expect(saved?.slug).toMatch(/^manual-[0-9a-f-]{36}$/);
+  });
   it('rechaza SVG, rutas temporales y archivos disfrazados como imagen', () => {
     for (const value of ['blob:temporal', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:image/png;base64,aG9sYQ==']) expect(() => validatePhoto(value)).toThrow();
     expect(validatePhoto('')).toBeNull();

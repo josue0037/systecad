@@ -1,0 +1,464 @@
+[
+ {
+  "slug": "cierre-24f-16scapc-splitter-1x16",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Splitter",
+  "mvp": false
+ },
+ {
+  "slug": "cierre-24f-8scapc-splitter-1x8",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Splitter",
+  "mvp": false
+ },
+ {
+  "slug": "cleaver-48000-cortes-lpfc02",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Herramienta de fibra",
+  "mvp": false
+ },
+ {
+  "slug": "desforradora-loose-tube-4pos",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Herramienta de fibra",
+  "mvp": false
+ },
+ {
+  "slug": "fibra-mini-adss-6h-span80-4km",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Cable de fibra",
+  "mvp": false
+ },
+ {
+  "slug": "kit-12-pigtails-sc-apc-2m",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Conectividad de fibra",
+  "mvp": false
+ },
+ {
+  "slug": "modulo-gpon-c-plus-dspmac",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Transceptor óptico",
+  "mvp": false
+ },
+ {
+  "slug": "odf-deslizable-1u-24",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "ODF",
+  "mvp": false
+ },
+ {
+  "slug": "olt-deltastream-1p-ds-p7001-01",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "OLT",
+  "mvp": false
+ },
+ {
+  "slug": "olt-deltastream-4p-ds-p7001-04",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "OLT",
+  "mvp": false
+ },
+ {
+  "slug": "olt-deltastream-8p-ds-p7001-08",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "OLT",
+  "mvp": false
+ },
+ {
+  "slug": "onu-gpon-n300-xn020g3",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "ONU/ONT",
+  "mvp": false
+ },
+ {
+  "slug": "onu-xpon-ac1200-xc220g3",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "ONU/ONT",
+  "mvp": false
+ },
+ {
+  "slug": "sfp-bidi-1g-3km",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Transceptor óptico",
+  "mvp": false
+ },
+ {
+  "slug": "sfp-bidi-1g-5km",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Transceptor óptico",
+  "mvp": false
+ },
+ {
+  "slug": "sfp-plus-bidi-10g-1270-1330",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Transceptor óptico",
+  "mvp": false
+ },
+ {
+  "slug": "splitter-fbt-1x2-5-95-fusion",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Splitter",
+  "mvp": false
+ },
+ {
+  "slug": "splitter-plc-1x2-50-50-fusion",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Splitter",
+  "mvp": false
+ },
+ {
+  "slug": "splitter-plc-1x8-sc-apc",
+  "clasificacion": "Fibra óptica / FTTx",
+  "tipo": "Splitter",
+  "mvp": false
+ },
+ {
+  "slug": "cambium-epmp-3000",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "Estación base",
+  "mvp": true
+ },
+ {
+  "slug": "cambium-epmp-3000l",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "Estación base",
+  "mvp": false
+ },
+ {
+  "slug": "cambium-epmp-force-130",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "CPE",
+  "mvp": true
+ },
+ {
+  "slug": "cambium-epmp-force-4600c",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "Backhaul",
+  "mvp": false
+ },
+ {
+  "slug": "cambium-epmp-force-4625",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "CPE",
+  "mvp": true
+ },
+ {
+  "slug": "ubiquiti-liteap-ac-120",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "Estación base",
+  "mvp": false
+ },
+ {
+  "slug": "ubiquiti-litebeam-5ac-gen2",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "CPE",
+  "mvp": false
+ },
+ {
+  "slug": "ubiquiti-litebeam-m5-23",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "CPE",
+  "mvp": true
+ },
+ {
+  "slug": "ubiquiti-powerbeam-m2-400",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "CPE",
+  "mvp": true
+ },
+ {
+  "slug": "ubiquiti-rocket-5ac-lite",
+  "clasificacion": "Radios y enlaces",
+  "tipo": "Estación base",
+  "mvp": false
+ },
+ {
+  "slug": "antena-plato-25dbi-c060900d021a",
+  "clasificacion": "Antenas y RF",
+  "tipo": "Antena",
+  "mvp": false
+ },
+ {
+  "slug": "antena-sectorial-am-5g19-120",
+  "clasificacion": "Antenas y RF",
+  "tipo": "Antena",
+  "mvp": false
+ },
+ {
+  "slug": "jumper-rpsma-a-n-macho-60cm",
+  "clasificacion": "Antenas y RF",
+  "tipo": "Jumper RF",
+  "mvp": false
+ },
+ {
+  "slug": "jumper-rpsma-a-rpsma-60cm",
+  "clasificacion": "Antenas y RF",
+  "tipo": "Jumper RF",
+  "mvp": false
+ },
+ {
+  "slug": "mikrotik-ccr2116-12g-4s",
+  "clasificacion": "Red activa",
+  "tipo": "Router",
+  "mvp": false
+ },
+ {
+  "slug": "mikrotik-hap-lite-rb941-2nd",
+  "clasificacion": "Red activa",
+  "tipo": "Router Wi-Fi",
+  "mvp": false
+ },
+ {
+  "slug": "mikrotik-hex-s-rb760igs",
+  "clasificacion": "Red activa",
+  "tipo": "Router",
+  "mvp": true
+ },
+ {
+  "slug": "mikrotik-rb4011igs-rm",
+  "clasificacion": "Red activa",
+  "tipo": "Router",
+  "mvp": true
+ },
+ {
+  "slug": "mikrotik-rbgpoe",
+  "clasificacion": "Red activa",
+  "tipo": "Inyector PoE",
+  "mvp": true
+ },
+ {
+  "slug": "router-wisp-tl-wr840n",
+  "clasificacion": "Red activa",
+  "tipo": "Router Wi-Fi",
+  "mvp": true
+ },
+ {
+  "slug": "ruijie-rg-eg1510xs-sdwan",
+  "clasificacion": "Red activa",
+  "tipo": "Router balanceador",
+  "mvp": false
+ },
+ {
+  "slug": "switch-16p-tl-sg1016d",
+  "clasificacion": "Red activa",
+  "tipo": "Switch",
+  "mvp": false
+ },
+ {
+  "slug": "switch-8p-metalico-ls108g",
+  "clasificacion": "Red activa",
+  "tipo": "Switch",
+  "mvp": false
+ },
+ {
+  "slug": "ubiquiti-uap-ac-lr",
+  "clasificacion": "Red activa",
+  "tipo": "Access Point",
+  "mvp": false
+ },
+ {
+  "slug": "bateria-agm-12v-100ah-pl100d12v2",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Batería",
+  "mvp": true
+ },
+ {
+  "slug": "bateria-agm-12v-120ah-pl120d12v2",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Batería",
+  "mvp": true
+ },
+ {
+  "slug": "bateria-gel-opzv-12v-200ah-pg12200",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Batería",
+  "mvp": false
+ },
+ {
+  "slug": "bateria-lifepo4-12v-100ah-li10012c",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Batería",
+  "mvp": true
+ },
+ {
+  "slug": "bateria-lifepo4-12v-200ah-li200a12cv",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Batería",
+  "mvp": false
+ },
+ {
+  "slug": "cargador-npb-240-12tb-13-5a",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Cargador",
+  "mvp": true
+ },
+ {
+  "slug": "centro-carga-cd-800v-supresor-pl16acd",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Protección CD",
+  "mvp": false
+ },
+ {
+  "slug": "inversor-ipower-280w-ip35011",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Inversor",
+  "mvp": true
+ },
+ {
+  "slug": "inversor-ipower-800w-ip100011",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Inversor",
+  "mvp": false
+ },
+ {
+  "slug": "inversor-onda-pura-450w-nts450",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Inversor",
+  "mvp": true
+ },
+ {
+  "slug": "mppt-30a-voc100-xtra3210n",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Controlador solar",
+  "mvp": false
+ },
+ {
+  "slug": "mppt-40a-voc100-xtra4210n",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Controlador solar",
+  "mvp": true
+ },
+ {
+  "slug": "mppt-80a-voc200-tracer8420an",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Controlador solar",
+  "mvp": true
+ },
+ {
+  "slug": "panel-bifacial-tipo-n-710w",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Panel solar",
+  "mvp": false
+ },
+ {
+  "slug": "panel-epcom-150w-epl15012",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Panel solar",
+  "mvp": false
+ },
+ {
+  "slug": "panel-flexible-520w-epl52072m10",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Panel solar",
+  "mvp": false
+ },
+ {
+  "slug": "panel-longi-hi-mo-x10-540w",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Panel solar",
+  "mvp": true
+ },
+ {
+  "slug": "panel-longi-hi-mo-x10-645w-bifacial",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Panel solar",
+  "mvp": false
+ },
+ {
+  "slug": "panel-topcon-bifacial-620w",
+  "clasificacion": "Energía solar y respaldo",
+  "tipo": "Panel solar",
+  "mvp": false
+ },
+ {
+  "slug": "base-torre-sba-30",
+  "clasificacion": "Infraestructura",
+  "tipo": "Accesorio de torre",
+  "mvp": false
+ },
+ {
+  "slug": "base-torre-sbz-45",
+  "clasificacion": "Infraestructura",
+  "tipo": "Accesorio de torre",
+  "mvp": false
+ },
+ {
+  "slug": "copete-scz-45",
+  "clasificacion": "Infraestructura",
+  "tipo": "Accesorio de torre",
+  "mvp": false
+ },
+ {
+  "slug": "estabilizador-sest-45",
+  "clasificacion": "Infraestructura",
+  "tipo": "Accesorio de torre",
+  "mvp": false
+ },
+ {
+  "slug": "fleje-inox-304-5-8",
+  "clasificacion": "Infraestructura",
+  "tipo": "Herraje",
+  "mvp": false
+ },
+ {
+  "slug": "gabinete-ip66-500x300x300",
+  "clasificacion": "Infraestructura",
+  "tipo": "Gabinete / rack",
+  "mvp": false
+ },
+ {
+  "slug": "hebilla-inox-t-5-8",
+  "clasificacion": "Infraestructura",
+  "tipo": "Herraje",
+  "mvp": false
+ },
+ {
+  "slug": "herraje-tipo-d-pequeno-lp-sdc",
+  "clasificacion": "Infraestructura",
+  "tipo": "Herraje",
+  "mvp": false
+ },
+ {
+  "slug": "rack-2-postes-24u-eirl5524",
+  "clasificacion": "Infraestructura",
+  "tipo": "Gabinete / rack",
+  "mvp": false
+ },
+ {
+  "slug": "torre-stz-30-tramo",
+  "clasificacion": "Infraestructura",
+  "tipo": "Tramo de torre",
+  "mvp": false
+ },
+ {
+  "slug": "torre-stz-45-tramo",
+  "clasificacion": "Infraestructura",
+  "tipo": "Tramo de torre",
+  "mvp": false
+ },
+ {
+  "slug": "bobina-cat5e-gel-exterior-305m",
+  "clasificacion": "Cableado y protección",
+  "tipo": "Cable UTP",
+  "mvp": false
+ },
+ {
+  "slug": "bobina-cat5e-interior-cobre-305m",
+  "clasificacion": "Cableado y protección",
+  "tipo": "Cable UTP",
+  "mvp": false
+ },
+ {
+  "slug": "pararrayos-dipolo-corona-72",
+  "clasificacion": "Cableado y protección",
+  "tipo": "Pararrayos",
+  "mvp": false
+ },
+ {
+  "slug": "patch-cord-cat6a-sftp-3m",
+  "clasificacion": "Cableado y protección",
+  "tipo": "Patch cord",
+  "mvp": false
+ }
+]
