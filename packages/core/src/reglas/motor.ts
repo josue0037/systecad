@@ -55,6 +55,12 @@ export function reglaConector(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | 
 
 export function reglaPolaridad(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
   if (!a.puerto.polaridad && !b.puerto.polaridad) return null;
+  if (!a.puerto.polaridad || !b.puerto.polaridad) {
+    const sinPolaridad = !a.puerto.polaridad ? a.puerto : b.puerto;
+    return hallazgo('BLOQUEO', 'POLARIDAD_INDEFINIDA',
+      `${sinPolaridad.nombre} no tiene polaridad; no se conecta a un borne +/−.`,
+      'Conecta solo puertos con polaridad compatible.');
+  }
   if (a.puerto.polaridad && a.puerto.polaridad === b.puerto.polaridad) return null;
   return hallazgo('BLOQUEO', 'POLARIDAD',
     `Polaridad invertida: conectas ${a.puerto.nombre} (${a.puerto.polaridad}) con ${b.puerto.nombre} (${b.puerto.polaridad}). Al energizarse puede quemar la etapa de entrada.`,
@@ -96,7 +102,17 @@ export function reglaBancoMppt(a: ContextoPuerto, b: ContextoPuerto): Hallazgo |
 }
 
 export function validarConexion(a: ContextoPuerto, b: ContextoPuerto): Resultado {
-  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaConector, reglaPolaridad, reglaVoltaje, reglaQuimicaCarga]) {
+  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco]) {
+    const encontrado = regla(a, b);
+    if (encontrado) return resultado([encontrado]);
+  }
+  // En una misma familia física, un puerto sin polaridad no es un borne de CC.
+  if (a.puerto.conector.familia === b.puerto.conector.familia &&
+      Boolean(a.puerto.polaridad) !== Boolean(b.puerto.polaridad)) {
+    const indefinida = reglaPolaridad(a, b);
+    if (indefinida) return resultado([indefinida]);
+  }
+  for (const regla of [reglaConector, reglaPolaridad, reglaVoltaje, reglaQuimicaCarga]) {
     const encontrado = regla(a, b);
     if (encontrado) return resultado([encontrado]);
   }

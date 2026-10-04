@@ -1,4 +1,5 @@
 import { CATALOGO_PILOTO, CONNECTIONS_ERR, CONNECTIONS_OK, DEVICES } from '../__fixtures__/catalogo-piloto';
+import { FICHA_TRACER4210AN } from '../__fixtures__/ficha-tracer4210an';
 import type { ContextoPuerto, Nivel } from './tipos';
 import {
   reglaBancoMppt, reglaCableInversor, reglaConector, reglaMismoEquipo,
@@ -89,5 +90,15 @@ describe('plano y reglas', () => {
     const cargador = ctx('m-carg', 'out-p');
     cargador.puerto = { ...cargador.puerto, quimicas: ['AGM'] };
     expect(reglaQuimicaCarga(cargador, ctx('m-lfp', 't-p'))?.codigo).toBe('QUIMICA_CARGA');
+  });
+
+  test('RTS sin polaridad frente a borne positivo da un diagnóstico claro', () => {
+    const temp = { modelo: FICHA_TRACER4210AN, puerto: FICHA_TRACER4210AN.puertos.find(item => item.id === 'temp')! };
+    const bateria = ctx('m-agm', 't-p');
+    expect(reglaPolaridad(temp, bateria)?.codigo).toBe('POLARIDAD_INDEFINIDA');
+    expect(validarConexion(temp, bateria)).toMatchObject({
+      nivel: 'BLOQUEO',
+      hallazgos: [{ codigo: 'POLARIDAD_INDEFINIDA', mensaje: expect.stringContaining('RTS no tiene polaridad') }],
+    });
   });
 });
