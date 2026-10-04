@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { ModeloCatalogoGeneral, validatePhotoData } from '@compuzells/db';
+import { ModeloCatalogoGeneral, Role, validatePhotoData } from '@compuzells/db';
 import { PrismaService } from '../prisma/prisma.service';
 import { EntradaGeneralDto, ModeloGeneralDto } from './catalogo-general.dto';
 
@@ -10,10 +10,13 @@ export function modelKey(value: Pick<ModeloGeneralDto, 'name' | 'brand' | 'model
   const brand = norm(value.brand), model = norm(value.model);
   return (brand && model ? ['model', brand, model] : ['name', norm(value.name), brand, model]).join('\x1f');
 }
-export function publicModel(m: ModeloCatalogoGeneral) {
+export function publicModel(m: ModeloCatalogoGeneral, role?: Role) {
   return { id: m.id, name: m.nombre, classificationId: m.clasificacionId, typeId: m.tipoId,
     brand: m.marca ?? undefined, model: m.modelo ?? undefined, icon: m.icono ?? undefined,
     photo: m.foto ?? undefined, manualUrl: m.urlManual ?? undefined,
+    slug: m.slug ?? undefined, specifications: m.especificaciones, source: m.fuente ?? undefined,
+    mvp: m.mvp, fichaEstado: role === Role.TECNICO_CAMPO && m.fichaEstado !== 'VALIDADA' ? 'EN_REVISION' : m.fichaEstado,
+    fichaVersion: m.fichaVersion,
     factorySpecs: { ports: m.puertos ?? undefined, voltage: m.voltaje ?? undefined } };
 }
 function icon(value?: string) {
@@ -32,7 +35,7 @@ export function validatePhoto(value?: string) {
 @Injectable()
 export class CatalogoGeneralService {
   constructor(private readonly prisma: PrismaService) {}
-  async obtener() {
+  async obtener(role?: Role) {
     const [models, entries] = await Promise.all([
       this.prisma.modeloCatalogoGeneral.findMany({ orderBy: { nombre: 'asc' } }),
       this.prisma.entradaCatalogoGeneral.findMany({ orderBy: { nombre: 'asc' } }),
@@ -40,7 +43,7 @@ export class CatalogoGeneralService {
     const entry = (e: typeof entries[number]) => ({ id: e.id, label: e.nombre, icon: e.icono ?? undefined });
     const byClass: Record<string, ReturnType<typeof entry>[]> = {};
     entries.filter(e => e.padreId).forEach(e => (byClass[e.padreId!] ??= []).push(entry(e)));
-    return { deviceModels: Object.fromEntries(models.map(m => [m.id, publicModel(m)])),
+    return { deviceModels: Object.fromEntries(models.map(m => [m.id, publicModel(m, role)])),
       classifications: entries.filter(e => !e.padreId).map(entry), deviceTypesByClassification: byClass };
   }
   async guardarModelo(dto: ModeloGeneralDto, id?: string) {

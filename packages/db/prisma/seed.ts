@@ -16,6 +16,7 @@ async function main() {
 
   const adminRole = await prisma.rol.create({ data: { nombre: 'ADMINISTRADOR' } });
   const tecnicoRole = await prisma.rol.create({ data: { nombre: 'TECNICO_CAMPO' } });
+  const expertoRole = await prisma.rol.create({ data: { nombre: 'TECNICO_EXPERTO' } });
   const admin = await prisma.usuario.create({
     data: {
       nombre: 'Administrador del Sistema',
@@ -30,6 +31,14 @@ async function main() {
       email: 'tecnico@compuzells.local',
       passwordHash: await hash(password, 12),
       rolId: tecnicoRole.id,
+    },
+  });
+  await prisma.usuario.create({
+    data: {
+      nombre: 'Técnico Experto',
+      email: 'experto@compuzells.local',
+      passwordHash: await hash(password, 12),
+      rolId: expertoRole.id,
     },
   });
 
