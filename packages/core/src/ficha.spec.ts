@@ -1,0 +1,55 @@
+import { CATALOGO_PILOTO } from './__fixtures__/catalogo-piloto';
+import { FICHA_TRACER4210AN } from './__fixtures__/ficha-tracer4210an';
+import { FichaModeloSchema, cumpleCondicion, evaluarEstados } from './ficha';
+
+describe('FichaModeloSchema', () => {
+  test('acepta las siete fichas del piloto y Tracer', () => {
+    for (const ficha of [...CATALOGO_PILOTO, FICHA_TRACER4210AN]) {
+      expect(FichaModeloSchema.safeParse(ficha).success).toBe(true);
+    }
+  });
+
+  test('rechaza id de puerto inválido, duplicado y signo menos Unicode', () => {
+    const base = FICHA_TRACER4210AN;
+    expect(FichaModeloSchema.safeParse({ ...base, puertos: [{ ...base.puertos[0], id: 'PV+' }] }).success).toBe(false);
+    expect(FichaModeloSchema.safeParse({ ...base, puertos: [base.puertos[0], base.puertos[0]] }).success).toBe(false);
+    expect(FichaModeloSchema.safeParse({ ...base, puertos: [{ ...base.puertos[0], polaridad: '−' }] }).success).toBe(false);
+  });
+
+  test('rechaza expresiones de código en condiciones', () => {
+    const ficha = { ...FICHA_TRACER4210AN, estados: [{ si: 'eval(true)', entonces: {} }] };
+    expect(FichaModeloSchema.safeParse(ficha).success).toBe(false);
+  });
+});
+
+describe('evaluarEstados', () => {
+  test('Tracer: Voc 120 bloquea y Voc 90 no alarma', () => {
+    expect(evaluarEstados(FICHA_TRACER4210AN, { conectados: new Set(), magnitudes: { vocEntrada: 120 } }).alarmas)
+      .toEqual([{ nivel: 'BLOQUEO', mensaje: 'Sobrevoltaje FV: el arreglo supera 100 V Voc' }]);
+    expect(evaluarEstados(FICHA_TRACER4210AN, { conectados: new Set(), magnitudes: { vocEntrada: 90 } }).alarmas).toEqual([]);
+  });
+
+  test('Tracer: batería conectada muestra voltaje con un decimal', () => {
+    expect(evaluarEstados(FICHA_TRACER4210AN, { conectados: new Set(['bat-p']), magnitudes: { voltajeBateria: 12.8 } }).pantalla).toBe('12.8 V');
+  });
+
+  test('todas, alguna, no y precedencia de efectos', () => {
+    const ficha = {
+      ...FICHA_TRACER4210AN,
+      estados: [
+        { si: { todas: [{ conectado: 'bat-p' }, { magnitud: 'voltajeBateria', op: '>=', valor: 12 }] }, entonces: { led: { bat: 'verde' }, salida: { 'out-p': true }, pantalla: 'Batería' } },
+        { si: { alguna: [{ magnitud: 'vocEntrada', op: '<', valor: 10 }, { no: { conectado: 'pv-p' } }] }, entonces: { led: { bat: 'rojo' }, salida: { 'out-p': false }, pantalla: '{voltajeBateria} V', alarma: { nivel: 'AVISO', mensaje: 'Sin panel' } } },
+      ],
+    };
+    const resultado = evaluarEstados(FichaModeloSchema.parse(ficha), { conectados: new Set(['bat-p']), magnitudes: { voltajeBateria: 12.8 } });
+    expect(resultado).toEqual({ leds: { bat: 'rojo' }, salidas: { 'out-p': false }, pantalla: '12.8 V', alarmas: [{ nivel: 'AVISO', mensaje: 'Sin panel' }] });
+  });
+
+  test('comparadores y magnitudes ausentes', () => {
+    const ctx = { conectados: new Set<string>(), magnitudes: { vocEntrada: 100 } };
+    expect(cumpleCondicion({ magnitud: 'vocEntrada', op: '<=', valor: 100 }, ctx)).toBe(true);
+    expect(cumpleCondicion({ magnitud: 'vocEntrada', op: '>', valor: 100 }, ctx)).toBe(false);
+    expect(cumpleCondicion({ magnitud: 'vocEntrada', op: '>=', valor: 100 }, ctx)).toBe(true);
+    expect(cumpleCondicion({ magnitud: 'potenciaCarga', op: '<', valor: 100 }, ctx)).toBe(false);
+  });
+});

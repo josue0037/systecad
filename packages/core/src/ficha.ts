@@ -1,0 +1,132 @@
+import { z } from 'zod';
+import type { Conector, Polaridad, Quimica, Rol } from './reglas/tipos';
+
+const texto = z.string().trim().min(1);
+const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga']);
+export type Magnitud = z.infer<typeof magnitud>;
+
+const conector: z.ZodType<Conector> = z.object({
+  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45']),
+  genero: z.enum(['macho', 'hembra']).optional(),
+  tipo: texto.optional(),
+});
+
+const quimica: z.ZodType<Quimica> = z.enum(['AGM', 'GEL', 'LiFePO4']);
+const polaridad: z.ZodType<Polaridad> = z.enum(['+', '-']);
+const rol: z.ZodType<Rol> = z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'carga']);
+
+export type Condicion =
+  | { conectado: string }
+  | { magnitud: Magnitud; op: '<' | '<=' | '>' | '>='; valor: number }
+  | { todas: Condicion[] }
+  | { alguna: Condicion[] }
+  | { no: Condicion };
+
+export interface Efecto {
+  led?: Record<string, string>;
+  pantalla?: string;
+  alarma?: { nivel: 'AVISO' | 'BLOQUEO'; mensaje: string };
+  salida?: Record<string, boolean>;
+}
+
+const condicion: z.ZodType<Condicion> = z.lazy(() => z.union([
+  z.object({ conectado: texto }).strict(),
+  z.object({ magnitud, op: z.enum(['<', '<=', '>', '>=']), valor: z.number().finite() }).strict(),
+  z.object({ todas: z.array(condicion) }).strict(),
+  z.object({ alguna: z.array(condicion) }).strict(),
+  z.object({ no: condicion }).strict(),
+]));
+
+const efecto: z.ZodType<Efecto> = z.object({
+  led: z.record(texto).optional(),
+  pantalla: z.string().optional(),
+  alarma: z.object({ nivel: z.enum(['AVISO', 'BLOQUEO']), mensaje: texto }).optional(),
+  salida: z.record(z.boolean()).optional(),
+});
+
+const puerto = z.object({
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  nombre: texto,
+  tipo: z.enum(['FV', 'bateria', 'carga-cd', 'ac', 'datos', 'poe-in', 'poe-out', 'sfp', 'fibra', 'rf']),
+  conector,
+  polaridad: polaridad.optional(),
+  v: z.union([z.number().finite(), z.array(z.number().finite()).min(1)]).optional(),
+  vmax: z.number().finite().optional(),
+  voc: z.number().finite().optional(),
+  imax: z.number().finite().optional(),
+  quimicas: z.array(quimica).optional(),
+  poe: texto.optional(),
+  banda: texto.optional(),
+  pulido: texto.optional(),
+  protocolo: texto.optional(),
+  nota: texto.optional(),
+});
+
+export const FichaModeloSchema = z.object({
+  id: texto,
+  modelo: texto,
+  marca: texto.optional(),
+  sigla: texto,
+  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'onu', 'splitter', 'cierre', 'antena', 'carga']),
+  rol,
+  potenciaW: z.number().finite().positive().optional(),
+  quimica: quimica.optional(),
+  fidelidad: z.object({ fuente: texto, versionHw: texto.optional(), validadoPor: texto.optional(), fecha: texto.optional() }),
+  frente: z.object({
+    pantalla: z.boolean(),
+    leds: z.array(z.object({ id: texto, nombre: texto, colores: z.array(texto) })),
+    botones: z.array(texto),
+  }),
+  puertos: z.array(puerto),
+  estados: z.array(z.object({ si: condicion, entonces: efecto })),
+}).superRefine((ficha, ctx) => {
+  const ids = new Set<string>();
+  for (const [indice, item] of ficha.puertos.entries()) {
+    if (ids.has(item.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['puertos', indice, 'id'], message: 'ID de puerto duplicado' });
+    ids.add(item.id);
+  }
+});
+
+export type FichaModelo = z.infer<typeof FichaModeloSchema>;
+
+export interface ContextoEstado {
+  conectados: ReadonlySet<string>;
+  magnitudes: Partial<Record<Magnitud, number>>;
+}
+
+export function cumpleCondicion(si: Condicion, ctx: ContextoEstado): boolean {
+  if ('conectado' in si) return ctx.conectados.has(si.conectado);
+  if ('magnitud' in si) {
+    const valor = ctx.magnitudes[si.magnitud];
+    if (valor === undefined || !Number.isFinite(valor)) return false;
+    switch (si.op) {
+      case '<': return valor < si.valor;
+      case '<=': return valor <= si.valor;
+      case '>': return valor > si.valor;
+      case '>=': return valor >= si.valor;
+    }
+  }
+  if ('todas' in si) return si.todas.every(item => cumpleCondicion(item, ctx));
+  if ('alguna' in si) return si.alguna.some(item => cumpleCondicion(item, ctx));
+  return !cumpleCondicion(si.no, ctx);
+}
+
+export function evaluarEstados(ficha: FichaModelo, ctx: ContextoEstado) {
+  const leds: Record<string, string> = {};
+  const salidas: Record<string, boolean> = {};
+  const alarmas: NonNullable<Efecto['alarma']>[] = [];
+  let pantalla: string | undefined;
+  for (const estado of ficha.estados) {
+    if (!cumpleCondicion(estado.si, ctx)) continue;
+    Object.assign(leds, estado.entonces.led);
+    Object.assign(salidas, estado.entonces.salida);
+    if (estado.entonces.pantalla !== undefined) {
+      pantalla = estado.entonces.pantalla.replace(/\{(vocEntrada|voltajeBateria|potenciaCarga)\}/g, (texto, clave: Magnitud) => {
+        const valor = ctx.magnitudes[clave];
+        return valor === undefined || !Number.isFinite(valor) ? texto : valor.toFixed(1);
+      });
+    }
+    if (estado.entonces.alarma) alarmas.push(estado.entonces.alarma);
+  }
+  return { leds, pantalla, alarmas, salidas };
+}
