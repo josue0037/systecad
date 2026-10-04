@@ -12,5 +12,9 @@
   },
   "include": [
     "src"
+  ],
+  "exclude": [
+    "src/**/*.spec.ts",
+    "src/__fixtures__/**"
   ]
 }

@@ -11,6 +11,7 @@
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
     "db:migrate": "pnpm --filter @compuzells/db db:migrate",
     "db:seed": "pnpm --filter @compuzells/db db:seed",
     "db:studio": "pnpm --filter @compuzells/db db:studio"
