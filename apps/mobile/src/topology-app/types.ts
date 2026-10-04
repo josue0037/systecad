@@ -62,6 +62,12 @@ export interface DeviceModel {
   icon?: string;
   manualUrl?: string;
   photo?: string;
+  slug?: string;
+  specifications?: string[];
+  source?: string;
+  mvp?: boolean;
+  fichaEstado?: 'BORRADOR' | 'EN_REVISION' | 'VALIDADA';
+  fichaVersion?: number;
 }
 
 export interface DeviceConfigField {
