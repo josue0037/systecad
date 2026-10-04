@@ -24,7 +24,9 @@ function msg(r) { return r.data?.message ?? `HTTP ${r.status}`; }
 
 // ---------------------------------------------------------------------------
 console.log('♦ Login admin');
-const login = await req('POST', '/auth/login', { email: 'admin@compuzells.local', password: 'CambiarMe123!' });
+const password = process.env.TEST_CATALOGO_ADMIN_PASSWORD;
+if (!password) throw new Error('Define TEST_CATALOGO_ADMIN_PASSWORD para la prueba local');
+const login = await req('POST', '/auth/login', { email: 'admin@compuzells.local', password });
 if (login.status !== 200 && login.status !== 201) { falla('login', msg(login)); throw new Error('login falló'); }
 ok('login');
 const token = login.data.accessToken;
@@ -36,8 +38,8 @@ if (!centro || !norte) { falla('nodos', 'faltan nodos'); }
 
 const catalogo = await req('GET', '/catalogo', null, token);
 const rackCat = catalogo.data.find((c) => c.nombreModelo === 'Gabinete Rack 12U');
-const switchCat = catalogo.data.find((c) => c.nombreModelo === 'Switch Gigabit 8 Puertos');
-const routerCat = catalogo.data.find((c) => c.nombreModelo === 'EdgeRouter X');
+const switchCat = catalogo.data.find((c) => c.nombreModelo === 'LS108G Switch Gigabit 8 puertos');
+const routerCat = catalogo.data.find((c) => c.nombreModelo === 'RB760IGS (hEX S)');
 if (!rackCat || !switchCat || !routerCat) { falla('catalogo', 'faltan modelos'); }
 
 // Verificar flag del catálogo semilla

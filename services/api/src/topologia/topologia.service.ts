@@ -15,14 +15,6 @@ const estadoDb = (v: unknown): EstadoInstancia => {
 
 const SEEDS: Array<[string, CategoriaCatalogoTopologia, string, string?, string?]> = [
   ['ct_torre', 'TIPO_CONTENEDOR', 'Torre', 'tower'], ['ct_gabinete', 'TIPO_CONTENEDOR', 'Gabinete', 'server'],
-  ['cls_energia', 'CLASIFICACION', 'Energía', 'energy'], ['cls_radiorf', 'CLASIFICACION', 'Radio RF', 'radio'],
-  ['cls_redactiva', 'CLASIFICACION', 'Red activa', 'network'], ['cls_conexion', 'CLASIFICACION', 'Conexión', 'cable'],
-  ['typ_bateria', 'TIPO_DISPOSITIVO', 'Batería', 'battery', 'cls_energia'], ['typ_fuente', 'TIPO_DISPOSITIVO', 'Fuente', 'battery', 'cls_energia'],
-  ['typ_regulador', 'TIPO_DISPOSITIVO', 'Regulador', 'wrench', 'cls_energia'], ['typ_ups', 'TIPO_DISPOSITIVO', 'UPS', 'battery', 'cls_energia'],
-  ['typ_antena', 'TIPO_DISPOSITIVO', 'Antena', 'radio', 'cls_radiorf'], ['typ_radiobase', 'TIPO_DISPOSITIVO', 'Radio base', 'radio', 'cls_radiorf'],
-  ['typ_switch', 'TIPO_DISPOSITIVO', 'Switch', 'network', 'cls_redactiva'], ['typ_router', 'TIPO_DISPOSITIVO', 'Router', 'router', 'cls_redactiva'],
-  ['typ_ap', 'TIPO_DISPOSITIVO', 'Access Point', 'wifi', 'cls_redactiva'], ['typ_patchpanel', 'TIPO_DISPOSITIVO', 'Patch Panel', 'cable', 'cls_conexion'],
-  ['typ_roseta', 'TIPO_DISPOSITIVO', 'Roseta', 'cable', 'cls_conexion'],
   ['cfg_ip', 'CAMPO_CONFIGURACION', 'IP'], ['cfg_mascara', 'CAMPO_CONFIGURACION', 'Máscara'], ['cfg_gateway', 'CAMPO_CONFIGURACION', 'Gateway'],
   ['cfg_vlan', 'CAMPO_CONFIGURACION', 'VLAN'], ['cfg_ssid', 'CAMPO_CONFIGURACION', 'SSID'], ['cfg_clavewifi', 'CAMPO_CONFIGURACION', 'Clave WiFi'], ['cfg_dns', 'CAMPO_CONFIGURACION', 'DNS'],
   ['cable_utp', 'TIPO_CABLE', 'UTP'], ['cable_energia', 'TIPO_CABLE', 'Energía'], ['cable_coaxial', 'TIPO_CABLE', 'Coaxial'],

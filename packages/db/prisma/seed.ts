@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { hash } from 'bcryptjs';
+import { cargarEntradas, importarCatalogo } from '../scripts/importar-catalogo';
 
 const prisma = new PrismaClient();
 
@@ -33,6 +34,12 @@ async function main() {
       rolId: tecnicoRole.id,
     },
   });
+
+  const { entradas, errores } = await cargarEntradas();
+  if (errores.length) throw new Error(`Catálogo inválido: ${errores.join('; ')}`);
+  const importacion = await importarCatalogo(prisma, entradas);
+  if (importacion.errores.length) throw new Error(`No se pudo importar el catálogo: ${importacion.errores.join('; ')}`);
+  const modeloDemo = await prisma.modeloCatalogoGeneral.findUniqueOrThrow({ where: { slug: 'ubiquiti-powerbeam-m2-400' } });
   await prisma.usuario.create({
     data: {
       nombre: 'Técnico Experto',
@@ -78,8 +85,6 @@ async function main() {
     const key = (id: string) => `${diagram.id}:${id}`;
     await prisma.catalogoTopologia.createMany({
       data: [
-        { id: key('cls_radiorf'), diagramaId: diagram.id, categoria: 'CLASIFICACION', nombre: 'Radio RF', icono: 'radio' },
-        { id: key('typ_antena'), diagramaId: diagram.id, categoria: 'TIPO_DISPOSITIVO', nombre: 'Antena', icono: 'radio', padreId: 'cls_radiorf' },
         { id: key('ct_gabinete'), diagramaId: diagram.id, categoria: 'TIPO_CONTENEDOR', nombre: 'Gabinete', icono: 'server' },
       ],
     });
@@ -87,11 +92,12 @@ async function main() {
       data: {
         id: key('powerbeam'),
         diagramaId: diagram.id,
-        nombre: 'PowerBeam 5AC Gen2',
-        clasificacionId: 'cls_radiorf',
-        tipoId: 'typ_antena',
-        marca: 'Ubiquiti',
-        modelo: 'PBE-5AC-Gen2',
+        catalogoGeneralId: modeloDemo.id,
+        nombre: modeloDemo.nombre,
+        clasificacionId: modeloDemo.clasificacionId,
+        tipoId: modeloDemo.tipoId,
+        marca: modeloDemo.marca,
+        modelo: modeloDemo.modelo,
         icono: 'radio',
       },
     });
@@ -115,8 +121,8 @@ async function main() {
       instanciaEmisoraId: `${diagrams[0].id}:antena`,
       instanciaReceptoraId: `${diagrams[1].id}:antena`,
       tipoMedio: 'RADIOENLACE_RF',
-      equipoEmisor: 'PowerBeam 5AC Gen2 · PB-5AC-011',
-      equipoReceptor: 'PowerBeam 5AC Gen2 · PB-5AC-021',
+      equipoEmisor: `${modeloDemo.nombre} · PB-M2-011`,
+      equipoReceptor: `${modeloDemo.nombre} · PB-M2-021`,
     },
   });
   await prisma.reporte.create({

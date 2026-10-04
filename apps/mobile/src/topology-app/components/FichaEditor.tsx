@@ -17,10 +17,15 @@ const etiqueta = (estado: Estado) => estado === 'EN_REVISION' ? 'En revisión' :
 const mensaje = (error: unknown) => String((error as { message?: unknown })?.message ?? 'No se pudo completar la operación.');
 const ruta = (id: string) => `/catalogo-general/modelos/${encodeURIComponent(id)}/ficha`;
 
-function erroresFormato(input: string): { ficha: FichaModelo | null; errores: string[] } {
+function erroresFormato(input: string, slug?: string): { ficha: FichaModelo | null; errores: string[] } {
   let json: unknown;
   try { json = JSON.parse(input); }
   catch { return { ficha: null, errores: ['El texto no es JSON válido. Revisa comas, llaves y comillas.'] }; }
+  if (slug && json && typeof json === 'object' && !Array.isArray(json)) {
+    const ficha = json as Record<string, unknown>;
+    if (!ficha.id) json = { ...ficha, id: slug };
+    else if (ficha.id !== slug) return { ficha: null, errores: ['La ficha es de otro modelo. Revisa el id del JSON.'] };
+  }
   const resultado = FichaModeloSchema.safeParse(json);
   if (resultado.success) return { ficha: resultado.data, errores: [] };
   return { ficha: null, errores: resultado.error.issues.map(issue => {
@@ -63,7 +68,7 @@ export default function FichaEditor({ modelo, rol, onClose, onChange }: {
   useEffect(() => { void cargar(); }, [cargar]);
 
   const validarFormato = () => {
-    const resultado = erroresFormato(texto);
+    const resultado = erroresFormato(texto, modelo.slug);
     setErrores(resultado.errores);
     setResumen(resultado.ficha);
     return resultado.ficha;

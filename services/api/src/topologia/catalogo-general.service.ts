@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { ModeloCatalogoGeneral, Role, validatePhotoData } from '@compuzells/db';
 import { PrismaService } from '../prisma/prisma.service';
 import { EntradaGeneralDto, ModeloGeneralDto } from './catalogo-general.dto';
@@ -61,7 +62,7 @@ export class CatalogoGeneralService {
       voltaje: text(dto.voltage) || null, icono: icon(dto.icon), urlManual: manual, foto: validatePhoto(dto.photo) };
     try {
       const saved = id ? await this.prisma.modeloCatalogoGeneral.update({ where: { id }, data })
-        : await this.prisma.modeloCatalogoGeneral.create({ data });
+        : await this.prisma.modeloCatalogoGeneral.create({ data: { ...data, slug: `manual-${randomUUID()}` } });
       return publicModel(saved);
     } catch (error) { this.persistenceError(error); }
   }

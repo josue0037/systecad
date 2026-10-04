@@ -103,9 +103,6 @@ importers:
 
   packages/db:
     dependencies:
-      '@compuzells/core':
-        specifier: workspace:*
-        version: link:../core
       '@prisma/client':
         specifier: ^6.10.0
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
@@ -113,6 +110,9 @@ importers:
         specifier: ^2.4.3
         version: 2.4.3
     devDependencies:
+      '@compuzells/core':
+        specifier: workspace:*
+        version: link:../core
       '@types/bcryptjs':
         specifier: ^2.4.6
         version: 2.4.6
