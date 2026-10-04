@@ -15,7 +15,7 @@ const ficha = {
 
 function memoria() {
   let row: any = {
-    id: 'modelo', ficha: null, fichaEstado: 'BORRADOR', fichaVersion: 0,
+    id: 'modelo', slug: 'radio-prueba', ficha: null, fichaEstado: 'BORRADOR', fichaVersion: 0,
     fichaEditadaPorId: null, validadoPorId: null, validadoEn: null, motivoRechazo: null,
   };
   const db = {
@@ -63,6 +63,16 @@ describe('flujo de fichas', () => {
     const rechazada = await service.rechazar('modelo', 'Falta verificar LED', experto);
     expect(rechazada).toMatchObject({ fichaEstado: 'BORRADOR', motivoRechazo: 'Falta verificar LED' });
     await expect(service.rechazar('modelo', 'Otra vez', experto)).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  test('id vacío adopta slug y ficha de otro modelo responde 400', async () => {
+    const repo = memoria();
+    const service = new CatalogoFichasService(repo.db as any);
+    await expect(service.guardar('modelo', { ...ficha, id: 'otra-ficha' }, admin))
+      .rejects.toMatchObject({ response: { message: 'La ficha es de otro modelo' } });
+    expect(repo.db.modeloCatalogoGeneral.updateMany).not.toHaveBeenCalled();
+    const guardada = await service.guardar('modelo', { ...ficha, id: '' }, admin);
+    expect((guardada.ficha as typeof ficha).id).toBe('radio-prueba');
   });
 
   test('técnico de campo solo ve fichas validadas', async () => {

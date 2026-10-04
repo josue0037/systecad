@@ -32,12 +32,16 @@ export class CatalogoFichasService {
   }
 
   async guardar(id: string, cuerpo: unknown, usuario: AuthUser) {
-    const parse = FichaModeloSchema.safeParse(cuerpo);
+    const actual = await this.modelo(id);
+    if (!actual.slug) throw new BadRequestException('El modelo necesita un slug antes de guardar su ficha');
+    const entrada = cuerpo && typeof cuerpo === 'object' && !Array.isArray(cuerpo)
+      ? { ...cuerpo, id: (cuerpo as { id?: unknown }).id || actual.slug } : cuerpo;
+    const parse = FichaModeloSchema.safeParse(entrada);
     if (!parse.success) throw new BadRequestException({
       message: 'La ficha tiene errores de formato',
       errores: parse.error.issues.map(issue => `${issue.path.join('.') || 'ficha'}: ${issue.message}`),
     });
-    const actual = await this.modelo(id);
+    if (parse.data.id !== actual.slug) throw new BadRequestException('La ficha es de otro modelo');
     const guardado = await this.prisma.modeloCatalogoGeneral.updateMany({
       where: { id, fichaVersion: actual.fichaVersion },
       data: {
