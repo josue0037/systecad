@@ -1,0 +1,59 @@
+ M .claude/settings.json
+ M apps/mobile/App.tsx
+ M apps/mobile/package.json
+ M apps/mobile/src/components/Layout.tsx
+ M apps/mobile/src/screens/EstructuraScreen.tsx
+ M apps/mobile/src/topology-app/components/ActionSheetModal.tsx
+ M apps/mobile/src/topology-app/components/CanvasNode.tsx
+ M apps/mobile/src/topology-app/components/ConnectionsLayer.tsx
+ M apps/mobile/src/topology-app/components/Draggable.tsx
+ M apps/mobile/src/topology-app/components/FormModal.tsx
+ M apps/mobile/src/topology-app/components/GroupBox.tsx
+ M apps/mobile/src/topology-app/components/GuideOverlay.tsx
+ M apps/mobile/src/topology-app/components/LabeledInput.tsx
+ M apps/mobile/src/topology-app/components/NodeCard.tsx
+ M apps/mobile/src/topology-app/components/PhotoPicker.tsx
+ M apps/mobile/src/topology-app/forms/ContainerForm.tsx
+ M apps/mobile/src/topology-app/forms/DeviceForm.tsx
+ M apps/mobile/src/topology-app/screens/CanvasScreen.tsx
+ M apps/mobile/src/topology-app/screens/CatalogScreen.tsx
+ M apps/mobile/src/topology-app/store/uiStore.ts
+ M apps/mobile/src/topology-app/types.ts
+ M apps/mobile/src/topology-app/utils/useDoubleTap.ts
+ M package.json
+ M packages/db/prisma/schema.prisma
+ M pnpm-lock.yaml
+ M services/api/src/documentos/documentos.service.ts
+ M services/api/src/enlaces/enlaces.service.ts
+ M services/api/src/main.ts
+ M services/api/src/topologia/topologia.module.ts
+ M services/api/src/topologia/topologia.service.ts
+?? .claude/skills/
+?? AGENTS.md
+?? apps/mobile/src/topology-app/components/FocusRing.tsx
+?? apps/mobile/src/topology-app/components/PopIn.tsx
+?? apps/mobile/src/topology-app/components/RightCatalogOverlay.tsx
+?? apps/mobile/src/topology-app/utils/image.ts
+?? apps/mobile/src/topology-app/utils/useLocatePulse.ts
+?? docs/topologia-editor-validacion.md
+?? packages/db/prisma/migrations/20260923194000_topologia_soft_delete/
+?? packages/db/prisma/migrations/20260923210000_catalogo_general/
+?? repro-conexiones/
+?? scripts/run-ts-tests.cjs
+?? scripts/test-catalogo-api.cjs
+?? scripts/test-catalogo-general-integration.cjs
+?? scripts/test-catalogo-general-migration.cjs
+?? scripts/test-catalogo-general-web.cjs
+?? scripts/test-catalogo-migration.cjs
+?? scripts/test-catalogo-topologia.ts
+?? scripts/test-foto-contenedor-web.cjs
+?? scripts/test-jerarquia.mjs
+?? scripts/test-topologia-canvas-web.cjs
+?? scripts/test-topologia-cascade.cjs
+?? scripts/test-topologia-guide-web.cjs
+?? scripts/test-topologia-ui.cjs
+?? services/api/src/enlaces/enlaces.service.spec.ts
+?? services/api/src/topologia/catalogo-general.controller.ts
+?? services/api/src/topologia/catalogo-general.dto.ts
+?? services/api/src/topologia/catalogo-general.service.spec.ts
+?? services/api/src/topologia/catalogo-general.service.ts

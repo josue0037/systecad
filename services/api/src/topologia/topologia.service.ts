@@ -1,3 +1,4 @@
+import { CatalogoGeneralService } from './catalogo-general.service';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CategoriaCatalogoTopologia, EstadoInstancia, EstadoOperativo, Prisma } from '@compuzells/db';
 import { PrismaService } from '../prisma/prisma.service';
@@ -31,20 +32,20 @@ const SEEDS: Array<[string, CategoriaCatalogoTopologia, string, string?, string?
 
 @Injectable()
 export class TopologiaService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly catalogo: CatalogoGeneralService) {}
   private key(diagramaId: string, clientId: string) { return `${diagramaId}:${clientId}`; }
   private clientId(diagramaId: string, id: string) { return id.startsWith(`${diagramaId}:`) ? id.slice(diagramaId.length + 1) : id; }
 
   async dispositivos() {
     const devices = await this.prisma.dispositivoTopologia.findMany({
       where: { diagrama: { nodo: { deleted_at: null } } },
-      include: { modelo: true, diagrama: { select: { nodoId: true } } },
+      include: { modelo: { include: { catalogoGeneral: true } }, diagrama: { select: { nodoId: true } } },
     });
     return devices.map((d) => ({
       id: d.id,
       nodoId: d.diagrama.nodoId,
       numeroSerie: d.numeroSerie,
-      catalogo: { nombreModelo: d.modelo.nombre, marca: d.modelo.marca },
+      catalogo: { nombreModelo: d.modelo.catalogoGeneral?.nombre ?? d.modelo.nombre, marca: d.modelo.catalogoGeneral?.marca ?? d.modelo.marca },
     }));
   }
 
@@ -52,8 +53,16 @@ export class TopologiaService {
     const diagrama = await this.asegurar(nodoId);
     const d = await this.prisma.diagramaTopologia.findUniqueOrThrow({
       where: { id: diagrama.id },
-      include: { edificios: true, contenedores: true, modelos: true, dispositivos: true, conexiones: true, catalogos: true },
+      include: {
+        edificios: { where: { deleted_at: null } },
+        contenedores: { where: { deleted_at: null } },
+        modelos: true,
+        dispositivos: { where: { deleted_at: null } },
+        conexiones: { where: { deleted_at: null } },
+        catalogos: true
+      },
     });
+    const globalCatalog = await this.catalogo.obtener();
     const wrap = (clientId: string, value: Row) => ({ clientId, value: { id: clientId, ...value } });
     const entries = (cat: CategoriaCatalogoTopologia) => d.catalogos.filter((x) => x.categoria === cat).map((x) => ({ id: this.clientId(d.id, x.id), label: x.nombre, icon: x.icono ?? undefined, isCustom: x.personalizado }));
     const byClass: Record<string, unknown[]> = {};
@@ -62,19 +71,25 @@ export class TopologiaService {
       diagram: { id: this.clientId(d.id, d.id), name: d.nombre, lat: d.latitud ?? undefined, lng: d.longitud ?? undefined, address: d.direccion ?? undefined, operativeStatus: d.estadoOperativo.toLowerCase(), manualStatusOverride: d.estadoManual?.toLowerCase() },
       buildings: asRecord(d.edificios.map((b) => wrap(this.clientId(d.id, b.id), { name: b.nombre, location: b.ubicacion ?? undefined, address: b.direccion ?? undefined, indications: b.indicaciones ?? undefined, photo: b.foto ?? undefined, x: b.posicionX, y: b.posicionY }))),
       containers: asRecord(d.contenedores.map((c) => wrap(this.clientId(d.id, c.id), { buildingId: c.edificioId ? this.clientId(d.id, c.edificioId) : undefined, name: c.nombre, inventoryNumber: c.numeroInventario ?? undefined, typeId: c.tipoId, observations: c.observaciones ?? undefined, photos: c.fotos, x: c.posicionX, y: c.posicionY }))),
-      deviceModels: asRecord(d.modelos.map((m) => wrap(this.clientId(d.id, m.id), { name: m.nombre, classificationId: m.clasificacionId, typeId: m.tipoId, brand: m.marca ?? undefined, model: m.modelo ?? undefined, factorySpecs: m.especificaciones ?? undefined, icon: m.icono ?? undefined, manualUrl: m.urlManual ?? undefined }))),
-      devices: asRecord(d.dispositivos.map((x) => wrap(this.clientId(d.id, x.id), { modelId: this.clientId(d.id, x.modeloId), containerId: x.contenedorId ? this.clientId(d.id, x.contenedorId) : undefined, buildingId: x.edificioId ? this.clientId(d.id, x.edificioId) : undefined, serialNumber: x.numeroSerie ?? undefined, locationNote: x.ubicacion ?? undefined, observations: x.observaciones ?? undefined, notes: x.notas ?? undefined, photos: x.fotos, status: x.estado.toLowerCase(), config: x.configuracion, ports: x.puertos, x: x.posicionX, y: x.posicionY }))),
+      deviceModels: globalCatalog.deviceModels,
+      devices: asRecord(d.dispositivos.map((x) => wrap(this.clientId(d.id, x.id), { modelId: d.modelos.find(m => m.id === x.modeloId)?.catalogoGeneralId, containerId: x.contenedorId ? this.clientId(d.id, x.contenedorId) : undefined, buildingId: x.edificioId ? this.clientId(d.id, x.edificioId) : undefined, serialNumber: x.numeroSerie ?? undefined, locationNote: x.ubicacion ?? undefined, observations: x.observaciones ?? undefined, notes: x.notas ?? undefined, photos: x.fotos, status: x.estado.toLowerCase(), config: x.configuracion, ports: x.puertos, x: x.posicionX, y: x.posicionY }))),
       connections: asRecord(d.conexiones.map((c) => wrap(this.clientId(d.id, c.id), { name: c.nombre ?? undefined, cableTypeId: c.tipoCableId, color: c.color ?? undefined, protocolId: c.protocoloId ?? undefined, sourceDeviceId: this.clientId(d.id, c.dispositivoOrigenId), sourcePort: c.puertoOrigen ?? undefined, targetDeviceId: this.clientId(d.id, c.dispositivoDestinoId), targetPort: c.puertoDestino ?? undefined, physicalLabel: c.etiquetaFisica ?? undefined }))),
-      catalogs: { containerTypes: entries('TIPO_CONTENEDOR'), classifications: entries('CLASIFICACION'), deviceTypesByClassification: byClass, configFieldKeys: entries('CAMPO_CONFIGURACION'), cableTypes: entries('TIPO_CABLE'), protocols: entries('PROTOCOLO'), portTypes: entries('TIPO_PUERTO') },
+      catalogs: { containerTypes: entries('TIPO_CONTENEDOR'), classifications: globalCatalog.classifications, deviceTypesByClassification: globalCatalog.deviceTypesByClassification, configFieldKeys: entries('CAMPO_CONFIGURACION'), cableTypes: entries('TIPO_CABLE'), protocols: entries('PROTOCOLO'), portTypes: entries('TIPO_PUERTO') },
     };
   }
 
   async guardar(nodoId: string, dto: GuardarTopologiaDto) {
     const base = await this.asegurar(nodoId);
     const buildings = Object.values(dto.buildings) as Row[], containers = Object.values(dto.containers) as Row[];
-    const models = Object.values(dto.deviceModels) as Row[], devices = Object.values(dto.devices) as Row[], connections = Object.values(dto.connections) as Row[];
+    const devices = Object.values(dto.devices) as Row[], connections = Object.values(dto.connections) as Row[];
     const buildingIds = new Set(buildings.map((x) => x.id)), containerIds = new Set(containers.map((x) => x.id));
-    const modelIds = new Set(models.map((x) => x.id)), deviceIds = new Set(devices.map((x) => x.id));
+    // Shared fields in old snapshots never overwrite the authoritative catalog.
+    const requestedModels = [...new Set(devices.map(x => String(x.modelId)))];
+    const models = await this.prisma.modeloCatalogoGeneral.findMany({ where: { id: { in: requestedModels } } });
+    const modelIds = new Set(models.map(x => x.id)), deviceIds = new Set(devices.map(x => x.id));
+    if (dto.removed?.deviceModels?.length) throw new BadRequestException('Los modelos se administran desde el catálogo general');
+    const references = await this.prisma.modeloDispositivoTopologia.findMany({ where: { diagramaId: base.id, catalogoGeneralId: { in: requestedModels } } });
+    const modelReference = new Map(models.map(m => [m.id, references.find(r => r.catalogoGeneralId === m.id)?.id ?? this.key(base.id, m.id)]));
     for (const c of containers) if (c.buildingId && !buildingIds.has(c.buildingId)) throw new BadRequestException('Edificio de contenedor inválido');
     for (const d of devices) {
       validarPadresDispositivo({ edificioId: d.buildingId, contenedorId: d.containerId });
@@ -85,14 +100,18 @@ export class TopologiaService {
     for (const c of connections) { validarConexion(c.sourceDeviceId, c.targetDeviceId); if (!deviceIds.has(c.sourceDeviceId) || !deviceIds.has(c.targetDeviceId)) throw new BadRequestException('Extremo de conexión inválido'); }
     const override = dto.diagram.manualStatusOverride ? String(dto.diagram.manualStatusOverride).toUpperCase() as EstadoOperativo : null;
     const estado = calcularEstadoDiagrama(devices.map((d) => estadoDb(d.status)), override);
-    const catalogs = this.catalogRows(dto.catalogs);
+    const catalogs = this.catalogRows(dto.catalogs).filter(e => !['CLASIFICACION', 'TIPO_DISPOSITIVO'].includes(e.categoria));
     await this.prisma.$transaction(async (tx) => {
       await tx.diagramaTopologia.update({ where: { id: base.id }, data: { nombre: String(dto.diagram.name || base.nombre), latitud: dto.diagram.lat ? String(dto.diagram.lat) : null, longitud: dto.diagram.lng ? String(dto.diagram.lng) : null, direccion: dto.diagram.address ? String(dto.diagram.address) : null, estadoOperativo: estado, estadoManual: override } });
       for (const e of catalogs) await tx.catalogoTopologia.upsert({ where: { id: this.key(base.id, e.id) }, create: { id: this.key(base.id, e.id), diagramaId: base.id, categoria: e.categoria as CategoriaCatalogoTopologia, nombre: String(e.nombre), icono: e.icono, personalizado: !!e.personalizado, padreId: e.padreId }, update: { nombre: e.nombre, icono: e.icono, personalizado: e.personalizado, padreId: e.padreId } });
       for (const b of buildings) await tx.edificioTopologia.upsert({ where: { id: this.key(base.id, b.id) }, create: { id: this.key(base.id, b.id), diagramaId: base.id, nombre: b.name, ubicacion: b.location, direccion: b.address, indicaciones: b.indications, foto: b.photo, posicionX: b.x, posicionY: b.y }, update: { nombre: b.name, ubicacion: b.location, direccion: b.address, indicaciones: b.indications, foto: b.photo, posicionX: b.x, posicionY: b.y } });
       for (const c of containers) await tx.contenedorTopologia.upsert({ where: { id: this.key(base.id, c.id) }, create: { id: this.key(base.id, c.id), diagramaId: base.id, edificioId: c.buildingId ? this.key(base.id, c.buildingId) : null, nombre: c.name, numeroInventario: c.inventoryNumber, tipoId: c.typeId, observaciones: c.observations, fotos: json(c.photos), posicionX: c.x, posicionY: c.y }, update: { edificioId: c.buildingId ? this.key(base.id, c.buildingId) : null, nombre: c.name, numeroInventario: c.inventoryNumber, tipoId: c.typeId, observaciones: c.observations, fotos: json(c.photos), posicionX: c.x, posicionY: c.y } });
-      for (const m of models) await tx.modeloDispositivoTopologia.upsert({ where: { id: this.key(base.id, m.id) }, create: { id: this.key(base.id, m.id), diagramaId: base.id, nombre: m.name, clasificacionId: m.classificationId, tipoId: m.typeId, marca: m.brand, modelo: m.model, especificaciones: m.factorySpecs ? json(m.factorySpecs) : Prisma.JsonNull, icono: m.icon, urlManual: m.manualUrl }, update: { nombre: m.name, clasificacionId: m.classificationId, tipoId: m.typeId, marca: m.brand, modelo: m.model, especificaciones: m.factorySpecs ? json(m.factorySpecs) : Prisma.JsonNull, icono: m.icon, urlManual: m.manualUrl } });
-      for (const d of devices) await tx.dispositivoTopologia.upsert({ where: { id: this.key(base.id, d.id) }, create: { id: this.key(base.id, d.id), diagramaId: base.id, modeloId: this.key(base.id, d.modelId), contenedorId: d.containerId ? this.key(base.id, d.containerId) : null, edificioId: d.buildingId ? this.key(base.id, d.buildingId) : null, numeroSerie: d.serialNumber, ubicacion: d.locationNote, observaciones: d.observations, notas: d.notes, fotos: json(d.photos), estado: estadoDb(d.status), configuracion: json(d.config), puertos: json(d.ports), posicionX: d.x, posicionY: d.y }, update: { modeloId: this.key(base.id, d.modelId), contenedorId: d.containerId ? this.key(base.id, d.containerId) : null, edificioId: d.buildingId ? this.key(base.id, d.buildingId) : null, numeroSerie: d.serialNumber, ubicacion: d.locationNote, observaciones: d.observations, notas: d.notes, fotos: json(d.photos), estado: estadoDb(d.status), configuracion: json(d.config), puertos: json(d.ports), posicionX: d.x, posicionY: d.y } });
+      for (const m of models) await tx.modeloDispositivoTopologia.upsert({
+        where: { id: modelReference.get(m.id)! },
+        create: { id: modelReference.get(m.id)!, diagramaId: base.id, catalogoGeneralId: m.id, nombre: '', clasificacionId: '', tipoId: '' },
+        update: {},
+      });
+      for (const d of devices) await tx.dispositivoTopologia.upsert({ where: { id: this.key(base.id, d.id) }, create: { id: this.key(base.id, d.id), diagramaId: base.id, modeloId: modelReference.get(d.modelId)!, contenedorId: d.containerId ? this.key(base.id, d.containerId) : null, edificioId: d.buildingId ? this.key(base.id, d.buildingId) : null, numeroSerie: d.serialNumber, ubicacion: d.locationNote, observaciones: d.observations, notas: d.notes, fotos: json(d.photos), estado: estadoDb(d.status), configuracion: json(d.config), puertos: json(d.ports), posicionX: d.x, posicionY: d.y }, update: { modeloId: modelReference.get(d.modelId)!, contenedorId: d.containerId ? this.key(base.id, d.containerId) : null, edificioId: d.buildingId ? this.key(base.id, d.buildingId) : null, numeroSerie: d.serialNumber, ubicacion: d.locationNote, observaciones: d.observations, notas: d.notes, fotos: json(d.photos), estado: estadoDb(d.status), configuracion: json(d.config), puertos: json(d.ports), posicionX: d.x, posicionY: d.y } });
       for (const c of connections) await tx.conexionTopologia.upsert({ where: { id: this.key(base.id, c.id) }, create: { id: this.key(base.id, c.id), diagramaId: base.id, nombre: c.name, tipoCableId: c.cableTypeId, color: c.color, protocoloId: c.protocolId, dispositivoOrigenId: this.key(base.id, c.sourceDeviceId), puertoOrigen: c.sourcePort, dispositivoDestinoId: this.key(base.id, c.targetDeviceId), puertoDestino: c.targetPort, etiquetaFisica: c.physicalLabel }, update: { nombre: c.name, tipoCableId: c.cableTypeId, color: c.color, protocoloId: c.protocolId, dispositivoOrigenId: this.key(base.id, c.sourceDeviceId), puertoOrigen: c.sourcePort, dispositivoDestinoId: this.key(base.id, c.targetDeviceId), puertoDestino: c.targetPort, etiquetaFisica: c.physicalLabel } });
       await this.aplicarBorrados(tx, base.id, dto.removed ?? {});
     });
@@ -116,12 +135,29 @@ export class TopologiaService {
   }
 
   private async aplicarBorrados(tx: Prisma.TransactionClient, d: string, removed: Record<string, string[]>) {
+    const now = new Date();
     const keys = (name: string) => (removed[name] ?? []).map((id) => this.key(d, id));
-    if (keys('connections').length) await tx.conexionTopologia.deleteMany({ where: { diagramaId: d, id: { in: keys('connections') } } });
-    if (keys('devices').length) await tx.dispositivoTopologia.deleteMany({ where: { diagramaId: d, id: { in: keys('devices') } } });
-    if (keys('containers').length) await tx.contenedorTopologia.deleteMany({ where: { diagramaId: d, id: { in: keys('containers') } } });
-    if (keys('buildings').length) await tx.edificioTopologia.deleteMany({ where: { diagramaId: d, id: { in: keys('buildings') } } });
-    if (keys('deviceModels').length) await tx.modeloDispositivoTopologia.deleteMany({ where: { diagramaId: d, id: { in: keys('deviceModels') } } });
+
+    const buildingIds = keys('buildings'), containerIds = keys('containers'), deviceIds = keys('devices');
+
+    // Las liberaciones del cliente ya se guardaron: solo caen los hijos aún anidados.
+    // deleted_at:null conserva la fecha original al repetir un tombstone.
+    if (keys('connections').length) await tx.conexionTopologia.updateMany({ where: { diagramaId: d, id: { in: keys('connections') } }, data: { deleted_at: now } });
+    if (deviceIds.length || containerIds.length || buildingIds.length) await tx.dispositivoTopologia.updateMany({
+      where: { diagramaId: d, deleted_at: null, OR: [
+        { id: { in: deviceIds } },
+        { edificioId: { in: buildingIds } },
+        { contenedor: { diagramaId: d, OR: [{ id: { in: containerIds } }, { edificioId: { in: buildingIds } }] } },
+      ] },
+      data: { deleted_at: now },
+    });
+    if (containerIds.length || buildingIds.length) await tx.contenedorTopologia.updateMany({
+      where: { diagramaId: d, deleted_at: null, OR: [{ id: { in: containerIds } }, { edificioId: { in: buildingIds } }] },
+      data: { deleted_at: now },
+    });
+    if (buildingIds.length) await tx.edificioTopologia.updateMany({ where: { diagramaId: d, deleted_at: null, id: { in: buildingIds } }, data: { deleted_at: now } });
+
+    // Borrado físico para modelos y catálogos (no suelen tener soft delete por ser definiciones)
     if (keys('catalogs').length) await tx.catalogoTopologia.deleteMany({ where: { diagramaId: d, id: { in: keys('catalogs') } } });
   }
 }

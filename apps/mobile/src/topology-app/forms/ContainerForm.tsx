@@ -19,7 +19,8 @@ interface Props {
 
 export default function ContainerForm({ visible, onClose, containerId, createAt }: Props) {
   const container = useDataStore((s) => (containerId ? s.containers[containerId] : undefined));
-  const buildings = useDataStore((s) => Object.values(s.buildings));
+  const buildingsRecord = useDataStore((s) => s.buildings);
+  const buildings = Object.values(buildingsRecord);
   const devicesAll = useDataStore((s) => s.devices);
   const addContainer = useDataStore((s) => s.addContainer);
   const updateContainer = useDataStore((s) => s.updateContainer);

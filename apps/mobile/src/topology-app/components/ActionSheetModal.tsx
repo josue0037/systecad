@@ -57,8 +57,8 @@ export default function ActionSheetModal({ visible, title, actions, onClose }: P
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", padding: 32 },
-  sheet: { backgroundColor: "#fff", borderRadius: 14, paddingVertical: 6, overflow: "hidden" },
+  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", padding: 32, zIndex: 120, elevation: 24 },
+  sheet: { backgroundColor: "#fff", borderRadius: 14, paddingVertical: 6, overflow: "hidden", zIndex: 121, elevation: 25 },
   title: { fontSize: 13, color: "#6B7280", textAlign: "center", paddingVertical: 10 },
   item: { paddingVertical: 14, paddingHorizontal: 16, borderTopWidth: 1, borderTopColor: "#F3F4F6" },
   itemText: { fontSize: 15, color: "#111827", textAlign: "center", fontWeight: "600" },

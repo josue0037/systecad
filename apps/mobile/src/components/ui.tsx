@@ -11,8 +11,9 @@ import {
   TextInput,
   TextInputProps,
   View,
+  useWindowDimensions,
 } from 'react-native';
-import { colors, radius, shadow, spacing } from '../theme';
+import { colors, radius, spacing } from '../theme';
 import { etiqueta } from '../lib/labels';
 
 // ---------------------------------------------------------------------------
@@ -204,9 +205,10 @@ export function PageHeader({
   subtitle?: string;
   actions?: React.ReactNode;
 }) {
+  const narrow = useIsNarrow(640);
   return (
-    <View style={styles.pageHeader}>
-      <View style={{ flex: 1 }}>
+    <View style={[styles.pageHeader, narrow && styles.pageHeaderNarrow]}>
+      <View style={{ flex: 1, minWidth: 200 }}>
         <Text style={styles.pageTitle}>{title}</Text>
         {subtitle ? (
           <Text style={styles.pageSubtitle}>{subtitle}</Text>
@@ -237,11 +239,13 @@ export function ModalForm({
   width?: number;
   contained?: boolean;
 }) {
+  const { width: vw } = useWindowDimensions();
+  const pad = vw < 520 ? spacing.md : spacing.xl;
   return (
     <ModalHost visible={visible} onClose={onClose} contained={contained}>
       <View style={styles.modalOverlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={[styles.modalCard, { maxWidth: width }]}>
+        <View style={[styles.modalCard, { maxWidth: width, paddingHorizontal: pad }]}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{title}</Text>
             <Pressable onPress={onClose} hitSlop={10}>
@@ -286,28 +290,74 @@ export function ErrorHint({ mensaje }: { mensaje: string }) {
 }
 
 // ---------------------------------------------------------------------------
+// Responsive helpers (web/native): ancho angosto → layout apilado
+// ---------------------------------------------------------------------------
+/** true cuando la ventana es angosta (< `threshold` px). Usar para alternar
+ *  entre filas lado a lado y columnas apiladas en formularios y grids. */
+export function useIsNarrow(threshold = 700): boolean {
+  const { width } = useWindowDimensions();
+  return width < threshold;
+}
+
+/** Fila de formulario: en escritorio los hijos van lado a lado (cada uno
+ *  ocupa el espacio restante en partes iguales); en ventanas angostas se
+ *  apilan a ancho completo. Los hijos deben aceptar `style`. */
+export function ResponsiveRow({
+  children,
+  gap = spacing.md,
+  style,
+}: {
+  children: React.ReactNode;
+  gap?: number;
+  style?: object;
+}) {
+  const narrow = useIsNarrow();
+  return (
+    <View style={[{ flexDirection: narrow ? 'column' : 'row', gap, flexWrap: 'wrap' }, style]}>
+      {React.Children.map(children, (child) => {
+        if (!React.isValidElement(child)) return child;
+        const el = child as React.ReactElement<{ style?: object }>;
+        return React.cloneElement(el, {
+          style: [el.props.style, narrow ? { width: '100%' } : { flex: 1, minWidth: 0 }],
+        });
+      })}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Tabla simple (web-friendly): cabecera + filas
 // ---------------------------------------------------------------------------
 export function DataTable({
   columnas,
   children,
   empty = 'Sin datos',
+  columnaW,
 }: {
   columnas: string[];
   children: React.ReactNode;
   empty?: string;
+  columnaW?: DimensionValue[];
 }) {
   const hasRows = React.Children.count(children) > 0;
+  const narrow = useIsNarrow(720);
+  const minW = 700;
   return (
     <Card style={{ padding: 0, overflow: 'hidden' }}>
-      <View style={styles.tableHead}>
-        {columnas.map((c) => (
-          <Text key={c} style={styles.tableHeadText}>
-            {c}
-          </Text>
-        ))}
+      {/* En pantallas angostas la tabla mantiene el ancho mínimo y el contenedor
+          permite scroll horizontal (la página no se rompe). */}
+      <View style={{ overflow: narrow ? 'scroll' : 'hidden' }}>
+        <View style={{ minWidth: narrow ? minW : '100%', width: narrow ? minW : '100%' }}>
+          <View style={styles.tableHead}>
+            {columnas.map((c, i) => (
+              <View key={c} style={{ width: (columnaW?.[i] as DimensionValue) ?? 'auto', paddingHorizontal: spacing.md }}>
+                <Text style={styles.tableHeadText}>{c}</Text>
+              </View>
+            ))}
+          </View>
+          {hasRows ? children : <EmptyState texto={empty} />}
+        </View>
       </View>
-      {hasRows ? children : <EmptyState texto={empty} />}
     </Card>
   );
 }
@@ -323,7 +373,7 @@ export function TableRow({
 }) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.tableRow, pressed && { backgroundColor: '#F0F3F8' }]}
+      style={({ pressed }) => [styles.tableRow, pressed && { backgroundColor: '#F1F5F9' }]}
       onPress={onPress}
     >
       {React.Children.map(children, (child, i) => (
@@ -347,14 +397,14 @@ export function TableRow({
 const styles = StyleSheet.create({
   btn: {
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: spacing.lg,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: 40,
   },
   btnDisabled: { opacity: 0.6 },
-  btnText: { fontWeight: '700', fontSize: 15 },
+  btnText: { fontWeight: '700', fontSize: 14 },
   field: { marginBottom: spacing.lg },
   fieldLabel: {
     fontSize: 13,
@@ -395,7 +445,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.lg,
-    ...shadow,
   },
   pageHeader: {
     flexDirection: 'row',
@@ -403,8 +452,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: spacing.xl,
     gap: spacing.lg,
+    flexWrap: 'wrap',
   },
-  pageTitle: { fontSize: 22, fontWeight: '700', color: colors.text },
+  pageHeaderNarrow: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
+  pageTitle: { fontSize: 20, fontWeight: '800', color: colors.text },
   pageSubtitle: { fontSize: 14, color: colors.textMuted, marginTop: 2 },
   pageActions: { flexDirection: 'row', gap: spacing.sm },
   modalOverlay: {
@@ -447,7 +501,7 @@ const styles = StyleSheet.create({
   errorHintText: { color: colors.danger, fontSize: 13, fontWeight: '600' },
   tableHead: {
     flexDirection: 'row',
-    backgroundColor: '#F7F9FC',
+    backgroundColor: '#F8FAFC',
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -458,14 +512,13 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    paddingHorizontal: spacing.md,
   },
   tableRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF1F5',
+    borderBottomColor: '#F1F5F9',
   },
 });
 function ModalHost({ visible, onClose, contained, children }: { visible: boolean; onClose: () => void; contained: boolean; children: React.ReactNode }) {

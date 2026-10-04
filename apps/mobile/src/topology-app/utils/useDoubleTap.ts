@@ -6,16 +6,25 @@ interface Options {
   onSingleTap?: () => void;
   onDoubleTap: () => void;
   delay?: number;
+  /** retraso adicional antes de ejecutar la acción del doble tap. Da tiempo
+   *  a que un arrastre que inicia justo después lo cancele (típico al
+   *  "agarrar" un objeto con doble clic para moverlo). */
+  doubleDelay?: number;
   maxDistance?: number;
 }
 
-/** Detección de doble tap multiplataforma. Devuelve una función que se
- *  llama en cada tap (recibe opcionalmente x/y para exigir proximidad).
- *  Un solo tap se emite con un retraso de `delay` ms; si llega el segundo
- *  tap a tiempo se cancela el tap sencillo y se emite el doble. */
-export function useDoubleTap({ onSingleTap, onDoubleTap, delay = 300, maxDistance = 40 }: Options) {
+/** Detección de doble tap multiplataforma. Devuelve `[trigger, cancel]`:
+ *  `trigger` se llama en cada tap (recibe opcionalmente x/y para exigir
+ *  proximidad). Un solo tap se emite con un retraso de `delay` ms; si llega
+ *  el segundo tap a tiempo se cancela el tap sencillo y se programa el doble
+ *  con un retraso extra `doubleDelay` que también anula si llega `cancel`.
+ *  `cancel` anula las acciones pendientes y olvida el último tap: se usa
+ *  cuando el gesto real resulta ser un arrastre, para que ni el tap retrasado
+ *  ni la edición abran menús/formularios sin querer. */
+export function useDoubleTap({ onSingleTap, onDoubleTap, delay = 300, doubleDelay = 300, maxDistance = 40 }: Options): [(x?: number, y?: number) => void, () => void] {
   const lastTap = useRef<{ time: number; x?: number; y?: number } | null>(null);
   const singleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const doubleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const onSingleRef = useRef(onSingleTap);
   const onDoubleRef = useRef(onDoubleTap);
@@ -24,9 +33,22 @@ export function useDoubleTap({ onSingleTap, onDoubleTap, delay = 300, maxDistanc
 
   useEffect(() => () => {
     if (singleTimer.current) clearTimeout(singleTimer.current);
+    if (doubleTimer.current) clearTimeout(doubleTimer.current);
   }, []);
 
-  return useCallback(
+  const cancel = useCallback(() => {
+    if (singleTimer.current) {
+      clearTimeout(singleTimer.current);
+      singleTimer.current = null;
+    }
+    if (doubleTimer.current) {
+      clearTimeout(doubleTimer.current);
+      doubleTimer.current = null;
+    }
+    lastTap.current = null;
+  }, []);
+
+  const trigger = useCallback(
     (x?: number, y?: number) => {
       const now = Date.now();
       const prev = lastTap.current;
@@ -41,8 +63,12 @@ export function useDoubleTap({ onSingleTap, onDoubleTap, delay = 300, maxDistanc
           clearTimeout(singleTimer.current);
           singleTimer.current = null;
         }
+        if (doubleTimer.current) clearTimeout(doubleTimer.current);
         lastTap.current = null;
-        onDoubleRef.current();
+        doubleTimer.current = setTimeout(() => {
+          doubleTimer.current = null;
+          onDoubleRef.current();
+        }, doubleDelay);
         return;
       }
 
@@ -55,6 +81,8 @@ export function useDoubleTap({ onSingleTap, onDoubleTap, delay = 300, maxDistanc
         }, delay);
       }
     },
-    [delay, maxDistance]
+    [delay, doubleDelay, maxDistance]
   );
+
+  return [trigger, cancel];
 }

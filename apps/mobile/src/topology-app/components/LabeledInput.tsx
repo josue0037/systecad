@@ -9,7 +9,7 @@ export default function LabeledInput({ label, style, ...rest }: Props) {
   return (
     <View style={{ marginBottom: 14 }}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput style={[styles.input, style]} placeholderTextColor="#9CA3AF" {...rest} />
+      <TextInput accessibilityLabel={label} style={[styles.input, style]} placeholderTextColor="#9CA3AF" {...rest} />
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -7,6 +8,7 @@ import { EstadoEnlace, Prisma } from '@compuzells/db';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEnlaceDto } from './dto/create-enlace.dto';
 import { UpdateEnlaceDto } from './dto/update-enlace.dto';
+import { CrearConexionNodoDto } from './dto/conexion-nodo.dto';
 import { toJson } from '../common/helpers';
 
 const vivos: Prisma.EnlaceInternodoWhereInput = { deleted_at: null };
@@ -56,6 +58,8 @@ interface EnlaceActual {
   nodoDestinoId: string;
   estadoLegTx: EstadoEnlace;
   estadoLegRx: EstadoEnlace;
+  instanciaEmisoraId?: string | null;
+  instanciaReceptoraId?: string | null;
 }
 
 /** Traduce errores de constraint de Prisma a HTTP 400/404 legibles. */
@@ -93,7 +97,7 @@ export class EnlacesService {
     if (dto.instanciaEmisoraId || dto.equipoEmisor) {
       const instanciaEmisora = dto.instanciaEmisoraId
         ? await this.prisma.dispositivoTopologia.findFirst({
-            where: { id: dto.instanciaEmisoraId },
+            where: { id: dto.instanciaEmisoraId, deleted_at: null },
             include: { modelo: true },
           })
         : null;
@@ -107,7 +111,7 @@ export class EnlacesService {
     if (dto.instanciaReceptoraId || dto.equipoReceptor) {
       const instanciaReceptora = dto.instanciaReceptoraId
         ? await this.prisma.dispositivoTopologia.findFirst({
-            where: { id: dto.instanciaReceptoraId },
+            where: { id: dto.instanciaReceptoraId, deleted_at: null },
             include: { modelo: true },
           })
         : null;
@@ -124,10 +128,73 @@ export class EnlacesService {
       .catch(tratarError);
   }
 
-  findAll() {
+  async conexionNodo(dto: CrearConexionNodoDto) {
+    const emits = dto.sentido === 'EMITE';
+    const nodoOrigenId = emits ? dto.perspectivaNodoId : dto.nodoRemotoId;
+    const nodoDestinoId = emits ? dto.nodoRemotoId : dto.perspectivaNodoId;
+    const instanciaEmisoraId = emits ? dto.instanciaPropiaId : dto.instanciaRemotaId;
+    const instanciaReceptoraId = emits ? dto.instanciaRemotaId : dto.instanciaPropiaId;
+    if (nodoOrigenId === nodoDestinoId)
+      throw new BadRequestException('ORIGEN y DESTINO deben ser nodos distintos');
+
+    // SERIALIZABLE protege findFirst + create frente a solicitudes concurrentes
+    // a este endpoint. P2034 exige repetir la transacción completa.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const result = await this.prisma.$transaction(async (tx) => {
+          const nodeCount = await tx.nodo.count({
+            where: { id: { in: [nodoOrigenId, nodoDestinoId] }, deleted_at: null },
+          });
+          if (nodeCount !== 2)
+            throw new BadRequestException('Los nodos de la conexión deben existir y estar vigentes');
+          const emitter = await this.validarInstanciaLeg('emisora', instanciaEmisoraId, nodoOrigenId, tx);
+          const receiver = await this.validarInstanciaLeg('receptora', instanciaReceptoraId, nodoDestinoId, tx);
+          const original = dto.enlaceId ? await tx.enlaceInternodo.findFirst({
+            where: { id: dto.enlaceId, ...vivos, OR: [
+              { nodoOrigenId: dto.perspectivaNodoId }, { nodoDestinoId: dto.perspectivaNodoId },
+            ] },
+          }) : null;
+          if (dto.enlaceId && !original)
+            throw new NotFoundException('Conexión del nodo no encontrada');
+          const existing = await tx.enlaceInternodo.findFirst({
+            where: { ...vivos, instanciaEmisoraId, instanciaReceptoraId },
+            orderBy: { created_at: 'asc' },
+          });
+          if (original && existing && original.id !== existing.id)
+            throw new ConflictException('Ya existe otra conexión con estos dispositivos');
+          const current = original ?? existing;
+          const estadoLegTx = dto.estadoLeg ?? 'ACTIVO';
+          const estadoLegRx = current?.estadoLegRx ?? 'ACTIVO';
+          const data = {
+            nodoOrigenId, nodoDestinoId, instanciaEmisoraId, instanciaReceptoraId,
+            equipoEmisor: infoInstancia(emitter), equipoReceptor: infoInstancia(receiver),
+            tipoMedio: dto.tipoMedio, estadoLegTx, estadoLegRx,
+            estadoEnlace: estadoAgregado(estadoLegTx, estadoLegRx),
+            ...(dto.frecuenciaGhz !== undefined && { frecuenciaGhz: dto.frecuenciaGhz }),
+            ...(dto.distanciaKm !== undefined && { distanciaKm: dto.distanciaKm }),
+            ...(dto.gananciaTxDb !== undefined && { gananciaTxDb: dto.gananciaTxDb }),
+            ...(dto.gananciaRxDb !== undefined && { gananciaRxDb: dto.gananciaRxDb }),
+            ...(dto.perdidaDb !== undefined && { perdidaDb: dto.perdidaDb }),
+          };
+          return current
+            ? tx.enlaceInternodo.update({ where: { id: current.id }, data, include: ENLACE_INCLUDE })
+            : tx.enlaceInternodo.create({ data, include: ENLACE_INCLUDE });
+        }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+        return toJson(result);
+      } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+          if (attempt < 2) continue;
+          throw new ConflictException('La conexión cambió durante el guardado; vuelve a intentarlo');
+        }
+        tratarError(error);
+      }
+    }
+  }
+
+  findAll(nodoId?: string) {
     return this.prisma.enlaceInternodo
       .findMany({
-        where: { ...vivos },
+        where: { ...vivos, ...(nodoId && { OR: [{ nodoOrigenId: nodoId }, { nodoDestinoId: nodoId }] }) },
         orderBy: { created_at: 'desc' },
         include: ENLACE_INCLUDE,
       })
@@ -155,7 +222,7 @@ export class EnlacesService {
     };
     if (dto.instanciaEmisoraId) {
       const instanciaEmisora = await this.prisma.dispositivoTopologia.findFirst({
-        where: { id: dto.instanciaEmisoraId },
+        where: { id: dto.instanciaEmisoraId, deleted_at: null },
         include: { modelo: true },
       });
       data.instanciaEmisora = { connect: { id: dto.instanciaEmisoraId } };
@@ -163,7 +230,7 @@ export class EnlacesService {
     }
     if (dto.instanciaReceptoraId) {
       const instanciaReceptora = await this.prisma.dispositivoTopologia.findFirst({
-        where: { id: dto.instanciaReceptoraId },
+        where: { id: dto.instanciaReceptoraId, deleted_at: null },
         include: { modelo: true },
       });
       data.instanciaReceptora = { connect: { id: dto.instanciaReceptoraId } };
@@ -195,10 +262,10 @@ export class EnlacesService {
     if (origenId === destinoId)
       throw new BadRequestException('ORIGEN y DESTINO deben ser nodos distintos');
 
-    const instanciaEmisoraId = dto.instanciaEmisoraId;
+    const instanciaEmisoraId = dto.instanciaEmisoraId ?? actual?.instanciaEmisoraId;
     if (instanciaEmisoraId)
       await this.validarInstanciaLeg('emisora', instanciaEmisoraId, origenId);
-    const instanciaReceptoraId = dto.instanciaReceptoraId;
+    const instanciaReceptoraId = dto.instanciaReceptoraId ?? actual?.instanciaReceptoraId;
     if (instanciaReceptoraId)
       await this.validarInstanciaLeg('receptora', instanciaReceptoraId, destinoId);
   }
@@ -207,16 +274,20 @@ export class EnlacesService {
     lado: 'emisora' | 'receptora',
     id: string,
     nodoId: string,
+    db: Prisma.TransactionClient = this.prisma,
   ) {
-    const instancia = await this.prisma.dispositivoTopologia.findFirst({
-      where: { id },
-      include: { diagrama: { select: { nodoId: true } } },
+    const instancia = await db.dispositivoTopologia.findFirst({
+      where: { id, deleted_at: null },
+      include: { diagrama: { select: { nodoId: true } }, modelo: true },
     });
     if (!instancia)
       throw new BadRequestException(`La instancia ${lado} no existe`);
+    if (instancia.estado === 'RETIRADO')
+      throw new BadRequestException(`La instancia ${lado} está retirada`);
     if (instancia.diagrama.nodoId !== nodoId)
       throw new BadRequestException(
         `La instancia ${lado} debe pertenecer al nodo ${lado === 'emisora' ? 'origen' : 'destino'}`,
       );
+    return instancia;
   }
 }

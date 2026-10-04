@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "EMITE y RECIBE -> 201, mismo ID y etiquetas incluidas",
+    "Dos POST simultáneos -> mismo ID, una fila viva en PostgreSQL",
+    "Upsert conserva RX y recalcula agregado con CHECK real",
+    "Editar conserva ID; colisión 409 sin fusionar; inexistente 404",
+    "400: retirado, borrado, ajeno, self, nodo ausente, DTO inválido; CRUD legacy también protegido",
+    "Filtro por ambos extremos y recreación sin resucitar borrados"
+  ],
+  "verdict": "PASS",
+  "cleaned": true
+}

@@ -16,6 +16,7 @@
     "db:studio": "pnpm --filter @compuzells/db db:studio"
   },
   "devDependencies": {
+    "playwright": "^1.63.0",
     "turbo": "^2.5.0",
     "typescript": "^5.8.3"
   }

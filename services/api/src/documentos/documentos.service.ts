@@ -79,9 +79,30 @@ export class DocumentosService {
   }
 
   async remove(id: string) {
-    await this.findOne(id);
-    // Sin columna deleted_at: eliminación física
+    const doc = await this.findOne(id);
+
+    // Limpieza física en Supabase Storage antes de borrar el registro en BD
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const bucket = process.env.SUPABASE_MEDIA_BUCKET ?? 'compuzells-media';
+
+    if (url && key && doc.urlArchivo) {
+      try {
+        await fetch(
+          `${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeURIComponent(doc.urlArchivo)}`,
+          {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${key}` },
+          }
+        );
+      } catch (e) {
+        console.error(`Error eliminando archivo ${doc.urlArchivo} de Storage:`, e);
+        // No bloqueamos la eliminación de la BD si el archivo ya no existe o falla el storage
+      }
+    }
+
     await this.prisma.documento.delete({ where: { id } });
     return { eliminado: true };
   }
+
 }

@@ -138,6 +138,43 @@ export function useEnlaces() {
   });
 }
 
+/** Enlaces y flujos en los que participa un nodo (como origen o destino). */
+export function useEnlacesDelNodo(nodoId?: string) {
+  return useQuery<Enlace[]>({
+    queryKey: ['enlaces', nodoId],
+    queryFn: () => apiFetch(`/enlaces?nodoId=${encodeURIComponent(nodoId!)}`),
+    enabled: !!nodoId,
+  });
+}
+
+export interface ConexionNodoInput {
+  perspectivaNodoId: string;
+  nodoRemotoId: string;
+  instanciaPropiaId: string;
+  instanciaRemotaId: string;
+  sentido: 'EMITE' | 'RECIBE';
+  tipoMedio: string;
+  enlaceId?: string;
+  estadoLeg?: string;
+  frecuenciaGhz?: number;
+  distanciaKm?: number;
+  gananciaTxDb?: number;
+  gananciaRxDb?: number;
+  perdidaDb?: number;
+}
+
+export function useConexionNodoMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: ConexionNodoInput) =>
+      apiFetch('/enlaces/conexion-nodo', { method: 'POST', body: JSON.stringify(data) }),
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: ['enlaces'] });
+      qc.invalidateQueries({ queryKey: ['nodo'] });
+    },
+  });
+}
+
 export function useEnlaceMutations() {
   const qc = useQueryClient();
   const crear = useMutation({

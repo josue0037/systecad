@@ -12,6 +12,7 @@ import {
   PageHeader,
   SelectPills,
   TableRow,
+  ResponsiveRow,
 } from '../components/ui';
 import { AutoSelect } from '../components/AutoSelect';
 import { estadoColor } from '../theme';
@@ -197,7 +198,7 @@ export function EnlacesScreen() {
       {isLoading ? (
         <Loader />
       ) : (
-        <DataTable columnas={['Origen', 'Destino', 'Dispositivos', 'Medio', 'TX →', '← RX']}>
+        <DataTable columnas={['Origen', 'Destino', 'Dispositivos', 'Medio', 'TX →', '← RX']} columnaW={['16%', '16%', '24%', '12%', '16%', '16%']}>
           {(enlaces ?? []).map((e) => (
             <TableRow
               key={e.id}
@@ -223,7 +224,7 @@ export function EnlacesScreen() {
       >
         {formError ? <ErrorHint mensaje={formError} /> : null}
 
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <ResponsiveRow>
           <View style={{ flex: 1 }}>
             <AutoSelect
               label="Nodo origen"
@@ -248,9 +249,9 @@ export function EnlacesScreen() {
               }}
             />
           </View>
-        </View>
+        </ResponsiveRow>
 
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <ResponsiveRow>
           <View style={{ flex: 1 }}>
             <AutoSelect
               label="Dispositivo emisor (radia origen → destino)"
@@ -271,9 +272,9 @@ export function EnlacesScreen() {
               placeholder="Seleccionar dispositivo…"
             />
           </View>
-        </View>
+        </ResponsiveRow>
 
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <ResponsiveRow>
           <View style={{ flex: 1 }}>
             <SelectPills
               label="Medio"
@@ -298,48 +299,43 @@ export function EnlacesScreen() {
               onChange={(v) => setForm({ ...form, estadoLegRx: v })}
             />
           </View>
-        </View>
+        </ResponsiveRow>
 
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <ResponsiveRow>
           <Field
             label="Frecuencia (GHz)"
             value={form.frecuenciaGhz}
             onChangeText={(v) => setForm({ ...form, frecuenciaGhz: v })}
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
           <Field
             label="Distancia (km)"
             value={form.distanciaKm}
             onChangeText={(v) => setForm({ ...form, distanciaKm: v })}
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
-        </View>
+        </ResponsiveRow>
 
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <ResponsiveRow>
           <Field
             label="Ganancia TX (dB)"
             value={form.gananciaTxDb}
             onChangeText={(v) => setForm({ ...form, gananciaTxDb: v })}
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
           <Field
             label="Ganancia RX (dB)"
             value={form.gananciaRxDb}
             onChangeText={(v) => setForm({ ...form, gananciaRxDb: v })}
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
           <Field
             label="Pérdida (dB)"
             value={form.perdidaDb}
             onChangeText={(v) => setForm({ ...form, perdidaDb: v })}
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
-        </View>
+        </ResponsiveRow>
 
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: spacing.lg }}>
           <Btn label="Cancelar" variant="ghost" onPress={() => setModalVisible(false)} />

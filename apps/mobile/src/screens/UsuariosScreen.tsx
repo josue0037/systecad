@@ -115,7 +115,7 @@ export function UsuariosScreen() {
       {isLoading ? (
         <Loader />
       ) : (
-        <DataTable columnas={['Nombre', 'Correo', 'Rol', 'Estado']}>
+        <DataTable columnas={['Nombre', 'Correo', 'Rol', 'Estado']} columnaW={['26%', '34%', '20%', '20%']}>
           {(usuarios ?? []).map((u) => (
             <TableRow
               key={u.id}

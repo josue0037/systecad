@@ -61,6 +61,7 @@ export interface DeviceModel {
   };
   icon?: string;
   manualUrl?: string;
+  photo?: string;
 }
 
 export interface DeviceConfigField {

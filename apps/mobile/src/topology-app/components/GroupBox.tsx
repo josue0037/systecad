@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, LayoutChangeEvent } from "react-native";
 import Draggable from "./Draggable";
 import { useDoubleTap } from "../utils/useDoubleTap";
@@ -20,6 +20,8 @@ interface Props {
   /** tap sencillo en el encabezado (p. ej. abrir el menú de acciones del
    *  objeto: sacar al lienzo / editar). Solo si se provee. */
   onHeaderSingleTap?: () => void;
+  /** comienza un arrastre real de la caja (p. ej. para cerrar el menú) */
+  onDragStart?: () => void;
   onAdd?: () => void; // botón "+" para agregar un hijo directamente aquí
   addLabel?: string;
   children?: React.ReactNode;
@@ -31,12 +33,8 @@ interface Props {
   onDragCancel?: () => void;
 }
 
-function Content({ icon, title, subtitle, accentColor, onEdit, onHeaderSingleTap, onAdd, addLabel, children, emptyLabel, highlighted, highlightHint, onMeasure }: Omit<Props, "x" | "y" | "onMove" | "onDragMove" | "onDrop">) {
+function Content({ icon, title, subtitle, accentColor, onHeaderPress, onAdd, addLabel, children, emptyLabel, highlighted, highlightHint, onMeasure }: Omit<Props, "x" | "y" | "onMove" | "onDragMove" | "onDrop" | "onHeaderSingleTap" | "onEdit" | "onDragStart" | "onDragCancel"> & { onHeaderPress?: (x: number, y: number) => void }) {
   const hasChildren = !!children && React.Children.count(children) > 0;
-  const triggerHeaderTap = useDoubleTap({
-    onSingleTap: onHeaderSingleTap,
-    onDoubleTap: onEdit,
-  });
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -60,7 +58,7 @@ function Content({ icon, title, subtitle, accentColor, onEdit, onHeaderSingleTap
       <View style={styles.header}>
         <TouchableOpacity
           style={{ flex: 1, flexDirection: "row", alignItems: "center" }}
-          onPress={(e) => triggerHeaderTap(e.nativeEvent.pageX, e.nativeEvent.pageY)}
+          onPress={(e) => onHeaderPress?.(e.nativeEvent.pageX, e.nativeEvent.pageY)}
         >
           <TopologyIcon name={icon} size={20} color={accentColor} />
           <View style={{ marginLeft: 6, flexShrink: 1 }}>
@@ -94,6 +92,21 @@ function Content({ icon, title, subtitle, accentColor, onEdit, onHeaderSingleTap
  *  La edición se abre con doble tap (en el encabezado o sobre el cuerpo);
  *  el botón "+" agrega un hijo directo con un solo tap. */
 export default function GroupBox(props: Props) {
+  const [triggerHeaderTap, cancelHeaderTap] = useDoubleTap({
+    onSingleTap: props.onHeaderSingleTap,
+    onDoubleTap: props.onEdit,
+  });
+
+  // Ventana de "cierre de un arrastre": si el usuario suelta el ratón/táctil
+  // justo sobre el encabezado al terminar de arrastrar la caja, el touchable
+  // puede disparar un `onPress` nuevo que se interpretaría como un tap y
+  // abriría la burbuja de opciones por accidente. Ignoramos taps del
+  // encabezado durante un momento tras el arrastre.
+  const dragGuardUntil = useRef(0);
+  const armDragGuard = (ms: number) => () => {
+    dragGuardUntil.current = Date.now() + ms;
+  };
+
   if (props.x !== undefined && props.y !== undefined && props.onMove) {
     return (
       <Draggable
@@ -102,16 +115,35 @@ export default function GroupBox(props: Props) {
         onMove={props.onMove}
         onDoubleTap={props.onEdit}
         onDragMove={props.onDragMove}
-        onDrop={props.onDrop}
-        onDragCancel={props.onDragCancel}
+        onDrop={(x, y) => {
+          dragGuardUntil.current = Date.now() + 500;
+          props.onDrop?.(x, y);
+        }}
+        onDragCancel={() => {
+          dragGuardUntil.current = Date.now() + 500;
+          props.onDragCancel?.();
+        }}
+        onDragStart={() => {
+          // el gesto resultó un arrastre: cancelamos el tap pendiente del
+          // encabezado (no abrir el menú de opciones) y avisamos hacia arriba
+          dragGuardUntil.current = Date.now() + 1200;
+          cancelHeaderTap();
+          props.onDragStart?.();
+        }}
         zIndex={1}
         captureTap={false}
       >
-        <Content {...props} onEdit={props.onEdit} />
+        <Content
+          {...props}
+          onHeaderPress={(x, y) => {
+            if (Date.now() < dragGuardUntil.current) return;
+            triggerHeaderTap(x, y);
+          }}
+        />
       </Draggable>
     );
   }
-  return <Content {...props} />;
+  return <Content {...props} onHeaderPress={triggerHeaderTap} />;
 }
 
 const styles = StyleSheet.create({

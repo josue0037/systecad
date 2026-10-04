@@ -11,7 +11,7 @@ const markerColor: Record<string, string> = {
 };
 
 /** Trazo curvo nodo-a-nodo (arco cuadrático): el trazo une ambos marcadores
- *  y se levanta en perpendicular para que TX y RX no se encimen. */
+ *  y se levanta en perpendicular para distinguir los sentidos opuestos. */
 function arco(
   a: [number, number],
   b: [number, number],
@@ -49,8 +49,7 @@ function esFalla(estado: string | undefined): boolean {
  * En mobile renderiza un placeholder con la lista de nodos.
  *
  * `enlaces`: trazo curvo nodo-a-nodo por sentido (vault RF-13/HU-02):
- * TX (origen→destino) arco por arriba, RX arco por abajo, cada uno con el
- * color de su leg. Falla = línea más gruesa y discontinua [2,2]. Punto medio
+ * Un arco TX (origen→destino) por registro, con el color de estadoLegTx. Falla = línea más gruesa y discontinua [2,2]. Punto medio
  * + etiqueta hacen legible el flujo. Las líneas son clicables (capas de hit
  * invisibles): `onSelectEnlace` abre el overlay con el par emisor→receptor.
  */
@@ -85,21 +84,22 @@ export function NodoMapa({
   useEffect(() => {
     if (Platform.OS !== 'web' || !divRef.current) return;
     let map: any;
+    let disposed = false;
     setMapReady(false);
 
-    // CSS de MapLibre via <link> (evita importar .css por Metro)
+    // Assets locales de la misma versión que el bundle, copiados tras exportar.
     const cssId = 'maplibre-gl-css';
     if (!document.getElementById(cssId)) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.id = cssId;
-      link.href =
-        'https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.css';
+      link.href = '/maplibre-gl.css';
       document.head.appendChild(link);
     }
 
     import('maplibre-gl').then((maplibregl) => {
-      if (!divRef.current) return; // guarda race: el contenedor ya cambió
+      if (disposed || !divRef.current) return;
+      maplibregl.setWorkerUrl(new URL('/maplibre-gl-worker.mjs', window.location.origin).href);
 
       map = new maplibregl.Map({
         container: divRef.current,
@@ -121,9 +121,21 @@ export function NodoMapa({
         zoom: centro ? 12 : 10,
       });
 
+      const bounds = new maplibregl.LngLatBounds();
+      nodos.forEach((n) => {
+        if (Number.isFinite(n.latitud) && Number.isFinite(n.longitud)) {
+          bounds.extend([n.longitud, n.latitud]);
+        }
+      });
+      if (!bounds.isEmpty()) {
+        map.fitBounds(bounds, { padding: 48, maxZoom: 12, duration: 0 });
+      }
       map.addControl(new maplibregl.NavigationControl(), 'top-right');
       mapRef.current = map;
-      setMapReady(true);
+      // Las fuentes/capas solo pueden añadirse después de cargar el estilo.
+      map.once('load', () => {
+        if (!disposed) setMapReady(true);
+      });
 
       markers.current.forEach((m) => m.remove());
       markers.current = [];
@@ -195,9 +207,11 @@ export function NodoMapa({
     });
 
     return () => {
+      disposed = true;
       markers.current.forEach((m) => m.remove());
       markers.current = [];
       setMapReady(false);
+      if (mapRef.current === map) mapRef.current = null;
       map?.remove();
     };
     // `onSelect` se memoiza con useCallback en los consumidores: si viene
@@ -205,8 +219,7 @@ export function NodoMapa({
   }, [nodos, enlaces, onSelect, centro]);
 
   // --- Trazos de enlaces por sentido (nodo-a-nodo en curva, vault HU-02/RF-13) ---
-  // TX = arco por arriba, RX = arco por abajo; falla = rojo discontinuo.
-  // Efecto separado: no recrea el mapa cuando cambian los enlaces.
+  // Cada registro documenta un sentido TX; el inverso requiere otro registro.
   useEffect(() => {
     const map = mapRef.current;
     if (Platform.OS !== 'web' || !map || !mapReady) return;
@@ -229,25 +242,19 @@ export function NodoMapa({
       const a: [number, number] = [n1.longitud, n1.latitud];
       const b: [number, number] = [n2.longitud, n2.latitud];
       const lineaTx = arco(a, b, 0.12 + fan);
-      const lineaRx = arco(a, b, -(0.12 + fan));
       const colorTx = estadoColor[e.estadoLegTx] ?? '#188A42';
-      const colorRx = estadoColor[e.estadoLegRx] ?? '#188A42';
       const malTx = esFalla(e.estadoLegTx);
-      const malRx = esFalla(e.estadoLegRx);
       const etiqueta = `${n1.nombreNodo} → ${n2.nombreNodo}`;
       features.push(
         { type: 'Feature', properties: { leg: 'tx', mal: malTx, color: colorTx, enlaceId: e.id, label: etiqueta }, geometry: { type: 'LineString', coordinates: lineaTx } },
-        { type: 'Feature', properties: { leg: 'rx', mal: malRx, color: colorRx, enlaceId: e.id, label: etiqueta }, geometry: { type: 'LineString', coordinates: lineaRx } },
       );
       const midTx = lineaTx[Math.floor(lineaTx.length / 2)];
-      const midRx = lineaRx[Math.floor(lineaRx.length / 2)];
       puntosMedios.push(
-        { type: 'Feature', properties: { leg: 'tx', color: colorTx, enlaceId: e.id, label: `TX ${etiqueta}` }, geometry: { type: 'Point', coordinates: midTx } },
-        { type: 'Feature', properties: { leg: 'rx', color: colorRx, enlaceId: e.id, label: `RX ${etiqueta}` }, geometry: { type: 'Point', coordinates: midRx } },
+        { type: 'Feature', properties: { leg: 'tx', color: colorTx, enlaceId: e.id, label: `TX → ${etiqueta}` }, geometry: { type: 'Point', coordinates: midTx } },
       );
     }
 
-    const CAPAS_CLIC = ['enlaces-tx-hit', 'enlaces-rx-hit'];
+    const CAPAS_CLIC = ['enlaces-tx-hit'];
 
     try {
       const fuente = map.getSource('enlaces');
@@ -282,8 +289,6 @@ export function NodoMapa({
         // Sólido = leg OK; discontinuo = leg en falla (vault: rojo discontinuo).
         capaLinea('enlaces-tx-ok', 'tx', false, 0);
         capaLinea('enlaces-tx-mal', 'tx', true, 0);
-        capaLinea('enlaces-rx-ok', 'rx', false, 0);
-        capaLinea('enlaces-rx-mal', 'rx', true, 0);
         // Capas de "hit" invisibles pero anchas: las líneas de 3-4px son
         // difíciles de clicar; estas de 18px capturan el clic cómodamente.
         const capaHit = (id: string, leg: string, offset: number) => {
@@ -297,7 +302,6 @@ export function NodoMapa({
           });
         };
         capaHit('enlaces-tx-hit', 'tx', 0);
-        capaHit('enlaces-rx-hit', 'rx', 0);
         // Puntos medios + etiquetas: hacen legible el trazo nodo-a-nodo.
         map.addLayer({
           id: 'enlaces-mid-punto',
@@ -330,7 +334,6 @@ export function NodoMapa({
           if (enlace) onSelectEnlaceRef.current?.(enlace);
         };
         map.on('click', 'enlaces-tx-hit', alClicLinea);
-        map.on('click', 'enlaces-rx-hit', alClicLinea);
         const puntero = () => {
           map.getCanvas().style.cursor = 'pointer';
         };
@@ -338,12 +341,10 @@ export function NodoMapa({
           map.getCanvas().style.cursor = '';
         };
         map.on('mouseenter', 'enlaces-tx-hit', puntero);
-        map.on('mouseenter', 'enlaces-rx-hit', puntero);
         map.on('mouseleave', 'enlaces-tx-hit', normal);
-        map.on('mouseleave', 'enlaces-rx-hit', normal);
       }
-    } catch {
-      // capa ya removida (mapa reconstruido): se recrea en la próxima pasada
+    } catch (error) {
+      console.error('No se pudieron dibujar los enlaces del mapa', error);
     }
   }, [mapReady, nodos, enlaces]);
 

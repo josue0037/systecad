@@ -1,10 +1,11 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { useDoubleTap } from "../utils/useDoubleTap";
 import { TopologyIcon } from "./TopologyIcon";
 
 interface Props {
   icon: string;
+  photo?: string;
   title: string;
   subtitle?: string;
   color: string;
@@ -27,14 +28,15 @@ interface Props {
  *  del padre. La edición se abre con doble tap para evitar aperturas
  *  accidentales; en el dispositivo suelto (interactive=false) son el
  *  <Draggable> y el <CanvasNode> quienes gestionan los gestos. */
-export default function NodeCard({ icon, title, subtitle, color, selected, onPress, onDoublePress, onLongPress, width = 108, interactive = true }: Props) {
-  const triggerTap = useDoubleTap({
+export default function NodeCard({ photo, icon, title, subtitle, color, selected, onPress, onDoublePress, onLongPress, width = 108, interactive = true }: Props) {
+  const [triggerTap] = useDoubleTap({
     onSingleTap: onPress,
     onDoubleTap: () => onDoublePress?.(),
   });
 
   const card = (
     <>
+      {!!photo && <Image accessibilityLabel={`Foto de ${title}`} source={{ uri: photo }} style={{ width: 72, height: 44, marginBottom: 4 }} resizeMode="contain" />}
       <TopologyIcon name={icon} size={20} color={color} />
       <Text style={styles.title} numberOfLines={1}>
         {title}

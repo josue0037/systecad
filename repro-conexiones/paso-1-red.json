@@ -1,0 +1,7 @@
+{
+  "errors": [],
+  "failedRequests": [],
+  "httpErrors": [],
+  "verdict": "FAIL",
+  "error": "El worker local debe servirse después del export\n\n404 !== 200\n"
+}

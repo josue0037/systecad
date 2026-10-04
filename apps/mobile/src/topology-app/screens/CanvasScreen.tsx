@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform } from "react-native";
+import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2 } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
 import NodeCard from "../components/NodeCard";
@@ -8,7 +9,8 @@ import ActionSheetModal from "../components/ActionSheetModal";
 import GuideOverlay from "../components/GuideOverlay";
 import ConnectionsLayer from "../components/ConnectionsLayer";
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
-import ObjectListPanel from "../components/ObjectListPanel";
+import RightCatalogOverlay from "../components/RightCatalogOverlay";
+import FocusRing from "../components/FocusRing";
 import BuildingForm from "../forms/BuildingForm";
 import ContainerForm from "../forms/ContainerForm";
 import DeviceForm from "../forms/DeviceForm";
@@ -34,7 +36,7 @@ type HoverTarget = { id: ID; kind: "building" | "container" } | null;
 const DEFAULT_HELP =
   "Tap en un objeto: opciones (sacar/editar) · Doble tap en lienzo: crear · Doble tap en objeto: editar · Arrastra sobre una caja: colocar dentro";
 
-export default function CanvasScreen() {
+export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => void }) {
   const diagram = useDataStore((s) => s.diagram);
   const buildings = useDataStore((s) => s.buildings);
   const containers = useDataStore((s) => s.containers);
@@ -50,6 +52,7 @@ export default function CanvasScreen() {
   const releaseContainer = useDataStore((s) => s.releaseContainer);
 
   const containerTypes = useCatalogStore((s) => s.containerTypes);
+  const classifications = useCatalogStore((s) => s.classifications);
   const getDeviceTypes = useCatalogStore((s) => s.getDeviceTypes);
 
   const guideSeen = useUiStore((s) => s.guideSeen);
@@ -68,6 +71,7 @@ export default function CanvasScreen() {
   const [deviceForm, setDeviceForm] = useState<{ visible: boolean; id?: ID; at?: { x: number; y: number; buildingId?: ID; containerId?: ID } }>({ visible: false });
   const [connectionForm, setConnectionForm] = useState<{ visible: boolean; id?: ID; between?: { sourceDeviceId: ID; targetDeviceId: ID } }>({ visible: false });
   const [diagramSettings, setDiagramSettings] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // ---- modo conectar dispositivos ----
   const [connectMode, setConnectMode] = useState(false);
@@ -85,18 +89,52 @@ export default function CanvasScreen() {
   // ---- menú de acciones de un objeto (sacar al lienzo / editar) ----
   const [objectMenu, setObjectMenu] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
 
+  // al empezar a arrastrar un elemento, cerramos el menú abierto: el gesto
+  // es "mover", no "abrir opciones", y el tap retrasado del clic previo no
+  // debe dejar la burbuja flotando mientras arrastras
+  const closeObjectMenuOnDrag = () => setObjectMenu(null);
+
   // ---- desglose de conexiones de un dispositivo ----
   const [connectionsModal, setConnectionsModal] = useState<{ deviceId: ID } | null>(null);
 
   // ---- menú de conexiones entre el mismo par de dispositivos (trazo solapado) ----
   const [connectionMenu, setConnectionMenu] = useState<{ connectionId: ID } | null>(null);
 
-  // ---- panel lateral con los elementos del lienzo ----
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  // ---- navegación del lienzo (Zoom & Pan) ----
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const [navMode, setNavMode] = useState<"edit" | "pan">("edit");
+
+  const handleZoomIn = () => setZoomLevel((v) => Math.min(v + 0.2, 3));
+  const handleZoomOut = () => setZoomLevel((v) => Math.max(v - 0.2, 0.5));
+  const handleZoomReset = () => setZoomLevel(1);
+
 
   // ---- origen del lienzo en coordenadas de ventana (para los vértices) ----
   const [canvasOrigin, setCanvasOrigin] = useState({ x: 0, y: 0 });
   const canvasRef = useRef<View | null>(null);
+
+  // ---- foco: clic en el panel lateral → centrar y resaltar en el lienzo ----
+  const [focusHighlight, setFocusHighlight] = useState<
+    { kind: "building" | "container" | "device" | "connection"; id: ID; nonce: number } | null
+  >(null);
+  const focusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hScrollRef = useRef<ScrollView | null>(null);
+  const vScrollRef = useRef<ScrollView | null>(null);
+  const viewSize = useRef({ w: 800, h: 600 });
+  const scrollOffset = useRef({ x: 0, y: 0 });
+  const panStart = useRef({ x: 0, y: 0 });
+  const panResponder = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { panStart.current = { ...scrollOffset.current }; },
+    onPanResponderMove: (_, gesture) => {
+      hScrollRef.current?.scrollTo({ x: Math.max(0, panStart.current.x - gesture.dx), animated: false });
+      vScrollRef.current?.scrollTo({ y: Math.max(0, panStart.current.y - gesture.dy), animated: false });
+    },
+  })).current;
+  const clearFocus = useCallback(() => {
+    if (focusTimer.current) clearTimeout(focusTimer.current);
+    setFocusHighlight(null);
+  }, []);
   const measureCanvas = useCallback(() => {
     const node = canvasRef.current;
     if (!node) return;
@@ -145,6 +183,7 @@ export default function CanvasScreen() {
   const isEmptyCanvas = buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0;
 
   const handleBackgroundPress = (evt: GestureResponderEvent) => {
+    if (navMode === "pan") return;
     const { locationX, locationY } = evt.nativeEvent;
     const now = Date.now();
     if (
@@ -172,6 +211,7 @@ export default function CanvasScreen() {
   };
 
   const handleDeviceSingleTap = (id: ID) => {
+    if (navMode === "pan") return; // Bloquear interacción en modo manita
     if (connectMode) {
       connectTapDevice(id);
       return;
@@ -233,7 +273,7 @@ export default function CanvasScreen() {
     const m = deviceModels[modelId];
     if (!m) return "cable";
     const type = getDeviceTypes(m.classificationId).find((t) => t.id === m.typeId);
-    return type?.icon ?? m.icon ?? "cable";
+    return m.icon ?? type?.icon ?? classifications.find(c => c.id === m.classificationId)?.icon ?? "device";
   };
 
   // ---- menú de acciones del objeto (sacar al lienzo / editar) ----
@@ -430,6 +470,53 @@ export default function CanvasScreen() {
     return null;
   };
 
+// ---- Posición en el lienzo de un elemento elegido desde el panel lateral ----
+  const focusAnchor = (kind: "building" | "container" | "device", id: ID): { x: number; y: number } | null => {
+    if (kind === "building") {
+      const b = buildings[id];
+      return b ? { x: b.x, y: b.y } : null;
+    }
+    if (kind === "container") {
+      const c = containers[id];
+      if (!c) return null;
+      if (c.buildingId) {
+        const b = buildings[c.buildingId];
+        return b ? { x: b.x, y: b.y } : null;
+      }
+      return { x: c.x, y: c.y };
+    }
+    return getAnchorPos(id);
+  };
+
+  const focusOnCanvas = (kind: "building" | "container" | "device" | "connection", id: ID) => {
+    let anchor: { x: number; y: number } | null = null;
+    if (kind === "connection") {
+      const c = connections[id];
+      if (c) {
+        const a = getAnchorPos(c.sourceDeviceId);
+        const b = getAnchorPos(c.targetDeviceId);
+        if (a && b) anchor = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      }
+    } else {
+      anchor = focusAnchor(kind, id);
+    }
+    if (!anchor) return;
+    const vw = viewSize.current.w;
+    setSidebarOpen(false);
+    const vh = viewSize.current.h;
+    const tx = Math.max(0, Math.min((anchor.x + 40) * zoomLevel - vw / 2, Math.max(0, CANVAS_W * zoomLevel - vw)));
+    const ty = Math.max(0, Math.min((anchor.y + 30) * zoomLevel - vh / 2, Math.max(0, CANVAS_H * zoomLevel - vh)));
+    hScrollRef.current?.scrollTo({ x: tx, animated: true });
+    vScrollRef.current?.scrollTo({ y: ty, animated: true });
+    if (focusTimer.current) clearTimeout(focusTimer.current);
+    setFocusHighlight({ kind, id, nonce: Date.now() });
+    focusTimer.current = setTimeout(() => setFocusHighlight(null), 2800);
+  };
+
+  useEffect(() => () => {
+    if (focusTimer.current) clearTimeout(focusTimer.current);
+  }, []);
+
   const deviceCard = (deviceId: ID) => {
     const d = devices[deviceId];
     if (!d) return null;
@@ -438,7 +525,7 @@ export default function CanvasScreen() {
     return (
       <NodeCard
         key={d.id}
-        icon={type?.icon ?? model?.icon ?? "cable"}
+        icon={deviceIcon(d.modelId)}
         title={model?.name ?? "Dispositivo"}
         subtitle={d.status !== "operativo" ? d.status : model?.brand}
         color={STATUS_COLOR[d.status]}
@@ -462,6 +549,7 @@ export default function CanvasScreen() {
         onDragMove={draggable ? handleContainerDragMove : undefined}
         onDrop={draggable ? (x, y) => handleContainerDrop(c.id, x, y) : undefined}
         onDragCancel={draggable ? clearDrag : undefined}
+        onDragStart={draggable ? closeObjectMenuOnDrag : undefined}
         icon={type?.icon ?? "server"}
         title={c.name}
         subtitle={type?.label}
@@ -491,6 +579,7 @@ export default function CanvasScreen() {
         x={b.x}
         y={b.y}
         onMove={(x, y) => moveBuilding(b.id, x, y)}
+        onDragStart={closeObjectMenuOnDrag}
         icon="building"
         title={b.name}
         subtitle="Edificio"
@@ -516,7 +605,9 @@ export default function CanvasScreen() {
 
   // ---- barra de ayuda contextual ----
   let helpText: string;
-  if (connectMode) {
+  if (navMode === "pan") {
+    helpText = "Arrastra para recorrer el lienzo. Pulsa Editar para mover o modificar elementos.";
+  } else if (connectMode) {
     helpText = pendingSource
       ? "Toca el dispositivo destino para crear la conexión…"
       : "Toca el dispositivo origen para empezar la conexión…";
@@ -537,10 +628,10 @@ export default function CanvasScreen() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
       {/* ---- barra superior ---- */}
       <View style={styles.topBar}>
-        <TouchableOpacity style={{ flex: 1 }} onPress={() => setDiagramSettings(true)}>
+        <TouchableOpacity style={{ flex: 1, minWidth: 160 }} onPress={() => setDiagramSettings(true)}>
           <Text style={styles.diagramName} numberOfLines={1}>
             {diagram.name}
           </Text>
@@ -552,6 +643,7 @@ export default function CanvasScreen() {
         <TouchableOpacity
           style={[styles.connectBtn, connectMode && styles.connectBtnActive]}
           onPress={() => {
+            setNavMode("edit");
             setConnectMode((v) => !v);
             setPendingSource(null);
           }}
@@ -560,6 +652,34 @@ export default function CanvasScreen() {
             {connectMode ? (pendingSource ? "Elige destino…" : "Elige origen…") : "Conectar"}
           </Text>
         </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.navModeBtn, navMode === "pan" && styles.navModeBtnActive]}
+          onPress={() => {
+            setNavMode((v) => (v === "edit" ? "pan" : "edit"));
+            setConnectMode(false);
+            setPendingSource(null);
+            setObjectMenu(null);
+            lastTap.current = null;
+            clearDrag();
+          }}
+        >
+          {navMode === "edit" ? <Hand size={16} color="#374151" /> : <MousePointer2 size={16} color="#fff" />}
+          <Text style={[styles.navModeBtnText, navMode === "pan" && { color: "#fff" }]}>{navMode === "edit" ? "Mover" : "Editar"}</Text>
+        </TouchableOpacity>
+        {/* controles zoom sistema (cluster con divisores) */}
+        <View style={styles.zoomCluster}>
+          <TouchableOpacity accessibilityLabel="Acercar lienzo" style={styles.zoomBtn} onPress={handleZoomIn}>
+            <ZoomIn size={15} color="#374151" />
+          </TouchableOpacity>
+          <View style={styles.zoomDivider} />
+          <TouchableOpacity accessibilityLabel="Alejar lienzo" style={styles.zoomBtn} onPress={handleZoomOut}>
+            <ZoomOut size={15} color="#374151" />
+          </TouchableOpacity>
+          <View style={styles.zoomDivider} />
+          <TouchableOpacity accessibilityLabel="Restablecer zoom" style={styles.zoomBtn} onPress={handleZoomReset}>
+            <RotateCcw size={14} color="#374151" />
+          </TouchableOpacity>
+        </View>
         <TouchableOpacity style={[styles.listBtn, sidebarOpen && { backgroundColor: "#F3F4F6" }]} onPress={() => setSidebarOpen((v) => !v)}>
           <Text style={styles.listBtnText}>Lista</Text>
         </TouchableOpacity>
@@ -568,60 +688,95 @@ export default function CanvasScreen() {
         </TouchableOpacity>
       </View>
 
-      <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} numberOfLines={1}>
+      <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
         {helpText}
       </Text>
 
       {/* ---- lienzo ---- */}
-      <ScrollView horizontal contentContainerStyle={{ width: CANVAS_W }} onScroll={handleCanvasScroll} scrollEventThrottle={16}>
-        <ScrollView contentContainerStyle={{ height: CANVAS_H }} onScroll={handleCanvasScroll} scrollEventThrottle={16}>
+      <View testID="canvas-viewport" style={styles.viewport} onLayout={(e) => {
+        viewSize.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height };
+      }}>
+      <ScrollView
+          horizontal
+          ref={hScrollRef}
+          contentContainerStyle={{ width: CANVAS_W * zoomLevel }}
+          onScroll={(e) => { scrollOffset.current.x = e.nativeEvent.contentOffset.x; handleCanvasScroll(); }}
+          scrollEventThrottle={16}
+        >
+          <ScrollView
+            ref={vScrollRef}
+            contentContainerStyle={{ height: CANVAS_H * zoomLevel }}
+            onScroll={(e) => { scrollOffset.current.y = e.nativeEvent.contentOffset.y; handleCanvasScroll(); }}
+            scrollEventThrottle={16}
+          >
           <View
+            pointerEvents={navMode === "pan" ? "none" : "auto"}
             ref={canvasRef}
-            style={styles.canvas}
-            onStartShouldSetResponder={() => true}
+            style={[styles.canvas, { transform: [{ scale: zoomLevel }], transformOrigin: "0 0" }]}
+            onStartShouldSetResponder={() => navMode !== "pan"}
             onResponderRelease={handleBackgroundPress}
           >
-            <ConnectionsLayer
+<ConnectionsLayer
               connections={Object.values(connections)}
               getDevicePos={getAnchorPos}
               width={CANVAS_W}
               height={CANVAS_H}
-canvasOrigin={canvasOrigin}
-               onPressConnection={handlePressConnection}
+              canvasOrigin={canvasOrigin}
+              zoom={zoomLevel}
+              highlightNonce={focusHighlight?.nonce}
+              onPressConnection={handlePressConnection}
+              highlight={focusHighlight?.kind === "connection" ? focusHighlight.id : null}
             />
 
             {buildingsList.map((b) => buildingBox(b))}
             {topLevelContainers.map((c) => containerBox(c, true))}
 
-            {topLevelDevices.map((d) => {
+{topLevelDevices.map((d) => {
               const model = deviceModels[d.modelId];
               const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
               return (
                 <CanvasNode
-                  key={d.id}
-                  x={d.x}
-                  y={d.y}
-                  icon={type?.icon ?? model?.icon ?? "cable"}
-                  title={model?.name ?? "Dispositivo"}
-                  subtitle={d.status !== "operativo" ? d.status : model?.brand}
-                  color={STATUS_COLOR[d.status]}
-                  selected={pendingSource === d.id}
-                  onMove={(x, y) => moveDevice(d.id, x, y)}
-                  onTap={() => handleDeviceSingleTap(d.id)}
-                  onDoubleTap={() => handleDeviceDoubleTap(d.id)}
-                  onDragMove={handleDeviceDragMove}
-                  onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
-                  onDragCancel={clearDrag}
-                />
+                    key={d.id}
+                    x={d.x}
+                    y={d.y}
+                    icon={deviceIcon(d.modelId)}
+                    title={model?.name ?? "Dispositivo"}
+                    subtitle={d.status !== "operativo" ? d.status : model?.brand}
+                    color={STATUS_COLOR[d.status]}
+                    selected={pendingSource === d.id}
+                    onMove={(x, y) => moveDevice(d.id, x, y)}
+                    onTap={() => handleDeviceSingleTap(d.id)}
+                    onDoubleTap={() => handleDeviceDoubleTap(d.id)}
+                    onDragMove={handleDeviceDragMove}
+                    onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
+                    onDragCancel={clearDrag}
+                    onDragStart={closeObjectMenuOnDrag}
+                  />
               );
             })}
+
+            {focusHighlight && focusHighlight.kind !== "connection" && (() => {
+              const a = focusAnchor(focusHighlight.kind, focusHighlight.id);
+              if (!a) return null;
+              return (
+                <FocusRing
+                  key={focusHighlight.nonce}
+                  cx={a.x + 40}
+                  cy={a.y + 30}
+                  onDone={clearFocus}
+                />
+              );
+            })()}
           </View>
         </ScrollView>
       </ScrollView>
 
-      {/* panel lateral con los elementos del lienzo */}
+      {navMode === "pan" && (
+        <View testID="canvas-pan-surface" style={[StyleSheet.absoluteFill, { cursor: "grab", touchAction: "none" } as any]} {...panResponder.panHandlers} />
+      )}
+      {/* panel lateral profesional con buscador (a la derecha SOLO del lienzo) */}
       {sidebarOpen && (
-        <ObjectListPanel
+        <RightCatalogOverlay
           buildings={buildings}
           containers={containers}
           devices={devices}
@@ -629,11 +784,12 @@ canvasOrigin={canvasOrigin}
           deviceModels={deviceModels}
           containerTypes={containerTypes}
           deviceIcon={deviceIcon}
-          onSelect={(type, id) => setObjectMenu({ type, id })}
-          onEditConnection={(connId) => setConnectionForm({ visible: true, id: connId })}
+onSelect={(type, id) => focusOnCanvas(type, id)}
+          onLocateConnection={(connId) => focusOnCanvas("connection", connId)}
           onClose={() => setSidebarOpen(false)}
         />
       )}
+      </View>
 
       <AddMenu
         visible={menu.visible}
@@ -747,6 +903,7 @@ canvasOrigin={canvasOrigin}
         deviceId={deviceForm.id}
         createAt={deviceForm.at}
         onClose={() => setDeviceForm({ visible: false })}
+        onIrCatalogo={onIrCatalogo}
       />
       <ConnectionForm
         visible={connectionForm.visible}
@@ -771,10 +928,14 @@ canvasOrigin={canvasOrigin}
 }
 
 const styles = StyleSheet.create({
+  viewport: { flex: 1, minHeight: 0, position: "relative", overflow: "hidden", zIndex: 0 },
   topBar: {
+    flexShrink: 0,
+    flexWrap: "wrap",
+    zIndex: 2,
     flexDirection: "row",
     alignItems: "center",
-    paddingTop: 54,
+    paddingTop: Platform.OS === "web" ? 12 : 54,
     paddingBottom: 10,
     paddingHorizontal: 16,
     backgroundColor: "#fff",
@@ -788,11 +949,17 @@ const styles = StyleSheet.create({
   statusBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700", textTransform: "uppercase" },
   connectBtn: { borderWidth: 1.5, borderColor: "#2563EB", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
   connectBtnActive: { backgroundColor: "#2563EB" },
+  navModeBtn: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
+  navModeBtnActive: { backgroundColor: "#2563EB", borderColor: "#2563EB" },
+  navModeBtnText: { color: "#374151", fontWeight: "700", fontSize: 12 },
+  zoomCluster: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1.5, borderColor: "#E5E7EB", borderRadius: 16, paddingHorizontal: 6, paddingVertical: 4 },
+  zoomBtn: { width: 26, height: 26, alignItems: "center", justifyContent: "center" },
+  zoomDivider: { width: 1, height: 18, backgroundColor: "#E5E7EB" },
   listBtn: { borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
   listBtnText: { color: "#374151", fontWeight: "700", fontSize: 12 },
   helpBtn: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: "#9CA3AF", alignItems: "center", justifyContent: "center" },
   helpBtnText: { color: "#6B7280", fontWeight: "800", fontSize: 15 },
-  helpText: { fontSize: 10, color: "#9CA3AF", textAlign: "center", paddingVertical: 4, backgroundColor: "#fff" },
+  helpText: { flexShrink: 0, zIndex: 1, fontSize: 12, lineHeight: 18, color: "#475569", paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "#F8FAFC", borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   helpTextActive: { color: "#2563EB", fontWeight: "600" },
   canvas: { width: CANVAS_W, height: CANVAS_H, backgroundColor: "#F3F4F6", userSelect: "none" } as any,
 });

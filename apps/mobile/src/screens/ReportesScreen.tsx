@@ -12,6 +12,7 @@ import {
   PageHeader,
   SelectPills,
   TableRow,
+  ResponsiveRow,
 } from '../components/ui';
 import { AutoSelect } from '../components/AutoSelect';
 import { estadoColor } from '../theme';
@@ -131,7 +132,7 @@ export function ReportesScreen() {
       {isLoading ? (
         <Loader />
       ) : (
-        <DataTable columnas={['Asunto', 'Nodo', 'Tipo', 'Fecha', 'Estado']}>
+        <DataTable columnas={['Asunto', 'Nodo', 'Tipo', 'Fecha', 'Estado']} columnaW={['30%', '18%', '14%', '16%', '22%']}>
           {(reportes ?? []).map((r) => (
             <TableRow
               key={r.id}
@@ -171,7 +172,7 @@ export function ReportesScreen() {
           placeholder="Falla de enlace Torre Centro ↔ Norte"
         />
 
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <ResponsiveRow>
           <View style={{ flex: 1 }}>
             <SelectPills
               label="Tipo"
@@ -188,32 +189,29 @@ export function ReportesScreen() {
               onChange={(v) => setForm({ ...form, estadoReporte: v })}
             />
           </View>
-        </View>
+        </ResponsiveRow>
 
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <ResponsiveRow>
           <Field
             label="Clasificación del dispositivo"
             value={form.clasificacionDispositivo}
             onChangeText={(v) => setForm({ ...form, clasificacionDispositivo: v })}
             placeholder="Radio de enlace 5 GHz"
-            style={{ flex: 1 }}
           />
           <Field
             label="Fecha de atención"
             value={form.fechaAtencion}
             onChangeText={(v) => setForm({ ...form, fechaAtencion: v })}
             placeholder="2026-09-16"
-            style={{ flex: 1 }}
           />
-        </View>
+        </ResponsiveRow>
 
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <ResponsiveRow>
           <Field
             label="Hora de atención (HH:MM)"
             value={form.horaAtencion}
             onChangeText={(v) => setForm({ ...form, horaAtencion: v })}
             placeholder="08:30"
-            style={{ flex: 1 }}
           />
           <View style={{ flex: 1 }}>
             {tecnicos.length > 0 ? (
@@ -233,7 +231,7 @@ export function ReportesScreen() {
               />
             )}
           </View>
-        </View>
+        </ResponsiveRow>
 
         <Field
           label="Observaciones"

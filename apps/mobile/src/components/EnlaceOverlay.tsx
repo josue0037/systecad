@@ -71,14 +71,13 @@ export function EnlaceOverlay({
           alignItems: 'center',
         } as any}
       >
-        {/* Torre emisora ➜ torre receptora, con estado por leg */}
+        {/* Flujo documentado: torre emisora ➜ torre receptora */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text numberOfLines={1} style={styles.nodo}>
             {origen}
           </Text>
           <Badge valor={enlace.estadoLegTx} color={estadoColor[enlace.estadoLegTx]} />
           <Text style={{ fontSize: 16, color: colors.textMuted }}>➜</Text>
-          <Badge valor={enlace.estadoLegRx} color={estadoColor[enlace.estadoLegRx]} />
           <Text numberOfLines={1} style={styles.nodo}>
             {destino}
           </Text>
@@ -98,7 +97,7 @@ export function EnlaceOverlay({
           {etiqueta(enlace.tipoMedio)}
           {enlace.frecuenciaGhz != null ? ` · ${enlace.frecuenciaGhz} GHz` : ''}
           {enlace.distanciaKm != null ? ` · ${enlace.distanciaKm} km` : ''}
-          {` · Estado: ${etiqueta(enlace.estadoEnlace)}`}
+          {` · Estado del flujo: ${etiqueta(enlace.estadoLegTx)}`}
         </Text>
 
         <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>

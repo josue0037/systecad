@@ -1,16 +1,19 @@
-// Paleta COMPUZELLS — tema de la web admin
+// Paleta COMPUZELLS — tema de la web admin.
+// Alineada con el estilo de Topología (lienzo): fondos slate, superficies
+// blancas con borde sutil, sin sombras, acento azul. Los tokens conservan sus
+// nombres para no tocar los imports de las pantallas.
 export const colors = {
-  primary: '#0B6BCB',
-  primaryDark: '#084E9C',
+  primary: '#2563EB',
+  primaryDark: '#1D4ED8',
   accent: '#13C4A3',
-  bg: '#F4F6F9',
+  bg: '#F8FAFC',
   surface: '#FFFFFF',
-  border: '#DCE1E8',
-  text: '#17202E',
-  textMuted: '#67737F',
-  danger: '#D93025',
-  success: '#188A42',
-  warning: '#F59E0B',
+  border: '#E2E8F0',
+  text: '#0F172A',
+  textMuted: '#64748B',
+  danger: '#DC2626',
+  success: '#16A34A',
+  warning: '#D97706',
   white: '#FFFFFF',
 } as const;
 
@@ -25,8 +28,8 @@ export const spacing = {
 
 export const radius = {
   sm: 6,
-  md: 10,
-  lg: 14,
+  md: 8,
+  lg: 12,
 } as const;
 
 export const shadow = {
@@ -47,14 +50,14 @@ export const capasColor: Record<string, string> = {
   INFRAESTRUCTURA: '#92400E',
 } as const;
 
-// Colores de estado operativo / instancia
+// Colores de estado operativo / instancia (paleta Tailwind como STATUS_COLOR del lienzo)
 export const estadoColor: Record<string, string> = {
-  OPERATIVO: '#188A42',
-  MANTENIMIENTO: '#F59E0B',
-  FALLA: '#D93025',
-  RETIRADO: '#64748B',
-  CAIDO: '#D93025',
-  DEGRADADO: '#F59E0B',
-  ACTIVO: '#188A42',
-  INACTIVO: '#64748B',
+  OPERATIVO: '#16A34A',
+  MANTENIMIENTO: '#D97706',
+  FALLA: '#DC2626',
+  RETIRADO: '#6B7280',
+  CAIDO: '#DC2626',
+  DEGRADADO: '#D97706',
+  ACTIVO: '#16A34A',
+  INACTIVO: '#6B7280',
 } as const;

@@ -1,11 +1,12 @@
 import { EquipoIcono } from './EquipoIcono';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { colors, spacing } from '../theme';
 import { useAuthStore } from '../store/auth-store';
 import { etiqueta } from '../lib/labels';
 
 export type Seccion =
+  | 'catalogo'
   | 'dashboard'
   | 'nodos'
   | 'enlaces'
@@ -16,12 +17,14 @@ export type Seccion =
 const ITEMS: { id: Seccion; icono: string; label: string }[] = [
   { id: 'dashboard', icono: 'chart', label: 'Tablero' },
   { id: 'nodos', icono: 'tower', label: 'Nodos y Mapa' },
+  { id: 'catalogo', icono: 'server', label: 'Catálogo general' },
   { id: 'enlaces', icono: 'radio', label: 'Enlaces RF' },
   { id: 'reportes', icono: 'clipboard', label: 'Reportes' },
   { id: 'usuarios', icono: 'user', label: 'Usuarios' },
 ];
 
 const TITULOS: Record<Seccion, string> = {
+  catalogo: 'Catálogo general',
   dashboard: 'Tablero',
   nodos: 'Nodos y Mapa',
   enlaces: 'Enlaces RF',
@@ -39,15 +42,16 @@ export function Layout({
   onSeccion: (s: Seccion) => void;
   children: React.ReactNode;
 }) {
+  const compact = useWindowDimensions().width < 768;
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
 
   return (
     <View style={styles.root}>
-      <View style={styles.sidebar}>
-        <View style={styles.brandBox}>
-          <Text style={styles.brand}>COMPUZELLS</Text>
-          <Text style={styles.brandSub}>Gestión de infraestructura RF</Text>
+      <View style={[styles.sidebar, compact && { width: 64 }]}>
+        <View style={[styles.brandBox, compact && { paddingHorizontal: 8, alignItems: "center" }]}>
+          <Text accessibilityLabel="Compuzells" style={styles.brand}>{compact ? "C" : "COMPUZELLS"}</Text>
+          {!compact && <Text style={styles.brandSub}>Gestión de infraestructura RF</Text>}
         </View>
 
         <ScrollView style={{ flex: 1 }}>
@@ -59,12 +63,18 @@ export function Layout({
             return (
               <Pressable
                 key={item.id}
+                accessibilityLabel={item.label}
                 onPress={() => onSeccion(item.id)}
-                style={[styles.navItem, active && styles.navItemActive]}
+                style={({ pressed }) => [
+                  styles.navItem,
+                  active && styles.navItemActive,
+                  compact && { paddingHorizontal: 18 },
+                  pressed && { opacity: 0.8 },
+                ]}
               >
-                <EquipoIcono valor={item.icono} color={active ? '#2dd4bf' : '#cbd5e1'} />
+                <EquipoIcono valor={item.icono} color={active ? '#2dd4bf' : '#8FA3BC'} />
                 <Text
-                  style={[styles.navLabel, active && { color: colors.primary }]}
+                  style={[compact && { display: "none" }, styles.navLabel, active && styles.navLabelActive]}
                 >
                   {item.label}
                 </Text>
@@ -73,13 +83,13 @@ export function Layout({
           })}
         </ScrollView>
 
-        <View style={styles.userBox}>
+        <View style={[styles.userBox, compact && { paddingHorizontal: 8, flexDirection: "column" }]}>
           <View style={styles.userAvatar}>
             <Text style={styles.userAvatarText}>
               {(user?.email ?? '?')[0]?.toUpperCase()}
             </Text>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={[{ flex: 1 }, compact && { display: "none" }]}>
             <Text style={styles.userName} numberOfLines={1}>
               {user?.email}
             </Text>
@@ -93,7 +103,7 @@ export function Layout({
         </View>
       </View>
 
-      <View style={styles.content}>
+      <View style={[styles.content, compact && { padding: spacing.md, paddingTop: spacing.lg }]}>
         <View style={styles.contentHeader}>
           <Text style={styles.contentTitle}>{TITULOS[seccion]}</Text>
         </View>
@@ -130,10 +140,11 @@ const styles = StyleSheet.create({
   },
   navItemActive: {
     backgroundColor: 'rgba(255,255,255,0.06)',
-    borderLeftColor: colors.accent,
+    borderLeftColor: '#2dd4bf',
   },
   navIcon: { fontSize: 16, width: 24, textAlign: 'center' },
   navLabel: { color: '#C7D3E2', fontSize: 14, fontWeight: '500' },
+  navLabelActive: { color: '#2dd4bf', fontWeight: '700' },
   userBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -157,9 +168,11 @@ const styles = StyleSheet.create({
   userRol: { color: '#8FA3BC', fontSize: 11 },
   logout: { color: colors.accent, fontSize: 12, fontWeight: '700' },
   content: {
+    minWidth: 0,
+    minHeight: 0,
     flex: 1,
-    padding: spacing.xl,
+    padding: spacing.lg,
   },
-  contentHeader: { marginBottom: spacing.lg },
-  contentTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  contentHeader: { marginBottom: spacing.lg, paddingBottom: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
+  contentTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
 });

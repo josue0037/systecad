@@ -10,6 +10,9 @@ interface Props {
   onTap?: () => void;
   /** doble tap → abre la edición del objeto */
   onDoubleTap?: () => void;
+  /** comienza un arrastre real: conviene cancelar taps pendientes (para que
+   *  un clic previo no abra menús/burbujas) y cerrar menús abiertos */
+  onDragStart?: () => void;
   /** posición viva durante el arrastre (para resaltar zonas de drop) */
   onDragMove?: (x: number, y: number) => void;
   /** se dispara al soltar un arrastre real, con las coordenadas finales
@@ -34,7 +37,7 @@ interface Props {
  *  que arrastrar un elemento que tiene un hijo pulsable (p. ej. el
  *  encabezado de una caja con su propio TouchableOpacity) no se confunda
  *  con un tap y abra menús sin querer. */
-export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragMove, onDrop, onDragCancel, children, zIndex, captureTap = true }: Props) {
+export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStart, onDragMove, onDrop, onDragCancel, children, zIndex, captureTap = true }: Props) {
   const pan = useRef(new Animated.ValueXY({ x, y })).current;
   const dragging = useRef(false);
   const startPos = useRef({ x, y });
@@ -49,12 +52,14 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragMove
   const onMoveRef = useRef(onMove);
   const onTapRef = useRef(onTap);
   const onDoubleTapRef = useRef(onDoubleTap);
+  const onDragStartRef = useRef(onDragStart);
   const onDragMoveRef = useRef(onDragMove);
   const onDropRef = useRef(onDrop);
   const onDragCancelRef = useRef(onDragCancel);
   onMoveRef.current = onMove;
   onTapRef.current = onTap;
   onDoubleTapRef.current = onDoubleTap;
+  onDragStartRef.current = onDragStart;
   onDragMoveRef.current = onDragMove;
   onDropRef.current = onDrop;
   onDragCancelRef.current = onDragCancel;
@@ -66,7 +71,7 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragMove
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [x, y]);
 
-  const triggerTap = useDoubleTap({
+  const [triggerTap, cancelTaps] = useDoubleTap({
     onSingleTap: () => onTapRef.current?.(),
     onDoubleTap: () => onDoubleTapRef.current?.(),
   });
@@ -79,11 +84,21 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragMove
         dragging.current = false;
         startPos.current = { x: (pan.x as any)._value, y: (pan.y as any)._value };
         grantDelta.current = { dx: g.dx, dy: g.dy };
+        // el responder se concedió porque el gesto se movió (robado por
+        // movimiento): los taps/doble tap pendientes del gesto anterior deben
+        // anularse YA, no cuando el primer move muestre desplazamiento neto
+        // (el grant consume `g.dx` y el move inicial viene con tx≈0, con lo
+        // que el timer del doble tap podría dispararse antes que la cancelación)
+        cancelTaps();
+        onDragStartRef.current?.();
       },
       onPanResponderMove: (_, g) => {
         const tx = g.dx - grantDelta.current.dx;
         const ty = g.dy - grantDelta.current.dy;
-        if (Math.abs(tx) > 4 || Math.abs(ty) > 4) dragging.current = true;
+        // un arrastre real empieza: marcamos estado y avisamos hacia arriba
+        if (!dragging.current && (Math.abs(tx) > 4 || Math.abs(ty) > 4)) {
+          dragging.current = true;
+        }
         const nx = startPos.current.x + tx;
         const ny = startPos.current.y + ty;
         pan.setValue({ x: nx, y: ny });

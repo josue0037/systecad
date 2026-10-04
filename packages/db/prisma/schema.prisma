@@ -264,6 +264,7 @@ model EdificioTopologia {
   diagrama     DiagramaTopologia      @relation(fields: [diagramaId], references: [id], onDelete: Cascade)
   contenedores ContenedorTopologia[]
   dispositivos DispositivoTopologia[]
+  deleted_at   DateTime?              @map("deleted_at")
 
   @@index([diagramaId])
   @@map("edificio_topologia")
@@ -283,6 +284,7 @@ model ContenedorTopologia {
   diagrama         DiagramaTopologia      @relation(fields: [diagramaId], references: [id], onDelete: Cascade)
   edificio         EdificioTopologia?     @relation(fields: [edificioId], references: [id], onDelete: SetNull)
   dispositivos     DispositivoTopologia[]
+  deleted_at       DateTime?              @map("deleted_at")
 
   @@index([diagramaId])
   @@index([edificioId])
@@ -290,6 +292,8 @@ model ContenedorTopologia {
 }
 
 model ModeloDispositivoTopologia {
+  catalogoGeneralId String? @map("id_catalogo_general_fk")
+  catalogoGeneral ModeloCatalogoGeneral? @relation(fields: [catalogoGeneralId], references: [id], onDelete: Restrict)
   id               String                 @id
   diagramaId       String                 @map("id_diagrama_fk")
   nombre           String
@@ -331,6 +335,7 @@ model DispositivoTopologia {
   conexionesDestino ConexionTopologia[]        @relation("topologia_destino")
   enlacesEmisora    EnlaceInternodo[]          @relation("enlace_emisor")
   enlacesReceptora  EnlaceInternodo[]          @relation("enlace_receptor")
+  deleted_at        DateTime?                  @map("deleted_at")
 
   @@index([diagramaId])
   @@index([modeloId])
@@ -354,6 +359,7 @@ model ConexionTopologia {
   diagrama             DiagramaTopologia    @relation(fields: [diagramaId], references: [id], onDelete: Cascade)
   dispositivoOrigen    DispositivoTopologia @relation("topologia_origen", fields: [dispositivoOrigenId], references: [id], onDelete: Cascade)
   dispositivoDestino   DispositivoTopologia @relation("topologia_destino", fields: [dispositivoDestinoId], references: [id], onDelete: Cascade)
+  deleted_at           DateTime?            @map("deleted_at")
 
   @@index([diagramaId])
   @@index([dispositivoOrigenId])
@@ -373,4 +379,38 @@ model CatalogoTopologia {
 
   @@index([diagramaId, categoria])
   @@map("catalogo_topologia")
+}
+
+// Definiciones globales. Las filas antiguas de modelo permanecen como adaptadores
+// de las referencias del diagrama; el dato compartido se lee solo de este catálogo.
+model ModeloCatalogoGeneral {
+  id String @id @default(uuid())
+  clave String @unique
+  nombre String
+  clasificacionId String @map("id_clasificacion")
+  tipoId String @map("id_tipo")
+  marca String?
+  modelo String?
+  puertos String?
+  voltaje String?
+  icono String?
+  foto String?
+  urlManual String? @map("url_manual")
+  clasificacion EntradaCatalogoGeneral @relation("modelo_clasificacion", fields: [clasificacionId], references: [id], onDelete: Restrict)
+  tipo EntradaCatalogoGeneral @relation("modelo_tipo", fields: [tipoId], references: [id], onDelete: Restrict)
+  referencias ModeloDispositivoTopologia[]
+  @@map("modelo_catalogo_general")
+}
+
+model EntradaCatalogoGeneral {
+  id String @id @default(uuid())
+  clave String @unique
+  nombre String
+  icono String?
+  padreId String? @map("id_padre")
+  padre EntradaCatalogoGeneral? @relation("categorias_tipos", fields: [padreId], references: [id], onDelete: Restrict)
+  tipos EntradaCatalogoGeneral[] @relation("categorias_tipos")
+  modelosClasificados ModeloCatalogoGeneral[] @relation("modelo_clasificacion")
+  modelosTipados ModeloCatalogoGeneral[] @relation("modelo_tipo")
+  @@map("entrada_catalogo_general")
 }

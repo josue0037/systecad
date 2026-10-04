@@ -9,9 +9,10 @@ interface Props {
   onDelete?: () => void;
   children: React.ReactNode;
   saveLabel?: string;
+  saving?: boolean;
 }
 
-export default function FormModal({ visible, title, onClose, onSave, onDelete, children, saveLabel = "Guardar" }: Props) {
+export default function FormModal({ visible, title, onClose, onSave, onDelete, children, saveLabel = "Guardar", saving = false }: Props) {
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -20,8 +21,8 @@ export default function FormModal({ visible, title, onClose, onSave, onDelete, c
             <Text style={styles.cancel}>Cancelar</Text>
           </TouchableOpacity>
           <Text style={styles.title}>{title}</Text>
-          <TouchableOpacity onPress={onSave}>
-            <Text style={styles.save}>{saveLabel}</Text>
+          <TouchableOpacity disabled={saving} accessibilityState={{ disabled: saving }} onPress={onSave}>
+            <Text style={styles.save}>{saving ? "Guardando…" : saveLabel}</Text>
           </TouchableOpacity>
         </View>
         <ScrollView style={styles.body} contentContainerStyle={{ paddingBottom: 40 }}>

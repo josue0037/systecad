@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
-import { View, StyleSheet, PanResponder, GestureResponderEvent } from "react-native";
+import { View, StyleSheet, PanResponder, GestureResponderEvent, Animated } from "react-native";
 import Svg, { Path, Defs, Marker } from "react-native-svg";
+import { useLocatePulse } from "../utils/useLocatePulse";
 import { Connection } from "../types";
 
 interface NodePos {
@@ -16,9 +17,16 @@ interface Props {
   /** esquina superior-izquierda del lienzo en coordenadas de ventana/pantalla.
    *  Permite convertir pageX/pageY de un gesto en posición del lienzo. */
   canvasOrigin: { x: number; y: number };
-  /** tap sobre un trazo → abrir su edición */
+/** tap sobre un trazo → abrir su edición */
   onPressConnection?: (id: string) => void;
+  /** trazo a resaltar (elegido desde el panel lateral): dibuja el recorrido
+   *  en azul con una animación de trazo sobre el trazo normal */
+  highlight?: string | null;
+  highlightNonce?: number;
+  zoom?: number;
 }
+
+
 
 const ANCHOR = { x: 40, y: 30 };
 const HIT = 14; // grosor del área táctil alrededor del trazo
@@ -67,6 +75,21 @@ function sampleCurve(a: NodePos, c1: NodePos, c2: NodePos, b: NodePos): NodePos[
   return pts;
 }
 
+/** Trazo de resaltado de una conexión: pinta de nuevo el recorrido en azul,
+ *  con una animación de trazo en bucle mientras el padre mantenga el destello. */
+function PulsePath({ d, width, height }: { d: string; width: number; height: number }) {
+  const { opacity } = useLocatePulse();
+  return (
+    <Animated.View testID="connection-locator" pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity }]}>
+      <Svg width={width} height={height}>
+        <Path d={d} fill="none" stroke="#93C5FD" strokeWidth={14} strokeOpacity={0.4} strokeLinecap="round" />
+        <Path d={d} fill="none" stroke="#2563EB" strokeWidth={5} strokeLinecap="round" />
+        <Path d={d} fill="none" stroke="#EFF6FF" strokeWidth={1.5} strokeLinecap="round" />
+      </Svg>
+    </Animated.View>
+  );
+}
+
 /** Detecta si el punto p está a menos de HIT px de la curva muestreada. */
 function nearestLineId(p: NodePos, lines: { connectionId: string; pts: NodePos[] }[]): string | null {
   let best: string | null = null;
@@ -97,15 +120,20 @@ export default function ConnectionsLayer({
   height,
   canvasOrigin,
   onPressConnection,
+  highlight,
+  highlightNonce,
+  zoom = 1,
 }: Props) {
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
   const canvasOriginRef = useRef(canvasOrigin);
   canvasOriginRef.current = canvasOrigin;
   const onPressRef = useRef(onPressConnection);
   onPressRef.current = onPressConnection;
 
   const toCanvas = (e: GestureResponderEvent) => ({
-    x: e.nativeEvent.pageX - canvasOriginRef.current.x,
-    y: e.nativeEvent.pageY - canvasOriginRef.current.y,
+    x: (e.nativeEvent.pageX - canvasOriginRef.current.x) / zoomRef.current,
+    y: (e.nativeEvent.pageY - canvasOriginRef.current.y) / zoomRef.current,
   });
 
   // --- geometría derivada: path + curva muestreada por conexión ---
@@ -173,7 +201,7 @@ export default function ConnectionsLayer({
             </Marker>
           ))}
         </Defs>
-        {art.map(({ c, d }) => (
+{art.map(({ c, d }) => (
           <Path
             key={c.id}
             d={d}
@@ -185,6 +213,10 @@ export default function ConnectionsLayer({
           />
         ))}
       </Svg>
+
+      {highlight && art.some(({ c }) => c.id === highlight) && (
+        <PulsePath key={highlightNonce} d={art.find(({ c }) => c.id === highlight)!.d} width={width} height={height} />
+      )}
 
       {/* capa de tacto: solo reacciona cerca de un trazo (tap → editar) */}
       <View style={StyleSheet.absoluteFill} {...panResponder.panHandlers} />

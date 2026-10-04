@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Platform, ScrollView, TextInput, View } from 'react-native';
-import { colors, radius, spacing, shadow } from '../theme';
+import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { colors, radius, spacing } from '../theme';
 import {
   Btn,
   DataTable,
@@ -12,11 +12,14 @@ import {
   SelectPills,
   TableRow,
   Badge,
+  ResponsiveRow,
 } from '../components/ui';
+import { useIsNarrow } from '../components/ui';
 import { estadoColor } from '../theme';
 import { useNodos, useNodoMutations, useEnlaces, useEnlaceMutations, Nodo } from '../api/resources';
 import { NodoMapa } from '../components/NodoMapa';
 import { EnlaceOverlay } from '../components/EnlaceOverlay';
+import { ConexionesNodo } from '../components/ConexionesNodo';
 import { confirmar } from '../lib/confirm';
 
 const EstadoOperativo = ['OPERATIVO', 'MANTENIMIENTO', 'FALLA'] as const;
@@ -47,6 +50,9 @@ export function NodosScreen({
   const [form, setForm] = useState(INITIAL_FORM);
   const [formError, setFormError] = useState<string | null>(null);
   const [selectedNodo, setSelectedNodo] = useState<Nodo | null>(null);
+  // Pestaña del modal de edición: General (campos) / Conexiones (flujos RF).
+  const [pestana, setPestana] = useState<'general' | 'conexiones'>('general');
+  const narrow = useIsNarrow(700);
 
   const { data: nodos, isLoading, error } = useNodos(buscar || undefined);
   const { data: enlaces } = useEnlaces();
@@ -89,6 +95,7 @@ export function NodosScreen({
 
   const openCrear = () => {
     setEditing(null);
+    setPestana('general');
     setForm(INITIAL_FORM);
     setFormError(null);
     setModalVisible(true);
@@ -96,6 +103,7 @@ export function NodosScreen({
 
   const openEditar = (nodo: Nodo) => {
     setEditing(nodo);
+    setPestana('general');
     setForm({
       nombreNodo: nodo.nombreNodo,
       latitud: String(nodo.latitud),
@@ -166,7 +174,7 @@ export function NodosScreen({
       />
 
       {/* Mapa */}
-      <View style={styles.mapCard}>
+      <View style={[styles.mapCard, { height: narrow ? 260 : 340 }]}>
         <NodoMapa
           nodos={nodos ?? []}
           enlaces={enlaces ?? []}
@@ -203,6 +211,7 @@ export function NodosScreen({
       ) : (
         <DataTable
           columnas={['Nombre', 'IP', 'Estado', 'Altura (m)', 'Responsable', '']}
+          columnaW={['24%', '14%', '16%', '12%', '15%', '19%']}
         >
           {(nodos ?? []).map((nodo) => (
             <TableRow
@@ -232,6 +241,24 @@ export function NodosScreen({
         title={editing ? 'Editar nodo' : 'Nuevo nodo'}
         width={600}
       >
+        {editing ? (
+          <View style={styles.tabsRow}>
+            {(['general', 'conexiones'] as const).map((p) => (
+              <Pressable
+                key={p}
+                onPress={() => setPestana(p)}
+                style={[styles.tab, pestana === p && styles.tabActivo]}
+              >
+                <Text style={[styles.tabText, pestana === p && styles.tabTextActivo]}>
+                  {p === 'general' ? 'General' : 'Conexiones'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
+        {pestana === 'general' ? (
+          <>
         {formError ? <ErrorHint mensaje={formError} /> : null}
 
         <Field
@@ -241,14 +268,13 @@ export function NodosScreen({
           placeholder="Ej. Torre Centro"
         />
 
-        <View style={styles.formRow}>
+        <ResponsiveRow>
           <Field
             label="Latitud *"
             value={form.latitud}
             onChangeText={(v) => setForm({ ...form, latitud: v })}
             placeholder="19.4326"
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
           <Field
             label="Longitud *"
@@ -256,9 +282,8 @@ export function NodosScreen({
             onChangeText={(v) => setForm({ ...form, longitud: v })}
             placeholder="-99.1332"
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
-        </View>
+        </ResponsiveRow>
 
         <Field
           label="Dirección / referencias"
@@ -274,13 +299,12 @@ export function NodosScreen({
           onChange={(v) => setForm({ ...form, estadoOperativo: v })}
         />
 
-        <View style={styles.formRow}>
+        <ResponsiveRow>
           <Field
             label="IP gestión"
             value={form.direccionIp}
             onChangeText={(v) => setForm({ ...form, direccionIp: v })}
             placeholder="10.10.1.1"
-            style={{ flex: 1 }}
           />
           <Field
             label="Altura (m)"
@@ -288,18 +312,16 @@ export function NodosScreen({
             onChangeText={(v) => setForm({ ...form, alturaM: v })}
             placeholder="45"
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
-        </View>
+        </ResponsiveRow>
 
-        <View style={styles.formRow}>
+        <ResponsiveRow>
           <Field
             label="Potencia (dBm)"
             value={form.potenciaDbm}
             onChangeText={(v) => setForm({ ...form, potenciaDbm: v })}
             placeholder="23"
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
           <Field
             label="Frecuencia (GHz)"
@@ -307,9 +329,8 @@ export function NodosScreen({
             onChangeText={(v) => setForm({ ...form, frecuenciaGhz: v })}
             placeholder="5.8"
             inputMode="decimal"
-            style={{ flex: 1 }}
           />
-        </View>
+        </ResponsiveRow>
 
         <Field
           label="MAC address"
@@ -341,6 +362,10 @@ export function NodosScreen({
             loading={crear.isPending || actualizar.isPending}
           />
         </View>
+          </>
+        ) : editing ? (
+          <ConexionesNodo nodoId={editing.id} nodoNombre={editing.nombreNodo} />
+        ) : null}
       </ModalForm>
     </ScrollView>
   );
@@ -360,15 +385,24 @@ const styles = {
     maxWidth: 320,
   },
   mapCard: {
-    height: 340,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden' as const,
     marginBottom: spacing.xl,
-    ...shadow,
   },
-  formRow: { flexDirection: 'row' as const, gap: spacing.md },
   formActions: { flexDirection: 'row' as const, justifyContent: 'flex-end' as const, gap: spacing.sm, marginTop: spacing.xl },
+  tabsRow: { flexDirection: 'row' as const, gap: spacing.sm, marginBottom: spacing.xl },
+  tab: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  tabActivo: { backgroundColor: colors.primary, borderColor: colors.primary },
+  tabText: { fontSize: 13, color: colors.text },
+  tabTextActivo: { color: colors.white, fontWeight: '600' as const },
 };

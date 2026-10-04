@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, FlatList, TextInput } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, FlatList, TextInput, Image } from "react-native";
 import FormModal from "../components/FormModal";
 import LabeledInput from "../components/LabeledInput";
-import PhotoPicker from "../components/PhotoPicker";
 import CatalogPicker from "../components/CatalogPicker";
 import SimplePicker from "../components/SimplePicker";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -10,14 +9,18 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { DeviceConfigField, DeviceInstance, DeviceModel, DevicePort, DeviceStatus, ID } from "../types";
 import { genId } from "../utils/id";
+import { comprimirSiNecesario } from "../utils/image";
 import { TopologyIcon } from "../components/TopologyIcon";
 import { Plus } from "lucide-react-native";
+import * as ImagePicker from "expo-image-picker";
 
 interface Props {
   visible: boolean;
   onClose: () => void;
   deviceId?: ID;
   createAt?: { x: number; y: number; buildingId?: ID; containerId?: ID };
+  /** acceso directo al Catálogo general (solo si el anfitrión lo provee) */
+  onIrCatalogo?: () => void;
 }
 
 const STATUS_OPTIONS: { id: DeviceStatus; label: string; color: string }[] = [
@@ -27,20 +30,17 @@ const STATUS_OPTIONS: { id: DeviceStatus; label: string; color: string }[] = [
   { id: "retirado", label: "Retirado", color: "#6B7280" },
 ];
 
-export default function DeviceForm({ visible, onClose, deviceId, createAt }: Props) {
+export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrCatalogo }: Props) {
   const device = useDataStore((s) => (deviceId ? s.devices[deviceId] : undefined));
   const deviceModels = useDataStore((s) => s.deviceModels);
-  const buildings = useDataStore((s) => Object.values(s.buildings));
-  const allContainers = useDataStore((s) => Object.values(s.containers));
+  const buildingsRecord = useDataStore((s) => s.buildings);
+  const containersRecord = useDataStore((s) => s.containers);
+  const buildings = Object.values(buildingsRecord);
+  const allContainers = Object.values(containersRecord);
   const addDevice = useDataStore((s) => s.addDevice);
   const updateDevice = useDataStore((s) => s.updateDevice);
   const deleteDevice = useDataStore((s) => s.deleteDevice);
-  const addDeviceModel = useDataStore((s) => s.addDeviceModel);
 
-  const classifications = useCatalogStore((s) => s.classifications);
-  const getDeviceTypes = useCatalogStore((s) => s.getDeviceTypes);
-  const addClassification = useCatalogStore((s) => s.addClassification);
-  const addDeviceType = useCatalogStore((s) => s.addDeviceType);
   const configFieldKeys = useCatalogStore((s) => s.configFieldKeys);
   const addConfigFieldKey = useCatalogStore((s) => s.addConfigFieldKey);
   const portTypes = useCatalogStore((s) => s.portTypes);
@@ -48,14 +48,6 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt }: Pro
 
   // --- selección / creación de modelo (atributos compartidos) ---
   const [modelId, setModelId] = useState<string | undefined>(undefined);
-  const [creatingModel, setCreatingModel] = useState(false);
-  const [mName, setMName] = useState("");
-  const [mClassification, setMClassification] = useState("cls_energia");
-  const [mType, setMType] = useState("");
-  const [mBrand, setMBrand] = useState("");
-  const [mModel, setMModel] = useState("");
-  const [mPorts, setMPorts] = useState("");
-  const [mVoltage, setMVoltage] = useState("");
 
   // --- atributos de instancia ---
   const [serialNumber, setSerialNumber] = useState("");
@@ -72,15 +64,43 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt }: Pro
   const [containerId, setContainerId] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [pickingPhoto, setPickingPhoto] = useState(false);
+
+  const pickInstancePhoto = async (fromCamera: boolean) => {
+    if (pickingPhoto) return;
+    setPickingPhoto(true);
+    setError(undefined);
+    try {
+      const permission = fromCamera
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setError(fromCamera ? "Permite el acceso a la cámara para tomar una foto." : "Permite el acceso a las fotos para elegir una imagen.");
+        return;
+      }
+      const result = fromCamera
+        ? await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], base64: true, quality: 0.6 })
+        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], base64: true, quality: 0.6 });
+      if (result.canceled) return;
+      const asset = result.assets[0];
+      const mime = asset.mimeType ?? "image/jpeg";
+      if (!asset.base64 || !["image/jpeg", "image/png", "image/webp"].includes(mime)) { setError("Selecciona una foto JPG, PNG o WebP."); return; }
+      const uri = await comprimirSiNecesario(`data:${mime};base64,${asset.base64}`);
+      if (uri.length > 750000) { setError("La foto es demasiado grande. Usa una imagen menor de 550 KB."); return; }
+      setPhotos((p) => [...p, { id: genId("ph"), uri }]);
+    } catch (e) {
+      setError((e as { message?: string })?.message ?? "No se pudo cargar la foto.");
+    } finally {
+      setPickingPhoto(false);
+    }
+  };
 
   const modelOptions = useMemo(() => Object.values(deviceModels), [deviceModels]);
-  const typeOptions = getDeviceTypes(mClassification).map((t) => ({ id: t.id, label: t.label, icon: t.icon }));
 
   useEffect(() => {
     if (!visible) return;
     if (device) {
       setModelId(device.modelId);
-      setCreatingModel(false);
       setSerialNumber(device.serialNumber ?? "");
       setLocationNote(device.locationNote ?? "");
       setObservations(device.observations ?? "");
@@ -96,7 +116,6 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt }: Pro
       setConfirmingDelete(false);
     } else {
       setModelId(modelOptions[0]?.id);
-      setCreatingModel(modelOptions.length === 0);
       setSerialNumber("");
       setLocationNote("");
       setObservations("");
@@ -107,38 +126,14 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt }: Pro
       setPorts([]);
       setContainerId(createAt?.containerId);
       setBuildingId(createAt?.buildingId ?? (createAt?.containerId ? allContainers.find((c) => c.id === createAt.containerId)?.buildingId : undefined));
-      setMName("");
-      setMClassification("cls_energia");
-      setMType("");
-      setMBrand("");
-      setMModel("");
-      setMPorts("");
-      setMVoltage("");
       setError(undefined);
       setConfirmingDelete(false);
     }
   }, [visible, deviceId]);
 
-  const resolveModelId = (): string | undefined => {
-    if (!creatingModel) return modelId;
-    if (!mName.trim() || !mType) {
-      setError("Nombre y tipo son obligatorios para crear el modelo del dispositivo.");
-      return undefined;
-    }
-    const model: Omit<DeviceModel, "id"> = {
-      name: mName.trim(),
-      classificationId: mClassification,
-      typeId: mType,
-      brand: mBrand.trim() || undefined,
-      model: mModel.trim() || undefined,
-      factorySpecs: { ports: mPorts.trim() || undefined, voltage: mVoltage.trim() || undefined },
-    };
-    return addDeviceModel(model).id;
-  };
-
   const save = () => {
-    const finalModelId = resolveModelId();
-    if (!finalModelId) return;
+    const finalModelId = modelId;
+    if (!finalModelId || !deviceModels[finalModelId]) { setError("Selecciona un modelo del catálogo general."); return; }
     const data: Omit<DeviceInstance, "id" | "photos" | "config"> = {
       modelId: finalModelId,
       serialNumber: serialNumber.trim() || undefined,
@@ -183,7 +178,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt }: Pro
         {!!error && <Text style={styles.formError}>{error}</Text>}
         {/* ---------- Modelo (atributos compartidos) ---------- */}
       <Text style={styles.section}>Modelo de dispositivo</Text>
-      {modelOptions.length > 0 && !creatingModel && (
+      {modelOptions.length > 0 && (
         <>
           <FlatList
             data={modelOptions}
@@ -202,46 +197,27 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt }: Pro
               </TouchableOpacity>
             )}
           />
-          <TouchableOpacity onPress={() => setCreatingModel(true)} style={{ marginTop: 8, marginBottom: 14 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}><Plus size={16} color="#2563EB" /><Text style={styles.link}>Crear nuevo modelo</Text></View>
-          </TouchableOpacity>
         </>
       )}
-
-      {creatingModel && (
-        <View style={styles.card}>
-          {modelOptions.length > 0 && (
-            <TouchableOpacity onPress={() => setCreatingModel(false)} style={{ marginBottom: 10 }}>
-              <Text style={styles.link}>← Usar un modelo existente</Text>
-            </TouchableOpacity>
-          )}
-          <LabeledInput label="Nombre del modelo" value={mName} onChangeText={(t) => { setMName(t); if (error) setError(undefined); }} placeholder="Ej. UPS APC Smart 1500" />
-          <CatalogPicker
-            label="Clasificación"
-            options={classifications}
-            value={mClassification}
-            onChange={(id) => {
-              setMClassification(id);
-              setMType("");
-              if (error) setError(undefined);
+      <View style={styles.sharedRow}>
+        <Text style={[styles.hint, { flex: 1 }]}>Los datos compartidos, iconos y la foto de referencia se administran en Catálogo general.</Text>
+        {onIrCatalogo && (
+          <TouchableOpacity
+            disabled={pickingPhoto}
+            onPress={() => {
+              onClose();
+              onIrCatalogo();
             }}
-            onCreateOther={(label) => addClassification(label).id}
-          />
-          <CatalogPicker
-            label="Tipo"
-            options={typeOptions}
-            value={mType}
-            onChange={(id) => {
-              setMType(id);
-              if (error) setError(undefined);
-            }}
-            onCreateOther={(label) => addDeviceType(mClassification, label).id}
-          />
-          <LabeledInput label="Marca" value={mBrand} onChangeText={setMBrand} />
-          <LabeledInput label="Modelo" value={mModel} onChangeText={setMModel} />
-          <LabeledInput label="Puertos (características de fábrica)" value={mPorts} onChangeText={setMPorts} placeholder="Ej. 8x RJ45 Gigabit" />
-          <LabeledInput label="Voltaje de alimentación" value={mVoltage} onChangeText={setMVoltage} placeholder="Ej. 100-240V AC" />
-          <Text style={styles.hint}>Marca, modelo, icono y manual también se pueden editar luego desde el Catálogo.</Text>
+            style={styles.catalogBtn}
+          >
+            <Text style={styles.link}>Ir al catálogo</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+      {modelId && deviceModels[modelId]?.photo && (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 }}>
+          <Image accessibilityLabel="Foto de referencia del catálogo" source={{ uri: deviceModels[modelId].photo }} style={{ width: 120, height: 90 }} resizeMode="contain" />
+          <Text style={[styles.hint, { flex: 1 }]}>Foto de referencia del catálogo, compartida por todos los equipos del modelo.</Text>
         </View>
       )}
 
@@ -287,7 +263,26 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt }: Pro
 
       <LabeledInput label="Observaciones" value={observations} onChangeText={setObservations} multiline numberOfLines={3} />
       <LabeledInput label="Notas" value={notes} onChangeText={setNotes} multiline numberOfLines={2} />
-      <PhotoPicker photos={photos} onChange={setPhotos} />
+
+      {/* ---------- Fotos de esta instancia (únicas por dispositivo) ---------- */}
+      <Text style={styles.section}>Fotos de esta instancia</Text>
+      <Text style={styles.hint}>Fotos del equipo físico que está en esta ubicación. Son propias de cada dispositivo; la foto del catálogo es solo de referencia.</Text>
+      {photos.map((p) => (
+        <View key={p.id} style={styles.instancePhotoRow}>
+          <Image source={{ uri: p.uri }} style={styles.instancePhoto} resizeMode="cover" accessibilityLabel="Foto de la instancia" />
+          <TouchableOpacity disabled={pickingPhoto} onPress={() => setPhotos(photos.filter((x) => x.id !== p.id))} style={styles.removeBtn}>
+            <Text style={{ color: "#DC2626", fontSize: 15 }}>Quitar</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
+      <View style={styles.photoActions}>
+        <TouchableOpacity disabled={pickingPhoto} style={styles.photoChip} onPress={() => void pickInstancePhoto(false)}>
+          <Text style={styles.link}>{pickingPhoto ? "Cargando…" : "Agregar foto"}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity disabled={pickingPhoto} style={styles.photoChip} onPress={() => void pickInstancePhoto(true)}>
+          <Text style={styles.link}>Tomar foto</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* ---------- Configuración ---------- */}
       <Text style={styles.section}>Configuración</Text>
@@ -379,6 +374,12 @@ const styles = StyleSheet.create({
   section: { fontSize: 14, fontWeight: "700", color: "#111827", marginTop: 8, marginBottom: 10 },
   label: { fontSize: 13, fontWeight: "600", color: "#374151", marginBottom: 4 },
   hint: { fontSize: 11, color: "#9CA3AF", marginTop: 4 },
+  sharedRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
+  catalogBtn: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
+  instancePhotoRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 },
+  instancePhoto: { width: 96, height: 72, borderRadius: 8, backgroundColor: "#eee" },
+  photoActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 20 },
+  photoChip: { minHeight: 40, justifyContent: "center", padding: 10, borderRadius: 8, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#fff" },
   link: { color: "#2563EB", fontWeight: "600", fontSize: 14 },
   card: { backgroundColor: "#fff", borderRadius: 10, padding: 12, borderWidth: 1, borderColor: "#E5E7EB", marginBottom: 14 },
   modelChip: {

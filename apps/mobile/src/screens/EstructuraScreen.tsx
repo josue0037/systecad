@@ -4,7 +4,6 @@ import { ArrowLeft, BookOpen, Workflow } from 'lucide-react-native';
 import { apiFetch } from '../lib/api';
 import { useEstructuraStore } from '../store/estructura-store';
 import CanvasScreen from '../topology-app/screens/CanvasScreen';
-import CatalogScreen from '../topology-app/screens/CatalogScreen';
 import { useCatalogStore } from '../topology-app/store/catalogStore';
 import { useDataStore } from '../topology-app/store/dataStore';
 
@@ -18,9 +17,8 @@ const diff = (before: Record<string, unknown>, after: Record<string, unknown>) =
  * de interacción síncrona; este borde hidrata desde NestJS y sincroniza cada
  * cambio con tombstones explícitos para evitar borrados por payload parcial.
  */
-export function EstructuraScreen({ onVolver }: { onVolver: () => void }) {
+export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => void; onIrCatalogo?: () => void }) {
   const nodo = useEstructuraStore((s) => s.nodo);
-  const [tab, setTab] = useState<'canvas' | 'catalog'>('canvas');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const hydrated = useRef(false);
@@ -122,15 +120,13 @@ export function EstructuraScreen({ onVolver }: { onVolver: () => void }) {
   if (loading) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator /><Text>Cargando topología…</Text></View>;
 
   return (
-    <View style={{ flex: 1, minHeight: 720 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' }}>
+    <View style={{ flex: 1, minHeight: 0 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: 8, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' }}>
         <TouchableOpacity onPress={onVolver} style={{ padding: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}><ArrowLeft size={16} color="#2563EB" /><Text style={{ color: '#2563EB', fontWeight: '700' }}>Nodos</Text></TouchableOpacity>
         <Text style={{ flex: 1, fontWeight: '800', color: '#111827' }}>{nodo.nombreNodo}</Text>
-        <TouchableOpacity onPress={() => setTab('canvas')} style={{ padding: 8, backgroundColor: tab === 'canvas' ? '#DBEAFE' : '#fff', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 5 }}><Workflow size={16} color="#2563EB" /><Text>Lienzo</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => setTab('catalog')} style={{ padding: 8, backgroundColor: tab === 'catalog' ? '#DBEAFE' : '#fff', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 5 }}><BookOpen size={16} color="#2563EB" /><Text>Catálogo</Text></TouchableOpacity>
       </View>
       {error ? <Text style={{ color: '#B91C1C', backgroundColor: '#FEE2E2', padding: 8 }}>{error}</Text> : null}
-      <View style={{ flex: 1 }}>{tab === 'canvas' ? <CanvasScreen /> : <CatalogScreen />}</View>
+      <View style={{ flex: 1 }}><CanvasScreen onIrCatalogo={onIrCatalogo} /></View>
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { TopologyIcon } from "./TopologyIcon";
+import { useUiStore } from "../store/uiStore";
 
 interface Step {
   icon: string;
@@ -60,6 +61,7 @@ interface Props {
  *  app y puede volver a abrirse con el botón "?" de la barra superior. */
 export default function GuideOverlay({ visible, onClose }: Props) {
   const [step, setStep] = useState(0);
+  const dismissGuide = useUiStore((s) => s.dismissGuide);
   const last = step === STEPS.length - 1;
 
   React.useEffect(() => {
@@ -82,8 +84,8 @@ export default function GuideOverlay({ visible, onClose }: Props) {
           <Text style={styles.text}>{s.text}</Text>
 
           <View style={styles.actions}>
-            <TouchableOpacity onPress={onClose}>
-              <Text style={styles.skip}>Saltar</Text>
+            <TouchableOpacity onPress={() => { dismissGuide(); onClose(); }}>
+              <Text style={styles.skip}>No mostrar más</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.nextBtn, last && styles.finishBtn]}

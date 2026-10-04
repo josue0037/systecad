@@ -1,3 +1,4 @@
+import CatalogScreen from './src/topology-app/screens/CatalogScreen';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -19,12 +20,16 @@ function Pantalla({
   seccion,
   onEstructura,
   onVolverEstructura,
+  onIrCatalogo,
 }: {
   seccion: Seccion;
   onEstructura: (n: Nodo) => void;
   onVolverEstructura: () => void;
+  onIrCatalogo: () => void;
 }) {
   switch (seccion) {
+    case 'catalogo':
+      return <CatalogScreen />;
     case 'dashboard':
       return <DashboardScreen />;
     case 'nodos':
@@ -36,7 +41,7 @@ function Pantalla({
     case 'usuarios':
       return <UsuariosScreen />;
     case 'estructura':
-      return <EstructuraScreen onVolver={onVolverEstructura} />;
+      return <EstructuraScreen onVolver={onVolverEstructura} onIrCatalogo={onIrCatalogo} />;
   }
 }
 
@@ -63,7 +68,7 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <View style={{ flex: 1, backgroundColor: '#F4F6F9' }}>
+      <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
         {status === 'loading' ? (
           <View style={{ flex: 1 }} />
         ) : accessToken ? (
@@ -72,6 +77,7 @@ export default function App() {
               seccion={seccion}
               onEstructura={onEstructura}
               onVolverEstructura={onVolverEstructura}
+              onIrCatalogo={() => setSeccion('catalogo')}
             />
           </Layout>
         ) : (
