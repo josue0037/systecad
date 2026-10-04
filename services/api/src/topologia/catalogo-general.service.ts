@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { ModeloCatalogoGeneral } from '@compuzells/db';
+import { ModeloCatalogoGeneral, validatePhotoData } from '@compuzells/db';
 import { PrismaService } from '../prisma/prisma.service';
 import { EntradaGeneralDto, ModeloGeneralDto } from './catalogo-general.dto';
 
@@ -25,15 +25,8 @@ function validName(value: string) {
   return text(value);
 }
 export function validatePhoto(value?: string) {
-  if (!value) return null;
-  const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
-  if (!match || value.length > 750000) throw new BadRequestException('La foto debe ser JPG, PNG o WebP y menor de 550 KB');
-  const bytes = Buffer.from(match[2], 'base64');
-  const valid = match[1] === 'jpeg' ? bytes.subarray(0,3).equals(Buffer.from([255,216,255]))
-    : match[1] === 'png' ? bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
-    : bytes.toString('ascii',0,4) === 'RIFF' && bytes.toString('ascii',8,12) === 'WEBP';
-  if (!valid) throw new BadRequestException('El contenido de la foto no coincide con su formato');
-  return value;
+  try { return validatePhotoData(value); }
+  catch (error) { throw new BadRequestException((error as Error).message); }
 }
 
 @Injectable()
