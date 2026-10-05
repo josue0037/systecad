@@ -62,6 +62,8 @@ describe('nueve fichas reales de energía', () => {
   test.each(casos)('%i. %s', (numero, _nombre, modeloA, puertoA, modeloB, puertoB, nivel, codigo) => {
     const a = puerto(modeloA, puertoA, 'equipo-a');
     const b = puerto(modeloB, puertoB, numero === 9 ? 'equipo-a' : 'equipo-b');
+    if (numero === 18) a.ajustes = { perfilBateria: 'lifepo4' };
+    if (numero === 19) a.ajustes = { curvaCarga: '2-etapas' };
     const resultado = validarConexion(a, b);
     expect(resultado.nivel).toBe(nivel);
     if (codigo) expect(resultado.hallazgos.map(item => item.codigo)).toContain(codigo);

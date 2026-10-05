@@ -1,6 +1,6 @@
 import type { FichaModelo, Magnitud } from '../ficha';
 
-export interface DispositivoDiagrama { id: string; modeloId: string }
+export interface DispositivoDiagrama { id: string; modeloId: string; ajustes?: Record<string, string> }
 export interface ConexionDiagrama { id: string; desde: string; puertoDesde: string; hacia: string; puertoHacia: string }
 export type EntradasDiagrama = Record<string, Partial<Record<Magnitud, number>>>;
 export type MagnitudesDiagrama = Partial<Record<Magnitud, number>>;
