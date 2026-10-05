@@ -89,6 +89,7 @@ export interface DevicePort {
 export interface DeviceInstance {
   id: ID;
   modelId: ID;
+  ajustes?: Record<string, string>;
   containerId?: ID;
   buildingId?: ID; // solo si está directo en un edificio (sin contenedor)
   serialNumber?: string;

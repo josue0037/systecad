@@ -13,6 +13,8 @@ import { comprimirSiNecesario } from "../utils/image";
 import { TopologyIcon } from "../components/TopologyIcon";
 import { Plus } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
+import { FichaModeloSchema, type FichaModelo } from "@compuzells/core";
+import { apiFetch } from "../../lib/api";
 
 interface Props {
   visible: boolean;
@@ -58,6 +60,10 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
   const [status, setStatus] = useState<DeviceStatus>("operativo");
   const [config, setConfig] = useState<DeviceConfigField[]>([]);
   const [ports, setPorts] = useState<DevicePort[]>([]);
+  const [ajustes, setAjustes] = useState<Record<string, string>>({});
+  const [ajustesDisponibles, setAjustesDisponibles] = useState<NonNullable<FichaModelo["ajustes"]>>([]);
+  const [cargandoFicha, setCargandoFicha] = useState(false);
+  const [falloFicha, setFalloFicha] = useState(false);
 
   // --- ubicación (dónde vive este dispositivo en la jerarquía) ---
   const [buildingId, setBuildingId] = useState<string | undefined>(undefined);
@@ -109,6 +115,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
       setStatus(device.status);
       setConfig(device.config ?? []);
       setPorts(device.ports ?? []);
+      setAjustes(device.ajustes ?? {});
       const dContainer = device.containerId ? allContainers.find((c) => c.id === device.containerId) : undefined;
       setContainerId(device.containerId);
       setBuildingId(device.buildingId ?? dContainer?.buildingId);
@@ -124,6 +131,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
       setStatus("operativo");
       setConfig([]);
       setPorts([]);
+      setAjustes({});
       setContainerId(createAt?.containerId);
       setBuildingId(createAt?.buildingId ?? (createAt?.containerId ? allContainers.find((c) => c.id === createAt.containerId)?.buildingId : undefined));
       setError(undefined);
@@ -131,11 +139,38 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     }
   }, [visible, deviceId]);
 
+  useEffect(() => {
+    if (!visible || !modelId) { setAjustesDisponibles([]); return; }
+    let active = true;
+    setAjustesDisponibles([]);
+    setCargandoFicha(true);
+    setFalloFicha(false);
+    void apiFetch<{ ficha: unknown }>(`/catalogo-general/modelos/${encodeURIComponent(modelId)}/ficha`)
+      .then(({ ficha }) => {
+        if (!active) return;
+        const parsed = FichaModeloSchema.safeParse(ficha);
+        setAjustesDisponibles(parsed.success ? parsed.data.ajustes ?? [] : []);
+      })
+      .catch((cause) => {
+        if (active) {
+          setFalloFicha(true);
+          setError((cause as { message?: string })?.message ?? "No se pudo cargar la ficha del modelo.");
+        }
+      })
+      .finally(() => { if (active) setCargandoFicha(false); });
+    return () => { active = false; };
+  }, [visible, modelId]);
+
   const save = () => {
     const finalModelId = modelId;
     if (!finalModelId || !deviceModels[finalModelId]) { setError("Selecciona un modelo del catálogo general."); return; }
+    if (cargandoFicha) { setError("Espera a que se cargue la ficha del modelo."); return; }
+    if (falloFicha) { setError("No se pudo cargar la ficha del modelo. Inténtalo de nuevo."); return; }
+    const ajustesValidos = Object.fromEntries(Object.entries(ajustes).filter(([id, valor]) =>
+      ajustesDisponibles.some(definicion => definicion.id === id && definicion.opciones.some(opcion => opcion.valor === valor))));
     const data: Omit<DeviceInstance, "id" | "photos" | "config"> = {
       modelId: finalModelId,
+      ajustes: ajustesValidos,
       serialNumber: serialNumber.trim() || undefined,
       locationNote: locationNote.trim() || undefined,
       observations: observations.trim() || undefined,
@@ -188,7 +223,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
             renderItem={({ item }) => (
               <TouchableOpacity
                 style={[styles.modelChip, item.id === modelId && styles.modelChipSelected]}
-                onPress={() => setModelId(item.id)}
+                onPress={() => { if (item.id !== modelId) { setModelId(item.id); setAjustes({}); setError(undefined); } }}
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <TopologyIcon name={item.icon ?? "cable"} size={16} color={item.id === modelId ? "#fff" : "#334155"} />
@@ -223,6 +258,25 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 
       {/* ---------- Instancia ---------- */}
       <Text style={styles.section}>Datos de esta instancia</Text>
+      {ajustesDisponibles.map((ajuste) => (
+        <SimplePicker
+          key={ajuste.id}
+          label={ajuste.nombre}
+          options={ajuste.opciones.map((opcion) => ({
+            id: opcion.valor,
+            label: opcion.valor === ajuste.defecto && !opcion.etiqueta.includes("(fábrica)")
+              ? `${opcion.etiqueta} (fábrica)` : opcion.etiqueta,
+          }))}
+          value={ajustes[ajuste.id] ?? ajuste.defecto}
+          noneLabel="Usar valor de fábrica"
+          onChange={(valor) => setAjustes((actuales) => {
+            const siguientes = { ...actuales };
+            if (!valor || valor === ajuste.defecto) delete siguientes[ajuste.id];
+            else siguientes[ajuste.id] = valor;
+            return siguientes;
+          })}
+        />
+      ))}
       <LabeledInput label="Número de serie" value={serialNumber} onChangeText={setSerialNumber} />
 
       <SimplePicker

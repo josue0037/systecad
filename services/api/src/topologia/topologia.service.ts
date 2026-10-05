@@ -1,7 +1,7 @@
 import { CatalogoGeneralService } from './catalogo-general.service';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CategoriaCatalogoTopologia, EstadoInstancia, EstadoOperativo, Prisma } from '@compuzells/db';
-import { FichaModeloSchema } from '@compuzells/core';
+import { FichaModeloSchema, validarDiagrama, type FichaModelo, type Resultado } from '@compuzells/core';
 import { PrismaService } from '../prisma/prisma.service';
 import { calcularEstadoDiagrama, validarConexion, validarPadresDispositivo } from './topologia.domain';
 import { GuardarTopologiaDto } from './topologia.dto';
@@ -98,6 +98,11 @@ export class TopologiaService {
     const modelIds = new Set(models.map(x => x.id)), deviceIds = new Set(devices.map(x => x.id));
     const modeloPorId = new Map(models.map(modelo => [modelo.id, modelo]));
     const ajustesPorEquipo = new Map<string, Prisma.InputJsonValue>();
+    const fichasPorModelo = new Map<string, FichaModelo>();
+    for (const modelo of models) {
+      const ficha = FichaModeloSchema.safeParse(modelo.ficha);
+      if (ficha.success) fichasPorModelo.set(modelo.id, ficha.data);
+    }
     if (dto.removed?.deviceModels?.length) throw new BadRequestException('Los modelos se administran desde el catálogo general');
     const references = await this.prisma.modeloDispositivoTopologia.findMany({ where: { diagramaId: base.id, catalogoGeneralId: { in: requestedModels } } });
     const modelReference = new Map(models.map(m => [m.id, references.find(r => r.catalogoGeneralId === m.id)?.id ?? this.key(base.id, m.id)]));
@@ -110,6 +115,21 @@ export class TopologiaService {
       if (d.containerId && !containerIds.has(d.containerId)) throw new BadRequestException('Contenedor de dispositivo inválido');
     }
     for (const c of connections) { validarConexion(c.sourceDeviceId, c.targetDeviceId); if (!deviceIds.has(c.sourceDeviceId) || !deviceIds.has(c.targetDeviceId)) throw new BadRequestException('Extremo de conexión inválido'); }
+    const equiposPorId = new Map(devices.map(d => [d.id, d]));
+    const conexionesFicha = connections.filter(c => {
+      const origen = fichasPorModelo.get(equiposPorId.get(c.sourceDeviceId)?.modelId);
+      const destino = fichasPorModelo.get(equiposPorId.get(c.targetDeviceId)?.modelId);
+      return origen?.puertos.some(p => p.id === c.sourcePort) && destino?.puertos.some(p => p.id === c.targetPort);
+    });
+    const validaciones: Record<string, Resultado> = Object.fromEntries(validarDiagrama(
+      [...fichasPorModelo.values()],
+      devices.filter(d => fichasPorModelo.has(d.modelId)).map(d => ({
+        id: d.id, modeloId: fichasPorModelo.get(d.modelId)!.id,
+        ajustes: ajustesPorEquipo.get(d.id) as Record<string, string>,
+      })),
+      conexionesFicha.map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort,
+        hacia: c.targetDeviceId, puertoHacia: c.targetPort })),
+    ));
     const override = dto.diagram.manualStatusOverride ? String(dto.diagram.manualStatusOverride).toUpperCase() as EstadoOperativo : null;
     const estado = calcularEstadoDiagrama(devices.map((d) => estadoDb(d.status)), override);
     const catalogs = this.catalogRows(dto.catalogs).filter(e => !['CLASIFICACION', 'TIPO_DISPOSITIVO'].includes(e.categoria));
@@ -127,7 +147,7 @@ export class TopologiaService {
       for (const c of connections) await tx.conexionTopologia.upsert({ where: { id: this.key(base.id, c.id) }, create: { id: this.key(base.id, c.id), diagramaId: base.id, nombre: c.name, tipoCableId: c.cableTypeId, color: c.color, protocoloId: c.protocolId, dispositivoOrigenId: this.key(base.id, c.sourceDeviceId), puertoOrigen: c.sourcePort, dispositivoDestinoId: this.key(base.id, c.targetDeviceId), puertoDestino: c.targetPort, etiquetaFisica: c.physicalLabel }, update: { nombre: c.name, tipoCableId: c.cableTypeId, color: c.color, protocoloId: c.protocolId, dispositivoOrigenId: this.key(base.id, c.sourceDeviceId), puertoOrigen: c.sourcePort, dispositivoDestinoId: this.key(base.id, c.targetDeviceId), puertoDestino: c.targetPort, etiquetaFisica: c.physicalLabel } });
       await this.aplicarBorrados(tx, base.id, dto.removed ?? {});
     });
-    return this.obtener(nodoId);
+    return { ...await this.obtener(nodoId), validaciones };
   }
 
   private async asegurar(nodoId: string) {
