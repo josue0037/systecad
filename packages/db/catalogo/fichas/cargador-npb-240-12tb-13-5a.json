@@ -1,0 +1,168 @@
+{
+  "id": "cargador-npb-240-12tb-13-5a",
+  "modelo": "NPB-240-12TB",
+  "marca": "MEAN WELL",
+  "sigla": "Cargador 13.5 A",
+  "vista": "cargador",
+  "rol": "cargador",
+  "fidelidad": {
+    "fuente": "Hoja de especificaciones MEAN WELL NPB-240 (2026-07-06) y manual serie NPP/NPB (imagenes/_datos/docs)"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "estado",
+        "nombre": "Status",
+        "colores": [
+          "rojo",
+          "verde",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Interruptor I/O",
+      "DIP 3 Stage / 2 Stage",
+      "Io Adj. (corriente 6.75–13.5 A)",
+      "Vo Adj. (voltaje 10.5–15.2 V)"
+    ]
+  },
+  "puertos": [
+    {
+      "id": "ac",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "conector": {
+        "familia": "AC",
+        "tipo": "toma-110"
+      },
+      "v": 110,
+      "imax": 3,
+      "nota": "Entrada 90–264 Vca, 47–63 Hz (3 A a 115 Vca). Conectar a una toma con tierra física."
+    },
+    {
+      "id": "out-p",
+      "nombre": "OUT +",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "imax": 13.5,
+      "quimicas": [
+        "AGM",
+        "GEL",
+        "LiFePO4"
+      ],
+      "nota": "Bornera V+ (40 A). 13.5 A. DIP en 3 etapas para plomo-ácido AGM/GEL (14.4 V carga, 13.8 V flotación); en 2 etapas para litio LiFePO4 (13.8 V, ajustable con Vo Adj.). Banco recomendado 55–180 Ah. Conectar a la batería, nunca a la entrada de un inversor."
+    },
+    {
+      "id": "out-n",
+      "nombre": "OUT −",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "imax": 13.5,
+      "nota": "Bornera V−. Polaridad invertida abre el fusible interno. Protección por sobrevoltaje de salida 16–20 V (se apaga y requiere reiniciar)."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "conectado": "ac"
+        }
+      },
+      "entonces": {
+        "led": {
+          "estado": "apagado"
+        },
+        "salida": {
+          "out-p": false
+        }
+      }
+    },
+    {
+      "si": {
+        "conectado": "ac"
+      },
+      "entonces": {
+        "salida": {
+          "out-p": true
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "ac"
+          },
+          {
+            "conectado": "out-p"
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "estado": "rojo"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "ac"
+          },
+          {
+            "conectado": "out-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">=",
+            "valor": 13.8
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "estado": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "out-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">=",
+            "valor": 16
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "estado": "apagado"
+        },
+        "salida": {
+          "out-p": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrevoltaje en la salida (16–20 V): el cargador de 12 V se apaga; ¿está conectado a un banco de 24 V?"
+        }
+      }
+    }
+  ]
+}
