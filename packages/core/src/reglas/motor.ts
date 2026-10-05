@@ -277,6 +277,7 @@ export function validarDiagrama(
       p2.tipo === 'poe-in' ? { equipoId: d2.id, puerto: p2 } : undefined;
     if (!destino) { resultados.set(conexion.id, base); continue; }
     const valor = magnitudes.get(destino.equipoId)?.poeEntradaV ?? 0;
+    const otraAlimentacion = magnitudes.get(destino.equipoId)?.voltajeEntrada;
     const minimo = typeof destino.puerto.v === 'number' ? destino.puerto.v :
       Array.isArray(destino.puerto.v) ? Math.min(...destino.puerto.v) : undefined;
     let hallazgoPoe: Hallazgo | undefined;
@@ -284,7 +285,8 @@ export function validarDiagrama(
       hallazgoPoe = hallazgo('BLOQUEO', 'POE_VOLTAJE',
         `Llegan ${valor} V a un equipo de máximo ${destino.puerto.vmax} V: se quema.`,
         'Reduce el voltaje PoE o usa un equipo compatible.');
-    } else if (valor === 0 || (minimo !== undefined && valor < minimo)) {
+    } else if ((otraAlimentacion === undefined || otraAlimentacion === 0) &&
+               (valor === 0 || (minimo !== undefined && valor < minimo))) {
       hallazgoPoe = hallazgo('AVISO', 'POE_INSUFICIENTE',
         `El equipo no enciende: necesita al menos ${minimo ?? '?'} V y recibe ${valor} V.`,
         'Usa una fuente PoE con voltaje y modo compatibles.');

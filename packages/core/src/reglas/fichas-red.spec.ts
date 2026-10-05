@@ -80,6 +80,18 @@ describe('nueve fichas reales de red y reglas PoE', () => {
     expect(magnitudes.get('a')?.poeEntradaV).toBe(0);
     expect(magnitudes.get('b')?.poeEntradaV).toBe(0);
   });
+
+  test('18. hEX S alimentado por jack usa ether1 como datos; Force 130 sin PoE sigue sin encender', () => {
+    const { resultados, magnitudes } = diagrama(
+      { b: 'pl100', h: 'hex', t: 'tplink', f: 'force130' },
+      [['b', 't-p', 'h', 'dc-p'], ['b', 't-n', 'h', 'dc-n'],
+        ['h', 'eth1', 't', 'lan1'], ['h', 'eth2', 'f', 'eth0']],
+    );
+    expect(magnitudes.get('h')?.voltajeEntrada).toBe(12);
+    expect(resultados.get('c3')).toEqual({ nivel: 'OK', hallazgos: [] });
+    expect(resultados.get('c4')).toMatchObject({ nivel: 'AVISO', hallazgos: [{ codigo: 'POE_INSUFICIENTE' }] });
+    expect(magnitudes.get('f')?.poeEntradaV).toBe(0);
+  });
 });
 
 type CasoRf = [number, string, Clave, Clave, Nivel, string[]];
