@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { FichaModeloSchema } from '@compuzells/core';
 import { config as loadEnv } from 'dotenv';
@@ -33,6 +34,8 @@ export interface ReporteImportacion {
   categoriasCreadas: number;
   tiposCreados: number;
   dryRun: boolean;
+  fichasActualizadas: string[];
+  requierenRevisionManual: string[];
 }
 
 const normalizar = (valor: string) => valor.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -99,8 +102,9 @@ export async function importarCatalogo(
   prisma: PrismaClient,
   entradas: EntradaImportacion[],
   dryRun = false,
+  actualizarFichas = false,
 ): Promise<ReporteImportacion> {
-  const reporte: ReporteImportacion = { creados: 0, completados: 0, sinCambios: 0, errores: [], categoriasCreadas: 0, tiposCreados: 0, dryRun };
+  const reporte: ReporteImportacion = { creados: 0, completados: 0, sinCambios: 0, errores: [], categoriasCreadas: 0, tiposCreados: 0, dryRun, fichasActualizadas: [], requierenRevisionManual: [] };
   const categorias = new Map<string, string>();
   const tipos = new Map<string, string>();
   for (const { foto, mapeo, imagen, ficha } of entradas) {
@@ -152,6 +156,14 @@ export async function importarCatalogo(
       if (!Array.isArray(actual.especificaciones) || !actual.especificaciones.length) cambios.especificaciones = foto.especificaciones;
       if (mapeo.mvp && !actual.mvp) cambios.mvp = true;
       if (!actual.ficha && ficha) Object.assign(cambios, { ficha, fichaEstado: 'BORRADOR', fichaVersion: Math.max(actual.fichaVersion, 1) });
+      if (actualizarFichas && ficha && actual.ficha && !isDeepStrictEqual(actual.ficha, ficha)) {
+        if (actual.fichaEstado === 'VALIDADA') reporte.requierenRevisionManual.push(foto.slug);
+        else {
+          Object.assign(cambios, { ficha, fichaEstado: 'BORRADOR', fichaVersion: actual.fichaVersion + 1,
+            fichaEditadaPorId: null, validadoPorId: null, validadoEn: null, motivoRechazo: null });
+          reporte.fichasActualizadas.push(foto.slug);
+        }
+      }
       if (Object.keys(cambios).length) {
         if (!dryRun) await prisma.modeloCatalogoGeneral.update({ where: { id: actual.id }, data: cambios });
         reporte.completados++;
@@ -164,6 +176,7 @@ export async function importarCatalogo(
 async function main() {
   loadEnv({ path: resolve(dbRoot, '.env') });
   const dryRun = process.argv.includes('--dry-run');
+  const actualizarFichas = process.argv.includes('--actualizar-fichas');
   const { entradas, errores } = await cargarEntradas();
   if (errores.length) {
     console.error(JSON.stringify({ dryRun, creados: 0, completados: 0, sinCambios: 0, errores }, null, 2));
@@ -172,7 +185,7 @@ async function main() {
   }
   const prisma = new PrismaClient();
   try {
-    const reporte = await importarCatalogo(prisma, entradas, dryRun);
+    const reporte = await importarCatalogo(prisma, entradas, dryRun, actualizarFichas);
     console.log(JSON.stringify(reporte, null, 2));
     if (reporte.errores.length) process.exitCode = 1;
   } finally { await prisma.$disconnect(); }

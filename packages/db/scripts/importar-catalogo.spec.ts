@@ -85,6 +85,57 @@ test('completa vacíos sin sobrescribir datos del usuario ni duplicar modelo', a
   assert.equal(row.mvp, true);
 });
 
+test('actualiza una ficha EN_REVISION distinta y limpia su validación', async () => {
+  const repo = memoria();
+  const dato = { ...entrada('revision'), ficha: { id: 'revision', sentido: 'entrada' } };
+  await importarCatalogo(repo.db, [dato]);
+  const row = [...repo.modelos.values()][0];
+  Object.assign(row, { ficha: { id: 'revision' }, fichaEstado: 'EN_REVISION', fichaVersion: 4,
+    fichaEditadaPorId: 'editor', validadoPorId: 'experto', validadoEn: new Date(), motivoRechazo: 'previo' });
+  const reporte = await importarCatalogo(repo.db, [dato], false, true);
+  const actualizado = repo.modelos.get(row.id);
+  assert.deepEqual(reporte.fichasActualizadas, ['revision']);
+  assert.deepEqual([actualizado.fichaEstado, actualizado.fichaVersion], ['BORRADOR', 5]);
+  assert.deepEqual(actualizado.ficha, dato.ficha);
+  assert.deepEqual([actualizado.fichaEditadaPorId, actualizado.validadoPorId, actualizado.validadoEn, actualizado.motivoRechazo],
+    [null, null, null, null]);
+});
+
+test('ficha igual no genera cambios, incluso con --actualizar-fichas', async () => {
+  const repo = memoria();
+  const dato = { ...entrada('igual'), ficha: { id: 'igual' } };
+  await importarCatalogo(repo.db, [dato]);
+  const writes = repo.writes;
+  const reporte = await importarCatalogo(repo.db, [dato], false, true);
+  assert.deepEqual([reporte.sinCambios, reporte.fichasActualizadas.length, repo.writes], [1, 0, writes]);
+});
+
+test('ficha VALIDADA distinta queda intacta y requiere revisión manual', async () => {
+  const repo = memoria();
+  const dato = { ...entrada('validada'), ficha: { id: 'validada', sentido: 'salida' } };
+  await importarCatalogo(repo.db, [dato]);
+  const row = [...repo.modelos.values()][0];
+  Object.assign(row, { ficha: { id: 'validada' }, fichaEstado: 'VALIDADA', fichaVersion: 3 });
+  const writes = repo.writes;
+  const reporte = await importarCatalogo(repo.db, [dato], false, true);
+  assert.deepEqual(reporte.requierenRevisionManual, ['validada']);
+  assert.deepEqual([repo.modelos.get(row.id).fichaEstado, repo.modelos.get(row.id).fichaVersion, repo.writes], ['VALIDADA', 3, writes]);
+  assert.deepEqual(repo.modelos.get(row.id).ficha, { id: 'validada' });
+});
+
+test('dry-run lista la ficha distinta sin escribir', async () => {
+  const repo = memoria();
+  const dato = { ...entrada('simulacion'), ficha: { id: 'simulacion', sentido: 'salida' } };
+  await importarCatalogo(repo.db, [dato]);
+  const row = [...repo.modelos.values()][0];
+  row.ficha = { id: 'simulacion' };
+  row.fichaEstado = 'EN_REVISION';
+  const writes = repo.writes;
+  const reporte = await importarCatalogo(repo.db, [dato], true, true);
+  assert.deepEqual(reporte.fichasActualizadas, ['simulacion']);
+  assert.deepEqual([repo.writes, row.fichaEstado, row.fichaVersion], [writes, 'EN_REVISION', 1]);
+});
+
 test('las 77 fotos WebP pasan validatePhotoData y son menores de 550 KB', async () => {
   const { entradas, errores } = await cargarEntradas();
   assert.deepEqual(errores, []);
