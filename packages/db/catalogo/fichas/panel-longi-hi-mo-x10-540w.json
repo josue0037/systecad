@@ -1,0 +1,48 @@
+{
+  "id": "panel-longi-hi-mo-x10-540w",
+  "modelo": "LR7-60HVHL-540M (Hi-MO X10 Guardian Light)",
+  "marca": "LONGi",
+  "sigla": "Panel 540 W",
+  "vista": "panel-fv",
+  "rol": "panel-fv",
+  "potenciaW": 540,
+  "fidelidad": {
+    "fuente": "Hoja técnica LONGi LR7-60HVHL 535~560M (eu.longi.com) y ficha SYSCOM 242558 (imagenes/_datos/docs/LR7-60HVH-540M-Ficha.pdf)"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "pv-p",
+      "nombre": "PV + (MC4)",
+      "tipo": "FV",
+      "conector": {
+        "familia": "MC4",
+        "genero": "macho"
+      },
+      "polaridad": "+",
+      "voc": 44.88,
+      "v": 37.11,
+      "imax": 15.25,
+      "nota": "STC: Voc 44.88 V, Vmp 37.11 V, Isc 15.25 A, Imp 14.55 A. Cable 4 mm². En serie: máx. 2 paneles con XTRA4210N (Voc ≈ 90 V a 25 °C, ≈ 98 V a −10 °C) y máx. 4 con Tracer8420AN (≈ 180 V a 25 °C, ≈ 196 V a −10 °C). Nunca conectar directo a la batería."
+    },
+    {
+      "id": "pv-n",
+      "nombre": "PV − (MC4)",
+      "tipo": "FV",
+      "conector": {
+        "familia": "MC4",
+        "genero": "hembra"
+      },
+      "polaridad": "-",
+      "voc": 44.88,
+      "v": 37.11,
+      "imax": 15.25,
+      "nota": "Fusible máx. en serie 25 A; voltaje máx. del sistema 1500 V. 1990 × 1134 × 30 mm, 16.3 kg; −40 a 85 °C. La ficha SYSCOM llama \"tensión a potencia máxima\" a 44.88 V: es el Voc."
+    }
+  ],
+  "estados": []
+}
