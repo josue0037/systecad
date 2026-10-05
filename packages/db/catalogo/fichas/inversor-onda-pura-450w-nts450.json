@@ -1,0 +1,318 @@
+{
+  "id": "inversor-onda-pura-450w-nts450",
+  "modelo": "NTS-450-112US",
+  "marca": "MEAN WELL",
+  "sigla": "Inv 450 W",
+  "vista": "inversor",
+  "rol": "inversor",
+  "potenciaW": 450,
+  "fidelidad": {
+    "fuente": "Hoja de especificaciones MEAN WELL NTS-450 (2023-12-11) y manual serie NTS (imagenes/_datos/docs)"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "status",
+        "nombre": "Status",
+        "colores": [
+          "verde",
+          "verde-parpadeo",
+          "naranja",
+          "naranja-parpadeo",
+          "rojo",
+          "rojo-parpadeo",
+          "apagado"
+        ]
+      },
+      {
+        "id": "dc",
+        "nombre": "DC input",
+        "colores": [
+          "verde",
+          "naranja",
+          "rojo",
+          "rojo-parpadeo",
+          "apagado"
+        ]
+      },
+      {
+        "id": "carga",
+        "nombre": "Load",
+        "colores": [
+          "verde",
+          "naranja",
+          "rojo",
+          "rojo-parpadeo",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Interruptor ON/OFF",
+      "DIP SW1–SW2 voltaje (100/110/115/120 Vca)",
+      "DIP SW3 frecuencia (50/60 Hz)",
+      "DIP SW4 modo ahorro"
+    ]
+  },
+  "puertos": [
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "imax": 50,
+      "nota": "Entrada 12 V (10–16.5 V), corriente típica 50 A: cable 10 mm² (6 AWG), lo más corto posible (< 1.5 m). Banco recomendado: 170 Ah o más a 12 V. Plomo-ácido o litio. Conectar con el interruptor en OFF."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "imax": 50,
+      "nota": "Polaridad invertida abre los fusibles internos (40 A × 2) y daña la unidad. Tierra al tornillo de chasis (FG)."
+    },
+    {
+      "id": "ac",
+      "nombre": "Salida 110 Vca",
+      "tipo": "ac",
+      "conector": {
+        "familia": "AC",
+        "tipo": "toma-110"
+      },
+      "v": 110,
+      "imax": 4.1,
+      "nota": "2 tomas tipo US. Senoidal pura, 110 Vca / 60 Hz de fábrica (DIP: 100/110/115/120 V, 50/60 Hz). 450 W continuos, 517.5 W por 3 min, 675 W por 10 s, 900 W de arranque."
+    },
+    {
+      "id": "rc",
+      "nombre": "Control remoto (R.C)",
+      "tipo": "datos",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "contacto-seco"
+      },
+      "nota": "Conector JST B-XH, pines 1–2: abierto = encendido, en corto = apagado remoto. Puede accionarse con un contacto seco (p. ej. relé del controlador)."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "conectado": "dc-p"
+        }
+      },
+      "entonces": {
+        "led": {
+          "status": "apagado",
+          "dc": "apagado",
+          "carga": "apagado"
+        },
+        "salida": {
+          "ac": false
+        }
+      }
+    },
+    {
+      "si": {
+        "conectado": "dc-p"
+      },
+      "entonces": {
+        "led": {
+          "status": "verde",
+          "dc": "verde",
+          "carga": "verde"
+        },
+        "salida": {
+          "ac": true
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "potenciaCarga",
+        "op": ">=",
+        "valor": 180
+      },
+      "entonces": {
+        "led": {
+          "carga": "naranja"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "potenciaCarga",
+        "op": ">",
+        "valor": 360
+      },
+      "entonces": {
+        "led": {
+          "carga": "rojo"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "potenciaCarga",
+        "op": ">",
+        "valor": 450
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Arriba de 450 W: solo aguanta 105–115 % por 3 min y 115–150 % por 10 s"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "potenciaCarga",
+        "op": ">",
+        "valor": 517.5
+      },
+      "entonces": {
+        "led": {
+          "status": "rojo",
+          "carga": "rojo-parpadeo"
+        },
+        "salida": {
+          "ac": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrecarga: el inversor apaga la salida; reduce la carga y reinícialo con el interruptor"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": "<",
+            "valor": 12.5
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "dc": "naranja"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": "<",
+            "valor": 11
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "dc": "rojo"
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Alarma de bajo voltaje (11 V): la batería está casi agotada"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": "<=",
+            "valor": 10
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "status": "rojo",
+          "dc": "rojo-parpadeo"
+        },
+        "salida": {
+          "ac": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Corte por bajo voltaje (10 V): la salida se apaga y regresa a 12.5 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">",
+            "valor": 15.5
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "dc": "rojo"
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Alarma de alto voltaje de entrada (15.5 V)"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">=",
+            "valor": 16.5
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "status": "rojo",
+          "dc": "rojo-parpadeo"
+        },
+        "salida": {
+          "ac": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Corte por sobrevoltaje (16.5 V): la salida se apaga y regresa a 15 V"
+        }
+      }
+    }
+  ]
+}

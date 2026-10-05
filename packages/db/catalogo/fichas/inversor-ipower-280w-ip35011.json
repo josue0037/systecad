@@ -1,0 +1,217 @@
+{
+  "id": "inversor-ipower-280w-ip35011",
+  "modelo": "IP350-11",
+  "marca": "EPEVER",
+  "sigla": "Inv 280 W",
+  "vista": "inversor",
+  "rol": "inversor",
+  "potenciaW": 280,
+  "fidelidad": {
+    "fuente": "Manual de usuario EPEVER IPower (IP350-11) y hoja de especificaciones IPower (imagenes/_datos/docs)"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "trabajo",
+        "nombre": "Trabajo (verde)",
+        "colores": [
+          "verde",
+          "verde-parpadeo-lento",
+          "verde-parpadeo-rapido",
+          "apagado"
+        ]
+      },
+      {
+        "id": "averia",
+        "nombre": "Avería (rojo)",
+        "colores": [
+          "rojo",
+          "rojo-parpadeo-lento",
+          "rojo-parpadeo-rapido",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Interruptor ON/OFF",
+      "Interruptor de modo (50/60 Hz y 110/120 V)"
+    ]
+  },
+  "puertos": [
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "imax": 32,
+      "nota": "Entrada 12 V (10.8–16 V; pico < 32 V). ~26 A a 280 W. Poste Φ6 mm, cable rojo. Fusible o interruptor entre batería e inversor del doble de la corriente nominal; cable < 3 m. Conectar con el inversor en OFF."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "imax": 32,
+      "nota": "Poste Φ6 mm, cable negro. Polaridad invertida funde los fusibles internos y puede dañar el equipo. Tierra física con cable de 4 mm²."
+    },
+    {
+      "id": "ac",
+      "nombre": "Salida 110 Vca",
+      "tipo": "ac",
+      "conector": {
+        "familia": "AC",
+        "tipo": "toma-110"
+      },
+      "v": 110,
+      "imax": 2.5,
+      "nota": "Onda senoidal pura 110 o 120 Vca y 50/60 Hz por interruptor de modo (cambiar solo apagado). 280 W continuos, 350 W por 15 min, 750 W de arranque. Inversor aislado: no conectar a la red ni en paralelo con otro inversor. Incluye USB 5 V / 1 A."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "conectado": "dc-p"
+        }
+      },
+      "entonces": {
+        "led": {
+          "trabajo": "apagado",
+          "averia": "apagado"
+        },
+        "salida": {
+          "ac": false
+        }
+      }
+    },
+    {
+      "si": {
+        "conectado": "dc-p"
+      },
+      "entonces": {
+        "led": {
+          "trabajo": "verde",
+          "averia": "apagado"
+        },
+        "salida": {
+          "ac": true
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "potenciaCarga",
+        "op": ">",
+        "valor": 280
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Arriba de 280 W continuos: el inversor solo aguanta hasta 350 W por 15 min"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "potenciaCarga",
+        "op": ">",
+        "valor": 350
+      },
+      "entonces": {
+        "led": {
+          "averia": "rojo-parpadeo-lento"
+        },
+        "salida": {
+          "ac": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrecarga: con más de 350 W el inversor suena y apaga la salida; reduce la carga"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": "<",
+            "valor": 10.8
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "trabajo": "verde-parpadeo-lento"
+        },
+        "salida": {
+          "ac": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Bajo voltaje de entrada (< 10.8 V): el inversor suena y apaga la salida; regresa a 12.5 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">",
+            "valor": 16
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "trabajo": "verde-parpadeo-rapido"
+        },
+        "salida": {
+          "ac": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrevoltaje de entrada (> 16 V): el inversor suena y apaga la salida; regresa a 14.5 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">=",
+            "valor": 32
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Entrada de 32 V o más daña el inversor de 12 V (¿banco de 24 V?)"
+        }
+      }
+    }
+  ]
+}
