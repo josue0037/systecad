@@ -1,0 +1,65 @@
+{
+  "id": "bateria-agm-12v-100ah-pl100d12v2",
+  "modelo": "PL100D12V2",
+  "marca": "EPCOM POWERLINE",
+  "sigla": "AGM 100 Ah",
+  "vista": "bateria",
+  "rol": "bateria",
+  "quimica": "AGM",
+  "fidelidad": {
+    "fuente": "Ficha SYSCOM 230793 (PL100D12V2) y hoja técnica de la serie PL…D12V2 (PL120D12V2, wirelessshop.mx/download/PL120D12V2.pdf)"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "t-p",
+      "nombre": "T +",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "T4"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "nota": "Terminal T4 (tornillo); 12 V / 100 Ah AGM-VRLA ciclo profundo. Carga en uso cíclico 14.4–15.0 V a 25 °C. Vida de diseño 15 años a 25 °C (5 años en flotación). No mezclar en paralelo con baterías de otra química, capacidad o antigüedad."
+    },
+    {
+      "id": "t-n",
+      "nombre": "T −",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "T4"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "nota": "Terminal T4 (tornillo); 12 V / 100 Ah AGM-VRLA ciclo profundo. Peso aprox. 29 kg"
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "t-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">",
+            "valor": 15.0
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrecarga: la batería AGM no debe pasar de 15.0 V (uso cíclico a 25 °C); revisa el perfil de carga del controlador o cargador"
+        }
+      }
+    }
+  ]
+}

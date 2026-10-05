@@ -1,0 +1,65 @@
+{
+  "id": "bateria-agm-12v-120ah-pl120d12v2",
+  "modelo": "PL120D12V2",
+  "marca": "EPCOM POWERLINE",
+  "sigla": "AGM 120 Ah",
+  "vista": "bateria",
+  "rol": "bateria",
+  "quimica": "AGM",
+  "fidelidad": {
+    "fuente": "Hoja técnica PL120D12V2 (wirelessshop.mx/download/PL120D12V2.pdf) y ficha SYSCOM 233338"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "t-p",
+      "nombre": "T +",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "T4"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "nota": "Terminal T4 (tornillo; un listado de SYSCOM dice M8, confirmar en sitio); 12 V / 120 Ah AGM-VRLA ciclo profundo. Carga en uso cíclico 14.4–15.0 V a 25 °C. Resistencia interna aprox. 3.73 mΩ; descarga máx. 1200 A por 5 s. No mezclar en paralelo con baterías de otra química, capacidad o antigüedad."
+    },
+    {
+      "id": "t-n",
+      "nombre": "T −",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "T4"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "nota": "Terminal T4 (tornillo; un listado de SYSCOM dice M8, confirmar en sitio); 12 V / 120 Ah AGM-VRLA ciclo profundo. Peso aprox. 33.7 kg ± 3 %; 406 × 173 × 223 mm"
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "t-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">",
+            "valor": 15.0
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrecarga: la batería AGM no debe pasar de 15.0 V (uso cíclico a 25 °C); revisa el perfil de carga del controlador o cargador"
+        }
+      }
+    }
+  ]
+}
