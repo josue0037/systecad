@@ -67,6 +67,19 @@ const puerto = z.object({
   nota: texto.optional(),
 });
 
+const ajuste = z.object({
+  id: texto,
+  nombre: texto,
+  defecto: texto,
+  opciones: z.array(z.object({ valor: texto, etiqueta: texto, quimicas: z.array(quimica).optional() }).strict()).min(1),
+  puertos: z.array(texto).optional(),
+}).strict().superRefine((item, ctx) => {
+  if (!item.opciones.some(opcion => opcion.valor === item.defecto)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['defecto'], message: 'El valor de fábrica debe estar en las opciones' });
+  }
+});
+export type Ajuste = z.infer<typeof ajuste>;
+
 export const FichaModeloSchema = z.object({
   id: texto,
   modelo: texto,
@@ -76,6 +89,7 @@ export const FichaModeloSchema = z.object({
   rol,
   potenciaW: z.number().finite().positive().optional(),
   quimica: quimica.optional(),
+  ajustes: z.array(ajuste).optional(),
   rf: z.object({
     protocolo: texto,
     modo: z.enum(['AP', 'SM', 'AP/SM']),
@@ -108,6 +122,14 @@ export const FichaModeloSchema = z.object({
     }
     if (item.tipo !== 'poe-in' && item.tipo !== 'poe-out' && (item.poe || item.poeDe)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['puertos', indice, 'poe'], message: 'PoE solo se declara en puertos poe-in o poe-out' });
+    }
+  }
+  const ajustesIds = new Set<string>();
+  for (const [indice, item] of (ficha.ajustes ?? []).entries()) {
+    if (ajustesIds.has(item.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ajustes', indice, 'id'], message: 'ID de ajuste duplicado' });
+    ajustesIds.add(item.id);
+    for (const puertoId of item.puertos ?? []) {
+      if (!ids.has(puertoId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ajustes', indice, 'puertos'], message: `Puerto de ajuste inexistente: ${puertoId}` });
     }
   }
 });

@@ -5,6 +5,20 @@
   "sigla": "40A",
   "vista": "controlador-mppt",
   "rol": "controlador-mppt",
+  "ajustes": [
+    {
+      "id": "perfilBateria",
+      "nombre": "Tipo de batería",
+      "defecto": "sealed",
+      "opciones": [
+        { "valor": "sealed", "etiqueta": "Sealed (fábrica)", "quimicas": ["AGM"] },
+        { "valor": "gel", "etiqueta": "Gel", "quimicas": ["GEL"] },
+        { "valor": "flooded", "etiqueta": "Inundada", "quimicas": [] },
+        { "valor": "lifepo4", "etiqueta": "LiFePO4", "quimicas": ["LiFePO4"] }
+      ],
+      "puertos": ["bat-p", "bat-n"]
+    }
+  ],
   "fidelidad": {
     "fuente": "Manual EPEVER XTRA-N v4.5 — https://www.epever.com/wp-content/uploads/2021/04/XTRA-N-Manual-EN-V4.5ETL.pdf · LEDs y pantalla confirmados por Yael (2026-10-04) con documentación del fabricante",
     "versionHw": "XTRA4210N con pantalla XDS2"

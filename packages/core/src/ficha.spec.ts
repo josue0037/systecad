@@ -42,6 +42,17 @@ describe('FichaModeloSchema', () => {
     expect(FichaModeloSchema.safeParse({ ...ficha, puertos: [{ ...puerto, tipo: 'poe-out', poe: 'pasivo', poeDe: ['dc-p'] }] }).success).toBe(true);
   });
 
+  test('ajustes validan defecto, ids únicos y puertos existentes', () => {
+    const base = FICHA_TRACER4210AN;
+    const perfil = { id: 'perfilBateria', nombre: 'Tipo de batería', defecto: 'sealed',
+      opciones: [{ valor: 'sealed', etiqueta: 'Sealed', quimicas: ['AGM'] },
+        { valor: 'lifepo4', etiqueta: 'LiFePO4', quimicas: ['LiFePO4'] }], puertos: ['bat-p'] };
+    expect(FichaModeloSchema.safeParse({ ...base, ajustes: [perfil] }).success).toBe(true);
+    expect(FichaModeloSchema.safeParse({ ...base, ajustes: [{ ...perfil, defecto: 'inexistente' }] }).success).toBe(false);
+    expect(FichaModeloSchema.safeParse({ ...base, ajustes: [perfil, perfil] }).success).toBe(false);
+    expect(FichaModeloSchema.safeParse({ ...base, ajustes: [{ ...perfil, puertos: ['inexistente'] }] }).success).toBe(false);
+  });
+
   test('acepta radio PoE pasivo y router con SFP y alimentación DC', () => {
     const radio = {
       ...FICHA_TRACER4210AN, id: 'radio-prueba', modelo: 'Radio de prueba', vista: 'radio-cpe', rol: 'radio',

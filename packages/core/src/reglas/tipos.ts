@@ -30,4 +30,5 @@ export interface ContextoPuerto {
   modelo: FichaModelo;
   puerto: FichaModelo['puertos'][number];
   equipoId?: string;
+  ajustes?: Record<string, string>;
 }

@@ -5,6 +5,18 @@
   "sigla": "Cargador 13.5 A",
   "vista": "cargador",
   "rol": "cargador",
+  "ajustes": [
+    {
+      "id": "curvaCarga",
+      "nombre": "Curva de carga (DIP)",
+      "defecto": "3-etapas",
+      "opciones": [
+        { "valor": "3-etapas", "etiqueta": "3 etapas (plomo-ácido)", "quimicas": ["AGM", "GEL"] },
+        { "valor": "2-etapas", "etiqueta": "2 etapas (litio)", "quimicas": ["LiFePO4"] }
+      ],
+      "puertos": ["out-p", "out-n"]
+    }
+  ],
   "fidelidad": {
     "fuente": "Hoja de especificaciones MEAN WELL NPB-240 (2026-07-06) y manual serie NPP/NPB (imagenes/_datos/docs)"
   },

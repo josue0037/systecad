@@ -166,6 +166,34 @@ export function reglaQuimicaCarga(a: ContextoPuerto, b: ContextoPuerto): Hallazg
     `Usa un cargador/MPPT que soporte ${bateria.modelo.quimica}, o cambia el perfil de química del equipo.`);
 }
 
+export function reglaPerfilBateria(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const fuente = [a, b].find(ctx => (ctx.modelo.rol === 'controlador-mppt' || ctx.modelo.rol === 'cargador') &&
+    ctx.modelo.ajustes?.some(ajuste => ajuste.puertos?.includes(ctx.puerto.id)));
+  const bateria = [a, b].find(ctx => ctx.modelo.rol === 'bateria' && ctx.modelo.quimica);
+  if (!fuente || !bateria) return null;
+  const ajuste = fuente.modelo.ajustes?.find(item => item.puertos?.includes(fuente.puerto.id));
+  if (!ajuste) return null;
+  const valor = fuente.ajustes?.[ajuste.id] ?? ajuste.defecto;
+  const opcion = ajuste.opciones.find(item => item.valor === valor);
+  if (!opcion) return hallazgo('BLOQUEO', 'PERFIL_BATERIA',
+    `El ajuste ${ajuste.nombre} (${valor}) no existe para ${fuente.modelo.modelo}.`,
+    `Elige una opción válida para ${ajuste.nombre}.`);
+  const quimica = bateria.modelo.quimica!;
+  if (opcion.quimicas?.includes(quimica)) return null;
+  const recomendada = ajuste.opciones.find(item => item.quimicas?.includes(quimica));
+  if (quimica === 'LiFePO4') return hallazgo('BLOQUEO', 'PERFIL_BATERIA',
+    fuente.modelo.rol === 'controlador-mppt'
+      ? `El controlador está en perfil ${opcion.etiqueta}: ecualiza a más de 14.6 V, el BMS de la batería de litio corta y el controlador se apaga. Cambia el tipo de batería a LiFePO4.`
+      : `El cargador está en ${opcion.etiqueta}: la curva para plomo-ácido puede dañar la batería LiFePO4. Selecciona ${recomendada?.etiqueta ?? 'la curva para litio'}.`,
+    `Configura ${ajuste.nombre} en ${recomendada?.etiqueta ?? 'una opción LiFePO4'}.`);
+  if (opcion.quimicas?.includes('LiFePO4')) return hallazgo('AVISO', 'PERFIL_BATERIA',
+    `Perfil de litio con batería de plomo-ácido: la carga queda incompleta y se acorta su vida. Usa el perfil ${recomendada?.etiqueta ?? quimica}. Ajuste actual: ${opcion.etiqueta}.`,
+    `Selecciona ${recomendada?.etiqueta ?? `un perfil ${quimica}`}.`);
+  return hallazgo('AVISO', 'PERFIL_BATERIA',
+    `El perfil ${opcion.etiqueta} no coincide con la batería (${quimica}); ajústalo.`,
+    `Selecciona ${recomendada?.etiqueta ?? `un perfil ${quimica}`}.`);
+}
+
 export function reglaCorrienteCarga(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
   const cargador = [a, b].find(ctx => (ctx.modelo.rol === 'cargador' || ctx.modelo.rol === 'controlador-mppt') &&
     ctx.puerto.quimicas?.length && typeof ctx.puerto.imax === 'number');
@@ -213,7 +241,7 @@ export function validarConexion(a: ContextoPuerto, b: ContextoPuerto): Resultado
     const indefinida = reglaPolaridad(a, b);
     if (indefinida) return resultado([...encontrados, indefinida]);
   }
-  for (const regla of [reglaConector, reglaPolaridad, reglaVoltaje, reglaQuimicaCarga, reglaSalidaConSalida]) {
+  for (const regla of [reglaConector, reglaPolaridad, reglaVoltaje, reglaQuimicaCarga, reglaPerfilBateria, reglaSalidaConSalida]) {
     const encontrado = regla(a, b);
     if (encontrado) {
       encontrados.push(encontrado);
@@ -271,7 +299,8 @@ export function validarDiagrama(
       resultados.set(conexion.id, resultado([hallazgo('BLOQUEO', 'SIN_PUERTO', 'Puerto declarado no existe en el equipo.')]));
       continue;
     }
-    const base = validarConexion({ modelo: m1, puerto: p1, equipoId: d1.id }, { modelo: m2, puerto: p2, equipoId: d2.id });
+    const base = validarConexion({ modelo: m1, puerto: p1, equipoId: d1.id, ajustes: d1.ajustes },
+      { modelo: m2, puerto: p2, equipoId: d2.id, ajustes: d2.ajustes });
     if (!magnitudes || base.nivel === 'BLOQUEO') { resultados.set(conexion.id, base); continue; }
     const destino = p1.tipo === 'poe-in' ? { equipoId: d1.id, puerto: p1 } :
       p2.tipo === 'poe-in' ? { equipoId: d2.id, puerto: p2 } : undefined;

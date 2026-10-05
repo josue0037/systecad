@@ -331,6 +331,7 @@ model DispositivoTopologia {
   fotos             Json                       @default("[]")
   estado            EstadoInstancia            @default(OPERATIVO)
   configuracion     Json                       @default("[]")
+  ajustes           Json                       @default("{}")
   puertos           Json                       @default("[]")
   posicionX         Int                        @map("posicion_x")
   posicionY         Int                        @map("posicion_y")

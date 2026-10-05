@@ -21,6 +21,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
   const nodo = useEstructuraStore((s) => s.nodo);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [avisoValidacion, setAvisoValidacion] = useState<string | null>(null);
   const hydrated = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const removed = useRef<Removed>(removedEmpty());
@@ -60,7 +61,10 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
       saving = true;
       const sent = payload();
       try {
-        await apiFetch(`/topologia/${nodo.id}`, { method: 'PUT', body: JSON.stringify(sent) });
+        const response = await apiFetch<{ validaciones?: Record<string, { nivel: 'OK' | 'AVISO' | 'BLOQUEO'; hallazgos: { mensaje: string }[] }> }>(
+          `/topologia/${nodo.id}`, { method: 'PUT', body: JSON.stringify(sent) });
+        const hallazgos = Object.values(response.validaciones ?? {}).flatMap(resultado => resultado.hallazgos);
+        if (active) setAvisoValidacion(hallazgos.length ? hallazgos.map(h => h.mensaje).join(' ') : null);
         for (const [kind, values] of Object.entries(sent.removed)) values.forEach((id) => removed.current[kind as keyof Removed].delete(id));
         if (active) setError(null);
       } catch (e) {
@@ -126,6 +130,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
         <Text style={{ flex: 1, fontWeight: '800', color: '#111827' }}>{nodo.nombreNodo}</Text>
       </View>
       {error ? <Text style={{ color: '#B91C1C', backgroundColor: '#FEE2E2', padding: 8 }}>{error}</Text> : null}
+      {avisoValidacion ? <Text style={{ color: '#92400E', backgroundColor: '#FEF3C7', padding: 8 }}>{avisoValidacion}</Text> : null}
       <View style={{ flex: 1 }}><CanvasScreen onIrCatalogo={onIrCatalogo} /></View>
     </View>
   );
