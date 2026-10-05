@@ -66,10 +66,12 @@ describe('plano y reglas', () => {
 
   test('la corriente del inversor usa potencia y voltaje del modelo', () => {
     const aviso = reglaCableInversor(ctx('m-agm', 't-p'), ctx('m-inv', 'dc-p'))!;
-    expect(aviso.mensaje).toContain('37.5 A');
+    expect(aviso.mensaje).toContain('41.7 A');
+    expect(aviso.sugerencia).toContain('60 A');
     const cambiado = ctx('m-inv', 'dc-p');
     cambiado.modelo = { ...cambiado.modelo, potenciaW: 600 };
-    expect(reglaCableInversor(ctx('m-agm', 't-p'), cambiado)?.mensaje).toContain('50 A');
+    expect(reglaCableInversor(ctx('m-agm', 't-p'), cambiado)?.mensaje).toContain('55.6 A');
+    expect(reglaCableInversor(ctx('m-agm', 't-p'), cambiado)?.sugerencia).toContain('80 A');
   });
 
   test('precedencia y casos individuales de las reglas', () => {
@@ -99,6 +101,24 @@ describe('plano y reglas', () => {
     expect(validarConexion(temp, bateria)).toMatchObject({
       nivel: 'BLOQUEO',
       hallazgos: [{ codigo: 'POLARIDAD_INDEFINIDA', mensaje: expect.stringContaining('RTS no tiene polaridad') }],
+    });
+  });
+
+  test('avisa al mezclar modelos de batería en paralelo con bornes compatibles', () => {
+    const primera = { ...ctx('m-agm', 't-p'), equipoId: 'bateria-1' };
+    const segunda = { ...ctx('m-agm', 't-p'), equipoId: 'bateria-2',
+      modelo: { ...ctx('m-agm', 't-p').modelo, id: 'otro-modelo' } };
+    expect(validarConexion(primera, segunda)).toMatchObject({
+      nivel: 'AVISO', hallazgos: [{ codigo: 'MEZCLA_BANCO' }],
+    });
+  });
+
+  test('paneles de distinto modelo en serie avisan sin bloquear por polaridad', () => {
+    const primero = { ...ctx('m-panel', 'pv-p'), equipoId: 'panel-1' };
+    const segundo = { ...ctx('m-panel', 'pv-n'), equipoId: 'panel-2',
+      modelo: { ...ctx('m-panel', 'pv-n').modelo, id: 'otro-panel' } };
+    expect(validarConexion(primero, segundo)).toMatchObject({
+      nivel: 'AVISO', hallazgos: [{ codigo: 'SERIE_MEZCLA' }],
     });
   });
 });

@@ -30,9 +30,67 @@ export function reglaQuimicaBanco(a: ContextoPuerto, b: ContextoPuerto): Hallazg
     'Conecta baterías solo a pares de la MISMA química y voltaje, y usa un cargador/MPPT que declare ese perfil.');
 }
 
+export function reglaSerie(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const rol = a.modelo.rol;
+  if ((rol !== 'bateria' && rol !== 'panel-fv') || b.modelo.rol !== rol ||
+      !a.puerto.polaridad || !b.puerto.polaridad || a.puerto.polaridad === b.puerto.polaridad) return null;
+  const distintos = a.equipoId && b.equipoId ? a.equipoId !== b.equipoId : a.modelo.id !== b.modelo.id;
+  if (!distintos) return null;
+  if (a.modelo.id !== b.modelo.id) return hallazgo(rol === 'bateria' ? 'BLOQUEO' : 'AVISO', 'SERIE_MEZCLA',
+    rol === 'bateria' ? 'No pongas en serie baterías de distinto modelo o química: se desbalancean y se dañan.'
+      : 'Paneles de distinto modelo en serie pueden limitar la producción del arreglo.',
+    'Usa equipos del mismo modelo para formar una serie.');
+  const v = a.puerto.v;
+  const voltaje = typeof v === 'number' ? `${v} V = ${Number((2 * v).toFixed(1))} V` : 'el voltaje del banco';
+  return hallazgo('AVISO', 'SERIE',
+    `Conexión en serie: se suman los voltajes (2 × ${voltaje}). Verifica que el controlador o inversor acepte ese voltaje.`,
+    'Comprueba el voltaje total de la serie antes de conectar el controlador o inversor.');
+}
+
+export function reglaMezclaBanco(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  if (a.modelo.rol !== 'bateria' || b.modelo.rol !== 'bateria' ||
+      !a.puerto.polaridad || a.puerto.polaridad !== b.puerto.polaridad ||
+      a.modelo.id === b.modelo.id || !a.modelo.quimica || a.modelo.quimica !== b.modelo.quimica) return null;
+  return hallazgo('AVISO', 'MEZCLA_BANCO',
+    'No mezcles baterías de distinto modelo o capacidad en el mismo banco.',
+    'Usa baterías del mismo modelo, química y capacidad en paralelo.');
+}
+
+export function reglaFvABateria(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  if (!((a.puerto.tipo === 'FV' && b.puerto.tipo === 'bateria') ||
+      (b.puerto.tipo === 'FV' && a.puerto.tipo === 'bateria'))) return null;
+  return hallazgo('BLOQUEO', 'FV_A_BATERIA',
+    'Nunca conectes el panel directo a la batería: pasa por el controlador.',
+    'Conecta el panel a la entrada FV del controlador y la batería a sus bornes BAT.');
+}
+
+export function reglaSalidaConSalida(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  if (a.puerto.sentido !== 'salida' || b.puerto.sentido !== 'salida' || reglaSerie(a, b)) return null;
+  return hallazgo('BLOQUEO', 'SALIDA_CON_SALIDA',
+    a.puerto.tipo === 'ac' && b.puerto.tipo === 'ac'
+      ? 'Nunca unas la salida de dos inversores (ni con la red): se destruyen.'
+      : 'No unas dos salidas eléctricas entre sí: puedes dañar los equipos.',
+    'Conecta cada salida a una entrada compatible.');
+}
+
+export function reglaFuenteAInversor(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const inversor = [a, b].find(ctx => ctx.modelo.rol === 'inversor' && ctx.puerto.tipo === 'bateria');
+  const fuente = [a, b].find(ctx => ctx.modelo.rol === 'controlador-mppt' || ctx.modelo.rol === 'cargador');
+  if (!inversor || !fuente) return null;
+  return hallazgo('BLOQUEO', 'FUENTE_A_INVERSOR',
+    'Conecta el inversor directo a la batería con fusible, no al controlador ni al cargador.',
+    'Lleva la entrada CD del inversor a los bornes de la batería con fusible adecuado.');
+}
+
 export function reglaConector(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
   const c1 = a.puerto.conector, c2 = b.puerto.conector;
   if (c1.familia !== c2.familia) {
+    if (a.puerto.tipo === 'FV' && b.puerto.tipo === 'FV' &&
+        [c1.familia, c2.familia].includes('MC4') && [c1.familia, c2.familia].includes('TERMINAL')) {
+      return hallazgo('AVISO', 'CONECTOR_ADAPTADOR',
+        'Usa cable solar con MC4 del lado del panel y punta al borne del controlador.',
+        'Verifica polaridad y calibre del cable adaptador.');
+    }
     const tramoSolar = a.modelo.rol === 'panel-fv' || a.modelo.rol === 'controlador-mppt';
     return hallazgo('BLOQUEO', 'CONECTOR',
       `Conectores incompatibles: ${a.puerto.nombre} (${labelConector(c1)}) contra ${b.puerto.nombre} (${labelConector(c2)}). No entran físicamente.`,
@@ -54,6 +112,7 @@ export function reglaConector(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | 
 }
 
 export function reglaPolaridad(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  if (reglaSerie(a, b)) return null;
   if (!a.puerto.polaridad && !b.puerto.polaridad) return null;
   if (!a.puerto.polaridad || !b.puerto.polaridad) {
     const sinPolaridad = !a.puerto.polaridad ? a.puerto : b.puerto;
@@ -84,40 +143,63 @@ export function reglaQuimicaCarga(a: ContextoPuerto, b: ContextoPuerto): Hallazg
     `Usa un cargador/MPPT que soporte ${bateria.modelo.quimica}, o cambia el perfil de química del equipo.`);
 }
 
+export function reglaCorrienteCarga(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const cargador = [a, b].find(ctx => (ctx.modelo.rol === 'cargador' || ctx.modelo.rol === 'controlador-mppt') &&
+    ctx.puerto.quimicas?.length && typeof ctx.puerto.imax === 'number');
+  const bateria = [a, b].find(ctx => ctx.modelo.rol === 'bateria' && typeof ctx.puerto.imax === 'number' && ctx.puerto.imax > 0);
+  if (!cargador || !bateria || !cargador.puerto.imax || !bateria.puerto.imax || cargador.puerto.imax <= bateria.puerto.imax) return null;
+  const cantidad = Math.ceil(cargador.puerto.imax / bateria.puerto.imax);
+  return hallazgo('AVISO', 'CORRIENTE_CARGA',
+    `El controlador carga hasta ${cargador.puerto.imax} A y esta batería acepta ${bateria.puerto.imax} A: pon al menos ${cantidad} en paralelo.`,
+    'Reduce la corriente de carga o usa un banco que admita esa corriente.');
+}
+
 export function reglaCableInversor(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
-  const inversor = [a, b].find(ctx => ctx.modelo.rol === 'inversor' && ctx.puerto.nombre.startsWith('DC'));
+  const inversor = [a, b].find(ctx => ctx.modelo.rol === 'inversor' && ctx.puerto.tipo === 'bateria');
   if (!inversor) return null;
   const voltaje = inversor.puerto.v;
   const corriente = typeof voltaje === 'number' && voltaje > 0 && inversor.modelo.potenciaW
-    ? inversor.modelo.potenciaW / voltaje : undefined;
+    ? inversor.modelo.potenciaW / (voltaje * 0.9) : undefined;
+  const fusible = corriente === undefined ? undefined : [30, 40, 50, 60, 80, 100].find(a => a >= 1.25 * corriente);
   return hallazgo('AVISO', 'CABLE_INVERSOR',
-    `Entrada de inversor ${inversor.modelo.potenciaW ?? '?'} W @ ${voltaje ?? '?'} V → ~${corriente === undefined ? '?' : Number(corriente.toFixed(1))} A pico.`,
-    'Cable mínimo 10 mm² (8 AWG) y fusible de 50 A en el positivo; lazo lo más corto posible.');
+    `Entrada de inversor ${inversor.modelo.potenciaW ?? '?'} W @ ${voltaje ?? '?'} V → ~${corriente === undefined ? '?' : Number(corriente.toFixed(1))} A con eficiencia del 90 %.`,
+    `Cable mínimo 10 mm² (8 AWG) y fusible de ${fusible === undefined ? 'capacidad calculada' : `${fusible} A`} en el positivo; lazo lo más corto posible.`);
 }
 
 export function reglaBancoMppt(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
-  if (![a, b].some(ctx => ctx.modelo.rol === 'bateria') || ![a, b].some(ctx => ctx.modelo.rol === 'controlador-mppt')) return null;
-  return hallazgo('AVISO', 'BANCO_MPPT', 'El MPPT controlará la carga a 12 V.',
-    `Verifica que la corriente de carga (≤ ${a.puerto.imax && b.puerto.imax ? Math.max(a.puerto.imax, b.puerto.imax) : 40} A) no exceda ~0.15–0.25C del banco.`);
+  const bateria = [a, b].find(ctx => ctx.modelo.rol === 'bateria');
+  const controlador = [a, b].find(ctx => ctx.modelo.rol === 'controlador-mppt');
+  if (!bateria || !controlador) return null;
+  const v = bateria.puerto.v;
+  const voltaje = typeof v === 'number' ? v : Array.isArray(v) ? v.join('/') : '?';
+  return hallazgo('AVISO', 'BANCO_MPPT', `El MPPT controlará la carga a ${voltaje} V.`,
+    `Verifica que la corriente de carga (≤ ${controlador.puerto.imax ?? '?'} A) no exceda ~0.15–0.25C del banco.`);
 }
 
 export function validarConexion(a: ContextoPuerto, b: ContextoPuerto): Resultado {
-  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco]) {
+  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaFvABateria, reglaFuenteAInversor]) {
     const encontrado = regla(a, b);
     if (encontrado) return resultado([encontrado]);
   }
+  const serie = reglaSerie(a, b);
+  if (serie?.nivel === 'BLOQUEO') return resultado([serie]);
+  const encontrados: Hallazgo[] = serie ? [serie] : [];
   // En una misma familia física, un puerto sin polaridad no es un borne de CC.
   if (a.puerto.conector.familia === b.puerto.conector.familia &&
       Boolean(a.puerto.polaridad) !== Boolean(b.puerto.polaridad)) {
     const indefinida = reglaPolaridad(a, b);
-    if (indefinida) return resultado([indefinida]);
+    if (indefinida) return resultado([...encontrados, indefinida]);
   }
-  for (const regla of [reglaConector, reglaPolaridad, reglaVoltaje, reglaQuimicaCarga]) {
+  for (const regla of [reglaConector, reglaPolaridad, reglaVoltaje, reglaQuimicaCarga, reglaSalidaConSalida]) {
     const encontrado = regla(a, b);
-    if (encontrado) return resultado([encontrado]);
+    if (encontrado) {
+      encontrados.push(encontrado);
+      if (encontrado.nivel === 'BLOQUEO') return resultado(encontrados);
+    }
   }
-  const avisos = [reglaCableInversor(a, b), reglaBancoMppt(a, b)].filter((item): item is Hallazgo => item !== null);
-  return avisos.length ? resultado(avisos) : ok();
+  encontrados.push(...[reglaMezclaBanco(a, b), reglaCorrienteCarga(a, b), reglaCableInversor(a, b), reglaBancoMppt(a, b)]
+    .filter((item): item is Hallazgo => item !== null));
+  return encontrados.length ? resultado(encontrados) : ok();
 }
 
 export function validarDiagrama(
