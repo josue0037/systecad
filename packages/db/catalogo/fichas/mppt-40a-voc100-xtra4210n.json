@@ -6,38 +6,387 @@
   "vista": "controlador-mppt",
   "rol": "controlador-mppt",
   "fidelidad": {
-    "fuente": "Manual EPEVER XTRA-N v4.5 — https://www.epever.com/wp-content/uploads/2021/04/XTRA-N-Manual-EN-V4.5ETL.pdf"
+    "fuente": "Manual EPEVER XTRA-N v4.5 — https://www.epever.com/wp-content/uploads/2021/04/XTRA-N-Manual-EN-V4.5ETL.pdf · LEDs y pantalla confirmados por Yael (2026-10-04) con documentación del fabricante",
+    "versionHw": "XTRA4210N con pantalla XDS2"
   },
   "frente": {
-    "pantalla": false,
+    "pantalla": true,
     "leds": [
-      { "id": "pv", "nombre": "PV", "colores": ["verde", "naranja", "rojo"] },
-      { "id": "bat", "nombre": "Batería", "colores": ["verde", "naranja", "rojo"] },
-      { "id": "load", "nombre": "Carga (LOAD)", "colores": ["verde", "naranja", "rojo"] }
+      {
+        "id": "pv",
+        "nombre": "PV",
+        "colores": [
+          "verde",
+          "verde-parpadeo-lento",
+          "verde-parpadeo-rapido",
+          "apagado"
+        ]
+      },
+      {
+        "id": "bat",
+        "nombre": "BATT",
+        "colores": [
+          "verde",
+          "verde-parpadeo-lento",
+          "verde-parpadeo-rapido",
+          "naranja",
+          "rojo",
+          "rojo-parpadeo-lento",
+          "apagado"
+        ]
+      },
+      {
+        "id": "load",
+        "nombre": "LOAD",
+        "colores": [
+          "amarillo",
+          "rojo",
+          "rojo-parpadeo-rapido",
+          "apagado"
+        ]
+      }
     ],
     "botones": []
   },
   "puertos": [
-    { "id": "pv-p", "nombre": "PV +", "tipo": "FV", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "+", "vmax": 100, "imax": 40,
-      "nota": "Voc máx. 100 V a temperatura mínima y 92 V a 25 °C; FV máx. 520 W a 12 V / 1040 W a 24 V; cable máx. 16 mm² (6 AWG)" },
-    { "id": "pv-n", "nombre": "PV −", "tipo": "FV", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "-", "vmax": 100, "imax": 40,
-      "nota": "Cable máx. 16 mm² (6 AWG)" },
-    { "id": "bat-p", "nombre": "BAT +", "tipo": "bateria", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "+", "v": [12, 24], "imax": 40,
-      "quimicas": ["AGM", "GEL", "LiFePO4"],
-      "nota": "Sistema 12/24 V automático; también admite plomo-ácido inundada y litio NCM; cable máx. 16 mm² (6 AWG)" },
-    { "id": "bat-n", "nombre": "BAT −", "tipo": "bateria", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "-", "v": [12, 24], "imax": 40,
-      "quimicas": ["AGM", "GEL", "LiFePO4"], "nota": "Cable máx. 16 mm² (6 AWG)" },
-    { "id": "out-p", "nombre": "LOAD +", "tipo": "carga-cd", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "+", "v": [12, 24], "imax": 40,
-      "nota": "Salida de carga CD, 40 A; cable máx. 16 mm² (6 AWG)" },
-    { "id": "out-n", "nombre": "LOAD −", "tipo": "carga-cd", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "-", "v": [12, 24], "imax": 40,
-      "nota": "Cable máx. 16 mm² (6 AWG)" },
-    { "id": "rs485", "nombre": "RS485", "tipo": "datos", "conector": { "familia": "RJ45" }, "nota": "Comunicación RS485, 5 V / 200 mA" },
-    { "id": "temp", "nombre": "RTS", "tipo": "datos", "conector": { "familia": "TERMINAL", "tipo": "RTS" }, "nota": "Sensor remoto de temperatura (RTS)" }
+    {
+      "id": "pv-p",
+      "nombre": "PV +",
+      "tipo": "FV",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "+",
+      "vmax": 100,
+      "imax": 40,
+      "nota": "Voc máx. 100 V a temperatura mínima y 92 V a 25 °C; FV máx. 520 W a 12 V / 1040 W a 24 V; cable máx. 16 mm² (6 AWG)"
+    },
+    {
+      "id": "pv-n",
+      "nombre": "PV −",
+      "tipo": "FV",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "-",
+      "vmax": 100,
+      "imax": 40,
+      "nota": "Cable máx. 16 mm² (6 AWG)"
+    },
+    {
+      "id": "bat-p",
+      "nombre": "BAT +",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 40,
+      "quimicas": [
+        "AGM",
+        "GEL",
+        "LiFePO4"
+      ],
+      "nota": "Sistema 12/24 V automático; también admite plomo-ácido inundada y litio NCM; cable máx. 16 mm² (6 AWG)"
+    },
+    {
+      "id": "bat-n",
+      "nombre": "BAT −",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 40,
+      "quimicas": [
+        "AGM",
+        "GEL",
+        "LiFePO4"
+      ],
+      "nota": "Cable máx. 16 mm² (6 AWG)"
+    },
+    {
+      "id": "out-p",
+      "nombre": "LOAD +",
+      "tipo": "carga-cd",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 40,
+      "nota": "Salida de carga CD, 40 A; cable máx. 16 mm² (6 AWG)"
+    },
+    {
+      "id": "out-n",
+      "nombre": "LOAD −",
+      "tipo": "carga-cd",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 40,
+      "nota": "Cable máx. 16 mm² (6 AWG)"
+    },
+    {
+      "id": "rs485",
+      "nombre": "RS485",
+      "tipo": "datos",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "nota": "Comunicación RS485, 5 V / 200 mA"
+    },
+    {
+      "id": "temp",
+      "nombre": "RTS",
+      "tipo": "datos",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "RTS"
+      },
+      "nota": "Sensor remoto de temperatura (RTS)"
+    }
   ],
   "estados": [
-    { "si": { "todas": [ { "magnitud": "vocEntrada", "op": ">", "valor": 92 }, { "magnitud": "vocEntrada", "op": "<=", "valor": 100 } ] },
-      "entonces": { "alarma": { "nivel": "AVISO", "mensaje": "Voc cerca del límite: a 25 °C el máximo es 92 V; en frío no debe pasar de 100 V" } } },
-    { "si": { "magnitud": "vocEntrada", "op": ">", "valor": 100 },
-      "entonces": { "alarma": { "nivel": "BLOQUEO", "mensaje": "Sobrevoltaje FV: el arreglo supera 100 V Voc y daña el controlador" } } }
+    {
+      "si": {
+        "no": {
+          "conectado": "pv-p"
+        }
+      },
+      "entonces": {
+        "led": {
+          "pv": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "conectado": "pv-p"
+      },
+      "entonces": {
+        "led": {
+          "pv": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "pv-p"
+          },
+          {
+            "conectado": "bat-p"
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pv": "verde-parpadeo-lento"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "vocEntrada",
+            "op": ">",
+            "valor": 92
+          },
+          {
+            "magnitud": "vocEntrada",
+            "op": "<=",
+            "valor": 100
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Voc cerca del límite: a 25 °C el máximo es 92 V; en frío no debe pasar de 100 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "vocEntrada",
+        "op": ">",
+        "valor": 100
+      },
+      "entonces": {
+        "led": {
+          "pv": "verde-parpadeo-rapido"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Sobrevoltaje FV: el arreglo supera 100 V Voc y daña el controlador"
+        }
+      }
+    },
+    {
+      "si": {
+        "no": {
+          "conectado": "bat-p"
+        }
+      },
+      "entonces": {
+        "led": {
+          "bat": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "conectado": "bat-p"
+      },
+      "entonces": {
+        "led": {
+          "bat": "verde"
+        },
+        "pantalla": "{voltajeBateria} V"
+      }
+    },
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "conectado": "bat-p"
+            },
+            {
+              "conectado": "out-p"
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "load": "apagado"
+        },
+        "salida": {
+          "out-p": false
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "bat-p"
+          },
+          {
+            "conectado": "out-p"
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "load": "amarillo"
+        },
+        "salida": {
+          "out-p": true
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "todas": [
+              {
+                "conectado": "bat-p"
+              },
+              {
+                "conectado": "out-p"
+              }
+            ]
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": "<=",
+            "valor": 16
+          },
+          {
+            "magnitud": "potenciaCarga",
+            "op": ">",
+            "valor": 480
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "load": "rojo"
+        },
+        "salida": {
+          "out-p": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrecarga en LOAD: más de 40 A (480 W en sistema de 12 V); la salida se corta"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "todas": [
+              {
+                "conectado": "bat-p"
+              },
+              {
+                "conectado": "out-p"
+              }
+            ]
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">",
+            "valor": 16
+          },
+          {
+            "magnitud": "potenciaCarga",
+            "op": ">",
+            "valor": 960
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "load": "rojo"
+        },
+        "salida": {
+          "out-p": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrecarga en LOAD: más de 40 A (960 W en sistema de 24 V); la salida se corta"
+        }
+      }
+    }
   ]
 }
