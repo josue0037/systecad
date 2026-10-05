@@ -5,6 +5,20 @@
   "sigla": "80A",
   "vista": "controlador-mppt",
   "rol": "controlador-mppt",
+  "ajustes": [
+    {
+      "id": "perfilBateria",
+      "nombre": "Tipo de batería",
+      "defecto": "sealed",
+      "opciones": [
+        { "valor": "sealed", "etiqueta": "Sealed (fábrica)", "quimicas": ["AGM"] },
+        { "valor": "gel", "etiqueta": "Gel", "quimicas": ["GEL"] },
+        { "valor": "flooded", "etiqueta": "Inundada", "quimicas": [] },
+        { "valor": "lifepo4", "etiqueta": "LiFePO4", "quimicas": ["LiFePO4"] }
+      ],
+      "puertos": ["bat-p", "bat-n"]
+    }
+  ],
   "fidelidad": {
     "fuente": "Manual EPEVER Tracer AN 50–100A v4.0 — https://www.epever.com/wp-content/uploads/2021/05/Tracer-AN50-100A-Manual-EN-V4.0.pdf · LCD y LED de falla confirmados por Yael (manual y reportes de usuarios, 2026-10-04)"
   },
