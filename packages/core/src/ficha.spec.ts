@@ -37,6 +37,9 @@ describe('FichaModeloSchema', () => {
     expect(FichaModeloSchema.safeParse(ficha).success).toBe(true);
     expect(FichaModeloSchema.safeParse({ ...ficha, puertos: [{ ...puerto, poe: 'desconocido' }] }).success).toBe(false);
     expect(FichaModeloSchema.safeParse({ ...ficha, rf: { ...rf, modo: 'repetidor' } }).success).toBe(false);
+    expect(FichaModeloSchema.safeParse({ ...ficha, puertos: [{ ...puerto, poe: 'pasivo' }] }).success).toBe(false);
+    expect(FichaModeloSchema.safeParse({ ...ficha, puertos: [{ ...puerto, tipo: 'poe-out', poe: ['af'] }] }).success).toBe(false);
+    expect(FichaModeloSchema.safeParse({ ...ficha, puertos: [{ ...puerto, tipo: 'poe-out', poe: 'pasivo', poeDe: ['dc-p'] }] }).success).toBe(true);
   });
 
   test('acepta radio PoE pasivo y router con SFP y alimentación DC', () => {

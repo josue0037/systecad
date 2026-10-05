@@ -100,6 +100,15 @@ export const FichaModeloSchema = z.object({
   for (const [indice, item] of ficha.puertos.entries()) {
     if (ids.has(item.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['puertos', indice, 'id'], message: 'ID de puerto duplicado' });
     ids.add(item.id);
+    if (item.tipo === 'poe-in' && (item.poe === 'pasivo' || item.poeDe)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['puertos', indice, 'poe'], message: 'Entrada PoE: declara uno o varios modos aceptados, sin poeDe' });
+    }
+    if (item.tipo === 'poe-out' && (Array.isArray(item.poe) || (item.poeDe && item.poe !== 'pasivo'))) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['puertos', indice, 'poe'], message: 'Salida PoE: declara un solo modo; poeDe requiere pasivo' });
+    }
+    if (item.tipo !== 'poe-in' && item.tipo !== 'poe-out' && (item.poe || item.poeDe)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['puertos', indice, 'poe'], message: 'PoE solo se declara en puertos poe-in o poe-out' });
+    }
   }
 });
 
