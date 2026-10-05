@@ -173,7 +173,7 @@
       "entonces": {
         "alarma": {
           "nivel": "AVISO",
-          "mensaje": "Sin antena GPS: el AP no se sincroniza (TDD) y puede interferir con los otros APs de la torre. Revisa la antena puck."
+          "mensaje": "Sin antena GPS externa conectada: confirma que el AP tenga sincronización (GPS o Cambium Sync). Sin sincronía TDD puede interferir con los otros APs de la torre."
         }
       }
     },

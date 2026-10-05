@@ -7,7 +7,7 @@
   "rol": "router",
   "potenciaW": 5.4,
   "fidelidad": {
-    "fuente": "TP-Link TL-WR840N(EU) 6.0 datasheet y Guía de instalación rápida TL-WR841N/840N (imagenes/_datos/docs) · comportamiento a 12 V según Yael (2026-10-05)",
+    "fuente": "TP-Link TL-WR840N(EU) 6.0 datasheet y Guía de instalación rápida TL-WR841N/840N (imagenes/_datos/docs) · comportamiento a 12 V: investigación video-research/foros 2026-10-05 (MyBroadband, comunidad TP-Link), evidencia [afirmado] contradictoria; pendiente medición en banco",
     "versionHw": "V6 (Ver: 6.0 / 6.20), MediaTek MT7628 — según el técnico del cliente (2026-10-05)"
   },
   "rf": {
@@ -75,7 +75,7 @@
       },
       "polaridad": "+",
       "v": 9,
-      "nota": "Fuente externa 9 V CC / 0.6 A. Con 12 V enciende pero se calienta y se daña a mediano plazo; más de 14.6 V lo quema."
+      "nota": "Fuente externa 9 V CC / 0.6 A (especificación oficial). A 12 V: evidencia de foros contradictoria (funciona en muchos casos; algunos reportan calentamiento). El regulador interno de la v6.0 (RT8284N) acepta 4.5–23 V según un análisis de reparación; no es dato oficial."
     },
     {
       "id": "dc-n",
@@ -276,7 +276,7 @@
       "entonces": {
         "alarma": {
           "nivel": "AVISO",
-          "mensaje": "El TL-WR840N es de 9 V: con 12 V enciende, pero su regulador trabaja caliente y en la torre se daña a mediano plazo (capacitores o regulador). Usa su fuente de 9 V o un convertidor 12→9 V."
+          "mensaje": "Fuera de especificación: el TL-WR840N es de 9 V. En foros reportan que funciona a 12 V, pero algunos ven calentamiento y menor vida útil; no está comprobado que falle. Recomendado: su fuente de 9 V o un convertidor 12→9 V."
         }
       }
     },
@@ -295,7 +295,7 @@
         },
         "alarma": {
           "nivel": "BLOQUEO",
-          "mensaje": "Más de 14.6 V (fuera de un sistema de 12 V) en un router de 9 V: lo quema."
+          "mensaje": "Más de 14.6 V (fuera de un sistema de 12 V) en un router de 9 V: no hay evidencia de que lo soporte. Usa su fuente de 9 V o un convertidor."
         }
       }
     }

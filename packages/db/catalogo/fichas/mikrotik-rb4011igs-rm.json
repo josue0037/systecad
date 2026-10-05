@@ -7,13 +7,23 @@
   "rol": "router",
   "potenciaW": 33,
   "fidelidad": {
-    "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y mikrotik.com/product/rb4011igs_rm; LEDs no documentados en los documentos disponibles: no se simulan"
+    "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y mikrotik.com/product/rb4011igs_rm; manual oficial help.mikrotik.com RB4011iGS+RM (2025-06-02): un solo LED verde de RouterBOOT (parpadeo = reset de configuración, fijo = borrar todo, apagado ≈20 s = Netinstall); no hay LEDs de puerto documentados"
   },
   "frente": {
     "pantalla": false,
-    "leds": [],
+    "leds": [
+      {
+        "id": "usr",
+        "nombre": "LED de estado (RouterBOOT)",
+        "colores": [
+          "verde",
+          "verde-parpadeo",
+          "apagado"
+        ]
+      }
+    ],
     "botones": [
-      "Reset"
+      "Reset (RouterBOOT): soltar al parpadear el LED = reset de configuración; con LED fijo = borrar todo; con LED apagado (~20 s) = Netinstall"
     ]
   },
   "puertos": [
@@ -24,7 +34,7 @@
       "sentido": "entrada",
       "conector": {
         "familia": "DC-JACK",
-        "tipo": "5.5x2.0 centro +"
+        "tipo": "5.5x2.1 centro +"
       },
       "polaridad": "+",
       "v": [
@@ -32,7 +42,7 @@
         57
       ],
       "vmax": 57,
-      "nota": "Entrada CD 12–57 V (adaptador 24 V 1.5 A incluido). Consumo 18 W sin PoE out, 33 W con PoE out."
+      "nota": "Jack 5.5 mm / 2.1 mm, centro positivo, 12–57 V (adaptador 24 V 1.5 A incluido). Consumo 18 W sin PoE out, 33 W con PoE out."
     },
     {
       "id": "dc-n",
@@ -41,7 +51,7 @@
       "sentido": "entrada",
       "conector": {
         "familia": "DC-JACK",
-        "tipo": "5.5x2.0 centro +"
+        "tipo": "5.5x2.1 centro +"
       },
       "polaridad": "-",
       "v": [
@@ -188,7 +198,7 @@
         "familia": "RJ45",
         "tipo": "consola"
       },
-      "nota": "Puerto de consola serial, no es Ethernet: no conectar aquí cables de red ni PoE."
+      "nota": "Puerto de consola serial RS232 (115200 bit/s, 8N1), no es Ethernet: no conectar aquí cables de red ni PoE."
     }
   ],
   "estados": [
