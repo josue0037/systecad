@@ -33,6 +33,7 @@
       "id": "ac",
       "nombre": "Entrada CA",
       "tipo": "ac",
+      "sentido": "entrada",
       "conector": {
         "familia": "AC",
         "tipo": "toma-110"
@@ -45,6 +46,7 @@
       "id": "out-p",
       "nombre": "OUT +",
       "tipo": "bateria",
+      "sentido": "salida",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "borne"
@@ -63,6 +65,7 @@
       "id": "out-n",
       "nombre": "OUT −",
       "tipo": "bateria",
+      "sentido": "salida",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "borne"

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Conector, Polaridad, Quimica, Rol } from './reglas/tipos';
+import type { Conector, Polaridad, Quimica, Rol, Sentido } from './reglas/tipos';
 
 const texto = z.string().trim().min(1);
 const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga']);
@@ -13,6 +13,7 @@ const conector: z.ZodType<Conector> = z.object({
 
 const quimica: z.ZodType<Quimica> = z.enum(['AGM', 'GEL', 'LiFePO4']);
 const polaridad: z.ZodType<Polaridad> = z.enum(['+', '-']);
+const sentido: z.ZodType<Sentido> = z.enum(['entrada', 'salida', 'bidireccional']);
 const rol: z.ZodType<Rol> = z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'carga',
   'radio', 'router', 'switch', 'inyector-poe', 'antena', 'fibra', 'infraestructura']);
 
@@ -50,6 +51,7 @@ const puerto = z.object({
   nombre: texto,
   tipo: z.enum(['FV', 'bateria', 'carga-cd', 'ac', 'datos', 'poe-in', 'poe-out', 'sfp', 'fibra', 'rf']),
   conector,
+  sentido: sentido.optional(),
   polaridad: polaridad.optional(),
   v: z.union([z.number().finite(), z.array(z.number().finite()).min(1)]).optional(),
   vmax: z.number().finite().optional(),

@@ -43,6 +43,7 @@
       "id": "dc-p",
       "nombre": "DC +",
       "tipo": "bateria",
+      "sentido": "entrada",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "borne"
@@ -56,6 +57,7 @@
       "id": "dc-n",
       "nombre": "DC −",
       "tipo": "bateria",
+      "sentido": "entrada",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "borne"
@@ -69,6 +71,7 @@
       "id": "ac",
       "nombre": "Salida 110 Vca",
       "tipo": "ac",
+      "sentido": "salida",
       "conector": {
         "familia": "AC",
         "tipo": "toma-110"

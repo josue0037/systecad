@@ -41,6 +41,7 @@
       "id": "pv-p",
       "nombre": "PV +",
       "tipo": "FV",
+      "sentido": "entrada",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "borne"
@@ -53,6 +54,7 @@
       "id": "pv-n",
       "nombre": "PV −",
       "tipo": "FV",
+      "sentido": "entrada",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "borne"
@@ -65,6 +67,7 @@
       "id": "bat-p",
       "nombre": "BAT +",
       "tipo": "bateria",
+      "sentido": "bidireccional",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "borne"
@@ -88,6 +91,7 @@
       "id": "bat-n",
       "nombre": "BAT −",
       "tipo": "bateria",
+      "sentido": "bidireccional",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "borne"

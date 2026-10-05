@@ -19,6 +19,7 @@
       "id": "pv-p",
       "nombre": "PV + (MC4)",
       "tipo": "FV",
+      "sentido": "salida",
       "conector": {
         "familia": "MC4",
         "genero": "macho"
@@ -33,6 +34,7 @@
       "id": "pv-n",
       "nombre": "PV − (MC4)",
       "tipo": "FV",
+      "sentido": "salida",
       "conector": {
         "familia": "MC4",
         "genero": "hembra"

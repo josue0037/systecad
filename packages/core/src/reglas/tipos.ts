@@ -2,6 +2,7 @@ import type { FichaModelo } from '../ficha';
 
 export type Nivel = 'OK' | 'AVISO' | 'BLOQUEO';
 export type Polaridad = '+' | '-';
+export type Sentido = 'entrada' | 'salida' | 'bidireccional';
 export type Rol = 'panel-fv' | 'controlador-mppt' | 'bateria' | 'inversor' | 'cargador' | 'carga'
   | 'radio' | 'router' | 'switch' | 'inyector-poe' | 'antena' | 'fibra' | 'infraestructura';
 export type Quimica = 'AGM' | 'GEL' | 'LiFePO4';

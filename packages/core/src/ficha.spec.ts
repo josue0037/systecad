@@ -21,6 +21,13 @@ describe('FichaModeloSchema', () => {
     expect(FichaModeloSchema.safeParse(ficha).success).toBe(false);
   });
 
+  test('sentido es opcional y rechaza valores fuera del enum', () => {
+    const base = FICHA_TRACER4210AN;
+    expect(FichaModeloSchema.safeParse(base).success).toBe(true);
+    expect(FichaModeloSchema.safeParse({ ...base, puertos: [{ ...base.puertos[0], sentido: 'salida' }] }).success).toBe(true);
+    expect(FichaModeloSchema.safeParse({ ...base, puertos: [{ ...base.puertos[0], sentido: 'retorno' }] }).success).toBe(false);
+  });
+
   test('acepta radio PoE pasivo y router con SFP y alimentación DC', () => {
     const radio = {
       ...FICHA_TRACER4210AN, id: 'radio-prueba', modelo: 'Radio de prueba', vista: 'radio-cpe', rol: 'radio',

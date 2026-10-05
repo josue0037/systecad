@@ -19,6 +19,7 @@
       "id": "t-p",
       "nombre": "T +",
       "tipo": "bateria",
+      "sentido": "bidireccional",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "M8"
@@ -32,6 +33,7 @@
       "id": "t-n",
       "nombre": "T −",
       "tipo": "bateria",
+      "sentido": "bidireccional",
       "conector": {
         "familia": "TERMINAL",
         "tipo": "M8"
