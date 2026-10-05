@@ -1,0 +1,101 @@
+import type { FichaModelo, Magnitud } from '../ficha';
+
+export interface DispositivoDiagrama { id: string; modeloId: string }
+export interface ConexionDiagrama { id: string; desde: string; puertoDesde: string; hacia: string; puertoHacia: string }
+export type EntradasDiagrama = Record<string, Partial<Record<Magnitud, number>>>;
+export type MagnitudesDiagrama = Partial<Record<Magnitud, number>>;
+
+export function calcularMagnitudes(
+  catalogo: FichaModelo[],
+  dispositivos: DispositivoDiagrama[],
+  conexiones: ConexionDiagrama[],
+  entradas: EntradasDiagrama = {},
+): Map<string, MagnitudesDiagrama> {
+  const modelos = new Map(catalogo.map(modelo => [modelo.id, modelo]));
+  const equipos = new Map(dispositivos.map(equipo => [equipo.id, modelos.get(equipo.modeloId)]));
+  const vecinos = new Map<string, { equipoId: string; puertoId: string }[]>();
+  for (const conexion of conexiones) {
+    const a = `${conexion.desde}:${conexion.puertoDesde}`;
+    const b = `${conexion.hacia}:${conexion.puertoHacia}`;
+    vecinos.set(a, [...(vecinos.get(a) ?? []), { equipoId: conexion.hacia, puertoId: conexion.puertoHacia }]);
+    vecinos.set(b, [...(vecinos.get(b) ?? []), { equipoId: conexion.desde, puertoId: conexion.puertoDesde }]);
+  }
+  const vecino = (equipoId: string, puertoId: string) => vecinos.get(`${equipoId}:${puertoId}`)?.[0];
+  const conectado = (equipoId: string, puertoId: string) => vecinos.has(`${equipoId}:${puertoId}`);
+  const activos = new Set<string>();
+  const voltajes = new Map<string, number | undefined>();
+  const poes = new Map<string, number>();
+
+  function voltaje(equipoId: string): number | undefined {
+    if (voltajes.has(equipoId)) return voltajes.get(equipoId);
+    const clave = `V:${equipoId}`;
+    if (activos.has(clave)) return undefined;
+    activos.add(clave);
+    const modelo = equipos.get(equipoId);
+    let valor: number | undefined;
+    if (modelo?.rol === 'bateria') {
+      const v = modelo.puertos.find(p => p.id === 't-p')?.v;
+      valor = entradas[equipoId]?.voltajeBateria ?? (typeof v === 'number' ? v : undefined);
+    } else if (modelo) {
+      for (const idPuerto of ['dc-p', 'bat-p']) {
+        if (!modelo.puertos.some(p => p.id === idPuerto)) continue;
+        const otro = vecino(equipoId, idPuerto);
+        const fuente = otro && equipos.get(otro.equipoId);
+        if (fuente?.rol === 'bateria' && otro?.puertoId === 't-p') valor = voltaje(otro.equipoId);
+        else if (fuente?.rol === 'controlador-mppt' && otro?.puertoId === 'out-p') valor = voltaje(otro.equipoId);
+        if (valor !== undefined) break;
+      }
+      valor ??= entradas[equipoId]?.voltajeEntrada;
+    }
+    activos.delete(clave);
+    voltajes.set(equipoId, valor);
+    return valor;
+  }
+
+  function poe(equipoId: string): number {
+    if (poes.has(equipoId)) return poes.get(equipoId)!;
+    const clave = `P:${equipoId}`;
+    if (activos.has(clave)) return 0;
+    activos.add(clave);
+    const modelo = equipos.get(equipoId);
+    let valor = entradas[equipoId]?.poeEntradaV ?? 0;
+    if (modelo) {
+      for (const puerto of modelo.puertos.filter(p => p.tipo === 'poe-in')) {
+        const otro = vecino(equipoId, puerto.id);
+        if (!otro) continue;
+        const fuente = equipos.get(otro.equipoId)?.puertos.find(p => p.id === otro.puertoId);
+        if (fuente?.tipo !== 'poe-out') { valor = 0; continue; }
+        const modo = fuente.poe;
+        if (modo === 'pasivo') {
+          const puertosFuente = fuente.poeDe ?? [];
+          const ordenados = [...puertosFuente].sort((a, b) => Number(conectado(otro.equipoId, b)) - Number(conectado(otro.equipoId, a)));
+          valor = ordenados.map(id => {
+            const entrada = equipos.get(otro.equipoId)?.puertos.find(p => p.id === id);
+            return entrada?.tipo === 'poe-in' ? poe(otro.equipoId) : voltaje(otro.equipoId);
+          }).find(v => v !== undefined && v > 0) ?? 0;
+        } else if (modo === 'pasivo-24') valor = 24;
+        else if (modo === 'pasivo-48') valor = 48;
+        else if (modo === 'af' || modo === 'at' || modo === 'bt') {
+          const aceptados = Array.isArray(puerto.poe) ? puerto.poe : [puerto.poe];
+          valor = aceptados.includes(modo) ? 48 : 0;
+        } else valor = 0;
+        break;
+      }
+    }
+    activos.delete(clave);
+    poes.set(equipoId, valor);
+    return valor;
+  }
+
+  const resultados = new Map<string, MagnitudesDiagrama>();
+  for (const equipo of dispositivos) {
+    const modelo = equipos.get(equipo.id);
+    const magnitudes: MagnitudesDiagrama = { ...entradas[equipo.id] };
+    const v = voltaje(equipo.id);
+    if (v !== undefined && modelo?.rol !== 'bateria') magnitudes.voltajeEntrada = v;
+    if (modelo?.rol === 'bateria' && v !== undefined) magnitudes.voltajeBateria = v;
+    if (modelo?.puertos.some(p => p.tipo === 'poe-in')) magnitudes.poeEntradaV = poe(equipo.id);
+    resultados.set(equipo.id, magnitudes);
+  }
+  return resultados;
+}

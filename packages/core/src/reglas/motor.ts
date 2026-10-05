@@ -1,5 +1,6 @@
 import type { FichaModelo } from '../ficha';
 import type { Conector, ContextoPuerto, Hallazgo, Resultado } from './tipos';
+import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama, type EntradasDiagrama } from './magnitudes';
 
 const ok = (): Resultado => ({ nivel: 'OK', hallazgos: [] });
 const hallazgo = (nivel: Hallazgo['nivel'], codigo: string, mensaje: string, sugerencia = ''): Hallazgo =>
@@ -91,6 +92,12 @@ export function reglaConector(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | 
         'Usa cable solar con MC4 del lado del panel y punta al borne del controlador.',
         'Verifica polaridad y calibre del cable adaptador.');
     }
+    if (['carga-cd', 'bateria'].includes(a.puerto.tipo) && ['carga-cd', 'bateria'].includes(b.puerto.tipo) &&
+        [c1.familia, c2.familia].includes('DC-JACK') && [c1.familia, c2.familia].includes('TERMINAL')) {
+      return hallazgo('AVISO', 'CONECTOR_ADAPTADOR',
+        'Usa cable con plug DC (centro +) y punta al borne; respeta la polaridad.',
+        'Comprueba el voltaje, la polaridad y el calibre del cable adaptador.');
+    }
     const tramoSolar = a.modelo.rol === 'panel-fv' || a.modelo.rol === 'controlador-mppt';
     return hallazgo('BLOQUEO', 'CONECTOR',
       `Conectores incompatibles: ${a.puerto.nombre} (${labelConector(c1)}) contra ${b.puerto.nombre} (${labelConector(c2)}). No entran físicamente.`,
@@ -107,6 +114,22 @@ export function reglaConector(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | 
         `Terminales incompatibles: ${tipoA} vs ${tipoB}. No comparten tornería de conexión.`,
         `Usa el mismo tipo de terminal en ambos extremos, o un borne multipropósito que acepte ${tipoA} y ${tipoB}.`);
     }
+  }
+  return null;
+}
+
+export function reglaPoeDirecto(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const salidas = [a, b].filter(ctx => ctx.puerto.tipo === 'poe-out');
+  if (salidas.length === 2) return hallazgo('BLOQUEO', 'POE_DOS_FUENTES',
+    'No conectes dos fuentes PoE entre sí: pueden dañarse.', 'Conecta una salida PoE a una entrada PoE compatible.');
+  const fuente = salidas[0];
+  const destino = fuente === a ? b : a;
+  if (fuente && destino.puerto.tipo === 'datos' &&
+      typeof fuente.puerto.poe === 'string' &&
+      ['pasivo', 'pasivo-24', 'pasivo-48'].includes(fuente.puerto.poe)) {
+    return hallazgo('BLOQUEO', 'POE_A_PUERTO_SIN_POE',
+      'El PoE pasivo puede dañar un puerto que no lo espera.',
+      'Usa un puerto de entrada PoE que admita el modo y voltaje de la fuente.');
   }
   return null;
 }
@@ -177,7 +200,7 @@ export function reglaBancoMppt(a: ContextoPuerto, b: ContextoPuerto): Hallazgo |
 }
 
 export function validarConexion(a: ContextoPuerto, b: ContextoPuerto): Resultado {
-  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaFvABateria, reglaFuenteAInversor]) {
+  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaFvABateria, reglaFuenteAInversor, reglaPoeDirecto]) {
     const encontrado = regla(a, b);
     if (encontrado) return resultado([encontrado]);
   }
@@ -202,14 +225,35 @@ export function validarConexion(a: ContextoPuerto, b: ContextoPuerto): Resultado
   return encontrados.length ? resultado(encontrados) : ok();
 }
 
+export function validarEnlaceRf(a: FichaModelo, b: FichaModelo): Resultado {
+  if (!a.rf || !b.rf) return ok();
+  const hallazgos: Hallazgo[] = [];
+  if (a.rf.protocolo !== b.rf.protocolo) hallazgos.push(hallazgo('AVISO', 'RF_PROTOCOLO',
+    `Los radios usan tecnologías distintas: ${a.rf.protocolo} y ${b.rf.protocolo}.`,
+    'Usa radios con el mismo protocolo de enlace.'));
+  if (a.rf.frecuenciaMHz[1] < b.rf.frecuenciaMHz[0] || b.rf.frecuenciaMHz[1] < a.rf.frecuenciaMHz[0]) {
+    hallazgos.push(hallazgo('AVISO', 'RF_BANDA',
+      'Los rangos de frecuencia de los radios no se traslapan.',
+      'Elige radios que compartan una banda de operación.'));
+  }
+  if (a.rf.modo === b.rf.modo && (a.rf.modo === 'SM' || a.rf.modo === 'AP')) {
+    hallazgos.push(hallazgo('AVISO', 'RF_MODO',
+      `Ambos radios están configurados como ${a.rf.modo}; el enlace necesita un AP y un SM.`,
+      'Configura un extremo como AP y el otro como SM.'));
+  }
+  return hallazgos.length ? resultado(hallazgos) : ok();
+}
+
 export function validarDiagrama(
   catalogo: FichaModelo[],
-  dispositivos: { id: string; modeloId: string }[],
-  conexiones: { id: string; desde: string; puertoDesde: string; hacia: string; puertoHacia: string }[],
+  dispositivos: DispositivoDiagrama[],
+  conexiones: ConexionDiagrama[],
+  entradas?: EntradasDiagrama,
 ): Map<string, Resultado> {
   const modelos = new Map(catalogo.map(modelo => [modelo.id, modelo]));
   const equipos = new Map(dispositivos.map(dispositivo => [dispositivo.id, dispositivo]));
   const resultados = new Map<string, Resultado>();
+  const magnitudes = entradas ? calcularMagnitudes(catalogo, dispositivos, conexiones, entradas) : undefined;
   for (const conexion of conexiones) {
     const d1 = equipos.get(conexion.desde), d2 = equipos.get(conexion.hacia);
     if (!d1 || !d2) {
@@ -227,7 +271,25 @@ export function validarDiagrama(
       resultados.set(conexion.id, resultado([hallazgo('BLOQUEO', 'SIN_PUERTO', 'Puerto declarado no existe en el equipo.')]));
       continue;
     }
-    resultados.set(conexion.id, validarConexion({ modelo: m1, puerto: p1, equipoId: d1.id }, { modelo: m2, puerto: p2, equipoId: d2.id }));
+    const base = validarConexion({ modelo: m1, puerto: p1, equipoId: d1.id }, { modelo: m2, puerto: p2, equipoId: d2.id });
+    if (!magnitudes || base.nivel === 'BLOQUEO') { resultados.set(conexion.id, base); continue; }
+    const destino = p1.tipo === 'poe-in' ? { equipoId: d1.id, puerto: p1 } :
+      p2.tipo === 'poe-in' ? { equipoId: d2.id, puerto: p2 } : undefined;
+    if (!destino) { resultados.set(conexion.id, base); continue; }
+    const valor = magnitudes.get(destino.equipoId)?.poeEntradaV ?? 0;
+    const minimo = typeof destino.puerto.v === 'number' ? destino.puerto.v :
+      Array.isArray(destino.puerto.v) ? Math.min(...destino.puerto.v) : undefined;
+    let hallazgoPoe: Hallazgo | undefined;
+    if (destino.puerto.vmax !== undefined && valor > destino.puerto.vmax) {
+      hallazgoPoe = hallazgo('BLOQUEO', 'POE_VOLTAJE',
+        `Llegan ${valor} V a un equipo de máximo ${destino.puerto.vmax} V: se quema.`,
+        'Reduce el voltaje PoE o usa un equipo compatible.');
+    } else if (valor === 0 || (minimo !== undefined && valor < minimo)) {
+      hallazgoPoe = hallazgo('AVISO', 'POE_INSUFICIENTE',
+        `El equipo no enciende: necesita al menos ${minimo ?? '?'} V y recibe ${valor} V.`,
+        'Usa una fuente PoE con voltaje y modo compatibles.');
+    }
+    resultados.set(conexion.id, hallazgoPoe ? resultado([...base.hallazgos, hallazgoPoe]) : base);
   }
   return resultados;
 }

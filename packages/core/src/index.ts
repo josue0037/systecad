@@ -3,4 +3,5 @@
 export * from './catalogo';
 export * from './reglas/tipos';
 export * from './reglas/motor';
+export * from './reglas/magnitudes';
 export * from './ficha';
