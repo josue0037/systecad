@@ -1,0 +1,87 @@
+{
+  "id": "bateria-lifepo4-12v-100ah-li10012c",
+  "modelo": "LI10012C (LI-100-12C)",
+  "marca": "EPCOM POWERLINE",
+  "sigla": "LFP 100 Ah",
+  "vista": "bateria",
+  "rol": "bateria",
+  "quimica": "LiFePO4",
+  "fidelidad": {
+    "fuente": "Manual EPCOM 'Batería de Fosfato de Hierro y Litio (LiFePO4)' con tabla Technical Specifications, y ficha SYSCOM 175931 (imagenes/_datos/docs)"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "t-p",
+      "nombre": "T +",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "M8"
+      },
+      "polaridad": "+",
+      "v": 12.8,
+      "imax": 30,
+      "nota": "Instalación: programar el controlador o cargador en perfil LiFePO4 (usuario) antes de conectar; carga 14.4–14.6 V. Carga máx. continua 30 A por batería: con XTRA4210N (40 A) usar al menos 2 en paralelo y con Tracer8420AN (80 A) al menos 3 (estándar 20 A a 14.6 V); descarga máx. continua 50 A. BMS: sobrecarga, sobredescarga, sobretemperatura, cortocircuito y balanceo. Cargar solo entre 0 y 55 °C."
+    },
+    {
+      "id": "t-n",
+      "nombre": "T −",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "M8"
+      },
+      "polaridad": "-",
+      "v": 12.8,
+      "imax": 30,
+      "nota": "12.8 V / 100 Ah LiFePO4 (4S1P). Corte de descarga 10.0 V, corte de carga 14.6 V. Hasta 8 baterías en 24 V (2 en serie × 4 en paralelo) con fusible por cada serie. 330 × 173 × 212 mm (220 con terminal), 11 kg; 2000 ciclos al 100 % DOD."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "t-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">",
+            "valor": 14.6
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrevoltaje: el BMS de la batería corta la carga arriba de 14.6 V; programa el controlador en perfil LiFePO4"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "t-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": "<=",
+            "valor": 10.0
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Batería agotada: el BMS corta la descarga a 10.0 V; recárgala pronto para no dañarla"
+        }
+      }
+    }
+  ]
+}
