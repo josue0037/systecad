@@ -40,3 +40,6 @@ Thumbs.db
 
 # Documento de inventario consolidado del usuario (fuente de datos, no código)
 /inventario_consolidado_2020_2026.docx
+
+# Manuales locales usados como referencia de fichas
+/imagenes/_datos/docs/
