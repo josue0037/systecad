@@ -136,6 +136,20 @@ test('dry-run lista la ficha distinta sin escribir', async () => {
   assert.deepEqual([repo.writes, row.fichaEstado, row.fichaVersion], [writes, 'EN_REVISION', 1]);
 });
 
+test('dry-run lista las fichas nuevas que se agregarían como BORRADOR', async () => {
+  const repo = memoria();
+  const dato = entrada('red-nueva');
+  await importarCatalogo(repo.db, [dato]);
+  const row = [...repo.modelos.values()][0];
+  const writes = repo.writes;
+  const reporte = await importarCatalogo(repo.db, [{ ...dato, ficha: { id: 'red-nueva' } }], true);
+  assert.deepEqual(reporte.fichasAgregadas, ['red-nueva']);
+  assert.deepEqual([reporte.completados, reporte.errores.length, repo.writes, row.ficha], [1, 0, writes, undefined]);
+  const aplicado = await importarCatalogo(repo.db, [{ ...dato, ficha: { id: 'red-nueva' } }]);
+  assert.deepEqual(aplicado.fichasAgregadas, ['red-nueva']);
+  assert.deepEqual([repo.modelos.get(row.id).fichaEstado, repo.modelos.get(row.id).fichaVersion], ['BORRADOR', 1]);
+});
+
 test('las 77 fotos WebP pasan validatePhotoData y son menores de 550 KB', async () => {
   const { entradas, errores } = await cargarEntradas();
   assert.deepEqual(errores, []);

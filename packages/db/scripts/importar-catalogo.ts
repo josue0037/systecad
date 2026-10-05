@@ -34,6 +34,7 @@ export interface ReporteImportacion {
   categoriasCreadas: number;
   tiposCreados: number;
   dryRun: boolean;
+  fichasAgregadas: string[];
   fichasActualizadas: string[];
   requierenRevisionManual: string[];
 }
@@ -104,7 +105,7 @@ export async function importarCatalogo(
   dryRun = false,
   actualizarFichas = false,
 ): Promise<ReporteImportacion> {
-  const reporte: ReporteImportacion = { creados: 0, completados: 0, sinCambios: 0, errores: [], categoriasCreadas: 0, tiposCreados: 0, dryRun, fichasActualizadas: [], requierenRevisionManual: [] };
+  const reporte: ReporteImportacion = { creados: 0, completados: 0, sinCambios: 0, errores: [], categoriasCreadas: 0, tiposCreados: 0, dryRun, fichasAgregadas: [], fichasActualizadas: [], requierenRevisionManual: [] };
   const categorias = new Map<string, string>();
   const tipos = new Map<string, string>();
   for (const { foto, mapeo, imagen, ficha } of entradas) {
@@ -144,6 +145,7 @@ export async function importarCatalogo(
           ...(ficha ? { ficha, fichaEstado: 'BORRADOR', fichaVersion: 1 } : {}),
         } });
         reporte.creados++;
+        if (ficha) reporte.fichasAgregadas.push(foto.slug);
         continue;
       }
       if (actual.slug && actual.slug !== foto.slug) throw new Error(`clave de modelo ya asociada a ${actual.slug}`);
@@ -155,7 +157,10 @@ export async function importarCatalogo(
       if (!actual.fuente?.trim()) cambios.fuente = foto.fuente;
       if (!Array.isArray(actual.especificaciones) || !actual.especificaciones.length) cambios.especificaciones = foto.especificaciones;
       if (mapeo.mvp && !actual.mvp) cambios.mvp = true;
-      if (!actual.ficha && ficha) Object.assign(cambios, { ficha, fichaEstado: 'BORRADOR', fichaVersion: Math.max(actual.fichaVersion, 1) });
+      if (!actual.ficha && ficha) {
+        Object.assign(cambios, { ficha, fichaEstado: 'BORRADOR', fichaVersion: Math.max(actual.fichaVersion, 1) });
+        reporte.fichasAgregadas.push(foto.slug);
+      }
       if (actualizarFichas && ficha && actual.ficha && !isDeepStrictEqual(actual.ficha, ficha)) {
         if (actual.fichaEstado === 'VALIDADA') reporte.requierenRevisionManual.push(foto.slug);
         else {
