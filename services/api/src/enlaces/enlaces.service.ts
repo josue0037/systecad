@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EstadoEnlace, Prisma } from '@compuzells/db';
+import { FichaModeloSchema, validarEnlaceRf } from '@compuzells/core';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEnlaceDto } from './dto/create-enlace.dto';
 import { UpdateEnlaceDto } from './dto/update-enlace.dto';
@@ -17,7 +18,7 @@ const vivos: Prisma.EnlaceInternodoWhereInput = { deleted_at: null };
 const INSTANCIA_SELECT = {
   id: true,
   numeroSerie: true,
-  modelo: { select: { nombre: true, marca: true } },
+  modelo: { select: { nombre: true, marca: true, catalogoGeneral: { select: { ficha: true } } } },
 } satisfies Prisma.DispositivoTopologiaSelect;
 
 const ENLACE_INCLUDE = {
@@ -26,6 +27,23 @@ const ENLACE_INCLUDE = {
   instanciaEmisora: { select: INSTANCIA_SELECT },
   instanciaReceptora: { select: INSTANCIA_SELECT },
 } satisfies Prisma.EnlaceInternodoInclude;
+
+type EnlaceConInstancias = Prisma.EnlaceInternodoGetPayload<{ include: typeof ENLACE_INCLUDE }>;
+
+function enlaceConValidacionRf(item: EnlaceConInstancias) {
+  const fichaEmisora = FichaModeloSchema.safeParse(item.instanciaEmisora?.modelo?.catalogoGeneral?.ficha);
+  const fichaReceptora = FichaModeloSchema.safeParse(item.instanciaReceptora?.modelo?.catalogoGeneral?.ficha);
+  const validacionRf = item.tipoMedio === 'RADIOENLACE_RF' && fichaEmisora.success && fichaReceptora.success
+    ? validarEnlaceRf(fichaEmisora.data, fichaReceptora.data) : null;
+  const instanciaPublica = (instancia: EnlaceConInstancias['instanciaEmisora']) => {
+    if (!instancia) return null;
+    if (!instancia.modelo) return instancia;
+    const { catalogoGeneral: _catalogo, ...modelo } = instancia.modelo;
+    return { ...instancia, modelo };
+  };
+  return { ...toJson(item), instanciaEmisora: instanciaPublica(item.instanciaEmisora),
+    instanciaReceptora: instanciaPublica(item.instanciaReceptora), validacionRf };
+}
 
 // ---------------------------------------------------------------------------
 // Estado agregado por leg — mapa explícito (CAIDO > DEGRADADO > INACTIVO > ACTIVO).
@@ -124,7 +142,7 @@ export class EnlacesService {
     }
     return this.prisma.enlaceInternodo
       .create({ data, include: ENLACE_INCLUDE })
-      .then(toJson)
+      .then(enlaceConValidacionRf)
       .catch(tratarError);
   }
 
@@ -180,7 +198,7 @@ export class EnlacesService {
             ? tx.enlaceInternodo.update({ where: { id: current.id }, data, include: ENLACE_INCLUDE })
             : tx.enlaceInternodo.create({ data, include: ENLACE_INCLUDE });
         }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
-        return toJson(result);
+        return enlaceConValidacionRf(result);
       } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
           if (attempt < 2) continue;
@@ -198,7 +216,7 @@ export class EnlacesService {
         orderBy: { created_at: 'desc' },
         include: ENLACE_INCLUDE,
       })
-      .then((items) => items.map(toJson));
+      .then((items) => items.map(enlaceConValidacionRf));
   }
 
   async findOne(id: string) {
@@ -207,7 +225,7 @@ export class EnlacesService {
       include: ENLACE_INCLUDE,
     });
     if (!item) throw new NotFoundException('Enlace no encontrado');
-    return toJson(item);
+    return enlaceConValidacionRf(item);
   }
 
   async update(id: string, dto: UpdateEnlaceDto) {
@@ -238,7 +256,7 @@ export class EnlacesService {
     }
     return this.prisma.enlaceInternodo
       .update({ where: { id }, data, include: ENLACE_INCLUDE })
-      .then(toJson)
+      .then(enlaceConValidacionRf)
       .catch(tratarError);
   }
 
