@@ -60,7 +60,7 @@
       "polaridad": "+",
       "vmax": 100,
       "imax": 40,
-      "nota": "Voc máx. 100 V a temperatura mínima y 92 V a 25 °C; FV máx. 520 W a 12 V / 1040 W a 24 V; cable máx. 16 mm² (6 AWG)"
+      "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Voc máx. 100 V a temperatura mínima y 92 V a 25 °C; FV máx. 520 W a 12 V / 1040 W a 24 V; cable máx. 16 mm² (6 AWG)"
     },
     {
       "id": "pv-n",
@@ -94,7 +94,7 @@
         "GEL",
         "LiFePO4"
       ],
-      "nota": "Sistema 12/24 V automático; también admite plomo-ácido inundada y litio NCM; cable máx. 16 mm² (6 AWG)"
+      "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Sistema 12/24 V automático; también admite plomo-ácido inundada y litio NCM; cable máx. 16 mm² (6 AWG)"
     },
     {
       "id": "bat-n",

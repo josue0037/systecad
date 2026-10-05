@@ -1,0 +1,243 @@
+{
+  "id": "mppt-80a-voc200-tracer8420an",
+  "modelo": "Tracer8420AN",
+  "marca": "EPEVER",
+  "sigla": "80A",
+  "vista": "controlador-mppt",
+  "rol": "controlador-mppt",
+  "fidelidad": {
+    "fuente": "Manual EPEVER Tracer AN 50–100A v4.0 — https://www.epever.com/wp-content/uploads/2021/05/Tracer-AN50-100A-Manual-EN-V4.0.pdf · LCD y LED de falla confirmados por Yael (manual y reportes de usuarios, 2026-10-04)"
+  },
+  "frente": {
+    "pantalla": true,
+    "leds": [
+      {
+        "id": "carga",
+        "nombre": "Carga (verde)",
+        "colores": [
+          "verde",
+          "verde-parpadeo-lento",
+          "verde-parpadeo-rapido",
+          "apagado"
+        ]
+      },
+      {
+        "id": "falla",
+        "nombre": "Falla (rojo)",
+        "colores": [
+          "rojo",
+          "rojo-parpadeo-lento",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "SELECT",
+      "ENTER"
+    ]
+  },
+  "puertos": [
+    {
+      "id": "pv-p",
+      "nombre": "PV +",
+      "tipo": "FV",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "+",
+      "vmax": 200,
+      "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Voc máx. 200 V a temperatura mínima y 180 V a 25 °C; cable máx. 35 mm² (2 AWG)"
+    },
+    {
+      "id": "pv-n",
+      "nombre": "PV −",
+      "tipo": "FV",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "-",
+      "vmax": 200,
+      "nota": "Cable máx. 35 mm² (2 AWG)"
+    },
+    {
+      "id": "bat-p",
+      "nombre": "BAT +",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "imax": 80,
+      "quimicas": [
+        "AGM",
+        "GEL",
+        "LiFePO4"
+      ],
+      "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Sistema 12/24/36/48 V o automático; carga 80 A (1000 W a 12 V, 2000 W a 24 V, 3000 W a 36 V, 4000 W a 48 V); también plomo-ácido inundada y litio NCM; cable máx. 35 mm² (2 AWG)"
+    },
+    {
+      "id": "bat-n",
+      "nombre": "BAT −",
+      "tipo": "bateria",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "imax": 80,
+      "quimicas": [
+        "AGM",
+        "GEL",
+        "LiFePO4"
+      ],
+      "nota": "Cable máx. 35 mm² (2 AWG)"
+    },
+    {
+      "id": "rele",
+      "nombre": "Contacto seco LOAD",
+      "tipo": "datos",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "contacto-seco"
+      },
+      "nota": "No es salida de potencia: relé que conecta/desconecta una carga externa por voltaje de batería. 5 A / 30 VCC nominal, 0.5 A / 60 VCC máx."
+    },
+    {
+      "id": "rs485",
+      "nombre": "RS485 (1)",
+      "tipo": "datos",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "nota": "Dos RJ45 en paralelo, 5 VCC / 200 mA"
+    },
+    {
+      "id": "rs485-2",
+      "nombre": "RS485 (2)",
+      "tipo": "datos",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "nota": "En paralelo con RS485 (1)"
+    },
+    {
+      "id": "temp",
+      "nombre": "RTS",
+      "tipo": "datos",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "RTS-4p"
+      },
+      "nota": "Sensor remoto de temperatura"
+    },
+    {
+      "id": "bvs",
+      "nombre": "RBVS",
+      "tipo": "datos",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "RBVS-4p"
+      },
+      "nota": "Sensor remoto de voltaje de batería"
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "conectado": "pv-p"
+            },
+            {
+              "conectado": "bat-p"
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "carga": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "conectado": "bat-p"
+      },
+      "entonces": {
+        "pantalla": "{voltajeBateria} V"
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "pv-p"
+          },
+          {
+            "conectado": "bat-p"
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "carga": "verde-parpadeo-lento"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "vocEntrada",
+            "op": ">",
+            "valor": 180
+          },
+          {
+            "magnitud": "vocEntrada",
+            "op": "<=",
+            "valor": 200
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Voc cerca del límite: a 25 °C el máximo es 180 V; en frío no debe pasar de 200 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "vocEntrada",
+        "op": ">",
+        "valor": 200
+      },
+      "entonces": {
+        "led": {
+          "carga": "verde-parpadeo-rapido"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Sobrevoltaje FV: el arreglo supera 200 V Voc y daña el controlador"
+        }
+      }
+    }
+  ]
+}
