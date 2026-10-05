@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import type { Conector, Polaridad, Quimica, Rol, Sentido } from './reglas/tipos';
+import type { Conector, ModoPoe, Polaridad, Quimica, Rol, Sentido } from './reglas/tipos';
 
 const texto = z.string().trim().min(1);
-const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga']);
+const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga', 'poeEntradaV', 'rssi', 'voltajeEntrada']);
 export type Magnitud = z.infer<typeof magnitud>;
 
 const conector: z.ZodType<Conector> = z.object({
@@ -14,6 +14,7 @@ const conector: z.ZodType<Conector> = z.object({
 const quimica: z.ZodType<Quimica> = z.enum(['AGM', 'GEL', 'LiFePO4']);
 const polaridad: z.ZodType<Polaridad> = z.enum(['+', '-']);
 const sentido: z.ZodType<Sentido> = z.enum(['entrada', 'salida', 'bidireccional']);
+const modoPoe: z.ZodType<ModoPoe> = z.enum(['pasivo-24', 'pasivo-48', 'af', 'at', 'bt']);
 const rol: z.ZodType<Rol> = z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'carga',
   'radio', 'router', 'switch', 'inyector-poe', 'antena', 'fibra', 'infraestructura']);
 
@@ -58,7 +59,8 @@ const puerto = z.object({
   voc: z.number().finite().optional(),
   imax: z.number().finite().optional(),
   quimicas: z.array(quimica).optional(),
-  poe: z.enum(['pasivo-24', 'pasivo-48', 'af', 'at', 'bt']).optional(),
+  poe: z.union([modoPoe, z.array(modoPoe).min(1), z.literal('pasivo')]).optional(),
+  poeDe: z.array(texto).optional(),
   banda: texto.optional(),
   pulido: z.enum(['UPC', 'APC']).optional(),
   protocolo: texto.optional(),
@@ -74,6 +76,17 @@ export const FichaModeloSchema = z.object({
   rol,
   potenciaW: z.number().finite().positive().optional(),
   quimica: quimica.optional(),
+  rf: z.object({
+    protocolo: texto,
+    modo: z.enum(['AP', 'SM', 'AP/SM']),
+    frecuenciaMHz: z.tuple([z.number().finite(), z.number().finite()]),
+    anchosMHz: z.array(z.number().finite()).optional(),
+    antena: z.enum(['integrada', 'conectorizada']),
+    gananciaDbi: z.number().finite().optional(),
+    potenciaMaxDbm: z.number().finite().optional(),
+    maxSuscriptores: z.number().int().nonnegative().optional(),
+    compatibleCon: z.array(texto).optional(),
+  }).strict().optional(),
   fidelidad: z.object({ fuente: texto, versionHw: texto.optional(), validadoPor: texto.optional(), fecha: texto.optional() }),
   frente: z.object({
     pantalla: z.boolean(),
@@ -124,7 +137,7 @@ export function evaluarEstados(ficha: FichaModelo, ctx: ContextoEstado) {
     Object.assign(leds, estado.entonces.led);
     Object.assign(salidas, estado.entonces.salida);
     if (estado.entonces.pantalla !== undefined) {
-      pantalla = estado.entonces.pantalla.replace(/\{(vocEntrada|voltajeBateria|potenciaCarga)\}/g, (texto, clave: Magnitud) => {
+      pantalla = estado.entonces.pantalla.replace(/\{(vocEntrada|voltajeBateria|potenciaCarga|poeEntradaV|rssi|voltajeEntrada)\}/g, (texto, clave: Magnitud) => {
         const valor = ctx.magnitudes[clave];
         return valor === undefined || !Number.isFinite(valor) ? texto : valor.toFixed(1);
       });

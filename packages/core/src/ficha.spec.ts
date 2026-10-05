@@ -28,6 +28,17 @@ describe('FichaModeloSchema', () => {
     expect(FichaModeloSchema.safeParse({ ...base, puertos: [{ ...base.puertos[0], sentido: 'retorno' }] }).success).toBe(false);
   });
 
+  test('PoE y RF rechazan valores desconocidos sin perder magnitudes nuevas', () => {
+    const base = FICHA_TRACER4210AN;
+    const puerto = { ...base.puertos[0], tipo: 'poe-in', poe: ['pasivo-24', 'af'] };
+    const rf = { protocolo: 'ePMP', modo: 'SM', frecuenciaMHz: [4900, 5900], antena: 'integrada' };
+    const ficha = { ...base, puertos: [puerto], rf,
+      estados: [{ si: { magnitud: 'poeEntradaV', op: '>', valor: 20 }, entonces: { pantalla: '{poeEntradaV} V' } }] };
+    expect(FichaModeloSchema.safeParse(ficha).success).toBe(true);
+    expect(FichaModeloSchema.safeParse({ ...ficha, puertos: [{ ...puerto, poe: 'desconocido' }] }).success).toBe(false);
+    expect(FichaModeloSchema.safeParse({ ...ficha, rf: { ...rf, modo: 'repetidor' } }).success).toBe(false);
+  });
+
   test('acepta radio PoE pasivo y router con SFP y alimentación DC', () => {
     const radio = {
       ...FICHA_TRACER4210AN, id: 'radio-prueba', modelo: 'Radio de prueba', vista: 'radio-cpe', rol: 'radio',
