@@ -71,7 +71,7 @@ describe('nueve fichas reales de red y reglas PoE', () => {
     if (numero === 12) {
       expect(magnitudes.get('t')?.voltajeEntrada).toBe(12.8);
       expect(evaluarEstados(fichas.tplink, { conectados: new Set(['dc-p', 'dc-n']), magnitudes: magnitudes.get('t') ?? {} }).alarmas)
-        .toEqual(expect.arrayContaining([expect.objectContaining({ nivel: 'BLOQUEO' })]));
+        .toEqual(expect.arrayContaining([expect.objectContaining({ nivel: 'AVISO' })]));
     }
   });
 

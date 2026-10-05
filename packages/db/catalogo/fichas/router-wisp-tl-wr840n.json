@@ -7,7 +7,7 @@
   "rol": "router",
   "potenciaW": 5.4,
   "fidelidad": {
-    "fuente": "TP-Link TL-WR840N(EU) 6.0 datasheet y Guía de instalación rápida TL-WR841N/840N (imagenes/_datos/docs)",
+    "fuente": "TP-Link TL-WR840N(EU) 6.0 datasheet y Guía de instalación rápida TL-WR841N/840N (imagenes/_datos/docs) · comportamiento a 12 V según Yael (2026-10-05)",
     "versionHw": "EU 6.0 (confirmar en la etiqueta)"
   },
   "rf": {
@@ -75,7 +75,7 @@
       },
       "polaridad": "+",
       "v": 9,
-      "nota": "Fuente externa 9 V CC / 0.6 A. Otro voltaje puede dañarlo."
+      "nota": "Fuente externa 9 V CC / 0.6 A. Con 12 V enciende pero se calienta y se daña a mediano plazo; más de 14.6 V lo quema."
     },
     {
       "id": "dc-n",
@@ -153,7 +153,7 @@
             {
               "magnitud": "voltajeEntrada",
               "op": "<=",
-              "valor": 9.5
+              "valor": 14.6
             }
           ]
         }
@@ -178,7 +178,7 @@
           {
             "magnitud": "voltajeEntrada",
             "op": "<=",
-            "valor": 9.5
+            "valor": 14.6
           }
         ]
       },
@@ -202,7 +202,7 @@
               {
                 "magnitud": "voltajeEntrada",
                 "op": "<=",
-                "valor": 9.5
+                "valor": 14.6
               }
             ]
           },
@@ -243,7 +243,7 @@
               {
                 "magnitud": "voltajeEntrada",
                 "op": "<=",
-                "valor": 9.5
+                "valor": 14.6
               }
             ]
           },
@@ -260,17 +260,42 @@
     },
     {
       "si": {
+        "todas": [
+          {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 9.5
+          },
+          {
+            "magnitud": "voltajeEntrada",
+            "op": "<=",
+            "valor": 14.6
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "El TL-WR840N es de 9 V: con 12 V enciende, pero su regulador trabaja caliente y en la torre se daña a mediano plazo (capacitores o regulador). Usa su fuente de 9 V o un convertidor 12→9 V."
+        }
+      }
+    },
+    {
+      "si": {
         "magnitud": "voltajeEntrada",
         "op": ">",
-        "valor": 9.5
+        "valor": 14.6
       },
       "entonces": {
         "led": {
-          "pwr": "apagado"
+          "pwr": "apagado",
+          "wifi": "apagado",
+          "lan": "apagado",
+          "internet": "apagado"
         },
         "alarma": {
           "nivel": "BLOQUEO",
-          "mensaje": "El TL-WR840N es de 9 V: conectarlo a 12 V o más puede quemarlo. Usa su fuente de 9 V o un convertidor."
+          "mensaje": "Más de 14.6 V (fuera de un sistema de 12 V) en un router de 9 V: lo quema."
         }
       }
     }

@@ -27,7 +27,7 @@
       "polaridad": "+",
       "v": 12.8,
       "imax": 30,
-      "nota": "Instalación: programar el controlador o cargador en perfil LiFePO4 (usuario) antes de conectar; carga 14.4–14.6 V. Carga máx. continua 30 A por batería: con XTRA4210N (40 A) usar al menos 2 en paralelo y con Tracer8420AN (80 A) al menos 3 (estándar 20 A a 14.6 V); descarga máx. continua 50 A. BMS: sobrecarga, sobredescarga, sobretemperatura, cortocircuito y balanceo. Cargar solo entre 0 y 55 °C."
+      "nota": "Instalación: programar el controlador o cargador en perfil LiFePO4 antes de conectar (de fábrica vienen en plomo-ácido \"Sealed\" y la ecualización pasa de 14.6 V: el BMS corta y el controlador se apaga); carga 14.4–14.6 V. Si el BMS se bloquea por descarga (0 V en terminales), el XTRA/Tracer la reactiva con sol en los paneles (lithium wake-up). Carga máx. continua 30 A por batería: con XTRA4210N (40 A) usar al menos 2 en paralelo y con Tracer8420AN (80 A) al menos 3 (estándar 20 A a 14.6 V); descarga máx. continua 50 A. BMS: sobrecarga, sobredescarga, sobretemperatura, cortocircuito y balanceo. Cargar solo entre 0 y 55 °C."
     },
     {
       "id": "t-n",
