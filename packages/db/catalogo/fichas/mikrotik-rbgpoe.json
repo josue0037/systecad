@@ -1,0 +1,138 @@
+{
+  "id": "mikrotik-rbgpoe",
+  "modelo": "RBGPOE (Gigabit PoE)",
+  "marca": "MikroTik",
+  "sigla": "Inyector PoE",
+  "vista": "inyector-poe",
+  "rol": "inyector-poe",
+  "fidelidad": {
+    "fuente": "MikroTik Gigabit PoE (imagenes/_datos/docs/2964873.pdf y Especificacion-MikroTik RBGPOE.pdf)"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "dc-p",
+      "nombre": "DC + (jack)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.0 centro +"
+      },
+      "polaridad": "+",
+      "v": [
+        9,
+        56
+      ],
+      "vmax": 56,
+      "nota": "Entrada 9–48 V (acepta hasta 56 V). No incluye fuente: el voltaje que entra es el que sale por PoE."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC − (jack)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.0 centro +"
+      },
+      "polaridad": "-",
+      "v": [
+        9,
+        56
+      ],
+      "vmax": 56,
+      "nota": "Polo negativo del mismo jack (exterior del plug)."
+    },
+    {
+      "id": "data",
+      "nombre": "Data in",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "Hacia el router o switch (sin voltaje)."
+    },
+    {
+      "id": "poe",
+      "nombre": "PoE out",
+      "tipo": "poe-out",
+      "sentido": "salida",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": "pasivo",
+      "poeDe": [
+        "dc-p"
+      ],
+      "imax": 2,
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "PoE pasivo (no 802.3af): pines 4,5 + y 7,8 −, mismo voltaje que la entrada, máx. 2 A, cable hasta 60 m. Con fuente de 48 V, un radio de 24 V se quema."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "magnitud": "voltajeEntrada",
+        "op": ">",
+        "valor": 56
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Más de 56 V en la entrada del inyector: lo daña a él y al equipo conectado"
+        }
+      }
+    },
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "voltajeEntrada",
+              "op": ">=",
+              "valor": 9
+            },
+            {
+              "magnitud": "voltajeEntrada",
+              "op": "<=",
+              "valor": 56
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "salida": {
+          "poe": false
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "voltajeEntrada",
+            "op": ">=",
+            "valor": 9
+          },
+          {
+            "magnitud": "voltajeEntrada",
+            "op": "<=",
+            "valor": 56
+          }
+        ]
+      },
+      "entonces": {
+        "salida": {
+          "poe": true
+        }
+      }
+    }
+  ]
+}

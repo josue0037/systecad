@@ -1,0 +1,258 @@
+{
+  "id": "mikrotik-hex-s-rb760igs",
+  "modelo": "hEX S RB760iGS",
+  "marca": "MikroTik",
+  "sigla": "hEX S",
+  "vista": "router",
+  "rol": "router",
+  "potenciaW": 24,
+  "fidelidad": {
+    "fuente": "MikroTik hEX S Quick Guide (doc. 50619, 2019) y mikrotik.com/product/hex_s; LED de encendido por confirmar"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Reset",
+      "Mode"
+    ]
+  },
+  "puertos": [
+    {
+      "id": "dc-p",
+      "nombre": "DC + (jack)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.0 centro +"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        57
+      ],
+      "vmax": 57,
+      "nota": "Jack 5.5 mm / 2 mm, centro positivo, 12–57 V (fuente 24 V 1.2 A incluida). Consumo 6 W sin accesorios, 24 W máx."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC − (jack)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.0 centro +"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        57
+      ],
+      "vmax": 57,
+      "nota": "Polo negativo del mismo jack (exterior del plug)."
+    },
+    {
+      "id": "eth1",
+      "nombre": "ether1 (Internet, PoE in)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "pasivo-24",
+        "pasivo-48",
+        "af",
+        "at"
+      ],
+      "v": [
+        12,
+        57
+      ],
+      "vmax": 57,
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "Acepta PoE pasivo o 802.3af/at de 12–57 V. Con 802.3af/at se recomienda no aterrizar."
+    },
+    {
+      "id": "eth2",
+      "nombre": "ether2",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth3",
+      "nombre": "ether3",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth4",
+      "nombre": "ether4",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth5",
+      "nombre": "ether5 (PoE out)",
+      "tipo": "poe-out",
+      "sentido": "salida",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": "pasivo",
+      "poeDe": [
+        "dc-p",
+        "eth1"
+      ],
+      "imax": 0.5,
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "PoE pasivo con el MISMO voltaje que alimenta al hEX S (12–57 V), máx. 500 mA. Si el hEX S está a 48 V, un radio de 24 V conectado aquí se quema."
+    },
+    {
+      "id": "sfp1",
+      "nombre": "SFP (Internet)",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP",
+        "tipo": "SFP 1.25G"
+      },
+      "nota": "Módulo SFP 1.25 Gbps."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "alguna": [
+            {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 12
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 57
+                }
+              ]
+            },
+            {
+              "todas": [
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 12
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 57
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "salida": {
+          "eth5": false
+        }
+      }
+    },
+    {
+      "si": {
+        "alguna": [
+          {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 12
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 57
+              }
+            ]
+          },
+          {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 12
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 57
+              }
+            ]
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "verde"
+        },
+        "salida": {
+          "eth5": true
+        }
+      }
+    },
+    {
+      "si": {
+        "alguna": [
+          {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 57
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 57
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Más de 57 V en la entrada: daña el hEX S"
+        }
+      }
+    }
+  ]
+}

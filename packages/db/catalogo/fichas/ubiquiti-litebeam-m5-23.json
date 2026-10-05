@@ -1,0 +1,211 @@
+{
+  "id": "ubiquiti-litebeam-m5-23",
+  "modelo": "LiteBeam M5 LBE-M5-23",
+  "marca": "Ubiquiti",
+  "sigla": "LiteBeam M5",
+  "vista": "radio-cpe",
+  "rol": "radio",
+  "potenciaW": 4,
+  "fidelidad": {
+    "fuente": "Ubiquiti LiteBeam Datasheet y Quick Start Guide LBE-M5-23 (imagenes/_datos/docs)"
+  },
+  "rf": {
+    "protocolo": "airMAX",
+    "modo": "AP/SM",
+    "frecuenciaMHz": [
+      5150,
+      5875
+    ],
+    "antena": "integrada",
+    "gananciaDbi": 23,
+    "potenciaMaxDbm": 25,
+    "compatibleCon": [
+      "airMAX M (5 GHz)"
+    ]
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      },
+      {
+        "id": "lan",
+        "nombre": "Ethernet",
+        "colores": [
+          "verde",
+          "verde-parpadeo",
+          "apagado"
+        ]
+      },
+      {
+        "id": "wlan",
+        "nombre": "Enlace inalámbrico",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Reset"
+    ]
+  },
+  "puertos": [
+    {
+      "id": "eth0",
+      "nombre": "Ethernet (PoE)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "pasivo-24"
+      ],
+      "v": 24,
+      "vmax": 30,
+      "protocolo": "10/100 Base-T",
+      "nota": "PoE pasivo 24 V (pares 4,5 + / 7,8 −), adaptador 24 V 0.2 A incluido. Consumo 4 W. Usar cable blindado y tierra por el PoE."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "poeEntradaV",
+              "op": ">=",
+              "valor": 20
+            },
+            {
+              "magnitud": "poeEntradaV",
+              "op": "<=",
+              "valor": 30
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "no": {
+              "magnitud": "poeEntradaV",
+              "op": ">",
+              "valor": 0
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "El radio no enciende: necesita PoE pasivo de 24 V (802.3af/at no lo alimenta)"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "poeEntradaV",
+        "op": ">",
+        "valor": 30
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "PoE de más de 30 V: daña el LiteBeam, que solo acepta PoE pasivo de 24 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "lan": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -94
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "wlan": "verde"
+        }
+      }
+    }
+  ]
+}

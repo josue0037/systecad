@@ -1,0 +1,321 @@
+{
+  "id": "ubiquiti-powerbeam-m2-400",
+  "modelo": "PowerBeam M2 PBE-M2-400",
+  "marca": "Ubiquiti",
+  "sigla": "PowerBeam M2",
+  "vista": "radio-cpe",
+  "rol": "radio",
+  "potenciaW": 6,
+  "fidelidad": {
+    "fuente": "Ubiquiti PowerBeam Datasheet (PBE-M2-400) y Quick Start Guide (imagenes/_datos/docs)"
+  },
+  "rf": {
+    "protocolo": "airMAX",
+    "modo": "AP/SM",
+    "frecuenciaMHz": [
+      2405,
+      2475
+    ],
+    "anchosMHz": [
+      5,
+      8,
+      10,
+      20,
+      30,
+      40
+    ],
+    "antena": "integrada",
+    "gananciaDbi": 18,
+    "potenciaMaxDbm": 28,
+    "compatibleCon": [
+      "airMAX M (2.4 GHz)"
+    ]
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      },
+      {
+        "id": "lan",
+        "nombre": "Ethernet",
+        "colores": [
+          "verde",
+          "verde-parpadeo",
+          "apagado"
+        ]
+      },
+      {
+        "id": "sig1",
+        "nombre": "Señal 1",
+        "colores": [
+          "rojo",
+          "apagado"
+        ]
+      },
+      {
+        "id": "sig2",
+        "nombre": "Señal 2",
+        "colores": [
+          "ambar",
+          "apagado"
+        ]
+      },
+      {
+        "id": "sig3",
+        "nombre": "Señal 3",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      },
+      {
+        "id": "sig4",
+        "nombre": "Señal 4",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Reset"
+    ]
+  },
+  "puertos": [
+    {
+      "id": "eth0",
+      "nombre": "Ethernet (PoE)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "pasivo-24"
+      ],
+      "v": 24,
+      "vmax": 30,
+      "protocolo": "10/100 Base-T",
+      "nota": "PoE pasivo 24 V, adaptador 24 V 0.5 A incluido. Consumo 6 W. Usar cable blindado y tierra por el PoE."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "poeEntradaV",
+              "op": ">=",
+              "valor": 20
+            },
+            {
+              "magnitud": "poeEntradaV",
+              "op": "<=",
+              "valor": 30
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "no": {
+              "magnitud": "poeEntradaV",
+              "op": ">",
+              "valor": 0
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "El radio no enciende: necesita PoE pasivo de 24 V (802.3af/at no lo alimenta)"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "poeEntradaV",
+        "op": ">",
+        "valor": 30
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "PoE de más de 30 V: daña el PowerBeam, que solo acepta PoE pasivo de 24 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "lan": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -94
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "sig1": "rojo"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -80
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "sig2": "ambar"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -73
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "sig3": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -65
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "sig4": "verde"
+        }
+      }
+    }
+  ]
+}

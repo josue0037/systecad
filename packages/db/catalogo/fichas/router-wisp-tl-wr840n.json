@@ -1,0 +1,278 @@
+{
+  "id": "router-wisp-tl-wr840n",
+  "modelo": "TL-WR840N (EU) v6.0",
+  "marca": "TP-Link",
+  "sigla": "TL-WR840N",
+  "vista": "router",
+  "rol": "router",
+  "potenciaW": 5.4,
+  "fidelidad": {
+    "fuente": "TP-Link TL-WR840N(EU) 6.0 datasheet y Guía de instalación rápida TL-WR841N/840N (imagenes/_datos/docs)",
+    "versionHw": "EU 6.0 (confirmar en la etiqueta)"
+  },
+  "rf": {
+    "protocolo": "Wi-Fi 802.11n",
+    "modo": "AP/SM",
+    "frecuenciaMHz": [
+      2412,
+      2472
+    ],
+    "antena": "integrada",
+    "gananciaDbi": 5,
+    "compatibleCon": [
+      "Clientes Wi-Fi 2.4 GHz (b/g/n)"
+    ]
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      },
+      {
+        "id": "wifi",
+        "nombre": "Wi-Fi",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      },
+      {
+        "id": "lan",
+        "nombre": "LAN",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      },
+      {
+        "id": "internet",
+        "nombre": "Internet",
+        "colores": [
+          "verde",
+          "naranja",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "WPS/Reset"
+    ]
+  },
+  "puertos": [
+    {
+      "id": "dc-p",
+      "nombre": "DC + (9 V)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "+",
+      "v": 9,
+      "nota": "Fuente externa 9 V CC / 0.6 A. Otro voltaje puede dañarlo."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "-",
+      "v": 9
+    },
+    {
+      "id": "wan",
+      "nombre": "WAN (Internet)",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100 Base-T",
+      "nota": "No acepta PoE."
+    },
+    {
+      "id": "lan1",
+      "nombre": "LAN 1",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100 Base-T"
+    },
+    {
+      "id": "lan2",
+      "nombre": "LAN 2",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100 Base-T"
+    },
+    {
+      "id": "lan3",
+      "nombre": "LAN 3",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100 Base-T"
+    },
+    {
+      "id": "lan4",
+      "nombre": "LAN 4",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100 Base-T"
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "voltajeEntrada",
+              "op": ">=",
+              "valor": 8.5
+            },
+            {
+              "magnitud": "voltajeEntrada",
+              "op": "<=",
+              "valor": 9.5
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado",
+          "wifi": "apagado",
+          "lan": "apagado",
+          "internet": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "voltajeEntrada",
+            "op": ">=",
+            "valor": 8.5
+          },
+          {
+            "magnitud": "voltajeEntrada",
+            "op": "<=",
+            "valor": 9.5
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "verde",
+          "wifi": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 8.5
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 9.5
+              }
+            ]
+          },
+          {
+            "alguna": [
+              {
+                "conectado": "lan1"
+              },
+              {
+                "conectado": "lan2"
+              },
+              {
+                "conectado": "lan3"
+              },
+              {
+                "conectado": "lan4"
+              }
+            ]
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "lan": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 8.5
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 9.5
+              }
+            ]
+          },
+          {
+            "conectado": "wan"
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "internet": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "voltajeEntrada",
+        "op": ">",
+        "valor": 9.5
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "El TL-WR840N es de 9 V: conectarlo a 12 V o más puede quemarlo. Usa su fuente de 9 V o un convertidor."
+        }
+      }
+    }
+  ]
+}

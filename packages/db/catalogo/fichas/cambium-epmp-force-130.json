@@ -1,0 +1,156 @@
+{
+  "id": "cambium-epmp-force-130",
+  "modelo": "ePMP Force 130 (5 GHz)",
+  "marca": "Cambium Networks",
+  "sigla": "Force 130",
+  "vista": "radio-cpe",
+  "rol": "radio",
+  "potenciaW": 8,
+  "fidelidad": {
+    "fuente": "Cambium ePMP Force 130 Specification Sheet 01222019 y ePMP Series Quick Start Guide (imagenes/_datos/docs)"
+  },
+  "rf": {
+    "protocolo": "ePMP",
+    "modo": "SM",
+    "frecuenciaMHz": [
+      5150,
+      5970
+    ],
+    "anchosMHz": [
+      5,
+      10,
+      20,
+      40
+    ],
+    "antena": "integrada",
+    "gananciaDbi": 14,
+    "potenciaMaxDbm": 28,
+    "compatibleCon": [
+      "ePMP 1000",
+      "ePMP 2000",
+      "ePMP 3000 (modo 802.11n)"
+    ]
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "eth",
+        "nombre": "Ethernet",
+        "colores": [
+          "rojo",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "eth0",
+      "nombre": "ETH (PoE)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "pasivo-24"
+      ],
+      "v": 24,
+      "vmax": 30,
+      "protocolo": "10/100 Base-T",
+      "nota": "Solo PoE pasivo de 24 V (fuente Cambium incluida). Consumo 8 W máx., 5 W típico. Cable Cat5e para exterior."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "conectado": "eth0"
+            },
+            {
+              "magnitud": "poeEntradaV",
+              "op": ">=",
+              "valor": 20
+            },
+            {
+              "magnitud": "poeEntradaV",
+              "op": "<=",
+              "valor": 30
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "eth": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "eth": "rojo"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "no": {
+              "magnitud": "poeEntradaV",
+              "op": ">",
+              "valor": 0
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "El radio no enciende: necesita PoE pasivo de 24 V (un puerto sin PoE o PoE 802.3af/at no lo alimenta)"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "poeEntradaV",
+        "op": ">",
+        "valor": 30
+      },
+      "entonces": {
+        "led": {
+          "eth": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "PoE de más de 30 V: daña el Force 130, que solo acepta PoE pasivo de 24 V"
+        }
+      }
+    }
+  ]
+}

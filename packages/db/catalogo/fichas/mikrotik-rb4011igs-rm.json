@@ -1,0 +1,341 @@
+{
+  "id": "mikrotik-rb4011igs-rm",
+  "modelo": "RB4011iGS+RM",
+  "marca": "MikroTik",
+  "sigla": "RB4011",
+  "vista": "router",
+  "rol": "router",
+  "potenciaW": 33,
+  "fidelidad": {
+    "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y mikrotik.com/product/rb4011igs_rm; LED de encendido por confirmar"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Reset"
+    ]
+  },
+  "puertos": [
+    {
+      "id": "dc-p",
+      "nombre": "DC + (jack)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.0 centro +"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        57
+      ],
+      "vmax": 57,
+      "nota": "Entrada CD 12–57 V (adaptador 24 V 1.5 A incluido). Consumo 18 W sin PoE out, 33 W con PoE out."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC − (jack)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.0 centro +"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        57
+      ],
+      "vmax": 57,
+      "nota": "Polo negativo del mismo jack (exterior del plug)."
+    },
+    {
+      "id": "eth1",
+      "nombre": "ether1 (PoE in)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "pasivo-24",
+        "pasivo-48"
+      ],
+      "v": [
+        18,
+        57
+      ],
+      "vmax": 57,
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "Acepta PoE pasivo 18–57 V (no 802.3af/at)."
+    },
+    {
+      "id": "eth2",
+      "nombre": "ether2",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth3",
+      "nombre": "ether3",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth4",
+      "nombre": "ether4",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth5",
+      "nombre": "ether5",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth6",
+      "nombre": "ether6",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth7",
+      "nombre": "ether7",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth8",
+      "nombre": "ether8",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth9",
+      "nombre": "ether9",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth10",
+      "nombre": "ether10 (PoE out)",
+      "tipo": "poe-out",
+      "sentido": "salida",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": "pasivo",
+      "poeDe": [
+        "dc-p",
+        "eth1"
+      ],
+      "imax": 0.6,
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "PoE pasivo con el MISMO voltaje que alimenta al router (hasta 57 V). 600 mA a bajo voltaje, 420 mA a alto voltaje. Si el router está a 48 V, un radio de 24 V conectado aquí se quema."
+    },
+    {
+      "id": "sfp1",
+      "nombre": "SFP+",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP",
+        "tipo": "SFP+ 10G"
+      },
+      "nota": "Módulo SFP+ 10 Gbps no incluido."
+    },
+    {
+      "id": "serial",
+      "nombre": "Serial (consola)",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45",
+        "tipo": "consola"
+      },
+      "nota": "Puerto de consola serial, no es Ethernet: no conectar aquí cables de red ni PoE."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "alguna": [
+            {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 12
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 57
+                }
+              ]
+            },
+            {
+              "todas": [
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 18
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 57
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "salida": {
+          "eth10": false
+        }
+      }
+    },
+    {
+      "si": {
+        "alguna": [
+          {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 12
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 57
+              }
+            ]
+          },
+          {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 18
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 57
+              }
+            ]
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "verde"
+        },
+        "salida": {
+          "eth10": true
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth1"
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 0
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<",
+            "valor": 18
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "PoE menor a 18 V: el RB4011 no enciende por ether1"
+        }
+      }
+    },
+    {
+      "si": {
+        "alguna": [
+          {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 57
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 57
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Más de 57 V en la entrada: daña el RB4011"
+        }
+      }
+    }
+  ]
+}
