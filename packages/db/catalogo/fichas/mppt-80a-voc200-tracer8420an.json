@@ -85,7 +85,7 @@
         "GEL",
         "LiFePO4"
       ],
-      "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Sistema 12/24/36/48 V o automático; carga 80 A (1000 W a 12 V, 2000 W a 24 V, 3000 W a 36 V, 4000 W a 48 V); también plomo-ácido inundada y litio NCM; cable máx. 35 mm² (2 AWG)"
+      "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Sistema 12/24/36/48 V o automático; carga 80 A (1000 W a 12 V, 2000 W a 24 V, 3000 W a 36 V, 4000 W a 48 V); también plomo-ácido inundada y litio NCM; cable máx. 35 mm² (2 AWG) Tipo de batería de fábrica: Sealed (ecualiza a 14.6 V). Con botones solo se eligen tipos de plomo-ácido; el tipo LiFePO4 se configura con PC, app o MT50 (manual Tracer AN)."
     },
     {
       "id": "bat-n",

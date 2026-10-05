@@ -1,6 +1,6 @@
 {
   "id": "router-wisp-tl-wr840n",
-  "modelo": "TL-WR840N (EU) v6.0",
+  "modelo": "TL-WR840N v6 (6.0 / 6.20)",
   "marca": "TP-Link",
   "sigla": "TL-WR840N",
   "vista": "router",
@@ -8,7 +8,7 @@
   "potenciaW": 5.4,
   "fidelidad": {
     "fuente": "TP-Link TL-WR840N(EU) 6.0 datasheet y Guía de instalación rápida TL-WR841N/840N (imagenes/_datos/docs) · comportamiento a 12 V según Yael (2026-10-05)",
-    "versionHw": "EU 6.0 (confirmar en la etiqueta)"
+    "versionHw": "V6 (Ver: 6.0 / 6.20), MediaTek MT7628 — según el técnico del cliente (2026-10-05)"
   },
   "rf": {
     "protocolo": "Wi-Fi 802.11n",

@@ -7,7 +7,7 @@
   "rol": "radio",
   "potenciaW": 15,
   "fidelidad": {
-    "fuente": "Cambium ePMP Force 4600 Series SM Data Sheet (2023) y Force 4625 Quick Start Guide (imagenes/_datos/docs) · LEDs según Yael (2026-10-05), confirmar en campo; umbrales de la barra de señal por confirmar"
+    "fuente": "Cambium ePMP Force 4600 Series SM Data Sheet (2023) y Force 4625 Quick Start Guide (imagenes/_datos/docs) · LEDs: respuesta de personal de Cambium marcada como solución en community.cambiumnetworks.com/t/epmp-4625-signal-leds/103459 (2025-01-07): Ethernet rojo a 10/100 Mb y amarillo (rojo+verde) a 1000 Mb; RF amarillo > −60 dBm, verde −70 a −60, rojo −80 a −70, apagado < −80"
   },
   "rf": {
     "protocolo": "ePMP-AX",
@@ -33,29 +33,21 @@
     "pantalla": false,
     "leds": [
       {
-        "id": "pwr",
-        "nombre": "Power",
-        "colores": [
-          "verde",
-          "apagado"
-        ]
-      },
-      {
-        "id": "lan",
+        "id": "eth",
         "nombre": "Ethernet",
         "colores": [
-          "verde",
-          "verde-parpadeo",
+          "rojo",
+          "amarillo",
           "apagado"
         ]
       },
       {
-        "id": "senal",
-        "nombre": "Señal (barra de alineación)",
+        "id": "rf",
+        "nombre": "RF (señal)",
         "colores": [
-          "rojo",
-          "ambar",
+          "amarillo",
           "verde",
+          "rojo",
           "apagado"
         ]
       }
@@ -90,23 +82,29 @@
         "no": {
           "todas": [
             {
-              "magnitud": "poeEntradaV",
-              "op": ">=",
-              "valor": 44
+              "todas": [
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 44
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 59
+                }
+              ]
             },
             {
-              "magnitud": "poeEntradaV",
-              "op": "<=",
-              "valor": 59
+              "conectado": "eth0"
             }
           ]
         }
       },
       "entonces": {
         "led": {
-          "pwr": "apagado",
-          "lan": "apagado",
-          "senal": "apagado"
+          "eth": "apagado",
+          "rf": "apagado"
         }
       }
     },
@@ -114,21 +112,128 @@
       "si": {
         "todas": [
           {
-            "magnitud": "poeEntradaV",
-            "op": ">=",
-            "valor": 44
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 44
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 59
+              }
+            ]
           },
           {
-            "magnitud": "poeEntradaV",
-            "op": "<=",
-            "valor": 59
+            "conectado": "eth0"
           }
         ]
       },
       "entonces": {
         "led": {
-          "pwr": "verde",
-          "lan": "verde"
+          "eth": "amarillo",
+          "rf": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 44
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 59
+              }
+            ]
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -80
+          },
+          {
+            "magnitud": "rssi",
+            "op": "<=",
+            "valor": -70
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "rf": "rojo"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 44
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 59
+              }
+            ]
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -70
+          },
+          {
+            "magnitud": "rssi",
+            "op": "<=",
+            "valor": -60
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "rf": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 44
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 59
+              }
+            ]
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -60
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "rf": "amarillo"
         }
       }
     },

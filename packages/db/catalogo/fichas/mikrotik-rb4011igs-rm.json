@@ -7,20 +7,11 @@
   "rol": "router",
   "potenciaW": 33,
   "fidelidad": {
-    "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y mikrotik.com/product/rb4011igs_rm; LED de encendido por confirmar"
+    "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y mikrotik.com/product/rb4011igs_rm; LEDs no documentados en los documentos disponibles: no se simulan"
   },
   "frente": {
     "pantalla": false,
-    "leds": [
-      {
-        "id": "pwr",
-        "nombre": "Power",
-        "colores": [
-          "verde",
-          "apagado"
-        ]
-      }
-    ],
+    "leds": [],
     "botones": [
       "Reset"
     ]
@@ -237,9 +228,6 @@
         }
       },
       "entonces": {
-        "led": {
-          "pwr": "apagado"
-        },
         "salida": {
           "eth10": false
         }
@@ -279,9 +267,6 @@
         ]
       },
       "entonces": {
-        "led": {
-          "pwr": "verde"
-        },
         "salida": {
           "eth10": true
         }
@@ -328,9 +313,6 @@
         ]
       },
       "entonces": {
-        "led": {
-          "pwr": "apagado"
-        },
         "alarma": {
           "nivel": "BLOQUEO",
           "mensaje": "Más de 57 V en la entrada: daña el RB4011"

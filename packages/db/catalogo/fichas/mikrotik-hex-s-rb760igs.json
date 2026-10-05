@@ -7,7 +7,7 @@
   "rol": "router",
   "potenciaW": 24,
   "fidelidad": {
-    "fuente": "MikroTik hEX S Quick Guide (doc. 50619, 2019) y mikrotik.com/product/hex_s; LED de encendido por confirmar"
+    "fuente": "MikroTik hEX S Quick Guide (doc. 50619, 2019) y mikrotik.com/product/hex_s; LED de encendido y LED SFP existen según la tabla de LED dark mode de manual.mikrotik.com (color no documentado)"
   },
   "frente": {
     "pantalla": false,
@@ -16,7 +16,7 @@
         "id": "pwr",
         "nombre": "Power",
         "colores": [
-          "verde",
+          "encendido",
           "apagado"
         ]
       }
@@ -179,11 +179,11 @@
         }
       },
       "entonces": {
-        "led": {
-          "pwr": "apagado"
-        },
         "salida": {
           "eth5": false
+        },
+        "led": {
+          "pwr": "apagado"
         }
       }
     },
@@ -221,11 +221,11 @@
         ]
       },
       "entonces": {
-        "led": {
-          "pwr": "verde"
-        },
         "salida": {
           "eth5": true
+        },
+        "led": {
+          "pwr": "encendido"
         }
       }
     },
@@ -245,12 +245,12 @@
         ]
       },
       "entonces": {
-        "led": {
-          "pwr": "apagado"
-        },
         "alarma": {
           "nivel": "BLOQUEO",
           "mensaje": "Más de 57 V en la entrada: daña el hEX S"
+        },
+        "led": {
+          "pwr": "apagado"
         }
       }
     }
