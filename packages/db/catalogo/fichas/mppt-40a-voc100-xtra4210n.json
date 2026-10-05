@@ -1,0 +1,43 @@
+{
+  "id": "mppt-40a-voc100-xtra4210n",
+  "modelo": "XTRA4210N",
+  "marca": "EPEVER",
+  "sigla": "40A",
+  "vista": "controlador-mppt",
+  "rol": "controlador-mppt",
+  "fidelidad": {
+    "fuente": "Manual EPEVER XTRA-N v4.5 — https://www.epever.com/wp-content/uploads/2021/04/XTRA-N-Manual-EN-V4.5ETL.pdf"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      { "id": "pv", "nombre": "PV", "colores": ["verde", "naranja", "rojo"] },
+      { "id": "bat", "nombre": "Batería", "colores": ["verde", "naranja", "rojo"] },
+      { "id": "load", "nombre": "Carga (LOAD)", "colores": ["verde", "naranja", "rojo"] }
+    ],
+    "botones": []
+  },
+  "puertos": [
+    { "id": "pv-p", "nombre": "PV +", "tipo": "FV", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "+", "vmax": 100, "imax": 40,
+      "nota": "Voc máx. 100 V a temperatura mínima y 92 V a 25 °C; FV máx. 520 W a 12 V / 1040 W a 24 V; cable máx. 16 mm² (6 AWG)" },
+    { "id": "pv-n", "nombre": "PV −", "tipo": "FV", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "-", "vmax": 100, "imax": 40,
+      "nota": "Cable máx. 16 mm² (6 AWG)" },
+    { "id": "bat-p", "nombre": "BAT +", "tipo": "bateria", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "+", "v": [12, 24], "imax": 40,
+      "quimicas": ["AGM", "GEL", "LiFePO4"],
+      "nota": "Sistema 12/24 V automático; también admite plomo-ácido inundada y litio NCM; cable máx. 16 mm² (6 AWG)" },
+    { "id": "bat-n", "nombre": "BAT −", "tipo": "bateria", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "-", "v": [12, 24], "imax": 40,
+      "quimicas": ["AGM", "GEL", "LiFePO4"], "nota": "Cable máx. 16 mm² (6 AWG)" },
+    { "id": "out-p", "nombre": "LOAD +", "tipo": "carga-cd", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "+", "v": [12, 24], "imax": 40,
+      "nota": "Salida de carga CD, 40 A; cable máx. 16 mm² (6 AWG)" },
+    { "id": "out-n", "nombre": "LOAD −", "tipo": "carga-cd", "conector": { "familia": "TERMINAL", "tipo": "borne" }, "polaridad": "-", "v": [12, 24], "imax": 40,
+      "nota": "Cable máx. 16 mm² (6 AWG)" },
+    { "id": "rs485", "nombre": "RS485", "tipo": "datos", "conector": { "familia": "RJ45" }, "nota": "Comunicación RS485, 5 V / 200 mA" },
+    { "id": "temp", "nombre": "RTS", "tipo": "datos", "conector": { "familia": "TERMINAL", "tipo": "RTS" }, "nota": "Sensor remoto de temperatura (RTS)" }
+  ],
+  "estados": [
+    { "si": { "todas": [ { "magnitud": "vocEntrada", "op": ">", "valor": 92 }, { "magnitud": "vocEntrada", "op": "<=", "valor": 100 } ] },
+      "entonces": { "alarma": { "nivel": "AVISO", "mensaje": "Voc cerca del límite: a 25 °C el máximo es 92 V; en frío no debe pasar de 100 V" } } },
+    { "si": { "magnitud": "vocEntrada", "op": ">", "valor": 100 },
+      "entonces": { "alarma": { "nivel": "BLOQUEO", "mensaje": "Sobrevoltaje FV: el arreglo supera 100 V Voc y daña el controlador" } } }
+  ]
+}
