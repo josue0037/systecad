@@ -6,6 +6,7 @@ import { useEstructuraStore } from '../store/estructura-store';
 import CanvasScreen from '../topology-app/screens/CanvasScreen';
 import { useCatalogStore } from '../topology-app/store/catalogStore';
 import { useDataStore } from '../topology-app/store/dataStore';
+import type { FichaModelo } from '@compuzells/core';
 
 type Removed = Record<'buildings' | 'containers' | 'deviceModels' | 'devices' | 'connections' | 'catalogs', Set<string>>;
 const removedEmpty = (): Removed => ({ buildings: new Set(), containers: new Set(), deviceModels: new Set(), devices: new Set(), connections: new Set(), catalogs: new Set() });
@@ -31,6 +32,19 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
     let active = true;
     let saving = false;
     let rerun = false;
+    const fichasPedidas = new Set<string>();
+    const cargarFichas = async (devices: Record<string, { modelId: string }>) => {
+      const nuevos = [...new Set(Object.values(devices).map(d => d.modelId))].filter(id => !fichasPedidas.has(id));
+      if (!nuevos.length) return;
+      nuevos.forEach(id => fichasPedidas.add(id));
+      try {
+        const fichas = await apiFetch<Record<string, FichaModelo>>(`/catalogo-general/fichas?modelos=${nuevos.map(encodeURIComponent).join(',')}`);
+        if (active) useCatalogStore.getState().agregarFichas(fichas);
+      } catch (cause) {
+        nuevos.forEach(id => fichasPedidas.delete(id));
+        if (active) setError((cause as { message?: string })?.message ?? 'No se pudieron cargar las fichas');
+      }
+    };
 
     const payload = () => {
       const state = useDataStore.getState();
@@ -86,6 +100,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
         diff(previous[kind], next[kind]).forEach((id) => removed.current[kind].add(id));
       });
       schedule();
+      if (hydrated.current && next.devices !== previous.devices) void cargarFichas(next.devices);
     });
     const unsubscribeCatalog = useCatalogStore.subscribe(schedule);
 
@@ -101,6 +116,8 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
           connections: snapshot.connections,
         });
         useCatalogStore.setState(snapshot.catalogs);
+        useCatalogStore.setState({ fichas: {} });
+        void cargarFichas(snapshot.devices);
         removed.current = removedEmpty();
         hydrated.current = true;
         setLoading(false);

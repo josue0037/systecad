@@ -8,6 +8,20 @@ import { PrismaService } from '../prisma/prisma.service';
 export class CatalogoFichasService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async verLote(modelos: string, usuario: AuthUser) {
+    const ids = [...new Set(modelos.split(',').map(id => id.trim()).filter(Boolean))];
+    if (ids.length > 100) throw new BadRequestException('Consulta hasta 100 modelos por lote');
+    if (!ids.length) return {};
+    const filas = await this.prisma.modeloCatalogoGeneral.findMany({ where: { id: { in: ids } } });
+    const fichas: Record<string, ReturnType<typeof FichaModeloSchema.parse>> = {};
+    for (const fila of filas) {
+      if (usuario.rol === Role.TECNICO_CAMPO && fila.fichaEstado !== EstadoFicha.VALIDADA) continue;
+      const parse = FichaModeloSchema.safeParse(fila.ficha);
+      if (parse.success) fichas[fila.id] = parse.data;
+    }
+    return fichas;
+  }
+
   private async modelo(id: string) {
     const modelo = await this.prisma.modeloCatalogoGeneral.findUnique({ where: { id } });
     if (!modelo) throw new NotFoundException('Modelo no encontrado');

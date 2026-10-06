@@ -1,8 +1,11 @@
 import { create } from "zustand";
 import { CatalogEntry, CatalogTables, ID } from "../types";
 import { genId } from "../utils/id";
+import type { FichaModelo } from "@compuzells/core";
 
 interface CatalogState extends CatalogTables {
+  fichas: Record<ID, FichaModelo>;
+  agregarFichas: (fichas: Record<ID, FichaModelo>) => void;
   // --- helpers genéricos de lectura ---
   getDeviceTypes: (classificationId: ID) => CatalogEntry[];
 
@@ -59,6 +62,8 @@ export const useCatalogStore = create<CatalogState>()(
       cableTypes: seedCableTypes,
       protocols: seedProtocols,
       portTypes: seedPortTypes,
+      fichas: {},
+      agregarFichas: (fichas) => set((s) => ({ fichas: { ...s.fichas, ...fichas } })),
 
       getDeviceTypes: (classificationId) =>
         get().deviceTypesByClassification[classificationId] ?? [],

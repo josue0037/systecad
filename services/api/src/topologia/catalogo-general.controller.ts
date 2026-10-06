@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { Role } from '@compuzells/db';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthUser } from '../auth/jwt.strategy';
@@ -10,6 +10,8 @@ import { CatalogoGeneralService } from './catalogo-general.service';
 export class CatalogoGeneralController {
   constructor(private readonly service: CatalogoGeneralService, private readonly fichas: CatalogoFichasService) {}
   @Get() obtener(@Req() req: { user: AuthUser }) { return this.service.obtener(req.user.rol); }
+  @Get('fichas')
+  verFichas(@Query('modelos') modelos: string, @Req() req: { user: AuthUser }) { return this.fichas.verLote(modelos ?? '', req.user); }
   @Get('modelos/:id/ficha')
   verFicha(@Param('id') id: string, @Req() req: { user: AuthUser }) { return this.fichas.ver(id, req.user); }
   @Put('modelos/:id/ficha') @Roles(Role.ADMINISTRADOR, Role.TECNICO_EXPERTO)
