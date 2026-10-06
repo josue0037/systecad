@@ -129,6 +129,7 @@ export class TopologiaService {
       })),
       conexionesFicha.map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort,
         hacia: c.targetDeviceId, puertoHacia: c.targetPort })),
+      {},
     ));
     const override = dto.diagram.manualStatusOverride ? String(dto.diagram.manualStatusOverride).toUpperCase() as EstadoOperativo : null;
     const estado = calcularEstadoDiagrama(devices.map((d) => estadoDb(d.status)), override);

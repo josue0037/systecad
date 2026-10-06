@@ -19,6 +19,8 @@ test('agrupa puertos por zona y conserva pares y orden', () => {
   expect(agruparPuertos(xtra).energia.map(p => p.id)).toEqual(['pv-p', 'pv-n', 'bat-p', 'bat-n', 'out-p', 'out-n']);
   expect(agruparPuertos(hex).red.map(p => p.id)).toEqual(expect.arrayContaining(['eth1', 'eth5', 'sfp1']));
   expect(agruparPuertos(epmp).rf).toHaveLength(7);
+  const mezclada = { ...xtra, puertos: [port(xtra, 'pv-p'), port(xtra, 'bat-p'), port(xtra, 'pv-n'), port(xtra, 'bat-n')] };
+  expect(agruparPuertos(mezclada).energia.map(p => p.id)).toEqual(['pv-p', 'pv-n', 'bat-p', 'bat-n']);
 });
 
 test('deduce medio y color de conexiones reales', () => {
@@ -41,6 +43,7 @@ test('traduce todos los colores declarados por las 18 fichas', () => {
   }
   expect(estadoLed('verde-parpadeo-lento').parpadeo).toBe('lento');
   expect(estadoLed('rojo-parpadeo-rapido').parpadeo).toBe('rapido');
+  expect(estadoLed('encendido').color).toBe('#CBD5E1'); // manual no documenta el color
 });
 
 test('evalúa LEDs y pantalla al conectar panel y batería al XTRA', () => {
@@ -53,4 +56,16 @@ test('evalúa LEDs y pantalla al conectar panel y batería al XTRA', () => {
   expect(estadoEquipos(catalogo, dispositivos, bateriaConectada).get('x')?.pantalla).toBe('12.0 V');
   const conexiones = [...bateriaConectada, { id: 'pv', desde: 'p', puertoDesde: 'pv-p', hacia: 'x', puertoHacia: 'pv-p' }];
   expect(estadoEquipos(catalogo, dispositivos, conexiones).get('x')?.leds.pv).toBe('verde-parpadeo-lento');
+});
+
+test('advierte que Force 130 no enciende con hEX S alimentado a 12 V', () => {
+  const dispositivos = [
+    { id: 'b', modeloId: bateria.id }, { id: 'h', modeloId: hex.id }, { id: 'f', modeloId: force.id },
+  ];
+  const conexiones = [
+    { id: 'cd', desde: 'b', puertoDesde: 't-p', hacia: 'h', puertoHacia: 'dc-p' },
+    { id: 'poe', desde: 'h', puertoDesde: 'eth5', hacia: 'f', puertoHacia: 'eth0' },
+  ];
+  expect(estadoEquipos([bateria, hex, force], dispositivos, conexiones).get('f')?.alarmas
+    .some(alarma => alarma.mensaje.includes('no enciende'))).toBe(true);
 });

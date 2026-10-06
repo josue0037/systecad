@@ -1,5 +1,6 @@
 import { evaluarEstados, type FichaModelo } from '../ficha';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama } from '../reglas/magnitudes';
+import { validarDiagrama } from '../reglas/motor';
 
 type Puerto = FichaModelo['puertos'][number];
 export type ZonaPuertos = 'energia' | 'red' | 'rf';
@@ -16,6 +17,18 @@ export function agruparPuertos(ficha: FichaModelo): Record<ZonaPuertos, Puerto[]
     const zona: ZonaPuertos = puerto.tipo === 'rf' ? 'rf'
       : ['FV', 'bateria', 'carga-cd', 'ac'].includes(puerto.tipo) ? 'energia' : 'red';
     grupos[zona].push(puerto);
+  }
+  for (const zona of Object.keys(grupos) as ZonaPuertos[]) {
+    const usados = new Set<string>();
+    grupos[zona] = grupos[zona].flatMap(puerto => {
+      if (usados.has(puerto.id)) return [];
+      usados.add(puerto.id);
+      const otroId = puerto.id.endsWith('-p') ? `${puerto.id.slice(0, -2)}-n`
+        : puerto.id.endsWith('-n') ? `${puerto.id.slice(0, -2)}-p` : '';
+      const otro = grupos[zona].find(item => item.id === otroId);
+      if (otro && !usados.has(otro.id)) { usados.add(otro.id); return [puerto, otro]; }
+      return [puerto];
+    });
   }
   return grupos;
 }
@@ -43,7 +56,7 @@ export function colorMedio(medio: MedioCable, polaridad?: '+' | '-'): string {
 
 const COLORES_LED: Record<string, string> = {
   verde: '#16A34A', rojo: '#DC2626', amarillo: '#EAB308',
-  ambar: '#D97706', naranja: '#EA580C', encendido: '#16A34A', apagado: '#64748B',
+  ambar: '#D97706', naranja: '#EA580C', encendido: '#CBD5E1', apagado: '#64748B',
 };
 
 export function estadoLed(nombre: string): { color: string; parpadeo: 'no' | 'lento' | 'rapido' } {
@@ -86,6 +99,17 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
       conectados: conectados.get(d.id) ?? new Set(),
       magnitudes: magnitudes.get(d.id) ?? {},
     }));
+  }
+  const validaciones = validarDiagrama(catalogo, dispositivos, conexiones, {});
+  for (const conexion of conexiones) {
+    const avisos = validaciones.get(conexion.id)?.hallazgos.filter(h =>
+      h.codigo === 'POE_INSUFICIENTE' || h.codigo === 'POE_VOLTAJE') ?? [];
+    if (!avisos.length) continue;
+    const origen = modelos.get(equipos.get(conexion.desde)?.modeloId ?? '');
+    const destinoId = origen?.puertos.find(p => p.id === conexion.puertoDesde)?.tipo === 'poe-in'
+      ? conexion.desde : conexion.hacia;
+    const estado = resultados.get(destinoId);
+    if (estado) estado.alarmas.push(...avisos.map(h => ({ nivel: h.nivel, mensaje: h.mensaje })));
   }
   return resultados;
 }

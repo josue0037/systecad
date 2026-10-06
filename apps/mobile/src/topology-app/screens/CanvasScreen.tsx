@@ -197,7 +197,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     .filter(c => fichas[devices[c.sourceDeviceId]?.modelId] && fichas[devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort)
     .map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort! })),
     [connections, devices, fichas]);
-  const resultados = useMemo(() => validarDiagrama(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
+  const resultados = useMemo(() => validarDiagrama(modelosCore, equiposCore, conexionesCore, {}), [modelosCore, equiposCore, conexionesCore]);
   const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topLevelContainers = containersList.filter((c) => !c.buildingId);
   const topLevelDevices = devicesList.filter((d) => !d.containerId && !d.buildingId);

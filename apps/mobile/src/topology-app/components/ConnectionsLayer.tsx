@@ -157,8 +157,8 @@ export default function ConnectionsLayer({
     const pA = c.sourcePort ? getPort?.(c.sourceDeviceId, c.sourcePort) : undefined;
     const pB = c.targetPort ? getPort?.(c.targetDeviceId, c.targetPort) : undefined;
     const nivel = resultados?.get(c.id)?.nivel;
-    const color = nivel === 'BLOQUEO' ? '#DC2626' : nivel === 'AVISO' ? '#D97706'
-      : pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || '#374151';
+    const base = pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || '#374151';
+    const color = nivel === 'BLOQUEO' ? '#DC2626' : base;
     const { c1, c2 } = bezierControls(A, B);
     const d = `M ${A.x},${A.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${B.x},${B.y}`;
     art.push({ c, d, color, aviso: nivel === 'AVISO' });
@@ -216,16 +216,16 @@ export default function ConnectionsLayer({
           ))}
         </Defs>
 {art.map(({ c, d, color, aviso }) => (
-          <Path
-            key={c.id}
+          <React.Fragment key={c.id}><Path
             d={d}
             fill="none"
             stroke={color}
-            strokeDasharray={aviso ? '7 5' : undefined}
             strokeWidth={3}
             strokeLinecap="round"
             markerEnd={`url(#arrow-${c.id})`}
           />
+          {aviso && <Path d={d} fill="none" stroke="#D97706" strokeWidth={1.5} strokeDasharray="7 5" />}
+          </React.Fragment>
         ))}
       </Svg>
 

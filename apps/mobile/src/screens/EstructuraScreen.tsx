@@ -53,7 +53,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
         diagram: state.diagram,
         buildings: state.buildings,
         containers: state.containers,
-        deviceModels: state.deviceModels,
+        deviceModels: {}, // el catálogo global es autoritativo; no reenviar fotos base64 en cada guardado
         devices: state.devices,
         connections: state.connections,
         catalogs: {

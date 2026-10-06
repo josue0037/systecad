@@ -23,7 +23,7 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {"^.+\\.ts$": "ts-jest"},
-    "collectCoverageFrom": ["reglas/**/*.ts", "ficha.ts", "!**/*.spec.ts"],
+    "collectCoverageFrom": ["reglas/**/*.ts", "vista/**/*.ts", "ficha.ts", "!**/*.spec.ts"],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
   }
