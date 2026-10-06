@@ -3,6 +3,7 @@ import { View, StyleSheet, PanResponder, GestureResponderEvent, Animated } from 
 import Svg, { Path, Defs, Marker } from "react-native-svg";
 import { useLocatePulse } from "../utils/useLocatePulse";
 import { Connection } from "../types";
+import { colorMedio, medioCable, type FichaModelo, type Resultado } from '@compuzells/core';
 
 interface NodePos {
   x: number;
@@ -12,6 +13,9 @@ interface NodePos {
 interface Props {
   connections: Connection[];
   getDevicePos: (deviceId: string) => NodePos | null;
+  getPortAnchor?: (deviceId: string, portId: string) => NodePos | null;
+  getPort?: (deviceId: string, portId: string) => FichaModelo['puertos'][number] | undefined;
+  resultados?: Map<string, Resultado>;
   width: number;
   height: number;
   /** esquina superior-izquierda del lienzo en coordenadas de ventana/pantalla.
@@ -116,6 +120,9 @@ function nearestLineId(p: NodePos, lines: { connectionId: string; pts: NodePos[]
 export default function ConnectionsLayer({
   connections,
   getDevicePos,
+  getPortAnchor,
+  getPort,
+  resultados,
   width,
   height,
   canvasOrigin,
@@ -138,16 +145,23 @@ export default function ConnectionsLayer({
 
   // --- geometría derivada: path + curva muestreada por conexión ---
   const lines: { connectionId: string; pts: NodePos[] }[] = [];
-  const art: { c: Connection; d: string }[] = [];
+  const art: { c: Connection; d: string; color: string; aviso: boolean }[] = [];
   for (const c of connections) {
     const aRaw = getDevicePos(c.sourceDeviceId);
     const bRaw = getDevicePos(c.targetDeviceId);
     if (!aRaw || !bRaw) continue;
-    const A: NodePos = { x: aRaw.x + ANCHOR.x, y: aRaw.y + ANCHOR.y };
-    const B: NodePos = { x: bRaw.x + ANCHOR.x, y: bRaw.y + ANCHOR.y };
+    const A: NodePos = (c.sourcePort ? getPortAnchor?.(c.sourceDeviceId, c.sourcePort) : null)
+      ?? { x: aRaw.x + ANCHOR.x, y: aRaw.y + ANCHOR.y };
+    const B: NodePos = (c.targetPort ? getPortAnchor?.(c.targetDeviceId, c.targetPort) : null)
+      ?? { x: bRaw.x + ANCHOR.x, y: bRaw.y + ANCHOR.y };
+    const pA = c.sourcePort ? getPort?.(c.sourceDeviceId, c.sourcePort) : undefined;
+    const pB = c.targetPort ? getPort?.(c.targetDeviceId, c.targetPort) : undefined;
+    const nivel = resultados?.get(c.id)?.nivel;
+    const color = nivel === 'BLOQUEO' ? '#DC2626' : nivel === 'AVISO' ? '#D97706'
+      : pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || '#374151';
     const { c1, c2 } = bezierControls(A, B);
     const d = `M ${A.x},${A.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${B.x},${B.y}`;
-    art.push({ c, d });
+    art.push({ c, d, color, aviso: nivel === 'AVISO' });
     lines.push({ connectionId: c.id, pts: sampleCurve(A, c1, c2, B) });
   }
   const linesRef = useRef(lines);
@@ -185,7 +199,7 @@ export default function ConnectionsLayer({
     <View style={StyleSheet.absoluteFill}>
       <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width={width} height={height}>
         <Defs>
-          {art.map(({ c }) => (
+          {art.map(({ c, color }) => (
             <Marker
               key={`arrow-${c.id}`}
               id={`arrow-${c.id}`}
@@ -197,16 +211,17 @@ export default function ConnectionsLayer({
               refY={6}
               orient="auto"
             >
-              <Path d="M2,2 L10,6 L2,10 Z" fill={c.color || "#374151"} />
+              <Path d="M2,2 L10,6 L2,10 Z" fill={color} />
             </Marker>
           ))}
         </Defs>
-{art.map(({ c, d }) => (
+{art.map(({ c, d, color, aviso }) => (
           <Path
             key={c.id}
             d={d}
             fill="none"
-            stroke={c.color || "#374151"}
+            stroke={color}
+            strokeDasharray={aviso ? '7 5' : undefined}
             strokeWidth={3}
             strokeLinecap="round"
             markerEnd={`url(#arrow-${c.id})`}

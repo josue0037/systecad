@@ -1,8 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform, Modal } from "react-native";
 import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2 } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
+import Draggable from "../components/Draggable";
+import FichaDispositivo from "../components/FichaDispositivo";
 import NodeCard from "../components/NodeCard";
 import GroupBox from "../components/GroupBox";
 import ActionSheetModal from "../components/ActionSheetModal";
@@ -20,6 +22,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
 import { Building, Container, ID } from "../types";
+import { colorMedio, estadoEquipos, medioCable, validarConexion, validarDiagrama, type FichaModelo, type Resultado } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
@@ -47,6 +50,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const moveContainer = useDataStore((s) => s.moveContainer);
   const moveBuilding = useDataStore((s) => s.moveBuilding);
   const updateDevice = useDataStore((s) => s.updateDevice);
+  const addConnection = useDataStore((s) => s.addConnection);
   const updateContainer = useDataStore((s) => s.updateContainer);
   const releaseDevice = useDataStore((s) => s.releaseDevice);
   const releaseContainer = useDataStore((s) => s.releaseContainer);
@@ -54,6 +58,9 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const containerTypes = useCatalogStore((s) => s.containerTypes);
   const classifications = useCatalogStore((s) => s.classifications);
   const getDeviceTypes = useCatalogStore((s) => s.getDeviceTypes);
+  const fichas = useCatalogStore((s) => s.fichas);
+  const cableTypes = useCatalogStore((s) => s.cableTypes);
+  const addCableType = useCatalogStore((s) => s.addCableType);
 
   const guideSeen = useUiStore((s) => s.guideSeen);
   const dismissGuide = useUiStore((s) => s.dismissGuide);
@@ -76,6 +83,10 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   // ---- modo conectar dispositivos ----
   const [connectMode, setConnectMode] = useState(false);
   const [pendingSource, setPendingSource] = useState<ID | null>(null);
+  const [pendingPort, setPendingPort] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
+  const [portInfo, setPortInfo] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
+  const [validationBubble, setValidationBubble] = useState<Resultado | null>(null);
+  const [portAnchors, setPortAnchors] = useState<Record<string, { x: number; y: number }>>({});
 
   // ---- guía de bienvenida ----
   const [showGuide, setShowGuide] = useState(() => !guideSeen);
@@ -178,9 +189,46 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const buildingsList = Object.values(buildings);
   const containersList = Object.values(containers);
   const devicesList = Object.values(devices);
+  const modelosCore = useMemo(() => Object.values(fichas), [fichas]);
+  const equiposCore = useMemo(() => devicesList.filter(d => fichas[d.modelId]).map(d => ({
+    id: d.id, modeloId: fichas[d.modelId].id, ajustes: d.ajustes,
+  })), [devices, fichas]);
+  const conexionesCore = useMemo(() => Object.values(connections)
+    .filter(c => fichas[devices[c.sourceDeviceId]?.modelId] && fichas[devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort)
+    .map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort! })),
+    [connections, devices, fichas]);
+  const resultados = useMemo(() => validarDiagrama(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
+  const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topLevelContainers = containersList.filter((c) => !c.buildingId);
   const topLevelDevices = devicesList.filter((d) => !d.containerId && !d.buildingId);
   const isEmptyCanvas = buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0;
+
+  const getPuerto = (deviceId: ID, id: string) => fichas[devices[deviceId]?.modelId]?.puertos.find(p => p.id === id);
+  const tocarPuerto = (deviceId: ID, puerto: FichaModelo['puertos'][number]) => {
+    if (navMode === 'pan') return;
+    if (!pendingPort) {
+      if (connectMode) setPendingPort({ deviceId, puerto });
+      else setPortInfo({ deviceId, puerto });
+      return;
+    }
+    if (pendingPort.deviceId === deviceId && pendingPort.puerto.id === puerto.id) { setPendingPort(null); return; }
+    if (pendingPort.deviceId === deviceId) { setPendingPort({ deviceId, puerto }); return; }
+    const a = fichas[devices[pendingPort.deviceId]?.modelId], b = fichas[devices[deviceId]?.modelId];
+    if (!a || !b) return;
+    const resultado = validarConexion(
+      { modelo: a, puerto: pendingPort.puerto, equipoId: pendingPort.deviceId, ajustes: devices[pendingPort.deviceId]?.ajustes },
+      { modelo: b, puerto, equipoId: deviceId, ajustes: devices[deviceId]?.ajustes });
+    setPendingPort(null);
+    setConnectMode(false);
+    if (resultado.nivel === 'BLOQUEO') { setValidationBubble(resultado); return; }
+    const medio = medioCable(pendingPort.puerto, puerto);
+    const etiqueta = { cd: 'CD', ca: 'CA', utp: 'UTP', fibra: 'Fibra', rf: 'RF' }[medio];
+    const cableTypeId = cableTypes.find(item => item.label.toLowerCase() === etiqueta.toLowerCase())?.id ?? addCableType(etiqueta).id;
+    addConnection({ sourceDeviceId: pendingPort.deviceId, sourcePort: pendingPort.puerto.id,
+      targetDeviceId: deviceId, targetPort: puerto.id, cableTypeId,
+      color: colorMedio(medio, pendingPort.puerto.polaridad ?? puerto.polaridad) });
+    if (resultado.nivel === 'AVISO') setValidationBubble(resultado);
+  };
 
   const handleBackgroundPress = (evt: GestureResponderEvent) => {
     if (navMode === "pan") return;
@@ -522,6 +570,11 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     if (!d) return null;
     const model = deviceModels[d.modelId];
     const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
+    const ficha = fichas[d.modelId];
+    if (ficha && zoomLevel >= 0.6) return <FichaDispositivo key={d.id} ficha={ficha} estado={estados.get(d.id)}
+      selected={pendingPort?.deviceId === d.id}
+      onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
+      onPortPress={puerto => tocarPuerto(d.id, puerto)} />;
     return (
       <NodeCard
         key={d.id}
@@ -608,9 +661,9 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   if (navMode === "pan") {
     helpText = "Arrastra para recorrer el lienzo. Pulsa Editar para mover o modificar elementos.";
   } else if (connectMode) {
-    helpText = pendingSource
-      ? "Toca el dispositivo destino para crear la conexión…"
-      : "Toca el dispositivo origen para empezar la conexión…";
+    helpText = pendingPort ? `Toca el puerto destino para conectar desde ${pendingPort.puerto.id}…`
+      : pendingSource ? "Toca el dispositivo destino para crear la conexión…"
+        : "Toca un puerto de la ficha para empezar la conexión…";
   } else if (draggingKind && hoverTarget) {
     const targetLabel =
       hoverTarget.kind === "container"
@@ -621,6 +674,8 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     helpText = statusMessage;
   } else if (pendingSource) {
     helpText = "Toca el dispositivo destino…";
+  } else if (pendingPort) {
+    helpText = `Toca el puerto destino para conectar desde ${pendingPort.puerto.id}…`;
   } else if (isEmptyCanvas) {
     helpText = "Empieza aquí: da doble tap en el lienzo para crear un edificio, un contenedor o un dispositivo.";
   } else {
@@ -646,6 +701,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
             setNavMode("edit");
             setConnectMode((v) => !v);
             setPendingSource(null);
+            setPendingPort(null);
           }}
         >
           <Text style={{ color: connectMode ? "#fff" : "#2563EB", fontWeight: "700", fontSize: 12 }}>
@@ -658,6 +714,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
             setNavMode((v) => (v === "edit" ? "pan" : "edit"));
             setConnectMode(false);
             setPendingSource(null);
+            setPendingPort(null);
             setObjectMenu(null);
             lastTap.current = null;
             clearDrag();
@@ -719,6 +776,13 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
 <ConnectionsLayer
               connections={Object.values(connections)}
               getDevicePos={getAnchorPos}
+              getPortAnchor={(deviceId, puertoId) => {
+                const local = portAnchors[`${deviceId}:${puertoId}`];
+                const pos = getAnchorPos(deviceId);
+                return local && pos ? { x: pos.x + local.x, y: pos.y + local.y } : null;
+              }}
+              getPort={getPuerto}
+              resultados={resultados}
               width={CANVAS_W}
               height={CANVAS_H}
               canvasOrigin={canvasOrigin}
@@ -734,6 +798,20 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
 {topLevelDevices.map((d) => {
               const model = deviceModels[d.modelId];
               const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
+              const ficha = fichas[d.modelId];
+              if (ficha && zoomLevel >= 0.6) return <Draggable key={d.id} x={d.x} y={d.y}
+                onMove={(x, y) => moveDevice(d.id, x, y)}
+                onDoubleTap={() => handleDeviceDoubleTap(d.id)}
+                onDragMove={handleDeviceDragMove} onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
+                onDragCancel={clearDrag} onDragStart={closeObjectMenuOnDrag} captureTap={false} zIndex={2}>
+                <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id}
+                  onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
+                  onPortPress={puerto => tocarPuerto(d.id, puerto)}
+                  onPortLayout={(id, punto) => setPortAnchors(actual => {
+                    const key = `${d.id}:${id}`, anterior = actual[key];
+                    return anterior?.x === punto.x && anterior?.y === punto.y ? actual : { ...actual, [key]: punto };
+                  })} />
+              </Draggable>;
               return (
                 <CanvasNode
                     key={d.id}
@@ -923,6 +1001,38 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
       <DiagramSettingsForm visible={diagramSettings} onClose={() => setDiagramSettings(false)} />
 
       <GuideOverlay visible={showGuide} onClose={() => { setShowGuide(false); dismissGuide(); }} />
+
+      <Modal visible={!!portInfo} transparent animationType="fade" onRequestClose={() => setPortInfo(null)}>
+        <View style={styles.bubbleShade}><View style={styles.bubble}>
+          <Text style={styles.bubbleTitle}>{portInfo?.puerto.nombre} · {portInfo?.puerto.id}</Text>
+          {portInfo && <>
+            <Text style={styles.bubbleText}>Tipo: {portInfo.puerto.tipo} · Conector: {portInfo.puerto.conector.familia}{portInfo.puerto.polaridad ? ` · Polaridad: ${portInfo.puerto.polaridad}` : ''}</Text>
+            <Text style={styles.bubbleText}>{[
+              portInfo.puerto.v !== undefined ? `V: ${Array.isArray(portInfo.puerto.v) ? portInfo.puerto.v.join('/') : portInfo.puerto.v}` : '',
+              portInfo.puerto.vmax !== undefined ? `Vmax: ${portInfo.puerto.vmax}` : '',
+              portInfo.puerto.imax !== undefined ? `Imax: ${portInfo.puerto.imax} A` : '',
+              portInfo.puerto.poe ? `PoE: ${Array.isArray(portInfo.puerto.poe) ? portInfo.puerto.poe.join('/') : portInfo.puerto.poe}` : '',
+            ].filter(Boolean).join(' · ')}</Text>
+            {!!portInfo.puerto.nota && <Text style={styles.bubbleText}>{portInfo.puerto.nota}</Text>}
+            <Text style={styles.bubbleText}>Conectado a: {Object.values(connections).filter(c =>
+              (c.sourceDeviceId === portInfo.deviceId && c.sourcePort === portInfo.puerto.id) ||
+              (c.targetDeviceId === portInfo.deviceId && c.targetPort === portInfo.puerto.id))
+              .map(c => deviceLabel(c.sourceDeviceId === portInfo.deviceId ? c.targetDeviceId : c.sourceDeviceId)).join(', ') || 'ningún equipo'}</Text>
+          </>}
+          <View style={styles.bubbleActions}>
+            <TouchableOpacity onPress={() => setPortInfo(null)}><Text style={styles.bubbleLink}>Cerrar</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => { setPendingPort(portInfo); setPortInfo(null); }}><Text style={styles.bubbleLink}>Conectar desde aquí</Text></TouchableOpacity>
+          </View>
+        </View></View>
+      </Modal>
+
+      <Modal visible={!!validationBubble} transparent animationType="fade" onRequestClose={() => setValidationBubble(null)}>
+        <View style={styles.bubbleShade}><View style={[styles.bubble, { borderColor: validationBubble?.nivel === 'BLOQUEO' ? '#DC2626' : '#D97706' }]}>
+          <Text style={[styles.bubbleTitle, { color: validationBubble?.nivel === 'BLOQUEO' ? '#B91C1C' : '#92400E' }]}>{validationBubble?.nivel === 'BLOQUEO' ? 'Conexión bloqueada' : 'Aviso de conexión'}</Text>
+          {validationBubble?.hallazgos.map((h, i) => <View key={`${h.codigo}-${i}`}><Text style={styles.bubbleText}>{h.codigo}: {h.mensaje}</Text><Text style={styles.bubbleText}>{h.sugerencia}</Text></View>)}
+          <TouchableOpacity style={styles.bubbleAction} onPress={() => setValidationBubble(null)}><Text style={styles.bubbleActionText}>Entendido</Text></TouchableOpacity>
+        </View></View>
+      </Modal>
     </View>
   );
 }
@@ -962,4 +1072,12 @@ const styles = StyleSheet.create({
   helpText: { flexShrink: 0, zIndex: 1, fontSize: 12, lineHeight: 18, color: "#475569", paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "#F8FAFC", borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   helpTextActive: { color: "#2563EB", fontWeight: "600" },
   canvas: { width: CANVAS_W, height: CANVAS_H, backgroundColor: "#F3F4F6", userSelect: "none" } as any,
+  bubbleShade: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.45)', padding: 20 },
+  bubble: { backgroundColor: '#FFF', borderColor: '#CBD5E1', borderWidth: 2, borderRadius: 12, padding: 16, width: '100%', maxWidth: 390, gap: 9 },
+  bubbleTitle: { color: '#0F172A', fontWeight: '800', fontSize: 16 },
+  bubbleText: { color: '#334155', fontSize: 12, lineHeight: 17 },
+  bubbleActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 18, marginTop: 8 },
+  bubbleLink: { color: '#2563EB', fontWeight: '700' },
+  bubbleAction: { alignSelf: 'flex-end', backgroundColor: '#2563EB', borderRadius: 7, paddingHorizontal: 14, paddingVertical: 9, marginTop: 8 },
+  bubbleActionText: { color: '#FFF', fontWeight: '700' },
 });
