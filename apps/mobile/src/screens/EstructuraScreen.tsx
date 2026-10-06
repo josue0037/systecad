@@ -102,7 +102,12 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
       schedule();
       if (hydrated.current && next.devices !== previous.devices) void cargarFichas(next.devices);
     });
-    const unsubscribeCatalog = useCatalogStore.subscribe(schedule);
+    const unsubscribeCatalog = useCatalogStore.subscribe((next, previous) => {
+      if (next.containerTypes !== previous.containerTypes || next.classifications !== previous.classifications ||
+          next.deviceTypesByClassification !== previous.deviceTypesByClassification ||
+          next.configFieldKeys !== previous.configFieldKeys || next.cableTypes !== previous.cableTypes ||
+          next.protocols !== previous.protocols || next.portTypes !== previous.portTypes) schedule();
+    });
 
     void apiFetch<any>(`/topologia/${nodo.id}`)
       .then((snapshot) => {
