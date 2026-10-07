@@ -36,6 +36,8 @@ test('hEX S: Power, SFP y Ethernet 1–5 en orden; PoE 1 y 5 marcados', () => {
   expect(plano.puertos.find(p => p.id === 'eth1')?.poe).toBe('in');
   expect(plano.puertos.find(p => p.id === 'eth5')?.poe).toBe('out');
   expect(plano.puertos.find(p => p.id === 'usb')).toMatchObject({ cara: 'der', forma: 'usb' });
+  expect(plano.botones.map(b => b.etiqueta)).toEqual(['Reset', 'Mode']);
+  expect(plano.botones[1].y - plano.botones[0].y).toBeGreaterThanOrEqual(30);
   expect(plano.puertos.find(p => p.id === 'dc-p')?.ancla).not.toEqual(plano.puertos.find(p => p.id === 'dc-n')?.ancla);
 });
 

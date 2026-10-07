@@ -126,7 +126,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 35 + i * 20
         : ancho / 2 + (i - (ficha.frente.botones.length - 1) / 2) * Math.min(42, (ancho - 35) / ficha.frente.botones.length),
     y: ficha.vista === 'controlador-mppt' ? 184
-      : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? 135 + i * 18
+      : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? 125 + i * 30
         : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 90 : alto - 65,
   }));
   const mppt = ficha.vista === 'controlador-mppt';
