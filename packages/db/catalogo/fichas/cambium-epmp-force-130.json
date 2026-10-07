@@ -57,7 +57,8 @@
         "posicion": "arriba"
       },
       "colorCarcasa": "#F2F4F6",
-      "foto": "radios/cambium-epmp-force-130.png"
+      "foto": "radios/cambium-epmp-force-130.png",
+      "silueta": "panel"
     }
   },
   "puertos": [

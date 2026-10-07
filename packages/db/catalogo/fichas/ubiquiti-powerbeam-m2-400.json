@@ -100,7 +100,8 @@
         "posicion": "arriba"
       },
       "colorCarcasa": "#F3F4F5",
-      "foto": "radios/ubiquiti-powerbeam-m2-400.png"
+      "foto": "radios/ubiquiti-powerbeam-m2-400.png",
+      "silueta": "plato"
     }
   },
   "puertos": [

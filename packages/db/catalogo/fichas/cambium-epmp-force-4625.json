@@ -66,7 +66,8 @@
         "posicion": "arriba"
       },
       "colorCarcasa": "#F2F4F6",
-      "foto": "radios/cambium-epmp-force-4625.png"
+      "foto": "radios/cambium-epmp-force-4625.png",
+      "silueta": "plato"
     }
   },
   "puertos": [

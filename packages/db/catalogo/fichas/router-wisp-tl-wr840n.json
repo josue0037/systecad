@@ -81,7 +81,8 @@
         "posicion": "arriba"
       },
       "colorCarcasa": "#F5F5F3",
-      "foto": "red-activa/router-wisp-tl-wr840n.png"
+      "foto": "red-activa/router-wisp-tl-wr840n.png",
+      "silueta": "antenas"
     }
   },
   "puertos": [

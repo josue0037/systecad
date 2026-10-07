@@ -29,7 +29,8 @@
         }
       ],
       "colorCarcasa": "#F5F5F5",
-      "foto": "red-activa/mikrotik-rbgpoe.png"
+      "foto": "red-activa/mikrotik-rbgpoe.png",
+      "silueta": "cable"
     }
   },
   "puertos": [

@@ -44,7 +44,8 @@
         "posicion": "arriba"
       },
       "colorCarcasa": "#4A4E54",
-      "foto": "red-activa/mikrotik-hex-s-rb760igs.png"
+      "foto": "red-activa/mikrotik-hex-s-rb760igs.png",
+      "silueta": "caja"
     }
   },
   "puertos": [

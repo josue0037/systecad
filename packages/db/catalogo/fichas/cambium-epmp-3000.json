@@ -59,7 +59,8 @@
         "posicion": "columna-izq"
       },
       "colorCarcasa": "#F2F4F6",
-      "foto": "radios/cambium-epmp-3000.png"
+      "foto": "radios/cambium-epmp-3000.png",
+      "silueta": "panel"
     }
   },
   "puertos": [

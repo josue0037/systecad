@@ -68,7 +68,8 @@
         "posicion": "arriba"
       },
       "colorCarcasa": "#F3F4F5",
-      "foto": "radios/ubiquiti-litebeam-m5-23.png"
+      "foto": "radios/ubiquiti-litebeam-m5-23.png",
+      "silueta": "rejilla"
     }
   },
   "puertos": [
