@@ -80,6 +80,16 @@ const ajuste = z.object({
 });
 export type Ajuste = z.infer<typeof ajuste>;
 
+const disposicion = z.object({
+  caras: z.array(z.object({
+    id: z.enum(['frente', 'abajo', 'arriba', 'izq', 'der']),
+    puertos: z.array(texto),
+  }).strict()).min(1),
+  leds: z.object({ posicion: z.enum(['fila', 'columna-izq', 'arriba']) }).strict().optional(),
+  colorCarcasa: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  foto: texto,
+}).strict();
+
 export const FichaModeloSchema = z.object({
   id: texto,
   modelo: texto,
@@ -106,6 +116,7 @@ export const FichaModeloSchema = z.object({
     pantalla: z.boolean(),
     leds: z.array(z.object({ id: texto, nombre: texto, colores: z.array(texto) })),
     botones: z.array(texto),
+    disposicion: disposicion.optional(),
   }),
   puertos: z.array(puerto),
   estados: z.array(z.object({ si: condicion, entonces: efecto })),
@@ -122,6 +133,22 @@ export const FichaModeloSchema = z.object({
     }
     if (item.tipo !== 'poe-in' && item.tipo !== 'poe-out' && (item.poe || item.poeDe)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['puertos', indice, 'poe'], message: 'PoE solo se declara en puertos poe-in o poe-out' });
+    }
+  }
+  if (ficha.frente.disposicion) {
+    const vistos = new Set<string>();
+    for (const [caraIndice, cara] of ficha.frente.disposicion.caras.entries()) {
+      for (const [grupoIndice, grupo] of cara.puertos.entries()) {
+        for (const puertoId of grupo.split('|')) {
+          const path = ['frente', 'disposicion', 'caras', caraIndice, 'puertos', grupoIndice];
+          if (!ids.has(puertoId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path, message: `Puerto inexistente: ${puertoId}` });
+          if (vistos.has(puertoId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path, message: `Puerto repetido: ${puertoId}` });
+          vistos.add(puertoId);
+        }
+      }
+    }
+    for (const puertoId of ids) {
+      if (!vistos.has(puertoId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['frente', 'disposicion'], message: `Falta el puerto: ${puertoId}` });
     }
   }
   const ajustesIds = new Set<string>();

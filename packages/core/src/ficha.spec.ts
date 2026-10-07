@@ -72,6 +72,20 @@ describe('FichaModeloSchema', () => {
     expect(FichaModeloSchema.safeParse({ ...radio, puertos: [{ ...radio.puertos[0], poe: 'desconocido' }] }).success).toBe(false);
     expect(FichaModeloSchema.safeParse({ ...router, puertos: [{ ...router.puertos[1], pulido: 'PC' }] }).success).toBe(false);
   });
+
+  test('disposición exige cada puerto una vez y permite un jack compartido', () => {
+    const base = FICHA_TRACER4210AN;
+    const disposicion = { foto: 'energia/tracer.png', caras: [
+      { id: 'abajo', puertos: base.puertos.map(p => p.id) },
+    ], leds: { posicion: 'columna-izq' }, colorCarcasa: '#F2F4F6' };
+    const con = (d: unknown) => ({ ...base, frente: { ...base.frente, disposicion: d } });
+    const valida = (d: unknown) => FichaModeloSchema.safeParse(con(d)).success;
+    expect(FichaModeloSchema.safeParse(con(disposicion)).success).toBe(true);
+    expect(valida({ ...disposicion, caras: [{ id: 'abajo', puertos: ['pv-p|pv-n', ...base.puertos.slice(2).map(p => p.id)] }] })).toBe(true);
+    expect(valida({ ...disposicion, caras: [{ id: 'abajo', puertos: ['inexistente', ...base.puertos.map(p => p.id)] }] })).toBe(false);
+    expect(valida({ ...disposicion, caras: [{ id: 'abajo', puertos: [...base.puertos.map(p => p.id), 'pv-p'] }] })).toBe(false);
+    expect(valida({ ...disposicion, caras: [{ id: 'abajo', puertos: base.puertos.slice(1).map(p => p.id) }] })).toBe(false);
+  });
 });
 
 describe('evaluarEstados', () => {
