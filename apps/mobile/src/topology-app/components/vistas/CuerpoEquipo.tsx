@@ -62,6 +62,8 @@ function Mppt({ ficha, plano, pantalla }: Props) {
     <SvgText x={plano.ancho / 2} y={254} textAnchor="middle" fontSize={18} fontWeight="900" fontStyle="italic" fill={T.claro}>MPPT</SvgText>
     <Rect x={26} y={plano.bornera!.y} width={plano.ancho - 52} height={plano.bornera!.alto} rx={5} fill="#D1D6DD" stroke="#AAB2BE" />
     <Rect x={30} y={plano.bornera!.y + 6} width={plano.ancho - 60} height={plano.bornera!.alto - 12} rx={4} fill="#3E434B" />
+    <Line x1={34} y1={plano.bornera!.division!} x2={plano.ancho - 34} y2={plano.bornera!.division!}
+      stroke="#AEB7C2" strokeWidth={1} />
     <Puertos plano={plano} />
   </G>;
 }

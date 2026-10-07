@@ -197,7 +197,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   for (const p of puertos.filter((actual, i, todos) => todos.findIndex(otro => otro.x === actual.x && otro.y === actual.y) === i)) {
     const centroX = p.x + p.ancho / 2;
     const energiaMppt = mppt && p.y < 360 && p.cara === 'abajo';
-    let texto = energiaMppt ? p.id : p.cara === 'arriba' && p.polaridad ? p.polaridad : p.id;
+    let texto = p.cara === 'arriba' && p.polaridad ? p.polaridad : p.id;
     if (p.poe === 'out' && ficha.vista === 'router') texto = `${p.id} OUT`;
     if (p.poe === 'in' && ficha.vista === 'router') texto = `${p.id} IN`;
     const y = p.cara === 'arriba' && !p.polaridad ? p.y - 14
@@ -206,7 +206,9 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
     const x = p.cara === 'izq' ? centroX + 32 : p.cara === 'der' ? centroX - 33 : centroX;
     const oscuro = mppt || ficha.vista === 'inversor' || ficha.vista === 'cargador' ||
       (ficha.vista === 'router' && ficha.frente.disposicion?.silueta !== 'antenas' && p.cara !== 'frente');
-    rotulos.push(rotulo(`puerto:${p.id}`, texto, x, y, 6.5,
+    if (energiaMppt && p.polaridad) rotulos.push(rotulo(`signo:${p.id}`, p.polaridad, x, y, 8,
+      p.polaridad === '+' ? '#F19A8B' : '#F8FAFC'));
+    rotulos.push(rotulo(`puerto:${p.id}`, texto, x, energiaMppt ? y + 12 : y, 6.5,
       p.poe === 'out' ? '#E8892B' : p.polaridad === '+' ? '#D84B43' : oscuro ? '#F8FAFC' : '#243140'));
   }
   for (const [i, b] of botones.entries()) rotulos.push(rotulo(`boton:${i}`, b.etiqueta, b.x, b.y + 11, 6.5,

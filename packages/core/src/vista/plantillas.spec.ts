@@ -87,6 +87,15 @@ test('XTRA: cinco botones y LEDs a la izquierda del LCD', () => {
   expect(plano.leds.every(l => l.x < plano.pantalla!.x)).toBe(true);
   expect(plano.leds[0].y).toBeLessThan(plano.leds[1].y);
   expect(plano.grupos.map(g => g.etiqueta)).toEqual(['PV', 'BAT', 'LOAD']);
+  for (const id of ['pv-p', 'pv-n', 'bat-p', 'bat-n', 'out-p', 'out-n']) {
+    const puerto = plano.puertos.find(p => p.id === id)!;
+    const signo = plano.rotulos.find(r => r.id === `signo:${id}`)!;
+    const nombre = plano.rotulos.find(r => r.id === `puerto:${id}`)!;
+    expect(signo.texto).toBe(puerto.polaridad);
+    expect(puerto.y + puerto.alto).toBeLessThan(signo.y);
+    expect(signo.y + signo.alto).toBeLessThan(nombre.y);
+  }
+  expect(plano.puertos.find(p => p.id === 'rs485')!.y).toBeGreaterThan(plano.bornera!.division!);
 });
 
 test('sin disposición explícita se usa el orden de la ficha', () => {
