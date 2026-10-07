@@ -4,7 +4,7 @@ import type { PuertoDibujo } from '@compuzells/core';
 
 /** Colores de los conectores dibujados (no de los cables). */
 export const TONOS = {
-  positivo: '#E74C3C', negativo: '#3498DB', neutro: '#6B7280',
+  positivo: '#E74C3C', negativo: '#111827', neutro: '#6B7280',
   metal: '#C0C4C8', metalOscuro: '#8A9097', tornillo: '#333333',
   plasticoNegro: '#17191D', hueco: '#3A3D42', poeOut: '#E8892B', rts: '#2D5A2D',
 } as const;
