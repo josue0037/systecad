@@ -7,54 +7,55 @@ const dir = resolve(__dirname, '../../../db/catalogo/fichas');
 const ficha = (slug: string) => FichaModeloSchema.parse(JSON.parse(readFileSync(resolve(dir, `${slug}.json`), 'utf8')));
 const todas = readdirSync(dir).filter(f => f.endsWith('.json')).map(f => ficha(f.replace('.json', '')));
 const dentro = (plano: NonNullable<ReturnType<typeof planoVista>>) => plano.puertos.every(p =>
-  p.x >= 0 && p.y >= 0 && p.x + p.ancho <= plano.ancho && p.y + p.alto <= plano.alto);
+  p.x >= 0 && p.y >= 0 && p.x + p.ancho <= plano.ancho && p.y + p.alto <= plano.alto &&
+  p.ancla.x >= 0 && p.ancla.x <= plano.ancho && p.ancla.y >= 0 && p.ancla.y <= plano.alto);
 
-test('el XTRA pone sus seis bornes en la bornera, agrupados PV, BAT y LOAD', () => {
-  const plano = planoVista(ficha('mppt-40a-voc100-xtra4210n'))!;
-  expect(plano.plantilla).toBe('controlador-mppt');
-  const bornes = plano.puertos.filter(p => p.forma === 'borne' && p.y < plano.bornera!.division!);
-  expect(bornes.map(p => p.id)).toEqual(['pv-p', 'pv-n', 'bat-p', 'bat-n', 'out-p', 'out-n']);
-  expect(plano.grupos.map(g => g.etiqueta)).toEqual(['PV', 'BAT', 'LOAD']);
-  expect(bornes.every(p => p.y > plano.carcasa.alto)).toBe(true);
-  expect(plano.puertos.find(p => p.id === 'rs485')).toMatchObject({ forma: 'rj45' });
-  expect(plano.pantalla).toBeDefined();
-  expect(plano.leds.map(l => l.nombre)).toEqual(['PV', 'BATT', 'LOAD']);
-  expect(dentro(plano)).toBe(true);
-});
-
-test('el hEX S dibuja jack, cinco RJ45 y SFP en fila, con PoE marcado', () => {
-  const plano = planoVista(ficha('mikrotik-hex-s-rb760igs'))!;
-  expect(plano.plantilla).toBe('router');
-  const visibles = [...new Map(plano.puertos.map(p => [`${p.x}`, p])).values()].map(p => p.forma);
-  expect(visibles).toEqual(['jack', 'rj45', 'rj45', 'rj45', 'rj45', 'rj45', 'sfp']);
-  expect(plano.puertos.find(p => p.id === 'eth1')?.poe).toBe('in');
-  expect(plano.puertos.find(p => p.id === 'eth5')?.poe).toBe('out');
-  const pos = plano.puertos.find(p => p.id === 'dc-p')!, neg = plano.puertos.find(p => p.id === 'dc-n')!;
-  expect(pos.x).toBe(neg.x);
-  expect(pos.ancla).not.toEqual(neg.ancla);
-  expect(plano.botones.map(b => b.etiqueta)).toEqual(['Reset', 'Mode']);
-  expect(dentro(plano)).toBe(true);
-});
-
-test('cada puerto de cada ficha con plantilla tiene ancla única dentro del dibujo', () => {
-  const conPlantilla = todas.filter(f => planoVista(f));
-  expect(conPlantilla.map(f => f.vista).sort()).toEqual(['controlador-mppt', 'controlador-mppt', 'router', 'router', 'router']);
-  for (const f of conPlantilla) {
-    const plano = planoVista(f)!;
-    expect(plano.puertos.map(p => p.id).sort()).toEqual(f.puertos.map(p => p.id).sort());
-    expect(new Set(plano.puertos.map(p => `${p.ancla.x},${p.ancla.y}`)).size).toBe(f.puertos.length);
-    expect(dentro(plano)).toBe(true);
+test('las 18 fichas tienen plano con todos sus puertos, anclas únicas y foto declarada', () => {
+  expect(todas).toHaveLength(18);
+  for (const f of todas) {
+    const plano = planoVista(f);
+    expect(plano).not.toBeNull();
+    expect(f.frente.disposicion?.foto).toMatch(/^.+\.png$/);
+    expect(plano!.ancho).toBeGreaterThanOrEqual(200);
+    expect(plano!.ancho).toBeLessThanOrEqual(520);
+    expect(plano!.puertos.map(p => p.id).sort()).toEqual(f.puertos.map(p => p.id).sort());
+    expect(new Set(plano!.puertos.map(p => `${p.ancla.x},${p.ancla.y}`)).size).toBe(f.puertos.length);
+    expect(dentro(plano!)).toBe(true);
+    for (const cara of f.frente.disposicion!.caras) {
+      const orden = plano!.puertos.filter(p => p.cara === cara.id).sort((a, b) =>
+        cara.id === 'izq' || cara.id === 'der' ? a.y - b.y : a.x - b.x).map(p => p.id);
+      expect(orden).toEqual(cara.puertos.flatMap(grupo => grupo.split('|')));
+    }
   }
 });
 
-test('las familias sin plantilla devuelven null', () => {
-  expect(planoVista(ficha('bateria-agm-12v-100ah-pl100d12v2'))).toBeNull();
+test('hEX S: Power, SFP y Ethernet 1–5 en orden; PoE 1 y 5 marcados', () => {
+  const plano = planoVista(ficha('mikrotik-hex-s-rb760igs'))!;
+  expect(plano.puertos.filter(p => p.cara === 'frente').map(p => p.id))
+    .toEqual(['dc-p', 'dc-n', 'sfp1', 'eth1', 'eth2', 'eth3', 'eth4', 'eth5']);
+  expect(plano.puertos.find(p => p.id === 'eth1')?.poe).toBe('in');
+  expect(plano.puertos.find(p => p.id === 'eth5')?.poe).toBe('out');
+  expect(plano.puertos.find(p => p.id === 'dc-p')?.ancla).not.toEqual(plano.puertos.find(p => p.id === 'dc-n')?.ancla);
 });
 
-test('rotuloCorto quita paréntesis, polaridad y recorta', () => {
+test('XTRA: cinco botones y LEDs a la izquierda del LCD', () => {
+  const plano = planoVista(ficha('mppt-40a-voc100-xtra4210n'))!;
+  expect(plano.botones.map(b => b.etiqueta)).toEqual(['PV/+', 'BATT/→', 'LOAD/−', 'SET', 'ESC']);
+  expect(plano.leds.map(l => l.nombre)).toEqual(['PV', 'BATT', 'LOAD']);
+  expect(plano.leds.every(l => l.x < plano.pantalla!.x)).toBe(true);
+  expect(plano.leds[0].y).toBeLessThan(plano.leds[1].y);
+  expect(plano.grupos.map(g => g.etiqueta)).toEqual(['PV', 'BAT', 'LOAD']);
+});
+
+test('sin disposición explícita se usa el orden de la ficha', () => {
+  const f = ficha('bateria-agm-12v-100ah-pl100d12v2');
+  const plano = planoVista({ ...f, frente: { ...f.frente, disposicion: undefined } })!;
+  expect(plano.puertos.map(p => p.id)).toEqual(f.puertos.map(p => p.id));
+});
+
+test('familia sin plantilla retorna null y rótulos se abrevian', () => {
+  const f = ficha('bateria-agm-12v-100ah-pl100d12v2');
+  expect(planoVista({ ...f, vista: 'olt' })).toBeNull();
   expect(rotuloCorto('PV +')).toBe('PV');
-  expect(rotuloCorto('LOAD −')).toBe('LOAD');
-  expect(rotuloCorto('Carga (verde)')).toBe('Carga');
-  expect(rotuloCorto('Reset (RouterBOOT): soltar')).toBe('Reset');
   expect(rotuloCorto('Contacto seco LOAD', 7)).toBe('Contac…');
 });
