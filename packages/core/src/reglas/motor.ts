@@ -319,8 +319,10 @@ export function validarDiagrama(
     } else if ((otraAlimentacion === undefined || otraAlimentacion === 0) &&
                (valor === 0 || (minimo !== undefined && valor < minimo))) {
       hallazgoPoe = hallazgo('AVISO', 'POE_INSUFICIENTE',
-        `El equipo no enciende: necesita al menos ${minimo ?? '?'} V y recibe ${valor} V.`,
-        'Usa una fuente PoE con voltaje y modo compatibles.');
+        valor === 0
+          ? `Hay enlace de datos, pero el equipo no enciende: este cable no le lleva PoE (necesita al menos ${minimo ?? '?'} V).`
+          : `El equipo no enciende: necesita al menos ${minimo ?? '?'} V y recibe ${valor} V.`,
+        'Conéctalo a un puerto PoE out con el voltaje correcto o alimenta el cable con un inyector PoE.');
     }
     resultados.set(conexion.id, hallazgoPoe ? resultado([...base.hallazgos, hallazgoPoe]) : base);
   }

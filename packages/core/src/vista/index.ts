@@ -54,6 +54,22 @@ export function colorMedio(medio: MedioCable, polaridad?: '+' | '-'): string {
   return COLORES_CABLE[medio];
 }
 
+/** Qué lleva un cable, en palabras para quien aprende: separa datos de alimentación (QA-03, QA-06). */
+export function describirCable(a: Puerto, b: Puerto): string {
+  const medio = medioCable(a, b);
+  if (medio === 'cd') {
+    const polaridad = a.polaridad ?? b.polaridad;
+    return polaridad === '+' ? 'CD positivo (+)' : polaridad === '-' ? 'CD negativo (−)' : 'Corriente directa';
+  }
+  if (medio === 'ca') return 'Corriente alterna';
+  if (medio === 'fibra') return 'Fibra óptica: solo datos';
+  if (medio === 'rf') return 'RF: coaxial a antena';
+  const tipos = [a.tipo, b.tipo];
+  if (tipos.includes('poe-out')) return 'UTP: datos + alimentación PoE';
+  if (tipos.includes('poe-in')) return 'UTP: solo datos, sin PoE';
+  return 'UTP: solo datos';
+}
+
 const COLORES_LED: Record<string, string> = {
   verde: '#16A34A', rojo: '#DC2626', amarillo: '#EAB308',
   ambar: '#D97706', naranja: '#EA580C', encendido: '#F8FAFC', apagado: '#64748B',

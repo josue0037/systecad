@@ -65,6 +65,9 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
   const [ports, setPorts] = useState<DevicePort[]>([]);
   const [ajustes, setAjustes] = useState<Record<string, string>>({});
   const [ajustesDisponibles, setAjustesDisponibles] = useState<NonNullable<FichaModelo["ajustes"]>>([]);
+  const [puertosFicha, setPuertosFicha] = useState<FichaModelo["puertos"]>([]);
+  const connections = useDataStore((s) => s.connections);
+  const devices = useDataStore((s) => s.devices);
   const [cargandoFicha, setCargandoFicha] = useState(false);
   const [falloFicha, setFalloFicha] = useState(false);
 
@@ -150,7 +153,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
   }, [visible, deviceId]);
 
   useEffect(() => {
-    if (!visible || !modelId) { setAjustesDisponibles([]); return; }
+    if (!visible || !modelId) { setAjustesDisponibles([]); setPuertosFicha([]); return; }
     let active = true;
     setAjustesDisponibles([]);
     setCargandoFicha(true);
@@ -160,6 +163,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
         if (!active) return;
         const parsed = FichaModeloSchema.safeParse(ficha);
         setAjustesDisponibles(parsed.success ? parsed.data.ajustes ?? [] : []);
+        setPuertosFicha(parsed.success ? parsed.data.puertos : []);
       })
       .catch((cause) => {
         if (active) {
@@ -396,10 +400,33 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}><Plus size={16} color="#2563EB" /><Text style={styles.link}>Agregar campo de configuración</Text></View>
       </TouchableOpacity>
 
-      {/* ---------- Puertos ---------- */}
-      <Text style={styles.section}>Puertos</Text>
+      {/* ---------- Puertos físicos del modelo (de la ficha) y su ocupación (QA-07) ---------- */}
+      {puertosFicha.length > 0 && (
+        <>
+          <Text style={styles.section}>Puertos físicos del modelo</Text>
+          <Text style={styles.hint}>Vienen de la ficha del equipo y son los que se dibujan en el lienzo. Para conectar, toca el puerto en el dibujo.</Text>
+          <View style={styles.modelGrid}>
+            {puertosFicha.map((p) => {
+              const usos = deviceId ? Object.values(connections).filter((c) =>
+                (c.sourceDeviceId === deviceId && c.sourcePort === p.id) || (c.targetDeviceId === deviceId && c.targetPort === p.id)) : [];
+              const otro = usos[0] && deviceModels[devices[usos[0].sourceDeviceId === deviceId ? usos[0].targetDeviceId : usos[0].sourceDeviceId]?.modelId];
+              return (
+                <View key={p.id} style={[styles.puertoFisico, usos.length > 0 && styles.puertoOcupado]}>
+                  <Text style={styles.puertoId}>{p.id}</Text>
+                  <Text style={styles.puertoEstado}>{usos.length ? `ocupado → ${otro ? nombreCorto(otro) : "otro equipo"}` : "libre"}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </>
+      )}
+
+      {/* ---------- Puertos adicionales escritos a mano ---------- */}
+      <Text style={styles.section}>{puertosFicha.length > 0 ? "Puertos adicionales (opcional)" : "Puertos"}</Text>
       {ports.length === 0 && (
-        <Text style={styles.portEmpty}>Todavía no hay puertos. Agrégalos para describir a dónde se conectan los cables.</Text>
+        <Text style={styles.portEmpty}>{puertosFicha.length > 0
+          ? "Solo si el equipo tiene puertos que no están en su ficha (por ejemplo, un módulo agregado)."
+          : "Todavía no hay puertos. Agrégalos para describir a dónde se conectan los cables."}</Text>
       )}
       {ports.map((pt, idx) => (
         <View key={pt.id} style={styles.portCard}>
@@ -448,6 +475,10 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 }
 
 const styles = StyleSheet.create({
+  puertoFisico: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: "#FFF" },
+  puertoOcupado: { borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
+  puertoId: { fontSize: 12, fontWeight: "700", color: "#1E293B", fontFamily: "monospace" },
+  puertoEstado: { fontSize: 10, color: "#64748B" },
   modelGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
   filtroRow: { flexDirection: "row", gap: 6, marginBottom: 8, flexWrap: "wrap" },
   filtroChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#FFF" },

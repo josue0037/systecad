@@ -7,11 +7,34 @@ import CanvasScreen from '../topology-app/screens/CanvasScreen';
 import { useCatalogStore } from '../topology-app/store/catalogStore';
 import { useDataStore } from '../topology-app/store/dataStore';
 import { useHistorial } from '../topology-app/store/historial';
+import AvisosDiagrama, { type AvisoAgrupado } from '../topology-app/components/AvisosDiagrama';
 import type { FichaModelo } from '@compuzells/core';
 
 type Removed = Record<'buildings' | 'containers' | 'deviceModels' | 'devices' | 'connections' | 'catalogs', Set<string>>;
 const removedEmpty = (): Removed => ({ buildings: new Set(), containers: new Set(), deviceModels: new Set(), devices: new Set(), connections: new Set(), catalogs: new Set() });
 const ids = (value: Record<string, unknown>) => new Set(Object.keys(value));
+
+type Validaciones = Record<string, { nivel: 'OK' | 'AVISO' | 'BLOQUEO'; hallazgos: { nivel: 'AVISO' | 'BLOQUEO'; mensaje: string }[] }>;
+
+/** Un aviso por mensaje y par de equipos (QA-06): sin repetir el mismo texto
+ *  y diciendo a qué equipos afecta. */
+function agruparAvisos(validaciones: Validaciones): AvisoAgrupado[] {
+  const { connections, devices, deviceModels } = useDataStore.getState();
+  const nombre = (deviceId: string) => {
+    const m = deviceModels[devices[deviceId]?.modelId];
+    return m?.model ? `${m.brand ?? ''} ${m.model}`.trim() : m?.name ?? 'Equipo';
+  };
+  const vistos = new Map<string, AvisoAgrupado>();
+  for (const [conexionId, resultado] of Object.entries(validaciones)) {
+    const c = connections[conexionId];
+    const equipos = c ? `${nombre(c.sourceDeviceId)} ↔ ${nombre(c.targetDeviceId)}` : 'Conexión';
+    for (const h of resultado.hallazgos) {
+      const clave = `${equipos}|${h.mensaje}`;
+      if (!vistos.has(clave)) vistos.set(clave, { equipos, nivel: h.nivel, mensaje: h.mensaje });
+    }
+  }
+  return [...vistos.values()].sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === 'BLOQUEO' ? -1 : 1));
+}
 const diff = (before: Record<string, unknown>, after: Record<string, unknown>) => [...ids(before)].filter((id) => !ids(after).has(id));
 
 /**
@@ -23,7 +46,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
   const nodo = useEstructuraStore((s) => s.nodo);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [avisoValidacion, setAvisoValidacion] = useState<string | null>(null);
+  const [avisos, setAvisos] = useState<AvisoAgrupado[]>([]);
   const hydrated = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const removed = useRef<Removed>(removedEmpty());
@@ -76,10 +99,9 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
       saving = true;
       const sent = payload();
       try {
-        const response = await apiFetch<{ validaciones?: Record<string, { nivel: 'OK' | 'AVISO' | 'BLOQUEO'; hallazgos: { mensaje: string }[] }> }>(
+        const response = await apiFetch<{ validaciones?: Record<string, { nivel: 'OK' | 'AVISO' | 'BLOQUEO'; hallazgos: { nivel: 'AVISO' | 'BLOQUEO'; mensaje: string }[] }> }>(
           `/topologia/${nodo.id}`, { method: 'PUT', body: JSON.stringify(sent) });
-        const hallazgos = Object.values(response.validaciones ?? {}).flatMap(resultado => resultado.hallazgos);
-        if (active) setAvisoValidacion(hallazgos.length ? hallazgos.map(h => h.mensaje).join(' ') : null);
+        if (active) setAvisos(agruparAvisos(response.validaciones ?? {}));
         for (const [kind, values] of Object.entries(sent.removed)) values.forEach((id) => removed.current[kind as keyof Removed].delete(id));
         if (active) setError(null);
       } catch (e) {
@@ -156,7 +178,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
         <Text style={{ flex: 1, fontWeight: '800', color: '#111827' }}>{nodo.nombreNodo}</Text>
       </View>
       {error ? <Text style={{ color: '#B91C1C', backgroundColor: '#FEE2E2', padding: 8 }}>{error}</Text> : null}
-      {avisoValidacion ? <Text style={{ color: '#92400E', backgroundColor: '#FEF3C7', padding: 8 }}>{avisoValidacion}</Text> : null}
+      <AvisosDiagrama avisos={avisos} />
       <View style={{ flex: 1 }}><CanvasScreen onIrCatalogo={onIrCatalogo} /></View>
     </View>
   );

@@ -10,6 +10,8 @@ import GroupBox from "../components/GroupBox";
 import ActionSheetModal from "../components/ActionSheetModal";
 import BarraSeleccion from "../components/BarraSeleccion";
 import ConfirmDialog from "../components/ConfirmDialog";
+import TarjetaCable from "../components/TarjetaCable";
+import LeyendaCables from "../components/LeyendaCables";
 import { hallazgoOcupacion } from "../utils/ocupacion";
 import { useHistorial } from "../store/historial";
 import GuideOverlay from "../components/GuideOverlay";
@@ -26,7 +28,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
 import { Building, Container, ID } from "../types";
-import { colorMedio, estadoEquipos, medioCable, validarConexion, validarDiagrama, type FichaModelo, type Resultado } from '@compuzells/core';
+import { colorMedio, describirCable, estadoEquipos, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
@@ -58,6 +60,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const updateContainer = useDataStore((s) => s.updateContainer);
   const releaseDevice = useDataStore((s) => s.releaseDevice);
   const deleteDevice = useDataStore((s) => s.deleteDevice);
+  const deleteConnection = useDataStore((s) => s.deleteConnection);
   const releaseContainer = useDataStore((s) => s.releaseContainer);
 
   const containerTypes = useCatalogStore((s) => s.containerTypes);
@@ -90,6 +93,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const [pendingSource, setPendingSource] = useState<ID | null>(null);
   const [pendingPort, setPendingPort] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
   const [borrarEquipo, setBorrarEquipo] = useState<ID | null>(null);
+  const [cableSel, setCableSel] = useState<ID | null>(null);
   const [portInfo, setPortInfo] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
   const [validationBubble, setValidationBubble] = useState<Resultado | null>(null);
   const [portAnchors, setPortAnchors] = useState<Record<string, { x: number; y: number }>>({});
@@ -295,17 +299,33 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     const medio = medioCable(pendingPort.puerto, puerto);
     const etiqueta = { cd: 'CD', ca: 'CA', utp: 'UTP', fibra: 'Fibra', rf: 'RF' }[medio];
     const cableTypeId = cableTypes.find(item => item.label.toLowerCase() === etiqueta.toLowerCase())?.id ?? addCableType(etiqueta).id;
-    addConnection({ sourceDeviceId: pendingPort.deviceId, sourcePort: pendingPort.puerto.id,
+    const nueva = addConnection({ sourceDeviceId: pendingPort.deviceId, sourcePort: pendingPort.puerto.id,
       targetDeviceId: deviceId, targetPort: puerto.id, cableTypeId,
       color: colorMedio(medio, pendingPort.puerto.polaridad ?? puerto.polaridad) });
     if (resultado.nivel === 'AVISO') setValidationBubble(resultado);
+    setRecienCreada(nueva.id);
   };
+
+  // Al terminar un cable, anticipar si el equipo queda sin alimentación PoE (QA-06):
+  // la regla necesita el diagrama completo, así que se mira en el siguiente cálculo.
+  const [recienCreada, setRecienCreada] = useState<ID | null>(null);
+  useEffect(() => {
+    if (!recienCreada) return;
+    const poe = resultados.get(recienCreada)?.hallazgos.filter(h => h.codigo.startsWith('POE_')) ?? [];
+    setRecienCreada(null);
+    if (!poe.length) return;
+    setValidationBubble(prev => {
+      const hallazgos = [...(prev?.hallazgos ?? []), ...poe];
+      return { nivel: hallazgos.some(h => h.nivel === 'BLOQUEO') ? 'BLOQUEO' : 'AVISO', hallazgos };
+    });
+  }, [recienCreada, resultados]);
 
   const handleBackgroundPress = (evt: GestureResponderEvent) => {
     if (navMode === "pan") return;
     // tocar el lienzo vacío quita la selección y cancela un cable a medio hacer
     setObjectMenu(null);
     setPendingPort(null);
+    setCableSel(null);
     const { locationX, locationY } = evt.nativeEvent;
     const now = Date.now();
     if (
@@ -372,10 +392,11 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     );
   };
 
+  // tocar un cable lo selecciona: se resalta y muestra de dónde a dónde va (QA-03)
   const handlePressConnection = (id: ID) => {
-    const pair = pairConnections(id);
-    if (pair.length > 1) setConnectionMenu({ connectionId: id });
-    else setConnectionForm({ visible: true, id });
+    setObjectMenu(null);
+    setPendingPort(null);
+    setCableSel(id);
   };
 
   const connectionMenuData = (() => {
@@ -579,6 +600,25 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   };
 
   // ---- Posición ancla para dibujar una conexión ----
+  /** Punto del lienzo donde llega un cable al puerto de una ficha dibujada. */
+  const anclaPuerto = (deviceId: ID, puertoId: string) => {
+    if (zoomLevel < 0.6 || !fichas[devices[deviceId]?.modelId]) return null;
+    const local = portAnchors[`${deviceId}:${puertoId}`];
+    const d = devices[deviceId];
+    const pos = d?.containerId || d?.buildingId ? nestedOrigins[deviceId] : getAnchorPos(deviceId);
+    return local && pos ? { x: pos.x + local.x, y: pos.y + local.y } : null;
+  };
+
+  // El lienzo crece si hay objetos más allá de 2400 px; si no, no se podría desplazar hasta ellos (QA-04).
+  const lienzo = useMemo(() => {
+    const puntos = [...Object.values(devices), ...Object.values(containers), ...Object.values(buildings)];
+    const margen = 700;
+    return {
+      w: Math.max(CANVAS_W, ...puntos.map((o) => (o.x ?? 0) + margen)),
+      h: Math.max(CANVAS_H, ...puntos.map((o) => (o.y ?? 0) + margen)),
+    };
+  }, [devices, containers, buildings]);
+
   const getAnchorPos = (deviceId: ID) => {
     const d = devices[deviceId];
     if (!d) return null;
@@ -620,9 +660,10 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     if (kind === "connection") {
       const c = connections[id];
       if (c) {
-        const a = getAnchorPos(c.sourceDeviceId);
-        const b = getAnchorPos(c.targetDeviceId);
-        if (a && b) anchor = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        // punto medio entre los puertos reales; se resta el desplazamiento que suma el encuadre de abajo
+        const a = (c.sourcePort ? anclaPuerto(c.sourceDeviceId, c.sourcePort) : null) ?? getAnchorPos(c.sourceDeviceId);
+        const b = (c.targetPort ? anclaPuerto(c.targetDeviceId, c.targetPort) : null) ?? getAnchorPos(c.targetDeviceId);
+        if (a && b) anchor = { x: (a.x + b.x) / 2 - 40, y: (a.y + b.y) / 2 + 40 };
       }
     } else {
       anchor = focusAnchor(kind, id);
@@ -631,8 +672,15 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     const vw = viewSize.current.w;
     setSidebarOpen(false);
     const vh = viewSize.current.h;
-    const tx = Math.max(0, Math.min((anchor.x + 40) * zoomLevel - vw / 2, Math.max(0, CANVAS_W * zoomLevel - vw)));
-    const ty = Math.max(0, Math.min((anchor.y + 30) * zoomLevel - vh / 2, Math.max(0, CANVAS_H * zoomLevel - vh)));
+    // centrar el equipo completo (QA-04): una vista dibujada mide cientos de px, no la tarjeta de 80 × 60
+    const plano = kind === "device" && zoomLevel >= 0.6 ? (() => {
+      const f = fichas[devices[id]?.modelId];
+      return f ? planoVista(f) : null;
+    })() : null;
+    const medio = plano ? { x: plano.ancho / 2, y: (plano.alto + 30) / 2 } : { x: 40, y: 30 };
+    // sin tope superior propio: un equipo puede estar más allá de CANVAS_W/H y el ScrollView ya limita al contenido real
+    const tx = Math.max(0, (anchor.x + medio.x) * zoomLevel - vw / 2);
+    const ty = Math.max(0, (anchor.y + medio.y) * zoomLevel - vh / 2);
     hScrollRef.current?.scrollTo({ x: tx, animated: true });
     vScrollRef.current?.scrollTo({ y: ty, animated: true });
     if (focusTimer.current) clearTimeout(focusTimer.current);
@@ -850,42 +898,36 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
       <ScrollView
           horizontal
           ref={hScrollRef}
-          contentContainerStyle={{ width: CANVAS_W * zoomLevel }}
+          contentContainerStyle={{ width: lienzo.w * zoomLevel }}
           onScroll={(e) => { scrollOffset.current.x = e.nativeEvent.contentOffset.x; handleCanvasScroll(); }}
           scrollEventThrottle={16}
         >
           <ScrollView
             ref={vScrollRef}
-            contentContainerStyle={{ height: CANVAS_H * zoomLevel }}
+            contentContainerStyle={{ height: lienzo.h * zoomLevel }}
             onScroll={(e) => { scrollOffset.current.y = e.nativeEvent.contentOffset.y; handleCanvasScroll(); }}
             scrollEventThrottle={16}
           >
           <View
             pointerEvents={navMode === "pan" ? "none" : "auto"}
             ref={canvasRef}
-            style={[styles.canvas, { transform: [{ scale: zoomLevel }], transformOrigin: "0 0" }]}
+            style={[styles.canvas, { width: lienzo.w, height: lienzo.h, transform: [{ scale: zoomLevel }], transformOrigin: "0 0" }]}
             onStartShouldSetResponder={() => navMode !== "pan"}
             onResponderRelease={handleBackgroundPress}
           >
 <ConnectionsLayer
               connections={Object.values(connections)}
               getDevicePos={getAnchorPos}
-              getPortAnchor={(deviceId, puertoId) => {
-                if (zoomLevel < 0.6 || !fichas[devices[deviceId]?.modelId]) return null;
-                const local = portAnchors[`${deviceId}:${puertoId}`];
-                const d = devices[deviceId];
-                const pos = d?.containerId || d?.buildingId ? nestedOrigins[deviceId] : getAnchorPos(deviceId);
-                return local && pos ? { x: pos.x + local.x, y: pos.y + local.y } : null;
-              }}
+              getPortAnchor={anclaPuerto}
               getPort={getPuerto}
               resultados={resultados}
-              width={CANVAS_W}
-              height={CANVAS_H}
+              width={lienzo.w}
+              height={lienzo.h}
               canvasOrigin={canvasOrigin}
               zoom={zoomLevel}
               highlightNonce={focusHighlight?.nonce}
               onPressConnection={handlePressConnection}
-              highlight={focusHighlight?.kind === "connection" ? focusHighlight.id : null}
+              highlight={cableSel ?? (focusHighlight?.kind === "connection" ? focusHighlight.id : null)}
             />
 
             {buildingsList.map((b) => buildingBox(b))}
@@ -933,19 +975,33 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
               return pos ? <BarraSeleccion x={pos.x} y={pos.y} acciones={objectMenuActions} onClose={() => setObjectMenu(null)} /> : null;
             })()}
 
+            {cableSel && connections[cableSel] && (() => {
+              const c = connections[cableSel];
+              const extremo = (deviceId: ID, puerto?: string) => (puerto ? anclaPuerto(deviceId, puerto) : null)
+                ?? (() => { const p = getAnchorPos(deviceId); return p ? { x: p.x + 40, y: p.y + 30 } : null; })();
+              const a = extremo(c.sourceDeviceId, c.sourcePort), b = extremo(c.targetDeviceId, c.targetPort);
+              if (!a || !b) return null;
+              const pA = c.sourcePort ? getPuerto(c.sourceDeviceId, c.sourcePort) : undefined;
+              const pB = c.targetPort ? getPuerto(c.targetDeviceId, c.targetPort) : undefined;
+              return <TarjetaCable
+                x={(a.x + b.x) / 2} y={(a.y + b.y) / 2}
+                color={pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151"}
+                funcion={pA && pB ? describirCable(pA, pB) : cableTypes.find((t) => t.id === c.cableTypeId)?.label ?? "Cable"}
+                recorrido={`${deviceLabel(c.sourceDeviceId)}:${c.sourcePort ?? "?"} → ${deviceLabel(c.targetDeviceId)}:${c.targetPort ?? "?"}`}
+                hallazgos={resultados.get(c.id)?.hallazgos ?? []}
+                onEditar={() => { setConnectionForm({ visible: true, id: c.id }); setCableSel(null); }}
+                onEliminar={() => { deleteConnection(c.id); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
+                onCerrar={() => setCableSel(null)}
+              />;
+            })()}
+
             <ConnectionTerminalsLayer
               connections={Object.values(connections)}
-              getPortAnchor={(deviceId, puertoId) => {
-                if (zoomLevel < 0.6 || !fichas[devices[deviceId]?.modelId]) return null;
-                const local = portAnchors[`${deviceId}:${puertoId}`];
-                const d = devices[deviceId];
-                const pos = d?.containerId || d?.buildingId ? nestedOrigins[deviceId] : getAnchorPos(deviceId);
-                return local && pos ? { x: pos.x + local.x, y: pos.y + local.y } : null;
-              }}
+              getPortAnchor={anclaPuerto}
               getPort={getPuerto}
               resultados={resultados}
-              width={CANVAS_W}
-              height={CANVAS_H}
+              width={lienzo.w}
+              height={lienzo.h}
             />
 
             {focusHighlight && focusHighlight.kind !== "connection" && (() => {
@@ -963,6 +1019,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
           </View>
         </ScrollView>
       </ScrollView>
+      <LeyendaCables />
 
       {navMode === "pan" && (
         <View testID="canvas-pan-surface" style={[StyleSheet.absoluteFill, { cursor: "grab", touchAction: "none" } as any]} {...panResponder.panHandlers} />
@@ -1136,6 +1193,12 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         onEditConnection={(connId) => {
           setConnectionsModal(null);
           setConnectionForm({ visible: true, id: connId });
+        }}
+        onVerEnLienzo={(connId) => {
+          setConnectionsModal(null);
+          setObjectMenu(null);
+          focusOnCanvas("connection", connId);
+          setCableSel(connId);
         }}
       />
       <DiagramSettingsForm visible={diagramSettings} onClose={() => setDiagramSettings(false)} />

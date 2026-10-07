@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { FichaModeloSchema } from '../ficha';
-import { agruparPuertos, colorMedio, estadoEquipos, estadoLed, medioCable } from './index';
+import { agruparPuertos, colorMedio, describirCable, estadoEquipos, estadoLed, medioCable } from './index';
 
 const dir = resolve(__dirname, '../../../db/catalogo/fichas');
 const ficha = (slug: string) => FichaModeloSchema.parse(JSON.parse(readFileSync(resolve(dir, `${slug}.json`), 'utf8')));
@@ -68,4 +68,11 @@ test('advierte que Force 130 no enciende con hEX S alimentado a 12 V', () => {
   ];
   expect(estadoEquipos([bateria, hex, force], dispositivos, conexiones).get('f')?.alarmas
     .some(alarma => alarma.mensaje.includes('no enciende'))).toBe(true);
+});
+
+test('describe qué lleva cada cable separando datos de alimentación', () => {
+  expect(describirCable(port(panel, 'pv-p'), port(xtra, 'pv-p'))).toBe('CD positivo (+)');
+  expect(describirCable(port(hex, 'eth5'), port(force, 'eth0'))).toBe('UTP: datos + alimentación PoE');
+  expect(describirCable(port(hex, 'eth2'), port(epmp, 'eth0'))).toBe('UTP: solo datos, sin PoE');
+  expect(describirCable(port(nts, 'ac'), port(npb, 'ac'))).toBe('Corriente alterna');
 });

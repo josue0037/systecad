@@ -131,8 +131,16 @@ export class TopologiaService {
         hacia: c.targetDeviceId, puertoHacia: c.targetPort })),
       {},
     ));
-    const ocupado = Object.values(validaciones).flatMap(r => r.hallazgos).find(h => h.codigo === 'PUERTO_OCUPADO');
-    if (ocupado) throw new BadRequestException(ocupado.mensaje);
+    // Un cable nuevo en un puerto ya ocupado se rechaza (QA-01). Los que ya estaban guardados
+    // no bloquean el guardado: llegan como BLOQUEO en las validaciones para que se corrijan.
+    const ocupadas = Object.entries(validaciones).filter(([, r]) => r.hallazgos.some(h => h.codigo === 'PUERTO_OCUPADO'));
+    if (ocupadas.length) {
+      const guardadas = new Set((await this.prisma.conexionTopologia.findMany({
+        where: { diagramaId: base.id, deleted_at: null }, select: { id: true },
+      })).map(c => c.id));
+      const nueva = ocupadas.find(([id]) => !guardadas.has(this.key(base.id, id)));
+      if (nueva) throw new BadRequestException(nueva[1].hallazgos.find(h => h.codigo === 'PUERTO_OCUPADO')!.mensaje);
+    }
     const override = dto.diagram.manualStatusOverride ? String(dto.diagram.manualStatusOverride).toUpperCase() as EstadoOperativo : null;
     const estado = calcularEstadoDiagrama(devices.map((d) => estadoDb(d.status)), override);
     const catalogs = this.catalogRows(dto.catalogs).filter(e => !['CLASIFICACION', 'TIPO_DISPOSITIVO'].includes(e.categoria));

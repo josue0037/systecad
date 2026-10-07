@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal, View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { Connection, ID } from "../types";
@@ -10,6 +10,8 @@ interface Props {
   deviceId: ID | null;
   onClose: () => void;
   onEditConnection: (connectionId: ID) => void;
+  /** cerrar el panel y resaltar el cable en el lienzo */
+  onVerEnLienzo: (connectionId: ID) => void;
 }
 
 interface Row {
@@ -19,11 +21,10 @@ interface Row {
   farPort?: string;
 }
 
-/** Desglose de las conexiones de un dispositivo: con qué dispositivo conecta
- *  y qué puertos se usan en cada extremo, desde el "menú de acciones" del
- *  objeto (tap sobre un dispositivo). Botón para abrir el formulario de la
- *  conexión y editarla. */
-export default function DeviceConnectionsModal({ visible, deviceId, onClose, onEditConnection }: Props) {
+/** Desglose de las conexiones de un dispositivo en un panel lateral que deja
+ *  ver el lienzo (QA-05): con qué equipo conecta, qué puertos usa en cada
+ *  extremo, y botones para verla en el lienzo o editarla. */
+export default function DeviceConnectionsModal({ visible, deviceId, onClose, onEditConnection, onVerEnLienzo }: Props) {
   const devices = useDataStore((s) => s.devices);
   const deviceModels = useDataStore((s) => s.deviceModels);
   const connections = useDataStore((s) => s.connections);
@@ -33,7 +34,7 @@ export default function DeviceConnectionsModal({ visible, deviceId, onClose, onE
   const deviceLabel = (id: ID) => {
     const d = devices[id];
     const m = d ? deviceModels[d.modelId] : undefined;
-    return m ? m.name : "Dispositivo";
+    return m ? (m.model ? `${m.brand ?? ""} ${m.model}`.trim() : m.name) : "Dispositivo";
   };
 
   const rows: Row[] = deviceId
@@ -52,8 +53,9 @@ export default function DeviceConnectionsModal({ visible, deviceId, onClose, onE
 
   const deviceName = deviceId ? deviceLabel(deviceId) : "";
 
+  if (!visible) return null;
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <View style={styles.panel} testID="panel-conexiones">
       <View style={styles.header}>
         <TouchableOpacity onPress={onClose}>
           <Text style={styles.close}>Cerrar</Text>
@@ -97,25 +99,36 @@ export default function DeviceConnectionsModal({ visible, deviceId, onClose, onE
                   remoto: <Text style={styles.mono}>{farPort || "—"}</Text>
                 </Text>
                 {!!c.physicalLabel && <Text style={styles.labelLine}>Etiqueta física: {c.physicalLabel}</Text>}
-                <TouchableOpacity style={styles.editBtn} onPress={() => onEditConnection(c.id)}>
-                  <Text style={styles.editText}>Editar esta conexión</Text>
-                </TouchableOpacity>
+                <View style={styles.acciones}>
+                  <TouchableOpacity style={styles.editBtn} onPress={() => onVerEnLienzo(c.id)}>
+                    <Text style={styles.editText}>Ver en lienzo</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.editBtn} onPress={() => onEditConnection(c.id)}>
+                    <Text style={styles.editText}>Editar</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             );
           })
         )}
       </ScrollView>
-    </Modal>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  panel: {
+    position: "absolute", top: 0, right: 0, bottom: 0, width: "100%", maxWidth: 360, zIndex: 40, elevation: 40,
+    backgroundColor: "#F9FAFB", borderLeftWidth: 1, borderLeftColor: "#E5E7EB",
+    shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 10,
+  },
+  acciones: { flexDirection: "row", gap: 16 },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 16,
-    paddingTop: 54,
+    paddingTop: 12,
     paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: "#E5E7EB",
