@@ -7,7 +7,7 @@
   "rol": "router",
   "potenciaW": 33,
   "fidelidad": {
-    "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y mikrotik.com/product/rb4011igs_rm; manual oficial help.mikrotik.com RB4011iGS+RM (2025-06-02): un solo LED verde de RouterBOOT (parpadeo = reset de configuración, fijo = borrar todo, apagado ≈20 s = Netinstall); no hay LEDs de puerto documentados · puertos confirmados: https://manual.mikrotik.com/hardware/rb4011igs-plus-rm/ · foto trasera del mismo SKU, DC y consola: https://www.wlan-shop24.de/mikrotik-rb4011igs-rm-router_1"
+    "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y https://mikrotik.com/product/rb4011igs_rm; manual oficial RB4011iGS+RM (2025-06-02): un solo LED verde de RouterBOOT (parpadeo = reset de configuración, fijo = borrar todo, apagado ≈20 s = Netinstall); no hay LEDs de puerto documentados · puertos confirmados: https://manual.mikrotik.com/hardware/rb4011igs-plus-rm/ · foto trasera oficial del mismo SKU, DC y consola: https://cdn.mikrotik.com/web-assets/rb_images/1641_lg.webp"
   },
   "frente": {
     "pantalla": false,

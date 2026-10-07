@@ -7,7 +7,7 @@
   "rol": "radio",
   "potenciaW": 8,
   "fidelidad": {
-    "fuente": "Cambium ePMP Force 130 Specification Sheet 01222019 y ePMP Series Quick Start Guide (imagenes/_datos/docs) · posición física: https://www.cambiumnetworks.com/wp-content/uploads/2018/11/ePMP-802.11n-User-Guide-v.3.5.6-.pdf"
+    "fuente": "Cambium ePMP Force 130 Specification Sheet 01222019; ePMP Series Quick Start Guide, página 62 específica de Force 130: https://www.cambiumnetworks.com/wp-content/uploads/2019/04/ePMP-QSG_pmp-2558_002v007.pdf"
   },
   "rf": {
     "protocolo": "ePMP",
