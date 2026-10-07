@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, FlatList, TextInput, Image } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, Image } from "react-native";
 import FormModal from "../components/FormModal";
 import LabeledInput from "../components/LabeledInput";
 import CatalogPicker from "../components/CatalogPicker";
@@ -15,6 +15,9 @@ import { Plus } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import { FichaModeloSchema, type FichaModelo } from "@compuzells/core";
 import { apiFetch } from "../../lib/api";
+
+/** Nombre corto del modelo para el selector: marca y modelo si existen, no la descripción larga del proveedor. */
+const nombreCorto = (m: DeviceModel) => (m.model ? `${m.brand ?? ""} ${m.model}`.trim() : m.name);
 
 interface Props {
   visible: boolean;
@@ -101,7 +104,14 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     }
   };
 
-  const modelOptions = useMemo(() => Object.values(deviceModels), [deviceModels]);
+  // Por defecto solo los equipos MVP: los que ya tienen ficha y vista de conexiones.
+  const [soloMvp, setSoloMvp] = useState(true);
+  const todosModelos = useMemo(() => Object.values(deviceModels), [deviceModels]);
+  const totalMvp = useMemo(() => todosModelos.filter((m) => m.mvp).length, [todosModelos]);
+  const modelOptions = useMemo(
+    () => (soloMvp ? todosModelos.filter((m) => m.mvp || m.id === modelId) : todosModelos),
+    [todosModelos, soloMvp, modelId]
+  );
 
   useEffect(() => {
     if (!visible) return;
@@ -213,26 +223,40 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
         {!!error && <Text style={styles.formError}>{error}</Text>}
         {/* ---------- Modelo (atributos compartidos) ---------- */}
       <Text style={styles.section}>Modelo de dispositivo</Text>
+      <View style={styles.filtroRow}>
+        {([
+          [true, `Con vista de conexiones (${totalMvp})`],
+          [false, `Todo el catálogo (${todosModelos.length})`],
+        ] as const).map(([valor, texto]) => (
+          <TouchableOpacity
+            key={texto}
+            accessibilityRole="button"
+            accessibilityState={{ selected: soloMvp === valor }}
+            style={[styles.filtroChip, soloMvp === valor && styles.filtroChipActivo]}
+            onPress={() => setSoloMvp(valor)}
+          >
+            <Text style={soloMvp === valor ? styles.filtroTextoActivo : styles.filtroTexto}>{texto}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
       {modelOptions.length > 0 && (
-        <>
-          <FlatList
-            data={modelOptions}
-            horizontal
-            keyExtractor={(m) => m.id}
-            showsHorizontalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[styles.modelChip, item.id === modelId && styles.modelChipSelected]}
-                onPress={() => { if (item.id !== modelId) { setModelId(item.id); setAjustes({}); setError(undefined); } }}
-              >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <TopologyIcon name={item.icon ?? "cable"} size={16} color={item.id === modelId ? "#fff" : "#334155"} />
-                  <Text style={item.id === modelId ? styles.modelChipTextSelected : styles.modelChipText}>{item.name}</Text>
-                </View>
-              </TouchableOpacity>
-            )}
-          />
-        </>
+        <View style={styles.modelGrid}>
+          {modelOptions.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              style={[styles.modelChip, item.id === modelId && styles.modelChipSelected]}
+              onPress={() => { if (item.id !== modelId) { setModelId(item.id); setAjustes({}); setError(undefined); } }}
+              accessibilityLabel={item.name}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <TopologyIcon name={item.icon ?? "cable"} size={16} color={item.id === modelId ? "#fff" : "#334155"} />
+                <Text numberOfLines={1} style={item.id === modelId ? styles.modelChipTextSelected : styles.modelChipText}>
+                  {nombreCorto(item)}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
       )}
       <View style={styles.sharedRow}>
         <Text style={[styles.hint, { flex: 1 }]}>Los datos compartidos, iconos y la foto de referencia se administran en Catálogo general.</Text>
@@ -424,6 +448,12 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 }
 
 const styles = StyleSheet.create({
+  modelGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
+  filtroRow: { flexDirection: "row", gap: 6, marginBottom: 8, flexWrap: "wrap" },
+  filtroChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#FFF" },
+  filtroChipActivo: { backgroundColor: "#1E3A5F", borderColor: "#1E3A5F" },
+  filtroTexto: { fontSize: 12, color: "#334155", fontWeight: "600" },
+  filtroTextoActivo: { fontSize: 12, color: "#FFF", fontWeight: "700" },
   formError: { color: "#DC2626", fontSize: 13, fontWeight: "600", marginBottom: 12 },
   section: { fontSize: 14, fontWeight: "700", color: "#111827", marginTop: 8, marginBottom: 10 },
   label: { fontSize: 13, fontWeight: "600", color: "#374151", marginBottom: 4 },
