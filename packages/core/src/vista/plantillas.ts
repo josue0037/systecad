@@ -27,7 +27,7 @@ export interface PlanoVista {
   superficies: SuperficieDecorativa[];
   silueta?: NonNullable<NonNullable<FichaModelo['frente']['disposicion']>['silueta']>;
   carcasa: { x: number; y: number; ancho: number; alto: number };
-  carasFisicas: { id: Cara; caja: Caja; leyenda: string }[];
+  carasFisicas: { id: Cara; caja: Caja; leyenda: string; tamanoLeyenda: number }[];
   pantalla?: { x: number; y: number; ancho: number; alto: number };
   modulo?: { x: number; y: number; ancho: number; alto: number };
   franja?: { y: number; alto: number };
@@ -193,7 +193,8 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? (etiqueta.toLowerCase().includes('mode') ? 72 : 150)
         : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 165
           : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'antenas' ? 170
-            : ficha.vista.startsWith('radio-') ? alto - 72 : alto - 40,
+            : ficha.vista.startsWith('radio-') ? alto - 72
+              : ficha.vista === 'cargador' ? alto - 60 : ficha.vista === 'inversor' ? alto - 55 : alto - 40,
     ...(ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? { cara: 'der' as Cara } : {}),
   }));
   const mppt = ficha.vista === 'controlador-mppt';
@@ -203,20 +204,20 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   const carasFisicas: PlanoVista['carasFisicas'] = [];
   const caras = carasDeclaradas;
   if (ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' && caras.has('der'))
-    carasFisicas.push({ id: 'der', caja: cajaLateral('der'), leyenda: 'LATERAL' });
+    carasFisicas.push({ id: 'der', caja: cajaLateral('der'), leyenda: 'LATERAL', tamanoLeyenda: 8 });
   if (ficha.vista === 'router' && caras.has('abajo'))
-    carasFisicas.push({ id: 'abajo', caja: { x: 16, y: alto - 70, ancho: ancho - 32, alto: 66 }, leyenda: 'TRASERA' });
+    carasFisicas.push({ id: 'abajo', caja: { x: 16, y: alto - 70, ancho: ancho - 32, alto: 66 }, leyenda: 'TRASERA', tamanoLeyenda: 8 });
   if (ficha.vista.startsWith('radio-') && caras.has('abajo'))
-    carasFisicas.push({ id: 'abajo', caja: { x: 22, y: alto - 49, ancho: ancho - 44, alto: 45 }, leyenda: 'INFERIOR' });
+    carasFisicas.push({ id: 'abajo', caja: { x: 22, y: alto - 49, ancho: ancho - 44, alto: 45 }, leyenda: 'INFERIOR', tamanoLeyenda: 8 });
   if (ficha.vista === 'panel-fv' && caras.has('abajo'))
-    carasFisicas.push({ id: 'abajo', caja: { x: 28, y: alto - 69, ancho: ancho - 56, alto: 58 }, leyenda: 'POSTERIOR' });
+    carasFisicas.push({ id: 'abajo', caja: { x: 28, y: alto - 69, ancho: ancho - 56, alto: 58 }, leyenda: 'POSTERIOR', tamanoLeyenda: 8 });
   if (ficha.vista === 'inversor' || ficha.vista === 'cargador') {
-    if (caras.has('izq')) carasFisicas.push({ id: 'izq', caja: cajaLateral('izq'), leyenda: 'LATERAL' });
-    if (caras.has('der')) carasFisicas.push({ id: 'der', caja: cajaLateral('der'), leyenda: 'LATERAL' });
+    if (caras.has('izq')) carasFisicas.push({ id: 'izq', caja: cajaLateral('izq'), leyenda: 'LATERAL', tamanoLeyenda: 8 });
+    if (caras.has('der')) carasFisicas.push({ id: 'der', caja: cajaLateral('der'), leyenda: 'LATERAL', tamanoLeyenda: 8 });
   }
   if (ficha.vista === 'inyector-poe') {
-    carasFisicas.push({ id: 'izq', caja: { x: 5, y: 38, ancho: 70, alto: 60 }, leyenda: 'DATOS' });
-    carasFisicas.push({ id: 'der', caja: { x: 211, y: 47, ancho: 56, alto: 41 }, leyenda: 'PoE' });
+    carasFisicas.push({ id: 'izq', caja: { x: 5, y: 38, ancho: 70, alto: 60 }, leyenda: 'DATOS', tamanoLeyenda: 8 });
+    carasFisicas.push({ id: 'der', caja: { x: 211, y: 47, ancho: 56, alto: 41 }, leyenda: 'PoE', tamanoLeyenda: 8 });
   }
   const grupos: PlanoVista['grupos'] = [];
   if (mppt) {
@@ -249,7 +250,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
     (ficha.vista === 'router' && ficha.frente.disposicion?.silueta !== 'antenas') ? '#F8FAFC' : '#243140'));
   for (const g of grupos) rotulos.push(rotulo(`grupo:${g.etiqueta}`, g.etiqueta, g.x, g.y, 9, '#F8FAFC'));
   if (mppt && ledPos === 'columna-izq') for (const l of leds) {
-    const nombre = rotulo(`led:${l.id}`, l.nombre, l.x + 23, l.y - 5, 7, '#F8FAFC');
+    const nombre = rotulo(`led:${l.id}`, l.nombre, l.x + 23, l.y - 5, 8, '#F8FAFC');
     rotulos.push(nombre);
   }
   const superficies: SuperficieDecorativa[] = [

@@ -41,6 +41,22 @@ test('ids y botones usan al menos 8 px y grupos PV/BAT/LOAD al menos 9 px', () =
       if (r.id.startsWith('puerto:') || r.id.startsWith('boton:'))
         expect(r.tamano).toBeGreaterThanOrEqual(8);
       if (r.id.startsWith('grupo:')) expect(r.tamano).toBeGreaterThanOrEqual(9);
+      if (r.id.startsWith('led:')) expect(r.tamano).toBeGreaterThanOrEqual(8);
+    }
+    for (const cara of plano.carasFisicas) expect(cara.tamanoLeyenda).toBeGreaterThanOrEqual(8);
+  }
+});
+
+test('NPB-240 e inversores mantienen las leyendas de botones dentro de la carcasa', () => {
+  for (const id of ['cargador-npb-240-12tb-13-5a', 'inversor-onda-pura-450w-nts450',
+    'inversor-ipower-280w-ip35011']) {
+    const plano = planoVista(ficha(id))!;
+    const fondo = plano.superficies.find(s => s.id === (plano.plantilla === 'cargador' ? 'carcasa-cargador' : 'carcasa-inversor'))!;
+    if (plano.plantilla === 'cargador') expect(plano.botones).toHaveLength(4);
+    for (const r of plano.rotulos.filter(r => r.id.startsWith('boton:'))) {
+      expect(r.y + r.alto).toBeLessThanOrEqual(fondo.y + fondo.alto);
+      expect(r.x).toBeGreaterThanOrEqual(fondo.x);
+      expect(r.x + r.ancho).toBeLessThanOrEqual(fondo.x + fondo.ancho);
     }
   }
 });

@@ -13,6 +13,11 @@ const titulo = (s: string, n = 18) => s.length > n ? `${s.slice(0, n - 1)}…` :
 const lateralSeparado = (plano: PlanoVista) => plano.plantilla === 'inversor' || plano.plantilla === 'cargador' ||
   (plano.plantilla === 'router' && plano.silueta === 'caja');
 const esLateral = (plano: PlanoVista, cara: string) => lateralSeparado(plano) && (cara === 'izq' || cara === 'der');
+const colorLeyenda = (plano: PlanoVista) => {
+  if (plano.plantilla.startsWith('radio-') || plano.silueta === 'antenas') return '#536473';
+  const rgb = plano.colorCarcasa.match(/[\da-f]{2}/gi)?.map(c => parseInt(c, 16)) ?? [0, 0, 0];
+  return (rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722) > 150 ? T.tinta : T.claro;
+};
 
 function CarasFisicas({ plano, laterales = false }: { plano: PlanoVista; laterales?: boolean }) {
   const clara = plano.plantilla.startsWith('radio-') || plano.silueta === 'antenas' || plano.plantilla === 'inyector-poe';
@@ -22,14 +27,14 @@ function CarasFisicas({ plano, laterales = false }: { plano: PlanoVista; lateral
 }
 
 function RotulosCara({ plano }: { plano: PlanoVista }) {
-  return <G>{plano.carasFisicas.map(({ id, caja, leyenda }) => {
+  return <G>{plano.carasFisicas.map(({ id, caja, leyenda, tamanoLeyenda }) => {
     if (plano.plantilla === 'inyector-poe') return null;
     const abajo = id === 'abajo';
     const x = caja.x + caja.ancho / 2;
     const y = abajo ? plano.alto - (plano.plantilla === 'router' ? 50 : plano.plantilla === 'panel-fv' ? 51 : 44)
       : caja.y + 13;
-    return <SvgText key={id} x={x} y={y} textAnchor="middle" fontSize={6} fontWeight="700"
-      fill={plano.plantilla.startsWith('radio-') || plano.silueta === 'antenas' ? '#536473' : '#F8FAFC'}>{leyenda}</SvgText>;
+    return <SvgText key={id} x={x} y={y} textAnchor="middle" fontSize={tamanoLeyenda} fontWeight="700"
+      fill={colorLeyenda(plano)}>{leyenda}</SvgText>;
   })}</G>;
 }
 
