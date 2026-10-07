@@ -10,35 +10,39 @@ const T = {
 const SvgText = (props: React.ComponentProps<typeof TextoSvg>) => <TextoSvg fontFamily={T.fuente} {...props} />;
 type Props = { ficha: FichaModelo; plano: PlanoVista; pantalla?: string };
 const titulo = (s: string, n = 18) => s.length > n ? `${s.slice(0, n - 1)}…` : s;
+const lateralSeparado = (plano: PlanoVista) => plano.plantilla === 'inversor' || plano.plantilla === 'cargador' ||
+  (plano.plantilla === 'router' && plano.silueta === 'caja');
+const esLateral = (plano: PlanoVista, cara: string) => lateralSeparado(plano) && (cara === 'izq' || cara === 'der');
 
-function CarasFisicas({ plano }: { plano: PlanoVista }) {
+function CarasFisicas({ plano, laterales = false }: { plano: PlanoVista; laterales?: boolean }) {
   const clara = plano.plantilla.startsWith('radio-') || plano.silueta === 'antenas' || plano.plantilla === 'inyector-poe';
-  return <G>{plano.carasFisicas.map(({ id, caja }) => <Rect key={id} x={caja.x} y={caja.y}
+  return <G>{plano.carasFisicas.filter(c => esLateral(plano, c.id) === laterales).map(({ id, caja }) => <Rect key={id} x={caja.x} y={caja.y}
     width={caja.ancho} height={caja.alto} rx={id === 'abajo' ? 5 : 3}
     fill={clara ? '#E8EDF1' : plano.colorCarcasa} stroke={clara ? '#B9C4CC' : '#626D76'} strokeWidth={1.5} />)}</G>;
 }
 
 function RotulosCara({ plano }: { plano: PlanoVista }) {
-  return <G>{plano.carasFisicas.map(({ id, leyenda }) => {
+  return <G>{plano.carasFisicas.map(({ id, caja, leyenda }) => {
     if (plano.plantilla === 'inyector-poe') return null;
     const abajo = id === 'abajo';
-    const x = abajo ? plano.ancho / 2 : id === 'izq' ? 20 : plano.ancho - 20;
+    const x = caja.x + caja.ancho / 2;
     const y = abajo ? plano.alto - (plano.plantilla === 'router' ? 50 : plano.plantilla === 'panel-fv' ? 51 : 44)
-      : plano.alto - 13;
+      : caja.y + 13;
     return <SvgText key={id} x={x} y={y} textAnchor="middle" fontSize={6} fontWeight="700"
       fill={plano.plantilla.startsWith('radio-') || plano.silueta === 'antenas' ? '#536473' : '#F8FAFC'}>{leyenda}</SvgText>;
   })}</G>;
 }
 
-function Puertos({ plano }: { plano: PlanoVista }) {
-  const visibles = plano.puertos.filter((p, i, todos) => todos.findIndex(o => o.x === p.x && o.y === p.y) === i);
+function Puertos({ plano, laterales = false }: { plano: PlanoVista; laterales?: boolean }) {
+  const visibles = plano.puertos.filter((p, i, todos) =>
+    esLateral(plano, p.cara) === laterales && todos.findIndex(o => o.x === p.x && o.y === p.y) === i);
   return <G>{visibles.map(p => <G key={p.id}>
     <FormaPuerto p={p} />
   </G>)}</G>;
 }
 
-function Botones({ plano, redondo = false }: { plano: PlanoVista; redondo?: boolean }) {
-  return <G>{plano.botones.map((b, i) => <G key={`${b.etiqueta}-${i}`}>
+function Botones({ plano, redondo = false, laterales = false }: { plano: PlanoVista; redondo?: boolean; laterales?: boolean }) {
+  return <G>{plano.botones.filter(b => esLateral(plano, b.cara ?? 'frente') === laterales).map((b, i) => <G key={`${b.etiqueta}-${i}`}>
     {redondo ? <Circle cx={b.x} cy={b.y} r={7} fill="#E2E7EF" stroke="#8492A6" strokeWidth={1.5} />
       : <Rect x={b.x - 8} y={b.y - 6} width={16} height={12} rx={2} fill="#28323D" stroke="#8693A0" />}
   </G>)}</G>;
@@ -84,7 +88,7 @@ function Router({ ficha, plano }: Props) {
       {[0, 1, 2, 3].map(i => <Circle key={i} cx={272 + (i % 2) * 26} cy={95 + Math.floor(i / 2) * 26}
         r={2.5} fill="#9DA8A2" />)}
     </G>}
-    <SvgText x={plano.ancho / 2} y={claro ? 106 : 68} textAnchor="middle" fontSize={claro ? 16 : 13} fontWeight="800"
+    <SvgText x={c.x + c.ancho / 2} y={claro ? 106 : 68} textAnchor="middle" fontSize={claro ? 16 : 13} fontWeight="800"
       fill={claro ? '#7D8996' : T.claro}>{ficha.marca ?? 'Router'}</SvgText>
     {!claro && plano.silueta === 'rack' && <G>{Array.from({ length: 18 }, (_, i) => <Line key={i} x1={32 + i * 25} y1={44} x2={40 + i * 25} y2={44} stroke="#24282D" strokeWidth={3} />)}</G>}
     <Puertos plano={plano} />
@@ -192,7 +196,9 @@ export default function CuerpoEquipo(props: Props) {
     case 'inyector-poe': cuerpo = <Inyector {...props} />; break;
     default: cuerpo = <G />;
   }
-  return <G><CarasFisicas plano={props.plano} />{cuerpo}<RotulosCara plano={props.plano} />
+  return <G><CarasFisicas plano={props.plano} />{cuerpo}
+    <CarasFisicas plano={props.plano} laterales /><Puertos plano={props.plano} laterales />
+    <Botones plano={props.plano} laterales /><RotulosCara plano={props.plano} />
     {props.plano.rotulos.map(r => <SvgText key={r.id} x={r.x + r.ancho / 2}
     y={r.y + r.alto - 2} textAnchor="middle" fontSize={r.tamano} fontWeight="700" fill={r.color}>{r.texto}</SvgText>)}</G>;
 }

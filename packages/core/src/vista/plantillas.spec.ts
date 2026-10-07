@@ -110,8 +110,26 @@ test('hEX S: Power, SFP y Ethernet 1–5 en orden; PoE 1 y 5 marcados', () => {
   expect(plano.puertos.find(p => p.id === 'eth5')?.poe).toBe('out');
   expect(plano.puertos.find(p => p.id === 'usb')).toMatchObject({ cara: 'der', forma: 'usb' });
   expect(plano.botones.map(b => b.etiqueta)).toEqual(['Reset', 'Mode']);
-  expect(plano.botones[1].y - plano.botones[0].y).toBeGreaterThanOrEqual(30);
+  expect(plano.botones[0].y).toBeGreaterThan(plano.puertos.find(p => p.id === 'usb')!.y);
+  expect(plano.botones[1].y).toBeLessThan(plano.puertos.find(p => p.id === 'usb')!.y);
   expect(plano.puertos.find(p => p.id === 'dc-p')?.ancla).not.toEqual(plano.puertos.find(p => p.id === 'dc-n')?.ancla);
+});
+
+test('los laterales de hEX S, NTS-450, IP350 y NPB-240 son paneles separados y contienen sus puertos', () => {
+  for (const id of ['mikrotik-hex-s-rb760igs', 'inversor-onda-pura-450w-nts450',
+    'inversor-ipower-280w-ip35011', 'cargador-npb-240-12tb-13-5a']) {
+    const plano = planoVista(ficha(id))!;
+    for (const cara of plano.carasFisicas.filter(c => c.id === 'izq' || c.id === 'der')) {
+      expect(cruza(cara.caja, plano.carcasa)).toBe(false);
+      expect(cara.caja.alto).toBeGreaterThan(100);
+      for (const puerto of plano.puertos.filter(p => p.cara === cara.id)) {
+        expect(puerto.x).toBeGreaterThanOrEqual(cara.caja.x);
+        expect(puerto.y).toBeGreaterThanOrEqual(cara.caja.y);
+        expect(puerto.x + puerto.ancho).toBeLessThanOrEqual(cara.caja.x + cara.caja.ancho);
+        expect(puerto.y + puerto.alto).toBeLessThanOrEqual(cara.caja.y + cara.caja.alto);
+      }
+    }
+  }
 });
 
 test('RB4011 separa sus grupos de cinco Ethernet alrededor del bloque LED', () => {
