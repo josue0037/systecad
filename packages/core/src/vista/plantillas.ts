@@ -16,6 +16,8 @@ export interface PuertoDibujo {
   etiqueta: string;
   polaridad?: '+' | '-';
   poe?: 'in' | 'out';
+  genero?: 'macho' | 'hembra';
+  contactosCa?: number;
 }
 export interface PlanoVista {
   plantilla: PlantillaVista;
@@ -62,7 +64,8 @@ function tamano(ficha: FichaModelo): [number, number] | null {
   const silueta = ficha.frente.disposicion?.silueta;
   if (ficha.vista === 'router') {
     const frontales = ficha.frente.disposicion?.caras.find(c => c.id === 'frente')?.puertos.length ?? ficha.puertos.length;
-    return [Math.max(300, Math.min(520, frontales * 38 + 36)), silueta === 'antenas' ? 275 : silueta === 'rack' ? 250 : silueta === 'caja' ? 220 : 180];
+    return [silueta === 'rack' ? 520 : Math.max(300, Math.min(520, frontales * 38 + 36)),
+      silueta === 'antenas' ? 275 : silueta === 'rack' ? 250 : silueta === 'caja' ? 220 : 180];
   }
   if (ficha.vista === 'radio-cpe' && silueta === 'plato') return [300, 290];
   return base;
@@ -86,15 +89,18 @@ function posicion(cara: Cara, i: number, n: number, ancho: number, alto: number,
   return { x, y: cara === 'arriba' ? 26 : cara === 'abajo' ? alto - 30 : vista === 'router' ? 103 : alto - 75 };
 }
 
-function crearPuerto(p: Puerto, cara: Cara, centro: Punto, desplazamiento = 0): PuertoDibujo {
+function crearPuerto(p: Puerto, cara: Cara, centro: Punto, desplazamiento = 0, contactosCa?: number): PuertoDibujo {
   const forma = FORMA[p.conector.familia];
   const { ancho, alto } = TAMANO[forma];
-  const x = centro.x - ancho / 2, y = centro.y - alto / 2;
+  const altoDibujo = forma === 'ac' && contactosCa === 2 ? 46 : alto;
+  const x = centro.x - ancho / 2, y = centro.y - altoDibujo / 2;
   return {
-    id: p.id, cara, forma, x, y, ancho, alto,
+    id: p.id, cara, forma, x, y, ancho, alto: altoDibujo,
     ancla: { x: centro.x + desplazamiento, y: centro.y + desplazamiento },
     etiqueta: rotuloCorto(p.nombre, 8),
     ...(p.polaridad ? { polaridad: p.polaridad } : {}),
+    ...(p.conector.genero ? { genero: p.conector.genero } : {}),
+    ...(forma === 'ac' && contactosCa === 2 ? { contactosCa } : {}),
     ...(p.tipo === 'poe-in' ? { poe: 'in' as const } : p.tipo === 'poe-out' ? { poe: 'out' as const } : {}),
   };
 }
@@ -128,6 +134,8 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   for (const cara of caraDe(ficha)) {
     cara.puertos.forEach((grupo, i) => {
       let centro = posicion(cara.id, i, cara.puertos.length, ancho, alto, ficha.vista);
+      if (ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' && cara.id === 'frente')
+        centro = { x: [45, 90, 128, 166, 204, 242, 330, 368, 406, 444, 482][i] ?? centro.x, y: 103 };
       if (ficha.vista === 'controlador-mppt' && cara.id === 'abajo') {
         const esEnergia = (entrada: string) => entrada.split('|').some(id => /^(pv|bat|out)-[pn]$/.test(id));
         const fila = cara.puertos.filter(entrada => esEnergia(entrada) === esEnergia(grupo));
@@ -138,7 +146,8 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       const ids = grupo.split('|');
       ids.forEach((id, j) => {
         const puerto = puertosPorId.get(id);
-        if (puerto) puertos.push(crearPuerto(puerto, cara.id, centro, ids.length > 1 ? (j === 0 ? -4 : 4) : 0));
+        if (puerto) puertos.push(crearPuerto(puerto, cara.id, centro,
+          ids.length > 1 ? (j === 0 ? -4 : 4) : 0, ficha.frente.disposicion?.contactosCa));
       });
     });
   }
@@ -146,10 +155,12 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   const leds = ficha.frente.leds.map((led, i) => ({
     id: led.id, nombre: rotuloCorto(led.nombre, 8),
     x: ledPos === 'columna-izq' ? (ficha.vista === 'radio-base' ? 89 : 53)
-      : ledPos === 'arriba' ? (ficha.vista === 'router' ? 35 + i * 26 : ancho / 2 + (i - (ficha.frente.leds.length - 1) / 2) * 26)
+      : ledPos === 'arriba' ? (ficha.vista === 'router' ? ficha.frente.disposicion?.silueta === 'rack' ? 284 : 35 + i * 26
+        : ancho / 2 + (i - (ficha.frente.leds.length - 1) / 2) * 26)
         : ancho / 2 + (i - (ficha.frente.leds.length - 1) / 2) * 32,
     y: ledPos === 'columna-izq' ? 95 + i * 23 : ledPos === 'arriba' ? ficha.vista.startsWith('radio-') ? 89
-      : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'antenas' ? 200 : 55
+      : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'antenas' ? 200
+        : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 103 : 55
       : ficha.vista === 'controlador-mppt' ? 74 : 83,
   }));
   const botones = ficha.frente.botones.map((etiqueta, i) => ({

@@ -56,7 +56,7 @@ export function colorMedio(medio: MedioCable, polaridad?: '+' | '-'): string {
 
 const COLORES_LED: Record<string, string> = {
   verde: '#16A34A', rojo: '#DC2626', amarillo: '#EAB308',
-  ambar: '#D97706', naranja: '#EA580C', encendido: '#CBD5E1', apagado: '#64748B',
+  ambar: '#D97706', naranja: '#EA580C', encendido: '#F8FAFC', apagado: '#64748B',
 };
 
 export function estadoLed(nombre: string): { color: string; parpadeo: 'no' | 'lento' | 'rapido' } {

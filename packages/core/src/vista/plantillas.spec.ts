@@ -80,6 +80,23 @@ test('hEX S: Power, SFP y Ethernet 1–5 en orden; PoE 1 y 5 marcados', () => {
   expect(plano.puertos.find(p => p.id === 'dc-p')?.ancla).not.toEqual(plano.puertos.find(p => p.id === 'dc-n')?.ancla);
 });
 
+test('RB4011 separa sus grupos de cinco Ethernet alrededor del bloque LED', () => {
+  const plano = planoVista(ficha('mikrotik-rb4011igs-rm'))!;
+  const eth5 = plano.puertos.find(p => p.id === 'eth5')!;
+  const eth6 = plano.puertos.find(p => p.id === 'eth6')!;
+  expect(eth6.x - (eth5.x + eth5.ancho)).toBeGreaterThan(40);
+  expect(plano.leds[0].x).toBeGreaterThan(eth5.x + eth5.ancho);
+  expect(plano.leds[0].x).toBeLessThan(eth6.x);
+});
+
+test('NTS-450 tiene contacto CA dúplex y RBGPOE un plug RJ45 macho de datos', () => {
+  const nts = planoVista(ficha('inversor-onda-pura-450w-nts450'))!;
+  expect(nts.puertos.find(p => p.id === 'ac')).toMatchObject({ contactosCa: 2, alto: 46 });
+  const inyector = planoVista(ficha('mikrotik-rbgpoe'))!;
+  expect(inyector.puertos.find(p => p.id === 'data')?.genero).toBe('macho');
+  expect(inyector.puertos.find(p => p.id === 'poe')?.genero).toBeUndefined();
+});
+
 test('XTRA: cinco botones y LEDs a la izquierda del LCD', () => {
   const plano = planoVista(ficha('mppt-40a-voc100-xtra4210n'))!;
   expect(plano.botones.map(b => b.etiqueta)).toEqual(['PV/+', 'BATT/→', 'LOAD/−', 'SET', 'ESC']);

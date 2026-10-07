@@ -43,7 +43,7 @@ test('traduce todos los colores declarados por las 18 fichas', () => {
   }
   expect(estadoLed('verde-parpadeo-lento').parpadeo).toBe('lento');
   expect(estadoLed('rojo-parpadeo-rapido').parpadeo).toBe('rapido');
-  expect(estadoLed('encendido').color).toBe('#CBD5E1'); // manual no documenta el color
+  expect(estadoLed('encendido').color).toBe('#F8FAFC'); // blanco luminoso, sin atribuir color al fabricante
 });
 
 test('evalúa LEDs y pantalla al conectar panel y batería al XTRA', () => {

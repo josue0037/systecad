@@ -74,7 +74,8 @@
       "tipo": "datos",
       "sentido": "bidireccional",
       "conector": {
-        "familia": "RJ45"
+        "familia": "RJ45",
+        "genero": "macho"
       },
       "protocolo": "10/100/1000 Base-T",
       "nota": "Hacia el router o switch (sin voltaje)."

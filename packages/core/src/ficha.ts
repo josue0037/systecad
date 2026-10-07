@@ -88,6 +88,7 @@ const disposicion = z.object({
   leds: z.object({ posicion: z.enum(['fila', 'columna-izq', 'arriba']) }).strict().optional(),
   colorCarcasa: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   silueta: z.enum(['caja', 'antenas', 'plato', 'panel', 'rejilla', 'rack', 'cable', 'manijas']).optional(),
+  contactosCa: z.union([z.literal(1), z.literal(2)]).optional(),
   foto: texto,
 }).strict();
 

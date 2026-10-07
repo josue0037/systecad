@@ -75,7 +75,8 @@
         "posicion": "arriba"
       },
       "colorCarcasa": "#365D6D",
-      "foto": "energia/inversor-onda-pura-450w-nts450.png"
+      "foto": "energia/inversor-onda-pura-450w-nts450.png",
+      "contactosCa": 2
     }
   },
   "puertos": [
