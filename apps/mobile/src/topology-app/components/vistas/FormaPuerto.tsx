@@ -71,6 +71,10 @@ function Generico({ p }: { p: PuertoDibujo }) {
     <Rect x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={3} fill="#272D34" stroke="#909AA4" strokeWidth={2} />
     {[5, 11, 17].map((dy, i) => <Circle key={dy} cx={p.x + p.ancho / 2 + (i === 1 ? -4 : 0)} cy={p.y + dy} r={2} fill="#AEB8C1" />)}
   </G>;
+  if (p.forma === 'usb') return <G>
+    <Rect x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={2} fill="#A7B1B9" stroke="#2A3037" strokeWidth={2} />
+    <Rect x={p.x + 3} y={p.y + 3} width={p.ancho - 6} height={p.alto - 6} fill="#252D35" />
+  </G>;
   return <Rect x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={4} fill="#2B2F36" stroke={anilloPolaridad(p)} strokeWidth={2} />;
 }
 

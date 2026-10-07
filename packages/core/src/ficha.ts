@@ -6,7 +6,7 @@ const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga', 'poeEn
 export type Magnitud = z.infer<typeof magnitud>;
 
 const conector: z.ZodType<Conector> = z.object({
-  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45', 'DC-JACK', 'SFP', 'SC', 'LC', 'RP-SMA', 'N']),
+  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45', 'DC-JACK', 'SFP', 'SC', 'LC', 'RP-SMA', 'N', 'USB']),
   genero: z.enum(['macho', 'hembra']).optional(),
   tipo: texto.optional(),
 });

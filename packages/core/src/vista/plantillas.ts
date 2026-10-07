@@ -2,7 +2,7 @@ import type { FichaModelo } from '../ficha';
 
 type Puerto = FichaModelo['puertos'][number];
 export type PlantillaVista = FichaModelo['vista'];
-export type FormaPuerto = 'borne' | 'rj45' | 'sfp' | 'jack' | 'mc4' | 'rpsma' | 'ac' | 'optico';
+export type FormaPuerto = 'borne' | 'rj45' | 'sfp' | 'jack' | 'mc4' | 'rpsma' | 'ac' | 'optico' | 'usb';
 export type Cara = 'frente' | 'abajo' | 'arriba' | 'izq' | 'der';
 export interface Punto { x: number; y: number }
 export interface PuertoDibujo {
@@ -33,12 +33,12 @@ export interface PlanoVista {
 
 const FORMA: Record<Puerto['conector']['familia'], FormaPuerto> = {
   TERMINAL: 'borne', RJ45: 'rj45', SFP: 'sfp', 'DC-JACK': 'jack', MC4: 'mc4',
-  'RP-SMA': 'rpsma', N: 'rpsma', AC: 'ac', SC: 'optico', LC: 'optico',
+  'RP-SMA': 'rpsma', N: 'rpsma', AC: 'ac', SC: 'optico', LC: 'optico', USB: 'usb',
 };
 const TAMANO: Record<FormaPuerto, { ancho: number; alto: number }> = {
   borne: { ancho: 19, alto: 19 }, rj45: { ancho: 27, alto: 23 }, sfp: { ancho: 29, alto: 22 },
   jack: { ancho: 20, alto: 20 }, mc4: { ancho: 16, alto: 23 }, rpsma: { ancho: 17, alto: 17 },
-  ac: { ancho: 28, alto: 23 }, optico: { ancho: 18, alto: 22 },
+  ac: { ancho: 28, alto: 23 }, optico: { ancho: 18, alto: 22 }, usb: { ancho: 20, alto: 12 },
 };
 
 export function rotuloCorto(texto: string, max = 10): string {
@@ -71,7 +71,8 @@ function caraDe(ficha: FichaModelo): { id: Cara; puertos: string[] }[] {
 function posicion(cara: Cara, i: number, n: number, ancho: number, alto: number, vista: PlantillaVista): Punto {
   if (cara === 'izq' || cara === 'der') {
     const paso = Math.min(30, (alto - 60) / Math.max(n, 1));
-    return { x: cara === 'izq' ? 20 : ancho - 20, y: (alto - (n - 1) * paso) / 2 + i * paso };
+    return { x: cara === 'izq' ? 20 : ancho - 20,
+      y: cara === 'der' && vista === 'router' ? 58 + i * paso : (alto - (n - 1) * paso) / 2 + i * paso };
   }
   if (cara === 'arriba' && vista === 'bateria' && n > 1) {
     return { x: 42 + i * (ancho - 84) / (n - 1), y: 26 };

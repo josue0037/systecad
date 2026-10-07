@@ -38,6 +38,10 @@
             "eth4",
             "eth5"
           ]
+        },
+        {
+          "id": "der",
+          "puertos": ["usb"]
         }
       ],
       "leds": {
@@ -162,6 +166,14 @@
         "tipo": "SFP 1.25G"
       },
       "nota": "Módulo SFP 1.25 Gbps."
+    },
+    {
+      "id": "usb",
+      "nombre": "USB 2.0 tipo A",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": { "familia": "USB", "tipo": "USB 2.0 tipo A" },
+      "nota": "Puerto lateral USB 2.0 del hEX S RB760iGS."
     }
   ],
   "estados": [
