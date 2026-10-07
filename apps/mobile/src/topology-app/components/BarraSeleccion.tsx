@@ -1,14 +1,15 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Cable, CircleArrowOutUpRight, Pencil, X } from "lucide-react-native";
+import { Cable, CircleArrowOutUpRight, Pencil, Trash2, X } from "lucide-react-native";
 
 interface Accion {
   label: string;
-  icon?: "connections" | "release" | "edit";
+  icon?: "connections" | "release" | "edit" | "delete";
+  peligro?: boolean;
   onPress: () => void;
 }
 
-const iconos = { connections: Cable, release: CircleArrowOutUpRight, edit: Pencil };
+const iconos = { connections: Cable, release: CircleArrowOutUpRight, edit: Pencil, delete: Trash2 };
 
 interface Props {
   x: number;
@@ -26,8 +27,8 @@ export default function BarraSeleccion({ x, y, acciones, onClose }: Props) {
         const Icono = a.icon ? iconos[a.icon] : null;
         return (
           <TouchableOpacity key={a.label} style={styles.boton} onPress={a.onPress} accessibilityRole="button">
-            {Icono && <Icono size={14} color="#1E3A5F" />}
-            <Text style={styles.texto}>{a.label}</Text>
+            {Icono && <Icono size={14} color={a.peligro ? "#B91C1C" : "#1E3A5F"} />}
+            <Text style={[styles.texto, a.peligro && styles.textoPeligro]}>{a.label}</Text>
           </TouchableOpacity>
         );
       })}
@@ -48,5 +49,6 @@ const styles = StyleSheet.create({
   },
   boton: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, height: ALTO - 6, borderRadius: 6 },
   texto: { fontSize: 12, fontWeight: "600", color: "#1E3A5F" },
+  textoPeligro: { color: "#B91C1C" },
   cerrar: { paddingHorizontal: 6, height: ALTO - 6, justifyContent: "center" },
 });

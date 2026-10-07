@@ -1,10 +1,10 @@
 import React from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Cable, CircleArrowOutUpRight, Pencil, Plus, Server, Building2 } from "lucide-react-native";
+import { Cable, CircleArrowOutUpRight, Pencil, Plus, Server, Building2, Trash2 } from "lucide-react-native";
 
 interface Action {
   label: string;
-  icon?: "connections" | "release" | "edit" | "addContainer" | "addDevice" | "building";
+  icon?: "connections" | "release" | "edit" | "addContainer" | "addDevice" | "building" | "delete";
   onPress: () => void;
 }
 
@@ -15,6 +15,7 @@ const actionIcons = {
   addContainer: Server,
   addDevice: Plus,
   building: Building2,
+  delete: Trash2,
 };
 
 interface Props {

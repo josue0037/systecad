@@ -6,6 +6,7 @@ import { useEstructuraStore } from '../store/estructura-store';
 import CanvasScreen from '../topology-app/screens/CanvasScreen';
 import { useCatalogStore } from '../topology-app/store/catalogStore';
 import { useDataStore } from '../topology-app/store/dataStore';
+import { useHistorial } from '../topology-app/store/historial';
 import type { FichaModelo } from '@compuzells/core';
 
 type Removed = Record<'buildings' | 'containers' | 'deviceModels' | 'devices' | 'connections' | 'catalogs', Set<string>>;
@@ -98,6 +99,8 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
     const unsubscribeData = useDataStore.subscribe((next, previous) => {
       (['buildings', 'containers', 'deviceModels', 'devices', 'connections'] as const).forEach((kind) => {
         diff(previous[kind], next[kind]).forEach((id) => removed.current[kind].add(id));
+        // un elemento que vuelve (p. ej. al deshacer un borrado) ya no debe borrarse en la API
+        diff(next[kind], previous[kind]).forEach((id) => removed.current[kind].delete(id));
       });
       schedule();
       if (hydrated.current && next.devices !== previous.devices) void cargarFichas(next.devices);
@@ -120,6 +123,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
           devices: snapshot.devices,
           connections: snapshot.connections,
         });
+        useHistorial.getState().reiniciar();
         useCatalogStore.setState(snapshot.catalogs);
         useCatalogStore.setState({ fichas: {} });
         void cargarFichas(snapshot.devices);

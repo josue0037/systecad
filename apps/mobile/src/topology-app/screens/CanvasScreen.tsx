@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform, Modal } from "react-native";
-import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2 } from "lucide-react-native";
+import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2 } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
 import Draggable from "../components/Draggable";
@@ -9,6 +9,9 @@ import NodeCard from "../components/NodeCard";
 import GroupBox from "../components/GroupBox";
 import ActionSheetModal from "../components/ActionSheetModal";
 import BarraSeleccion from "../components/BarraSeleccion";
+import ConfirmDialog from "../components/ConfirmDialog";
+import { hallazgoOcupacion } from "../utils/ocupacion";
+import { useHistorial } from "../store/historial";
 import GuideOverlay from "../components/GuideOverlay";
 import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/ConnectionsLayer";
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
@@ -54,6 +57,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const addConnection = useDataStore((s) => s.addConnection);
   const updateContainer = useDataStore((s) => s.updateContainer);
   const releaseDevice = useDataStore((s) => s.releaseDevice);
+  const deleteDevice = useDataStore((s) => s.deleteDevice);
   const releaseContainer = useDataStore((s) => s.releaseContainer);
 
   const containerTypes = useCatalogStore((s) => s.containerTypes);
@@ -85,6 +89,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const [connectMode, setConnectMode] = useState(false);
   const [pendingSource, setPendingSource] = useState<ID | null>(null);
   const [pendingPort, setPendingPort] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
+  const [borrarEquipo, setBorrarEquipo] = useState<ID | null>(null);
   const [portInfo, setPortInfo] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
   const [validationBubble, setValidationBubble] = useState<Resultado | null>(null);
   const [portAnchors, setPortAnchors] = useState<Record<string, { x: number; y: number }>>({});
@@ -212,6 +217,33 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     statusTimer.current = setTimeout(() => setStatusMessage(null), 2800);
   }, []);
 
+  // ---- deshacer / rehacer (botones y Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z en web) ----
+  const puedeDeshacer = useHistorial((h) => h.pasado.length > 0);
+  const puedeRehacer = useHistorial((h) => h.futuro.length > 0);
+  const deshacer = useCallback(() => {
+    setPendingPort(null);
+    setObjectMenu(null);
+    if (useHistorial.getState().deshacer()) showStatus("Se deshizo el último cambio.");
+  }, [showStatus]);
+  const rehacer = useCallback(() => {
+    setPendingPort(null);
+    setObjectMenu(null);
+    if (useHistorial.getState().rehacer()) showStatus("Se rehízo el cambio.");
+  }, [showStatus]);
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    const alTeclear = (e: KeyboardEvent) => {
+      const destino = e.target as HTMLElement | null;
+      if (destino && (destino.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(destino.tagName))) return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const tecla = e.key.toLowerCase();
+      if (tecla === "z" && !e.shiftKey) { e.preventDefault(); deshacer(); }
+      else if (tecla === "y" || (tecla === "z" && e.shiftKey)) { e.preventDefault(); rehacer(); }
+    };
+    document.addEventListener("keydown", alTeclear);
+    return () => document.removeEventListener("keydown", alTeclear);
+  }, [deshacer, rehacer]);
+
   // listas derivadas
   const buildingsList = Object.values(buildings);
   const containersList = Object.values(containers);
@@ -236,6 +268,9 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     if (!pendingPort) {
       // como en Tinkercad: tocar un borne empieza el cable; los datos del puerto van con pulsación larga
       setObjectMenu(null);
+      const extremo = { deviceId, portId: puerto.id };
+      const ocupado = hallazgoOcupacion(connections, devices, fichas, extremo, extremo);
+      if (ocupado) { setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] }); return; }
       setPendingPort({ deviceId, puerto });
       return;
     }
@@ -243,6 +278,14 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     if (pendingPort.deviceId === deviceId) { setPendingPort({ deviceId, puerto }); return; }
     const a = fichas[devices[pendingPort.deviceId]?.modelId], b = fichas[devices[deviceId]?.modelId];
     if (!a || !b) return;
+    const ocupado = hallazgoOcupacion(connections, devices, fichas,
+      { deviceId: pendingPort.deviceId, portId: pendingPort.puerto.id }, { deviceId, portId: puerto.id });
+    if (ocupado) {
+      setPendingPort(null);
+      setConnectMode(false);
+      setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] });
+      return;
+    }
     const resultado = validarConexion(
       { modelo: a, puerto: pendingPort.puerto, equipoId: pendingPort.deviceId, ajustes: devices[pendingPort.deviceId]?.ajustes },
       { modelo: b, puerto, equipoId: deviceId, ajustes: devices[deviceId]?.ajustes });
@@ -311,7 +354,8 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const deviceLabel = (id: ID) => {
     const d = devices[id];
     const m = d ? deviceModels[d.modelId] : undefined;
-    return m?.name ?? "Dispositivo";
+    // marca y modelo; la descripción larga del proveedor no cabe en burbujas ni diálogos
+    return m?.model ? `${m.brand ?? ""} ${m.model}`.trim() : m?.name ?? "Dispositivo";
   };
 
   // todas las conexiones entre la misma pareja de dispositivos (sin importar
@@ -401,6 +445,9 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
                 },
               },
             ]
+          : []),
+        ...(objectMenu.type === "device"
+          ? [{ icon: "delete" as const, label: "Eliminar", peligro: true, onPress: () => setBorrarEquipo(objectMenu.id) }]
           : []),
         {
           icon: "edit" as const,
@@ -759,6 +806,17 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
           {navMode === "edit" ? <Hand size={16} color="#374151" /> : <MousePointer2 size={16} color="#fff" />}
           <Text style={[styles.navModeBtnText, navMode === "pan" && { color: "#fff" }]}>{navMode === "edit" ? "Mover" : "Editar"}</Text>
         </TouchableOpacity>
+        <View style={styles.zoomCluster}>
+          <TouchableOpacity accessibilityLabel="Deshacer (Ctrl+Z)" accessibilityState={{ disabled: !puedeDeshacer }}
+            disabled={!puedeDeshacer} style={[styles.zoomBtn, !puedeDeshacer && styles.botonApagado]} onPress={deshacer}>
+            <Undo2 size={15} color="#374151" />
+          </TouchableOpacity>
+          <View style={styles.zoomDivider} />
+          <TouchableOpacity accessibilityLabel="Rehacer (Ctrl+Y)" accessibilityState={{ disabled: !puedeRehacer }}
+            disabled={!puedeRehacer} style={[styles.zoomBtn, !puedeRehacer && styles.botonApagado]} onPress={rehacer}>
+            <Redo2 size={15} color="#374151" />
+          </TouchableOpacity>
+        </View>
         {/* controles zoom sistema (cluster con divisores) */}
         <View style={styles.zoomCluster}>
           <TouchableOpacity accessibilityLabel="Acercar lienzo" style={styles.zoomBtn} onPress={handleZoomIn}>
@@ -1005,6 +1063,31 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         ]}
       />
 
+      {/* eliminar desde la barra del equipo, con confirmación que nombra lo que se pierde (QA-08) */}
+      {(() => {
+        const cables = borrarEquipo
+          ? Object.values(connections).filter((c) => c.sourceDeviceId === borrarEquipo || c.targetDeviceId === borrarEquipo).length
+          : 0;
+        return (
+          <ConfirmDialog
+            visible={!!borrarEquipo}
+            title={`¿Eliminar "${borrarEquipo ? deviceLabel(borrarEquipo) : ""}"?`}
+            message={(cables === 1 ? "También se quitará su conexión. " : cables ? `También se quitarán sus ${cables} conexiones. ` : "Este equipo no tiene conexiones. ")
+              + "Puedes recuperarlo con Deshacer (Ctrl+Z)."}
+            onClose={() => setBorrarEquipo(null)}
+            buttons={[
+              { label: "Cancelar", style: "cancel", onPress: () => setBorrarEquipo(null) },
+              { label: "Eliminar", style: "destructive", onPress: () => {
+                if (borrarEquipo) deleteDevice(borrarEquipo);
+                setBorrarEquipo(null);
+                setObjectMenu(null);
+                showStatus("Equipo eliminado. Usa Deshacer para recuperarlo.");
+              } },
+            ]}
+          />
+        );
+      })()}
+
       {/* menú de acciones del objeto seleccionado (tap simple) */}
       <ActionSheetModal
         visible={!!objectMenu && objectMenu.type !== "device"}
@@ -1121,6 +1204,7 @@ const styles = StyleSheet.create({
   navModeBtnText: { color: "#374151", fontWeight: "700", fontSize: 12 },
   zoomCluster: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1.5, borderColor: "#E5E7EB", borderRadius: 16, paddingHorizontal: 6, paddingVertical: 4 },
   zoomBtn: { width: 26, height: 26, alignItems: "center", justifyContent: "center" },
+  botonApagado: { opacity: 0.35 },
   zoomDivider: { width: 1, height: 18, backgroundColor: "#E5E7EB" },
   listBtn: { borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
   listBtnText: { color: "#374151", fontWeight: "700", fontSize: 12 },
