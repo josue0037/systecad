@@ -44,7 +44,7 @@ function Mppt({ ficha, plano, pantalla }: Props) {
       <Rect x={lcd.x} y={lcd.y} width={lcd.ancho} height={lcd.alto} rx={2} fill="#B5CCD5" />
       <SvgText x={lcd.x + lcd.ancho / 2} y={lcd.y + lcd.alto / 2 + 7} textAnchor="middle" fontFamily="monospace" fontWeight="700" fontSize={20} fill="#152E45">{pantalla ?? '—'}</SvgText>
     </G>}
-    {xtra && plano.leds.map(l => <SvgText key={l.id} x={l.x - 13} y={l.y + 3} textAnchor="end" fontSize={7} fontWeight="700" fill="#F7FAFF">{l.nombre}</SvgText>)}
+    {xtra && plano.leds.map(l => <SvgText key={l.id} x={l.x + 11} y={l.y + 3} fontSize={7} fontWeight="700" fill="#F7FAFF">{l.nombre}</SvgText>)}
     <Botones plano={plano} redondo />
     <Rect x={38} y={228} width={plano.ancho - 76} height={39} rx={3} fill={xtra ? T.azul : '#4D4E53'} />
     <SvgText x={plano.ancho / 2} y={254} textAnchor="middle" fontSize={18} fontWeight="900" fontStyle="italic" fill={T.claro}>MPPT</SvgText>
