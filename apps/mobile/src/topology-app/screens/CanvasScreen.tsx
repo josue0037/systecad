@@ -87,6 +87,8 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const [portInfo, setPortInfo] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
   const [validationBubble, setValidationBubble] = useState<Resultado | null>(null);
   const [portAnchors, setPortAnchors] = useState<Record<string, { x: number; y: number }>>({});
+  const [nestedOrigins, setNestedOrigins] = useState<Record<ID, { x: number; y: number }>>({});
+  const nestedRefs = useRef<Record<ID, View | null>>({});
 
   // ---- guía de bienvenida ----
   const [showGuide, setShowGuide] = useState(() => !guideSeen);
@@ -123,6 +125,25 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   // ---- origen del lienzo en coordenadas de ventana (para los vértices) ----
   const [canvasOrigin, setCanvasOrigin] = useState({ x: 0, y: 0 });
   const canvasRef = useRef<View | null>(null);
+  const guardarAncla = (deviceId: ID, id: string, punto: { x: number; y: number }) => setPortAnchors(actual => {
+    const key = `${deviceId}:${id}`, anterior = actual[key];
+    return anterior?.x === punto.x && anterior?.y === punto.y ? actual : { ...actual, [key]: punto };
+  });
+  const medirAnidados = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.measureInWindow((cx, cy) => {
+      for (const [id, card] of Object.entries(nestedRefs.current)) {
+        card?.measureInWindow((x, y) => {
+          const punto = { x: (x - cx) / zoomLevel, y: (y - cy) / zoomLevel };
+          setNestedOrigins(actual => {
+            const anterior = actual[id];
+            return anterior?.x === punto.x && anterior?.y === punto.y ? actual : { ...actual, [id]: punto };
+          });
+        });
+      }
+    });
+  }, [zoomLevel]);
 
   // ---- foco: clic en el panel lateral → centrar y resaltar en el lienzo ----
   const [focusHighlight, setFocusHighlight] = useState<
@@ -175,6 +196,11 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
       clearTimeout(t2);
     };
   }, [measureCanvas]);
+
+  useEffect(() => {
+    const t = setTimeout(medirAnidados, 60);
+    return () => clearTimeout(t);
+  }, [medirAnidados, devices, containers, buildings]);
 
   // ---- confirmación visual de acciones ----
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -571,10 +597,13 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     const model = deviceModels[d.modelId];
     const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
     const ficha = fichas[d.modelId];
-    if (ficha && zoomLevel >= 0.6) return <FichaDispositivo key={d.id} ficha={ficha} estado={estados.get(d.id)}
-      selected={pendingPort?.deviceId === d.id}
-      onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
-      onPortPress={puerto => tocarPuerto(d.id, puerto)} />;
+    if (ficha && zoomLevel >= 0.6) return <View key={d.id} ref={node => { nestedRefs.current[d.id] = node; }}
+      onLayout={medirAnidados}>
+      <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id}
+        onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
+        onPortPress={puerto => tocarPuerto(d.id, puerto)}
+        onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
+    </View>;
     return (
       <NodeCard
         key={d.id}
@@ -777,8 +806,10 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
               connections={Object.values(connections)}
               getDevicePos={getAnchorPos}
               getPortAnchor={(deviceId, puertoId) => {
+                if (zoomLevel < 0.6 || !fichas[devices[deviceId]?.modelId]) return null;
                 const local = portAnchors[`${deviceId}:${puertoId}`];
-                const pos = getAnchorPos(deviceId);
+                const d = devices[deviceId];
+                const pos = d?.containerId || d?.buildingId ? nestedOrigins[deviceId] : getAnchorPos(deviceId);
                 return local && pos ? { x: pos.x + local.x, y: pos.y + local.y } : null;
               }}
               getPort={getPuerto}
@@ -807,10 +838,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
                 <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id}
                   onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
                   onPortPress={puerto => tocarPuerto(d.id, puerto)}
-                  onPortLayout={(id, punto) => setPortAnchors(actual => {
-                    const key = `${d.id}:${id}`, anterior = actual[key];
-                    return anterior?.x === punto.x && anterior?.y === punto.y ? actual : { ...actual, [key]: punto };
-                  })} />
+                  onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
               </Draggable>;
               return (
                 <CanvasNode
