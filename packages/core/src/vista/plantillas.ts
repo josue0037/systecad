@@ -7,6 +7,7 @@ export type Cara = 'frente' | 'abajo' | 'arriba' | 'izq' | 'der';
 export interface Punto { x: number; y: number }
 export interface Caja { x: number; y: number; ancho: number; alto: number }
 export interface RotuloVista extends Caja { id: string; texto: string; tamano: number; color: string }
+export interface SuperficieDecorativa extends Caja { id: string; color: string }
 export interface PuertoDibujo {
   id: string;
   cara: Cara;
@@ -23,6 +24,7 @@ export interface PlanoVista {
   plantilla: PlantillaVista;
   ancho: number; alto: number;
   colorCarcasa: string;
+  superficies: SuperficieDecorativa[];
   silueta?: NonNullable<NonNullable<FichaModelo['frente']['disposicion']>['silueta']>;
   carcasa: { x: number; y: number; ancho: number; alto: number };
   carasFisicas: { id: Cara; caja: Caja; leyenda: string }[];
@@ -209,8 +211,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
     const centroX = p.x + p.ancho / 2;
     const energiaMppt = mppt && p.y < 360 && p.cara === 'abajo';
     let texto = p.cara === 'arriba' && p.polaridad ? p.polaridad : p.id;
-    if (p.poe === 'out' && ficha.vista === 'router') texto = `${p.id} OUT`;
-    if (p.poe === 'in' && ficha.vista === 'router') texto = `${p.id} IN`;
+    // El marco naranja ya comunica PoE out y el tipo del puerto viene del dato.
     const y = p.cara === 'arriba' && !p.polaridad ? p.y - 14
       : p.cara === 'izq' || p.cara === 'der' ? p.y + (p.alto - 9) / 2
         : p.y + p.alto + 4;
@@ -219,22 +220,64 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       (ficha.vista === 'router' && ficha.frente.disposicion?.silueta !== 'antenas' && p.cara !== 'frente');
     if (energiaMppt && p.polaridad) rotulos.push(rotulo(`signo:${p.id}`, p.polaridad, x, y, 8,
       p.polaridad === '+' ? '#F19A8B' : '#F8FAFC'));
-    rotulos.push(rotulo(`puerto:${p.id}`, texto, x, energiaMppt ? y + 12 : y, 6.5,
-      p.poe === 'out' ? '#E8892B' : p.polaridad === '+' ? '#D84B43' : oscuro ? '#F8FAFC' : '#243140'));
+    rotulos.push(rotulo(`puerto:${p.id}`, texto, x, energiaMppt ? y + 12 : y, 8,
+      p.polaridad === '+' ? '#D84B43' : oscuro ? '#F8FAFC' : '#243140'));
   }
-  for (const [i, b] of botones.entries()) rotulos.push(rotulo(`boton:${i}`, b.etiqueta, b.x, b.y + 11, 6.5,
+  for (const [i, b] of botones.entries()) rotulos.push(rotulo(`boton:${i}`, b.etiqueta, b.x, b.y + 11, 8,
     mppt || ficha.vista === 'inversor' || ficha.vista === 'cargador' ||
     (ficha.vista === 'router' && ficha.frente.disposicion?.silueta !== 'antenas') ? '#F8FAFC' : '#243140'));
-  for (const g of grupos) rotulos.push(rotulo(`grupo:${g.etiqueta}`, g.etiqueta, g.x, g.y, 8, '#F8FAFC'));
+  for (const g of grupos) rotulos.push(rotulo(`grupo:${g.etiqueta}`, g.etiqueta, g.x, g.y, 9, '#F8FAFC'));
   if (mppt && ledPos === 'columna-izq') for (const l of leds) {
     const nombre = rotulo(`led:${l.id}`, l.nombre, l.x + 23, l.y - 5, 7, '#F8FAFC');
     rotulos.push(nombre);
+  }
+  const superficies: SuperficieDecorativa[] = [
+    ...(mppt ? [{ id: 'carcasa-mppt', x: carcasa.x, y: carcasa.y, ancho: carcasa.ancho, alto: carcasa.alto,
+      color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
+    ...(ficha.vista === 'router' ? [{ id: 'carcasa-router', x: carcasa.x, y: ficha.frente.disposicion?.silueta === 'antenas' ? 65 : carcasa.y + 16,
+      ancho: carcasa.ancho, alto: ficha.frente.disposicion?.silueta === 'antenas' ? 150 : carcasa.alto - 30, color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
+    ...(ficha.vista === 'inversor' ? [{ id: 'carcasa-inversor', x: carcasa.x, y: carcasa.y + 14, ancho: carcasa.ancho, alto: carcasa.alto - 28,
+      color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
+    ...(ficha.vista === 'cargador' ? [{ id: 'carcasa-cargador', x: carcasa.x, y: carcasa.y + 12, ancho: carcasa.ancho, alto: carcasa.alto - 24,
+      color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
+    ...(mppt ? [
+      { id: 'modulo-mppt', x: 34, y: 56, ancho: ancho - 68, alto: 155, color: ficha.frente.leds.length > 2 ? '#4B5F9E' : '#DBDEE4' },
+      { id: 'franja-mppt', x: 38, y: 228, ancho: ancho - 76, alto: 39, color: ficha.frente.leds.length > 2 ? '#4D65A6' : '#4D4E53' },
+      { id: 'panel-bornera', x: 30, y: 300, ancho: ancho - 60, alto: 124, color: '#3E434B' },
+    ] : []),
+    ...(ficha.vista === 'router' && ficha.frente.disposicion?.silueta !== 'antenas' ? [
+      { id: 'marco-puertos-router', x: 24, y: 88, ancho: ancho - 48, alto: 46, color: '#A6ABB1' },
+    ] : []),
+    ...(ficha.vista === 'inversor' ? [
+      { id: 'panel-inversor', x: carcasa.x + 26, y: 73, ancho: carcasa.ancho - 52, alto: 58,
+        color: ficha.marca === 'EPEVER' ? '#3E95CC' : '#C3DEE3' },
+    ] : []),
+    ...(ficha.vista === 'cargador' ? [
+      { id: 'panel-cargador', x: carcasa.x + 46, y: 68, ancho: carcasa.ancho - 92, alto: 55, color: '#454B50' },
+    ] : []),
+    ...puertos.filter(p => p.poe === 'out').map(p => ({
+      id: `marco-poe:${p.id}`, x: p.x - 3, y: p.y - 3, ancho: p.ancho + 6, alto: p.alto + 6, color: '#E8892B',
+    })),
+  ];
+  const luminancia = (hex: string) => hex.slice(1).match(/.{2}/g)!
+    .map(c => parseInt(c, 16) / 255)
+    .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const r of rotulos) {
+    const x = r.x + r.ancho / 2, y = r.y + r.alto / 2;
+    const fondo = [...superficies].reverse().find(s =>
+      x >= s.x && x <= s.x + s.ancho && y >= s.y && y <= s.y + s.alto);
+    if (!fondo) continue;
+    const claro = luminancia('#FFFFFF'), oscuro = luminancia('#111827'), fondoLum = luminancia(fondo.color);
+    const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    r.color = ratio(claro, fondoLum) >= ratio(oscuro, fondoLum) ? '#FFFFFF' : '#111827';
   }
   return {
     plantilla: ficha.vista, ancho, alto,
     colorCarcasa: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2',
     silueta: ficha.frente.disposicion?.silueta,
     carcasa, carasFisicas, pantalla,
+    superficies,
     ...(mppt ? { modulo: { x: 34, y: 56, ancho: ancho - 68, alto: 155 }, franja: { y: 230, alto: 36 },
       bornera: { y: 294, alto: 136, division: 375 } } : {}),
     leds, botones, grupos, puertos, rotulos,

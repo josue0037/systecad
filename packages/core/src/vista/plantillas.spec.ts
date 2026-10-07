@@ -34,6 +34,40 @@ test('ningún rótulo se solapa con otro, un puerto, un LED o un botón en las 1
   }
 });
 
+test('ids y botones usan al menos 8 px y grupos PV/BAT/LOAD al menos 9 px', () => {
+  for (const f of todas) {
+    const plano = planoVista(f)!;
+    for (const r of plano.rotulos) {
+      if (r.id.startsWith('puerto:') || r.id.startsWith('boton:'))
+        expect(r.tamano).toBeGreaterThanOrEqual(8);
+      if (r.id.startsWith('grupo:')) expect(r.tamano).toBeGreaterThanOrEqual(9);
+    }
+  }
+});
+
+test('los rótulos sobre módulos, franjas y marcos mantienen contraste legible', () => {
+  const luminancia = (hex: string) => hex.slice(1).match(/.{2}/g)!
+    .map(c => parseInt(c, 16) / 255)
+    .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const f of todas) {
+    const plano = planoVista(f)!;
+    for (const r of plano.rotulos) {
+      const x = r.x + r.ancho / 2, y = r.y + r.alto / 2;
+      const superficies = plano.superficies.filter(s => x >= s.x && x <= s.x + s.ancho && y >= s.y && y <= s.y + s.alto);
+      const s = superficies.at(-1);
+      if (!s) continue;
+      const [claro, oscuro] = [luminancia(r.color), luminancia(s.color)].sort((a, b) => b - a);
+      expect((claro + 0.05) / (oscuro + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+  expect(planoVista(ficha('inversor-onda-pura-450w-nts450'))!.superficies.some(s => s.id === 'panel-inversor')).toBe(true);
+  expect(planoVista(ficha('inversor-ipower-280w-ip35011'))!.superficies.some(s => s.id === 'panel-inversor')).toBe(true);
+  expect(planoVista(ficha('mikrotik-hex-s-rb760igs'))!.superficies.some(s => s.id === 'marco-poe:eth5')).toBe(true);
+  expect(planoVista(ficha('mppt-40a-voc100-xtra4210n'))!.superficies.some(s => s.id === 'franja-mppt')).toBe(true);
+});
+
+
 test('los puertos y LED del equipo quedan sobre una carcasa o una cara física unida', () => {
   for (const f of todas) {
     const plano = planoVista(f)!;

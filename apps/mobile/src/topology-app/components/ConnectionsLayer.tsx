@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { View, StyleSheet, PanResponder, GestureResponderEvent, Animated } from "react-native";
-import Svg, { Path, Defs, Marker } from "react-native-svg";
+import Svg, { Path, Defs, Marker, Circle } from "react-native-svg";
 import { useLocatePulse } from "../utils/useLocatePulse";
 import { Connection } from "../types";
 import { colorMedio, medioCable, type FichaModelo, type Resultado } from '@compuzells/core';
@@ -237,4 +237,31 @@ export default function ConnectionsLayer({
       <View style={StyleSheet.absoluteFill} {...panResponder.panHandlers} />
     </View>
   );
+}
+
+/** Puntos decorativos de conexión visibles sobre los cuerpos de los equipos. */
+export function ConnectionTerminalsLayer({
+  connections, getPortAnchor, getPort, resultados, width, height,
+}: Pick<Props, 'connections' | 'getPortAnchor' | 'getPort' | 'resultados' | 'width' | 'height'>) {
+  const puntos: { id: string; x: number; y: number; color: string }[] = [];
+  for (const c of connections) {
+    if (!c.sourcePort || !c.targetPort) continue;
+    const a = getPortAnchor?.(c.sourceDeviceId, c.sourcePort);
+    const b = getPortAnchor?.(c.targetDeviceId, c.targetPort);
+    const pA = getPort?.(c.sourceDeviceId, c.sourcePort);
+    const pB = getPort?.(c.targetDeviceId, c.targetPort);
+    const nivel = resultados?.get(c.id)?.nivel;
+    const base = pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || '#374151';
+    const color = nivel === 'BLOQUEO' ? '#DC2626' : base;
+    if (a) puntos.push({ id: `${c.id}:origen`, ...a, color });
+    if (b) puntos.push({ id: `${c.id}:destino`, ...b, color });
+  }
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 3, elevation: 3 }]}>
+    <Svg width={width} height={height}>
+      {puntos.map(p => <React.Fragment key={p.id}>
+        <Circle cx={p.x} cy={p.y} r={5} fill="#FFF" />
+        <Circle cx={p.x} cy={p.y} r={3} fill={p.color} />
+      </React.Fragment>)}
+    </Svg>
+  </View>;
 }

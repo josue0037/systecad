@@ -9,7 +9,7 @@ import NodeCard from "../components/NodeCard";
 import GroupBox from "../components/GroupBox";
 import ActionSheetModal from "../components/ActionSheetModal";
 import GuideOverlay from "../components/GuideOverlay";
-import ConnectionsLayer from "../components/ConnectionsLayer";
+import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/ConnectionsLayer";
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
 import RightCatalogOverlay from "../components/RightCatalogOverlay";
 import FocusRing from "../components/FocusRing";
@@ -826,7 +826,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
             {buildingsList.map((b) => buildingBox(b))}
             {topLevelContainers.map((c) => containerBox(c, true))}
 
-{topLevelDevices.map((d) => {
+            {topLevelDevices.map((d) => {
               const model = deviceModels[d.modelId];
               const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
               const ficha = fichas[d.modelId];
@@ -860,6 +860,21 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
                   />
               );
             })}
+
+            <ConnectionTerminalsLayer
+              connections={Object.values(connections)}
+              getPortAnchor={(deviceId, puertoId) => {
+                if (zoomLevel < 0.6 || !fichas[devices[deviceId]?.modelId]) return null;
+                const local = portAnchors[`${deviceId}:${puertoId}`];
+                const d = devices[deviceId];
+                const pos = d?.containerId || d?.buildingId ? nestedOrigins[deviceId] : getAnchorPos(deviceId);
+                return local && pos ? { x: pos.x + local.x, y: pos.y + local.y } : null;
+              }}
+              getPort={getPuerto}
+              resultados={resultados}
+              width={CANVAS_W}
+              height={CANVAS_H}
+            />
 
             {focusHighlight && focusHighlight.kind !== "connection" && (() => {
               const a = focusAnchor(focusHighlight.kind, focusHighlight.id);
