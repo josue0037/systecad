@@ -1,12 +1,13 @@
 import React from 'react';
-import { Circle, Ellipse, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { Circle, Ellipse, G, Line, Path, Rect, Text as TextoSvg } from 'react-native-svg';
 import type { FichaModelo, PlanoVista } from '@compuzells/core';
 import FormaPuerto from './FormaPuerto';
 
 const T = {
   tinta: '#243140', claro: '#F8FAFC', metal: '#B9C1C9', azul: '#4D65A6', oscuro: '#343A40',
-  solar: '#111A24', naranja: '#E8892B', rojo: '#D84B43', verde: '#398656',
+  solar: '#111A24', naranja: '#E8892B', rojo: '#D84B43', verde: '#398656', fuente: 'Arial',
 };
+const SvgText = (props: React.ComponentProps<typeof TextoSvg>) => <TextoSvg fontFamily={T.fuente} {...props} />;
 type Props = { ficha: FichaModelo; plano: PlanoVista; pantalla?: string };
 const titulo = (s: string, n = 18) => s.length > n ? `${s.slice(0, n - 1)}…` : s;
 
