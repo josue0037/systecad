@@ -15,6 +15,11 @@ const anilloPolaridad = (p: PuertoDibujo) =>
 function Borne({ p }: { p: PuertoDibujo }) {
   const cx = p.x + p.ancho / 2, cy = p.y + p.alto / 2;
   const verde = !p.polaridad && p.etiqueta.startsWith('RTS');
+  if (p.cara === 'arriba' && p.polaridad) return <G>
+    <Circle cx={cx} cy={cy} r={p.ancho / 2} fill={anilloPolaridad(p)} stroke="#AAB1B8" strokeWidth={2} />
+    <Circle cx={cx} cy={cy} r={5} fill="#B8A078" stroke="#665C4F" strokeWidth={1} />
+    <Circle cx={cx} cy={cy} r={2} fill="#5B5041" />
+  </G>;
   return <G>
     <Rect x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={2} fill={verde ? TONOS.rts : TONOS.metal}
       stroke={anilloPolaridad(p)} strokeWidth={2} />
@@ -51,6 +56,21 @@ function Jack({ p }: { p: PuertoDibujo }) {
 }
 
 function Generico({ p }: { p: PuertoDibujo }) {
+  if (p.forma === 'rpsma') {
+    const cx = p.x + p.ancho / 2, cy = p.y + p.alto / 2;
+    return <G>
+      <Circle cx={cx} cy={cy} r={p.ancho / 2} fill="#B89A5A" stroke="#76673E" strokeWidth={2} />
+      <Circle cx={cx} cy={cy} r={3} fill="#5B5041" />
+    </G>;
+  }
+  if (p.forma === 'mc4') return <G>
+    <Rect x={p.x + 2} y={p.y} width={p.ancho - 4} height={p.alto} rx={5} fill="#21282F" stroke={anilloPolaridad(p)} strokeWidth={2} />
+    <Rect x={p.x} y={p.y + 6} width={p.ancho} height={p.alto - 12} rx={2} fill="#343B43" />
+  </G>;
+  if (p.forma === 'ac') return <G>
+    <Rect x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={3} fill="#272D34" stroke="#909AA4" strokeWidth={2} />
+    {[5, 11, 17].map((dy, i) => <Circle key={dy} cx={p.x + p.ancho / 2 + (i === 1 ? -4 : 0)} cy={p.y + dy} r={2} fill="#AEB8C1" />)}
+  </G>;
   return <Rect x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={4} fill="#2B2F36" stroke={anilloPolaridad(p)} strokeWidth={2} />;
 }
 

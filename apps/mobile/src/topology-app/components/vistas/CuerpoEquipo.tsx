@@ -78,8 +78,12 @@ function Bateria({ ficha, plano }: Props) {
   return <G>
     <Rect x={c.x} y={46} width={c.ancho} height={c.alto - 32} rx={8} fill={plano.colorCarcasa} stroke="#9DA6B0" strokeWidth={2} />
     <Rect x={c.x} y={39} width={c.ancho} height={33} rx={6} fill={litio ? '#A8393F' : '#2C438F'} />
-    <Path d={`M ${c.x + 32} 39 Q ${plano.ancho / 2} 3 ${c.x + c.ancho - 32} 39`} fill="none" stroke={litio ? '#D5B7B6' : '#343943'} strokeWidth={8} />
+    {plano.silueta === 'manijas' ? <G>
+      <Path d={`M ${c.x + 23} 42 V 20 H ${c.x + 47} V 42`} fill="none" stroke="#2C438F" strokeWidth={7} />
+      <Path d={`M ${c.x + c.ancho - 47} 42 V 20 H ${c.x + c.ancho - 23} V 42`} fill="none" stroke="#2C438F" strokeWidth={7} />
+    </G> : <Path d={`M ${c.x + 32} 39 Q ${plano.ancho / 2} 3 ${c.x + c.ancho - 32} 39`} fill="none" stroke={litio ? '#D5B7B6' : '#343943'} strokeWidth={8} />}
     <Rect x={c.x + 15} y={88} width={c.ancho - 30} height={72} rx={4} fill="#FBFCFD" />
+    {litio && <Path d={`M ${c.x + c.ancho - 76} 160 L ${c.x + c.ancho - 16} 88 H ${c.x + c.ancho - 16} V 160 Z`} fill="#E26742" opacity={0.85} />}
     <SvgText x={c.x + 27} y={113} fontWeight="800" fontSize={18} fill={T.tinta}>{ficha.marca ?? ''}</SvgText>
     <SvgText x={c.x + 27} y={136} fontWeight="800" fontSize={14} fill={litio ? '#C4473B' : '#253E87'}>{titulo(ficha.modelo, 20)}</SvgText>
     <SvgText x={c.x + 27} y={151} fontSize={9} fill={T.tinta}>{litio ? 'LiFePO4 12.8 V · 100 Ah' : `AGM · ${ficha.modelo.includes('120') ? '120' : '100'} Ah`}</SvgText>
@@ -147,6 +151,7 @@ function Cargador({ ficha, plano }: Props) {
 
 function Inyector({ plano }: Props) {
   return <G>
+    <Path d={`M 57 ${plano.alto / 2} C 110 44 156 87 212 ${plano.alto / 2}`} fill="none" stroke="#D8DEE3" strokeWidth={15} />
     <Path d={`M 57 ${plano.alto / 2} C 110 44 156 87 212 ${plano.alto / 2}`} fill="none" stroke="#F4F5F5" strokeWidth={12} />
     <Rect x={28} y={plano.alto / 2 - 25} width={45} height={50} rx={11} fill="#F8F9F9" stroke="#C9CDD2" />
     <Rect x={211} y={plano.alto / 2 - 18} width={31} height={36} rx={6} fill="#F8F9F9" stroke="#C9CDD2" />

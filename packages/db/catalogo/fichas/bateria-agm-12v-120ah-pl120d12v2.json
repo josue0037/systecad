@@ -24,7 +24,8 @@
         }
       ],
       "colorCarcasa": "#E9E8DE",
-      "foto": "energia/bateria-agm-12v-120ah-pl120d12v2.png"
+      "foto": "energia/bateria-agm-12v-120ah-pl120d12v2.png",
+      "silueta": "manijas"
     }
   },
   "puertos": [
