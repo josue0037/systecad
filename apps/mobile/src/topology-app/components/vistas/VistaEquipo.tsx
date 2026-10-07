@@ -17,6 +17,8 @@ interface Props {
   onPress?: () => void;
   onDoublePress?: () => void;
   onPortPress?: (puerto: Puerto) => void;
+  /** pulsación larga sobre un puerto: ver sus datos */
+  onPortLongPress?: (puerto: Puerto) => void;
   onPortLayout?: (id: string, punto: { x: number; y: number }) => void;
 }
 
@@ -34,7 +36,7 @@ function LedVista({ x, y, valor, nombre }: { x: number; y: number; valor: string
 
 /** Equipo dibujado de frente como el real, con sus bornes y puertos en su
  *  posición física. Los puertos son tocables y anclan los cables. */
-export default function VistaEquipo({ ficha, plano, estado, selected, onPress, onDoublePress, onPortPress, onPortLayout }: Props) {
+export default function VistaEquipo({ ficha, plano, estado, selected, onPress, onDoublePress, onPortPress, onPortLongPress, onPortLayout }: Props) {
   const [tocar] = useDoubleTap({ onSingleTap: () => onPress?.(), onDoubleTap: () => onDoublePress?.() });
   const origenY = BORDE + ENCABEZADO;
   useEffect(() => {
@@ -63,7 +65,8 @@ export default function VistaEquipo({ ficha, plano, estado, selected, onPress, o
           style={[styles.toque,
             { left: p.x + (p.forma === 'jack' && p.polaridad === '-' ? p.ancho / 2 : 0), top: p.y,
               width: p.forma === 'jack' && p.polaridad ? p.ancho / 2 : p.ancho, height: p.alto }]}
-          onPress={() => onPortPress?.(puerto)} />;
+          onPress={() => onPortPress?.(puerto)}
+          onLongPress={() => onPortLongPress?.(puerto)} />;
       })}
     </View>
     {alarma && <View style={[styles.alarma, { backgroundColor: alarma.nivel === 'BLOQUEO' ? '#FEE2E2' : '#FEF3C7' }]}>

@@ -8,6 +8,7 @@ import FichaDispositivo from "../components/FichaDispositivo";
 import NodeCard from "../components/NodeCard";
 import GroupBox from "../components/GroupBox";
 import ActionSheetModal from "../components/ActionSheetModal";
+import BarraSeleccion from "../components/BarraSeleccion";
 import GuideOverlay from "../components/GuideOverlay";
 import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/ConnectionsLayer";
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
@@ -37,7 +38,7 @@ const STATUS_COLOR: Record<string, string> = {
 type HoverTarget = { id: ID; kind: "building" | "container" } | null;
 
 const DEFAULT_HELP =
-  "Tap en un objeto: opciones (sacar/editar) · Doble tap en lienzo: crear · Doble tap en objeto: editar · Arrastra sobre una caja: colocar dentro";
+  "Tap en un equipo: seleccionar · Tap en un borne: empezar cable · Mantén presionado un borne: ver datos · Doble tap: editar o crear";
 
 export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => void }) {
   const diagram = useDataStore((s) => s.diagram);
@@ -233,8 +234,9 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const tocarPuerto = (deviceId: ID, puerto: FichaModelo['puertos'][number]) => {
     if (navMode === 'pan') return;
     if (!pendingPort) {
-      if (connectMode) setPendingPort({ deviceId, puerto });
-      else setPortInfo({ deviceId, puerto });
+      // como en Tinkercad: tocar un borne empieza el cable; los datos del puerto van con pulsación larga
+      setObjectMenu(null);
+      setPendingPort({ deviceId, puerto });
       return;
     }
     if (pendingPort.deviceId === deviceId && pendingPort.puerto.id === puerto.id) { setPendingPort(null); return; }
@@ -258,6 +260,9 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
 
   const handleBackgroundPress = (evt: GestureResponderEvent) => {
     if (navMode === "pan") return;
+    // tocar el lienzo vacío quita la selección y cancela un cable a medio hacer
+    setObjectMenu(null);
+    setPendingPort(null);
     const { locationX, locationY } = evt.nativeEvent;
     const now = Date.now();
     if (
@@ -290,7 +295,8 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
       connectTapDevice(id);
       return;
     }
-    // un tap sobre un dispositivo abre el menú de acciones
+    // un tap selecciona el equipo y muestra su barra flotante (no bloquea el lienzo)
+    setPendingPort(null);
     setObjectMenu({ type: "device", id });
   };
 
@@ -599,9 +605,10 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     const ficha = fichas[d.modelId];
     if (ficha && zoomLevel >= 0.6) return <View key={d.id} ref={node => { nestedRefs.current[d.id] = node; }}
       onLayout={medirAnidados}>
-      <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id}
+      <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
         onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
         onPortPress={puerto => tocarPuerto(d.id, puerto)}
+        onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto }); }}
         onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
     </View>;
     return (
@@ -611,7 +618,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
         title={model?.name ?? "Dispositivo"}
         subtitle={d.status !== "operativo" ? d.status : model?.brand}
         color={STATUS_COLOR[d.status]}
-        selected={pendingSource === d.id}
+        selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
         onPress={() => handleDeviceSingleTap(d.id)}
         onDoublePress={() => handleDeviceDoubleTap(d.id)}
       />
@@ -835,9 +842,10 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
                 onDoubleTap={() => handleDeviceDoubleTap(d.id)}
                 onDragMove={handleDeviceDragMove} onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
                 onDragCancel={clearDrag} onDragStart={closeObjectMenuOnDrag} captureTap={false} zIndex={2}>
-                <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id}
+                <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
                   onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
                   onPortPress={puerto => tocarPuerto(d.id, puerto)}
+        onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto }); }}
                   onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
               </Draggable>;
               return (
@@ -849,7 +857,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
                     title={model?.name ?? "Dispositivo"}
                     subtitle={d.status !== "operativo" ? d.status : model?.brand}
                     color={STATUS_COLOR[d.status]}
-                    selected={pendingSource === d.id}
+                    selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
                     onMove={(x, y) => moveDevice(d.id, x, y)}
                     onTap={() => handleDeviceSingleTap(d.id)}
                     onDoubleTap={() => handleDeviceDoubleTap(d.id)}
@@ -860,6 +868,12 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
                   />
               );
             })}
+
+            {objectMenu?.type === "device" && (() => {
+              const d = devices[objectMenu.id];
+              const pos = d?.containerId || d?.buildingId ? nestedOrigins[objectMenu.id] : d && { x: d.x, y: d.y };
+              return pos ? <BarraSeleccion x={pos.x} y={pos.y} acciones={objectMenuActions} onClose={() => setObjectMenu(null)} /> : null;
+            })()}
 
             <ConnectionTerminalsLayer
               connections={Object.values(connections)}
@@ -993,7 +1007,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
 
       {/* menú de acciones del objeto seleccionado (tap simple) */}
       <ActionSheetModal
-        visible={!!objectMenu}
+        visible={!!objectMenu && objectMenu.type !== "device"}
         title={objectMenuTitle}
         onClose={() => setObjectMenu(null)}
         actions={objectMenuActions}

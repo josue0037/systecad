@@ -17,6 +17,8 @@ interface Props {
   onPress?: () => void;
   onDoublePress?: () => void;
   onPortPress?: (puerto: Puerto) => void;
+  /** pulsación larga sobre un puerto: ver sus datos */
+  onPortLongPress?: (puerto: Puerto) => void;
   onPortLayout?: (id: string, punto: { x: number; y: number }) => void;
 }
 
@@ -39,7 +41,7 @@ export default function FichaDispositivo(props: Props) {
 }
 
 /** Tarjeta genérica para las familias que aún no tienen vista dibujada. */
-function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPortPress, onPortLayout }: Props) {
+function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPortPress, onPortLongPress, onPortLayout }: Props) {
   const [tocarHeader] = useDoubleTap({ onSingleTap: () => onPress?.(), onDoubleTap: () => onDoublePress?.() });
   const zonas = agruparPuertos(ficha);
   const zonasLayout = useRef<Record<string, Caja>>({});
@@ -60,6 +62,7 @@ function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPort
         accessibilityLabel={`Puerto ${puerto.nombre}, ${puerto.id}`}
         style={styles.puerto}
         onPress={() => onPortPress?.(puerto)}
+          onLongPress={() => onPortLongPress?.(puerto)}
         onLayout={e => { puertosLayout.current[puerto.id] = alMedir(e); emitir(zona, puerto.id); }}
       >
         <Cable size={12} color="#64748B" />
