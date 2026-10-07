@@ -11,6 +11,24 @@ const SvgText = (props: React.ComponentProps<typeof TextoSvg>) => <TextoSvg font
 type Props = { ficha: FichaModelo; plano: PlanoVista; pantalla?: string };
 const titulo = (s: string, n = 18) => s.length > n ? `${s.slice(0, n - 1)}…` : s;
 
+function CarasFisicas({ plano }: { plano: PlanoVista }) {
+  const clara = plano.plantilla.startsWith('radio-') || plano.silueta === 'antenas' || plano.plantilla === 'inyector-poe';
+  return <G>{plano.carasFisicas.map(({ id, caja }) => <Rect key={id} x={caja.x} y={caja.y}
+    width={caja.ancho} height={caja.alto} rx={id === 'abajo' ? 5 : 3}
+    fill={clara ? '#E8EDF1' : plano.colorCarcasa} stroke={clara ? '#B9C4CC' : '#626D76'} strokeWidth={1.5} />)}</G>;
+}
+
+function RotulosCara({ plano }: { plano: PlanoVista }) {
+  return <G>{plano.carasFisicas.map(({ id, leyenda }) => {
+    const abajo = id === 'abajo';
+    const x = abajo ? plano.ancho / 2 : id === 'izq' ? 20 : plano.ancho - 20;
+    const y = abajo ? plano.alto - (plano.plantilla === 'router' ? 50 : plano.plantilla === 'panel-fv' ? 51 : 44)
+      : plano.alto - (plano.plantilla === 'inyector-poe' ? 28 : 13);
+    return <SvgText key={id} x={x} y={y} textAnchor="middle" fontSize={6} fontWeight="700"
+      fill={plano.plantilla.startsWith('radio-') || plano.silueta === 'antenas' || plano.plantilla === 'inyector-poe' ? '#536473' : '#F8FAFC'}>{leyenda}</SvgText>;
+  })}</G>;
+}
+
 function Puertos({ plano }: { plano: PlanoVista }) {
   const visibles = plano.puertos.filter((p, i, todos) => todos.findIndex(o => o.x === p.x && o.y === p.y) === i);
   return <G>{visibles.map(p => <G key={p.id}>
@@ -164,6 +182,7 @@ export default function CuerpoEquipo(props: Props) {
     case 'inyector-poe': cuerpo = <Inyector {...props} />; break;
     default: cuerpo = <G />;
   }
-  return <G>{cuerpo}{props.plano.rotulos.map(r => <SvgText key={r.id} x={r.x + r.ancho / 2}
+  return <G><CarasFisicas plano={props.plano} />{cuerpo}<RotulosCara plano={props.plano} />
+    {props.plano.rotulos.map(r => <SvgText key={r.id} x={r.x + r.ancho / 2}
     y={r.y + r.alto - 2} textAnchor="middle" fontSize={r.tamano} fontWeight="700" fill={r.color}>{r.texto}</SvgText>)}</G>;
 }

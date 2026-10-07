@@ -34,6 +34,20 @@ test('ningún rótulo se solapa con otro, un puerto, un LED o un botón en las 1
   }
 });
 
+test('los puertos y LED del equipo quedan sobre una carcasa o una cara física unida', () => {
+  for (const f of todas) {
+    const plano = planoVista(f)!;
+    const zonas = [plano.carcasa, ...plano.carasFisicas.map(c => c.caja), ...(plano.bornera ? [
+      { x: 26, y: plano.bornera.y, ancho: plano.ancho - 52, alto: plano.bornera.alto },
+    ] : [])];
+    for (const p of plano.puertos) {
+      if (!zonas.some(c => p.x >= c.x && p.y >= c.y && p.x + p.ancho <= c.x + c.ancho && p.y + p.alto <= c.y + c.alto))
+        throw new Error(`${f.id}: ${p.id} queda fuera de la carcasa`);
+    }
+    if (f.id === 'router-wisp-tl-wr840n') expect(plano.leds.every(l => l.y > 150 && l.y < 220)).toBe(true);
+  }
+});
+
 test('las 18 fichas tienen plano con todos sus puertos, anclas únicas y foto declarada', () => {
   expect(todas).toHaveLength(18);
   for (const f of todas) {
