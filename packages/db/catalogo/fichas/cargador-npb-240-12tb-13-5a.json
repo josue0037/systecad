@@ -11,14 +11,30 @@
       "nombre": "Curva de carga (DIP)",
       "defecto": "3-etapas",
       "opciones": [
-        { "valor": "3-etapas", "etiqueta": "3 etapas (plomo-ácido)", "quimicas": ["AGM", "GEL"] },
-        { "valor": "2-etapas", "etiqueta": "2 etapas (litio)", "quimicas": ["LiFePO4"] }
+        {
+          "valor": "3-etapas",
+          "etiqueta": "3 etapas (plomo-ácido)",
+          "quimicas": [
+            "AGM",
+            "GEL"
+          ]
+        },
+        {
+          "valor": "2-etapas",
+          "etiqueta": "2 etapas (litio)",
+          "quimicas": [
+            "LiFePO4"
+          ]
+        }
       ],
-      "puertos": ["out-p", "out-n"]
+      "puertos": [
+        "out-p",
+        "out-n"
+      ]
     }
   ],
   "fidelidad": {
-    "fuente": "Hoja de especificaciones MEAN WELL NPB-240 (2026-07-06) y manual serie NPP/NPB (imagenes/_datos/docs)"
+    "fuente": "Hoja de especificaciones MEAN WELL NPB-240 (2026-07-06) y manual serie NPP/NPB (imagenes/_datos/docs) · posición física: https://www.meanwell.com/Upload/PDF/NPB-240/NPB-240-spec.pdf"
   },
   "frente": {
     "pantalla": false,
@@ -38,7 +54,29 @@
       "DIP 3 Stage / 2 Stage",
       "Io Adj. (corriente 6.75–13.5 A)",
       "Vo Adj. (voltaje 10.5–15.2 V)"
-    ]
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "izq",
+          "puertos": [
+            "ac"
+          ]
+        },
+        {
+          "id": "der",
+          "puertos": [
+            "out-p",
+            "out-n"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#34383D",
+      "foto": "energia/cargador-npb-240-12tb-13-5a.png"
+    }
   },
   "puertos": [
     {

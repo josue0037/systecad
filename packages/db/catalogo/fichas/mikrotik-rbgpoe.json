@@ -6,12 +6,31 @@
   "vista": "inyector-poe",
   "rol": "inyector-poe",
   "fidelidad": {
-    "fuente": "MikroTik Gigabit PoE (imagenes/_datos/docs/2964873.pdf y Especificacion-MikroTik RBGPOE.pdf)"
+    "fuente": "MikroTik Gigabit PoE (imagenes/_datos/docs/2964873.pdf y Especificacion-MikroTik RBGPOE.pdf) · posición física: https://mikrotik.com/product/RBGPOE"
   },
   "frente": {
     "pantalla": false,
     "leds": [],
-    "botones": []
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "izq",
+          "puertos": [
+            "data",
+            "dc-p|dc-n"
+          ]
+        },
+        {
+          "id": "der",
+          "puertos": [
+            "poe"
+          ]
+        }
+      ],
+      "colorCarcasa": "#F5F5F5",
+      "foto": "red-activa/mikrotik-rbgpoe.png"
+    }
   },
   "puertos": [
     {

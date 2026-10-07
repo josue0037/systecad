@@ -7,7 +7,7 @@
   "rol": "router",
   "potenciaW": 33,
   "fidelidad": {
-    "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y mikrotik.com/product/rb4011igs_rm; manual oficial help.mikrotik.com RB4011iGS+RM (2025-06-02): un solo LED verde de RouterBOOT (parpadeo = reset de configuración, fijo = borrar todo, apagado ≈20 s = Netinstall); no hay LEDs de puerto documentados"
+    "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y mikrotik.com/product/rb4011igs_rm; manual oficial help.mikrotik.com RB4011iGS+RM (2025-06-02): un solo LED verde de RouterBOOT (parpadeo = reset de configuración, fijo = borrar todo, apagado ≈20 s = Netinstall); no hay LEDs de puerto documentados · posición física: https://manual.mikrotik.com/hardware/rb4011igs-plus-rm/"
   },
   "frente": {
     "pantalla": false,
@@ -24,7 +24,39 @@
     ],
     "botones": [
       "Reset (RouterBOOT): soltar al parpadear el LED = reset de configuración; con LED fijo = borrar todo; con LED apagado (~20 s) = Netinstall"
-    ]
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "sfp1",
+            "eth1",
+            "eth2",
+            "eth3",
+            "eth4",
+            "eth5",
+            "eth6",
+            "eth7",
+            "eth8",
+            "eth9",
+            "eth10"
+          ]
+        },
+        {
+          "id": "abajo",
+          "puertos": [
+            "dc-p|dc-n",
+            "serial"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#4A4E54",
+      "foto": "red-activa/mikrotik-rb4011igs-rm.png"
+    }
   },
   "puertos": [
     {

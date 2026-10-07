@@ -7,7 +7,7 @@
   "rol": "radio",
   "potenciaW": 6,
   "fidelidad": {
-    "fuente": "Ubiquiti PowerBeam Datasheet (PBE-M2-400) y Quick Start Guide (imagenes/_datos/docs)"
+    "fuente": "Ubiquiti PowerBeam Datasheet (PBE-M2-400) y Quick Start Guide (imagenes/_datos/docs) · posición física: https://dl.ubnt.com/guides/powerbeam/PowerBeam_PBE-M2-400_QSG.pdf"
   },
   "rf": {
     "protocolo": "airMAX",
@@ -86,7 +86,22 @@
     ],
     "botones": [
       "Reset"
-    ]
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "eth0"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#F3F4F5",
+      "foto": "radios/ubiquiti-powerbeam-m2-400.png"
+    }
   },
   "puertos": [
     {

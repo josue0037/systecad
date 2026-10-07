@@ -12,7 +12,20 @@
   "frente": {
     "pantalla": false,
     "leds": [],
-    "botones": []
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "arriba",
+          "puertos": [
+            "t-n",
+            "t-p"
+          ]
+        }
+      ],
+      "colorCarcasa": "#E9EBEF",
+      "foto": "energia/bateria-lifepo4-12v-100ah-li10012c.png"
+    }
   },
   "puertos": [
     {
@@ -74,7 +87,7 @@
           {
             "magnitud": "voltajeBateria",
             "op": "<=",
-            "valor": 10.0
+            "valor": 10
           }
         ]
       },

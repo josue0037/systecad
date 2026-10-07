@@ -7,7 +7,7 @@
   "rol": "inversor",
   "potenciaW": 280,
   "fidelidad": {
-    "fuente": "Manual de usuario EPEVER IPower (IP350-11) y hoja de especificaciones IPower (imagenes/_datos/docs)"
+    "fuente": "Manual de usuario EPEVER IPower (IP350-11) y hoja de especificaciones IPower (imagenes/_datos/docs) · posición física: https://www.epever.com/upload/file/2105/IPower-Manual-EN-V2.1.pdf"
   },
   "frente": {
     "pantalla": false,
@@ -36,7 +36,29 @@
     "botones": [
       "Interruptor ON/OFF",
       "Interruptor de modo (50/60 Hz y 110/120 V)"
-    ]
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "izq",
+          "puertos": [
+            "dc-p",
+            "dc-n"
+          ]
+        },
+        {
+          "id": "der",
+          "puertos": [
+            "ac"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#D9DEE4",
+      "foto": "energia/inversor-ipower-280w-ip35011.png"
+    }
   },
   "puertos": [
     {

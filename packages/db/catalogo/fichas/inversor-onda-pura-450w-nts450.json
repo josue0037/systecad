@@ -7,7 +7,7 @@
   "rol": "inversor",
   "potenciaW": 450,
   "fidelidad": {
-    "fuente": "Hoja de especificaciones MEAN WELL NTS-450 (2023-12-11) y manual serie NTS (imagenes/_datos/docs)"
+    "fuente": "Hoja de especificaciones MEAN WELL NTS-450 (2023-12-11) y manual serie NTS (imagenes/_datos/docs) · posición física: https://www.meanwell.com/Upload/PDF/NTS-450/NTS-450-spec.pdf"
   },
   "frente": {
     "pantalla": false,
@@ -53,7 +53,30 @@
       "DIP SW1–SW2 voltaje (100/110/115/120 Vca)",
       "DIP SW3 frecuencia (50/60 Hz)",
       "DIP SW4 modo ahorro"
-    ]
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "izq",
+          "puertos": [
+            "dc-p",
+            "dc-n",
+            "rc"
+          ]
+        },
+        {
+          "id": "der",
+          "puertos": [
+            "ac"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#365D6D",
+      "foto": "energia/inversor-onda-pura-450w-nts450.png"
+    }
   },
   "puertos": [
     {

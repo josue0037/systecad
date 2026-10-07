@@ -7,7 +7,7 @@
   "rol": "router",
   "potenciaW": 24,
   "fidelidad": {
-    "fuente": "MikroTik hEX S Quick Guide (doc. 50619, 2019) y mikrotik.com/product/hex_s; LED de encendido y LED SFP existen según la tabla de LED dark mode de manual.mikrotik.com (color no documentado)"
+    "fuente": "MikroTik hEX S Quick Guide (doc. 50619, 2019) y mikrotik.com/product/hex_s; LED de encendido y LED SFP existen según la tabla de LED dark mode de manual.mikrotik.com (color no documentado) · posición física: https://help.mikrotik.com/docs/spaces/UM/pages/18350173/hEX%2BS"
   },
   "frente": {
     "pantalla": false,
@@ -24,7 +24,28 @@
     "botones": [
       "Reset",
       "Mode"
-    ]
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "dc-p|dc-n",
+            "sfp1",
+            "eth1",
+            "eth2",
+            "eth3",
+            "eth4",
+            "eth5"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#4A4E54",
+      "foto": "red-activa/mikrotik-hex-s-rb760igs.png"
+    }
   },
   "puertos": [
     {

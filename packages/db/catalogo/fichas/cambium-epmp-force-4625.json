@@ -7,7 +7,7 @@
   "rol": "radio",
   "potenciaW": 15,
   "fidelidad": {
-    "fuente": "Cambium ePMP Force 4600 Series SM Data Sheet (2023) y Force 4625 Quick Start Guide (imagenes/_datos/docs) · LEDs: respuesta de personal de Cambium marcada como solución en community.cambiumnetworks.com/t/epmp-4625-signal-leds/103459 (2025-01-07): Ethernet rojo a 10/100 Mb y amarillo (rojo+verde) a 1000 Mb; RF amarillo > −60 dBm, verde −70 a −60, rojo −80 a −70, apagado < −80"
+    "fuente": "Cambium ePMP Force 4600 Series SM Data Sheet (2023) y Force 4625 Quick Start Guide (imagenes/_datos/docs) · LEDs: respuesta de personal de Cambium marcada como solución en community.cambiumnetworks.com/t/epmp-4625-signal-leds/103459 (2025-01-07): Ethernet rojo a 10/100 Mb y amarillo (rojo+verde) a 1000 Mb; RF amarillo > −60 dBm, verde −70 a −60, rojo −80 a −70, apagado < −80 · posición física: https://brandcentral.cambiumnetworks.com/m/3e15635b9d080da9/original/Force-4625_Quick-Start-Guide.pdf"
   },
   "rf": {
     "protocolo": "ePMP-AX",
@@ -52,7 +52,22 @@
         ]
       }
     ],
-    "botones": []
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "eth0"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#F2F4F6",
+      "foto": "radios/cambium-epmp-force-4625.png"
+    }
   },
   "puertos": [
     {

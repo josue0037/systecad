@@ -12,7 +12,20 @@
   "frente": {
     "pantalla": false,
     "leds": [],
-    "botones": []
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "arriba",
+          "puertos": [
+            "t-p",
+            "t-n"
+          ]
+        }
+      ],
+      "colorCarcasa": "#E9E8DE",
+      "foto": "energia/bateria-agm-12v-120ah-pl120d12v2.png"
+    }
   },
   "puertos": [
     {
@@ -52,7 +65,7 @@
           {
             "magnitud": "voltajeBateria",
             "op": ">",
-            "valor": 15.0
+            "valor": 15
           }
         ]
       },

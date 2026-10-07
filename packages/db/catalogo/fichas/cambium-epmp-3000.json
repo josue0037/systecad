@@ -7,7 +7,7 @@
   "rol": "radio",
   "potenciaW": 25,
   "fidelidad": {
-    "fuente": "Cambium ePMP 3000 Series Data Sheet (imagenes/_datos/docs/Hoja de especificaciones series ePMP 3000.pdf) · LEDs sin documentación oficial: no se simulan (criterio del técnico, 2026-10-05)"
+    "fuente": "Cambium ePMP 3000 Series Data Sheet (imagenes/_datos/docs/Hoja de especificaciones series ePMP 3000.pdf) · LEDs sin documentación oficial: no se simulan (criterio del técnico, 2026-10-05) · posición física: https://www.cambiumnetworks.com/wp-content/uploads/2019/02/ePMP-3000-User-Guide_pmp-2461_000v010.pdf"
   },
   "rf": {
     "protocolo": "ePMP",
@@ -32,7 +32,35 @@
   "frente": {
     "pantalla": false,
     "leds": [],
-    "botones": []
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "arriba",
+          "puertos": [
+            "rf-a",
+            "rf-b",
+            "rf-c",
+            "rf-d"
+          ]
+        },
+        {
+          "id": "abajo",
+          "puertos": [
+            "eth0",
+            "sfp1",
+            "bf-a",
+            "bf-b",
+            "gps"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "columna-izq"
+      },
+      "colorCarcasa": "#F2F4F6",
+      "foto": "radios/cambium-epmp-3000.png"
+    }
   },
   "puertos": [
     {

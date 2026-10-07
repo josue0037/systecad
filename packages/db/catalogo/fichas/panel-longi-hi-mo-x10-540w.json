@@ -7,12 +7,25 @@
   "rol": "panel-fv",
   "potenciaW": 540,
   "fidelidad": {
-    "fuente": "Hoja técnica LONGi LR7-60HVHL 535~560M (eu.longi.com) y ficha SYSCOM 242558 (imagenes/_datos/docs/LR7-60HVH-540M-Ficha.pdf)"
+    "fuente": "Hoja técnica LONGi LR7-60HVHL 535~560M (eu.longi.com) y ficha SYSCOM 242558 (imagenes/_datos/docs/LR7-60HVH-540M-Ficha.pdf) · posición física: https://eu.longi.com/longi-solar-panels-datasheets/lr7-60hvhl-535-560-light-design"
   },
   "frente": {
     "pantalla": false,
     "leds": [],
-    "botones": []
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "pv-p",
+            "pv-n"
+          ]
+        }
+      ],
+      "colorCarcasa": "#1B222A",
+      "foto": "energia/panel-longi-hi-mo-x10-540w.png"
+    }
   },
   "puertos": [
     {

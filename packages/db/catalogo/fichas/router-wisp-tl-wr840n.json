@@ -7,7 +7,7 @@
   "rol": "router",
   "potenciaW": 5.4,
   "fidelidad": {
-    "fuente": "TP-Link TL-WR840N(EU) 6.0 datasheet y Guía de instalación rápida TL-WR841N/840N (imagenes/_datos/docs) · comportamiento a 12 V: investigación video-research/foros 2026-10-05 (MyBroadband, comunidad TP-Link), evidencia [afirmado] contradictoria; pendiente medición en banco",
+    "fuente": "TP-Link TL-WR840N(EU) 6.0 datasheet y Guía de instalación rápida TL-WR841N/840N (imagenes/_datos/docs) · comportamiento a 12 V: investigación video-research/foros 2026-10-05 (MyBroadband, comunidad TP-Link), evidencia [afirmado] contradictoria; pendiente medición en banco · posición física: https://www.tp-link.com/us/user-guides/TL-WR840N_V6.2/chapter-1-get-to-know-about-your-router",
     "versionHw": "V6 (Ver: 6.0 / 6.20), MediaTek MT7628 — según el técnico del cliente (2026-10-05)"
   },
   "rf": {
@@ -62,7 +62,27 @@
     ],
     "botones": [
       "WPS/Reset"
-    ]
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "dc-p|dc-n",
+            "wan",
+            "lan1",
+            "lan2",
+            "lan3",
+            "lan4"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#F5F5F3",
+      "foto": "red-activa/router-wisp-tl-wr840n.png"
+    }
   },
   "puertos": [
     {

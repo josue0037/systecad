@@ -11,12 +11,37 @@
       "nombre": "Tipo de batería",
       "defecto": "sealed",
       "opciones": [
-        { "valor": "sealed", "etiqueta": "Sealed (fábrica)", "quimicas": ["AGM"] },
-        { "valor": "gel", "etiqueta": "Gel", "quimicas": ["GEL"] },
-        { "valor": "flooded", "etiqueta": "Inundada", "quimicas": [] },
-        { "valor": "lifepo4", "etiqueta": "LiFePO4", "quimicas": ["LiFePO4"] }
+        {
+          "valor": "sealed",
+          "etiqueta": "Sealed (fábrica)",
+          "quimicas": [
+            "AGM"
+          ]
+        },
+        {
+          "valor": "gel",
+          "etiqueta": "Gel",
+          "quimicas": [
+            "GEL"
+          ]
+        },
+        {
+          "valor": "flooded",
+          "etiqueta": "Inundada",
+          "quimicas": []
+        },
+        {
+          "valor": "lifepo4",
+          "etiqueta": "LiFePO4",
+          "quimicas": [
+            "LiFePO4"
+          ]
+        }
       ],
-      "puertos": ["bat-p", "bat-n"]
+      "puertos": [
+        "bat-p",
+        "bat-n"
+      ]
     }
   ],
   "fidelidad": {
@@ -48,7 +73,30 @@
     "botones": [
       "SELECT",
       "ENTER"
-    ]
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "bat-p",
+            "bat-n",
+            "pv-n",
+            "pv-p",
+            "rele",
+            "rs485",
+            "rs485-2",
+            "temp",
+            "bvs"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "fila"
+      },
+      "colorCarcasa": "#59585E",
+      "foto": "energia/mppt-80a-voc200-tracer8420an.png"
+    }
   },
   "puertos": [
     {
