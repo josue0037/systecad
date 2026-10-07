@@ -131,6 +131,8 @@ export class TopologiaService {
         hacia: c.targetDeviceId, puertoHacia: c.targetPort })),
       {},
     ));
+    const ocupado = Object.values(validaciones).flatMap(r => r.hallazgos).find(h => h.codigo === 'PUERTO_OCUPADO');
+    if (ocupado) throw new BadRequestException(ocupado.mensaje);
     const override = dto.diagram.manualStatusOverride ? String(dto.diagram.manualStatusOverride).toUpperCase() as EstadoOperativo : null;
     const estado = calcularEstadoDiagrama(devices.map((d) => estadoDb(d.status)), override);
     const catalogs = this.catalogRows(dto.catalogs).filter(e => !['CLASIFICACION', 'TIPO_DISPOSITIVO'].includes(e.categoria));

@@ -1,6 +1,7 @@
 import type { FichaModelo } from '../ficha';
 import type { Conector, ContextoPuerto, Hallazgo, Resultado } from './tipos';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama, type EntradasDiagrama } from './magnitudes';
+import { puertosSobreocupados } from './ocupacion';
 
 const ok = (): Resultado => ({ nivel: 'OK', hallazgos: [] });
 const hallazgo = (nivel: Hallazgo['nivel'], codigo: string, mensaje: string, sugerencia = ''): Hallazgo =>
@@ -282,6 +283,7 @@ export function validarDiagrama(
   const equipos = new Map(dispositivos.map(dispositivo => [dispositivo.id, dispositivo]));
   const resultados = new Map<string, Resultado>();
   const magnitudes = entradas ? calcularMagnitudes(catalogo, dispositivos, conexiones, entradas) : undefined;
+  const sobreocupadas = puertosSobreocupados(catalogo, dispositivos, conexiones);
   for (const conexion of conexiones) {
     const d1 = equipos.get(conexion.desde), d2 = equipos.get(conexion.hacia);
     if (!d1 || !d2) {
@@ -321,6 +323,11 @@ export function validarDiagrama(
         'Usa una fuente PoE con voltaje y modo compatibles.');
     }
     resultados.set(conexion.id, hallazgoPoe ? resultado([...base.hallazgos, hallazgoPoe]) : base);
+  }
+  // Un conector físico con más cables de los que admite bloquea las conexiones de más.
+  for (const [id, ocupado] of sobreocupadas) {
+    const actual = resultados.get(id);
+    resultados.set(id, resultado([ocupado, ...(actual?.hallazgos.filter(h => h.codigo !== 'PUERTO_OCUPADO') ?? [])]));
   }
   return resultados;
 }

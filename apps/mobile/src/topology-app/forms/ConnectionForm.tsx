@@ -7,6 +7,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import PortSetupBubble from "../components/PortSetupBubble";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
+import { hallazgoOcupacion } from "../utils/ocupacion";
 import { Connection, DevicePort, ID } from "../types";
 import { Plus } from "lucide-react-native";
 
@@ -28,6 +29,8 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
   const updateDevice = useDataStore((s) => s.updateDevice);
 
   const cableTypes = useCatalogStore((s) => s.cableTypes);
+  const fichas = useCatalogStore((s) => s.fichas);
+  const connections = useDataStore((s) => s.connections);
   const addCableType = useCatalogStore((s) => s.addCableType);
   const protocols = useCatalogStore((s) => s.protocols);
   const addProtocol = useCatalogStore((s) => s.addProtocol);
@@ -145,6 +148,10 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
       setFormError("Selecciona el puerto origen y el puerto destino. Si algún dispositivo aún no tiene puertos, regístralos primero.");
       return;
     }
+    // un conector físico no admite más cables de los que caben (QA-01)
+    const ocupado = hallazgoOcupacion(connections, devices, fichas,
+      { deviceId: source, portId: sourcePort.trim() }, { deviceId: target, portId: targetPort.trim() }, connectionId);
+    if (ocupado) { setFormError(`${ocupado.mensaje} ${ocupado.sugerencia}`); return; }
     const data: Omit<Connection, "id"> = {
       name: name.trim() || undefined,
       cableTypeId,
