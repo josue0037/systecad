@@ -15,11 +15,6 @@ function Puertos({ plano }: { plano: PlanoVista }) {
   const visibles = plano.puertos.filter((p, i, todos) => todos.findIndex(o => o.x === p.x && o.y === p.y) === i);
   return <G>{visibles.map(p => <G key={p.id}>
     <FormaPuerto p={p} />
-    <SvgText x={p.x + p.ancho / 2} y={p.cara === 'arriba' ? p.y - 4 : p.y + p.alto + 11}
-      textAnchor="middle" fontSize={p.cara === 'frente' || p.cara === 'abajo' ? 7 : 6.5} fontWeight="700"
-      fill={p.poe === 'out' ? T.naranja : p.polaridad === '+' ? T.rojo : T.tinta}>{p.cara === 'arriba' && p.polaridad ? p.polaridad : p.etiqueta}</SvgText>
-    {p.poe && <SvgText x={p.x + p.ancho / 2} y={p.y - 4} textAnchor="middle" fontSize={6} fontWeight="700"
-      fill={p.poe === 'out' ? T.naranja : T.azul}>{p.poe === 'out' ? 'PoE out' : 'PoE in'}</SvgText>}
   </G>)}</G>;
 }
 
@@ -27,7 +22,6 @@ function Botones({ plano, redondo = false }: { plano: PlanoVista; redondo?: bool
   return <G>{plano.botones.map((b, i) => <G key={`${b.etiqueta}-${i}`}>
     {redondo ? <Circle cx={b.x} cy={b.y} r={7} fill="#E2E7EF" stroke="#8492A6" strokeWidth={1.5} />
       : <Rect x={b.x - 8} y={b.y - 6} width={16} height={12} rx={2} fill="#28323D" stroke="#8693A0" />}
-    <SvgText x={b.x} y={b.y + 18} textAnchor="middle" fontSize={6.5} fontWeight="700" fill={redondo ? T.claro : T.tinta}>{b.etiqueta}</SvgText>
   </G>)}</G>;
 }
 
@@ -45,13 +39,11 @@ function Mppt({ ficha, plano, pantalla }: Props) {
       <Rect x={lcd.x} y={lcd.y} width={lcd.ancho} height={lcd.alto} rx={2} fill="#B5CCD5" />
       <SvgText x={lcd.x + lcd.ancho / 2} y={lcd.y + lcd.alto / 2 + 7} textAnchor="middle" fontFamily="monospace" fontWeight="700" fontSize={20} fill="#152E45">{pantalla ?? '—'}</SvgText>
     </G>}
-    {xtra && plano.leds.map(l => <SvgText key={l.id} x={l.x + 11} y={l.y + 3} fontSize={7} fontWeight="700" fill="#F7FAFF">{l.nombre}</SvgText>)}
     <Botones plano={plano} redondo />
     <Rect x={38} y={228} width={plano.ancho - 76} height={39} rx={3} fill={xtra ? T.azul : '#4D4E53'} />
     <SvgText x={plano.ancho / 2} y={254} textAnchor="middle" fontSize={18} fontWeight="900" fontStyle="italic" fill={T.claro}>MPPT</SvgText>
-    <Rect x={26} y={plano.alto - 72} width={plano.ancho - 52} height={64} rx={5} fill="#D1D6DD" stroke="#AAB2BE" />
-    <Rect x={30} y={plano.alto - 66} width={plano.ancho - 60} height={48} rx={4} fill="#3E434B" />
-    {plano.grupos.map(g => <SvgText key={g.etiqueta} x={g.x} y={g.y} textAnchor="middle" fontSize={8} fontWeight="700" fill={T.claro}>{g.etiqueta}</SvgText>)}
+    <Rect x={26} y={plano.bornera!.y} width={plano.ancho - 52} height={plano.bornera!.alto} rx={5} fill="#D1D6DD" stroke="#AAB2BE" />
+    <Rect x={30} y={plano.bornera!.y + 6} width={plano.ancho - 60} height={plano.bornera!.alto - 12} rx={4} fill="#3E434B" />
     <Puertos plano={plano} />
   </G>;
 }
@@ -101,7 +93,6 @@ function PanelSolar({ ficha, plano }: Props) {
     {Array.from({ length: 13 }, (_, i) => <Line key={`h${i}`} x1={c.x + 7} y1={c.y + 7 + i * (c.alto - 14) / 13} x2={c.x + c.ancho - 7} y2={c.y + 7 + i * (c.alto - 14) / 13} stroke="#66707A" strokeWidth={0.7} />)}
     <Rect x={28} y={plano.alto - 60} width={plano.ancho - 56} height={28} rx={4} fill="#232A31" />
     <Puertos plano={plano} />
-    <SvgText x={plano.ancho / 2} y={plano.alto - 9} textAnchor="middle" fontSize={9} fill={T.tinta}>{titulo(ficha.modelo, 28)}</SvgText>
   </G>;
 }
 
@@ -161,15 +152,18 @@ function Inyector({ plano }: Props) {
 }
 
 export default function CuerpoEquipo(props: Props) {
+  let cuerpo: React.ReactNode;
   switch (props.plano.plantilla) {
-    case 'controlador-mppt': return <Mppt {...props} />;
-    case 'router': return <Router {...props} />;
-    case 'bateria': return <Bateria {...props} />;
-    case 'panel-fv': return <PanelSolar {...props} />;
-    case 'radio-cpe': case 'radio-base': return <Radio {...props} />;
-    case 'inversor': return <Inversor {...props} />;
-    case 'cargador': return <Cargador {...props} />;
-    case 'inyector-poe': return <Inyector {...props} />;
-    default: return <G />;
+    case 'controlador-mppt': cuerpo = <Mppt {...props} />; break;
+    case 'router': cuerpo = <Router {...props} />; break;
+    case 'bateria': cuerpo = <Bateria {...props} />; break;
+    case 'panel-fv': cuerpo = <PanelSolar {...props} />; break;
+    case 'radio-cpe': case 'radio-base': cuerpo = <Radio {...props} />; break;
+    case 'inversor': cuerpo = <Inversor {...props} />; break;
+    case 'cargador': cuerpo = <Cargador {...props} />; break;
+    case 'inyector-poe': cuerpo = <Inyector {...props} />; break;
+    default: cuerpo = <G />;
   }
+  return <G>{cuerpo}{props.plano.rotulos.map(r => <SvgText key={r.id} x={r.x + r.ancho / 2}
+    y={r.y + r.alto - 2} textAnchor="middle" fontSize={r.tamano} fontWeight="700" fill={r.color}>{r.texto}</SvgText>)}</G>;
 }

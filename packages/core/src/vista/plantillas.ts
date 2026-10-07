@@ -5,6 +5,8 @@ export type PlantillaVista = FichaModelo['vista'];
 export type FormaPuerto = 'borne' | 'rj45' | 'sfp' | 'jack' | 'mc4' | 'rpsma' | 'ac' | 'optico' | 'usb';
 export type Cara = 'frente' | 'abajo' | 'arriba' | 'izq' | 'der';
 export interface Punto { x: number; y: number }
+export interface Caja { x: number; y: number; ancho: number; alto: number }
+export interface RotuloVista extends Caja { id: string; texto: string; tamano: number; color: string }
 export interface PuertoDibujo {
   id: string;
   cara: Cara;
@@ -29,6 +31,7 @@ export interface PlanoVista {
   botones: { etiqueta: string; x: number; y: number }[];
   grupos: { etiqueta: string; x: number; y: number }[];
   puertos: PuertoDibujo[];
+  rotulos: RotuloVista[];
 }
 
 const FORMA: Record<Puerto['conector']['familia'], FormaPuerto> = {
@@ -47,7 +50,7 @@ export function rotuloCorto(texto: string, max = 10): string {
 }
 
 const TAMANOS: Partial<Record<PlantillaVista, [number, number]>> = {
-  'controlador-mppt': [270, 350], router: [300, 180], bateria: [265, 190],
+  'controlador-mppt': [270, 430], router: [300, 180], bateria: [265, 190],
   'panel-fv': [220, 330], 'radio-cpe': [270, 290], 'radio-base': [275, 310],
   inversor: [320, 190], cargador: [310, 180], 'inyector-poe': [270, 135],
 };
@@ -58,7 +61,7 @@ function tamano(ficha: FichaModelo): [number, number] | null {
   const silueta = ficha.frente.disposicion?.silueta;
   if (ficha.vista === 'router') {
     const frontales = ficha.frente.disposicion?.caras.find(c => c.id === 'frente')?.puertos.length ?? ficha.puertos.length;
-    return [Math.max(300, Math.min(520, frontales * 38 + 36)), silueta === 'antenas' ? 250 : 180];
+    return [Math.max(300, Math.min(520, frontales * 38 + 36)), silueta === 'antenas' ? 250 : silueta === 'caja' || silueta === 'rack' ? 220 : 180];
   }
   if (ficha.vista === 'radio-cpe' && silueta === 'plato') return [300, 290];
   return base;
@@ -95,6 +98,25 @@ function crearPuerto(p: Puerto, cara: Cara, centro: Punto, desplazamiento = 0): 
   };
 }
 
+function rotulo(id: string, texto: string, x: number, y: number, tamano = 7, color = '#243140'): RotuloVista {
+  const ancho = Math.max(4, texto.length * tamano * 0.58);
+  return { id, texto, x: x - ancho / 2, y, ancho, alto: tamano + 2, tamano, color };
+}
+
+function nombreBoton(nombre: string): string {
+  if (nombre.length <= 9) return nombre;
+  if (nombre.startsWith('Interruptor ON/OFF')) return 'ON/OFF';
+  if (nombre.startsWith('Interruptor de modo')) return 'MODO';
+  if (nombre.startsWith('Interruptor')) return 'I/O';
+  if (nombre.startsWith('DIP 3 Stage')) return '3/2 STG';
+  if (nombre.startsWith('Io Adj.')) return 'I ADJ';
+  if (nombre.startsWith('Vo Adj.')) return 'V ADJ';
+  const sw = nombre.match(/DIP SW(\d+)(?:[–-]SW(\d+))?/);
+  if (sw) return sw[2] ? `SW${sw[1]}-${sw[2]}` : `SW${sw[1]}`;
+  if (nombre.startsWith('WPS/Reset')) return 'WPS';
+  return rotuloCorto(nombre, 9);
+}
+
 /** La geometría sale de la familia y del orden físico declarado en la ficha. */
 export function planoVista(ficha: FichaModelo): PlanoVista | null {
   const dimensiones = tamano(ficha);
@@ -104,7 +126,14 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   const puertos: PuertoDibujo[] = [];
   for (const cara of caraDe(ficha)) {
     cara.puertos.forEach((grupo, i) => {
-      const centro = posicion(cara.id, i, cara.puertos.length, ancho, alto, ficha.vista);
+      let centro = posicion(cara.id, i, cara.puertos.length, ancho, alto, ficha.vista);
+      if (ficha.vista === 'controlador-mppt' && cara.id === 'abajo') {
+        const esEnergia = (entrada: string) => entrada.split('|').some(id => /^(pv|bat|out)-[pn]$/.test(id));
+        const fila = cara.puertos.filter(entrada => esEnergia(entrada) === esEnergia(grupo));
+        const indice = fila.indexOf(grupo);
+        const paso = Math.min(esEnergia(grupo) ? 30 : 38, (ancho - 55) / Math.max(fila.length, 1));
+        centro = { x: ancho / 2 + (indice - (fila.length - 1) / 2) * paso, y: esEnergia(grupo) ? 338 : 392 };
+      }
       const ids = grupo.split('|');
       ids.forEach((id, j) => {
         const puerto = puertosPorId.get(id);
@@ -118,16 +147,18 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
     x: ledPos === 'columna-izq' ? (ficha.vista === 'radio-base' ? 89 : 53)
       : ledPos === 'arriba' ? (ficha.vista === 'router' ? 35 + i * 26 : ancho / 2 + (i - (ficha.frente.leds.length - 1) / 2) * 26)
         : ancho / 2 + (i - (ficha.frente.leds.length - 1) / 2) * 32,
-    y: ledPos === 'columna-izq' ? 95 + i * 23 : ledPos === 'arriba' ? 55 : ficha.vista === 'controlador-mppt' ? 74 : 83,
+    y: ledPos === 'columna-izq' ? 95 + i * 23 : ledPos === 'arriba' ? ficha.vista.startsWith('radio-') ? 89 : 55 : ficha.vista === 'controlador-mppt' ? 74 : 83,
   }));
   const botones = ficha.frente.botones.map((etiqueta, i) => ({
-    etiqueta: etiqueta.length > 11 ? `${etiqueta.slice(0, 10)}…` : etiqueta,
+    etiqueta: nombreBoton(etiqueta),
     x: ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? ancho - 20
       : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 35 + i * 20
         : ancho / 2 + (i - (ficha.frente.botones.length - 1) / 2) * Math.min(42, (ancho - 35) / ficha.frente.botones.length),
     y: ficha.vista === 'controlador-mppt' ? 184
-      : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? 125 + i * 30
-        : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 90 : alto - 65,
+      : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? 145 + i * 30
+        : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 165
+          : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'antenas' ? 170
+            : ficha.vista.startsWith('radio-') ? alto - 72 : alto - 40,
   }));
   const mppt = ficha.vista === 'controlador-mppt';
   const pantalla = ficha.frente.pantalla ? {
@@ -138,8 +169,32 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   if (mppt) {
     for (const [nombre, prefijo] of [['PV', 'pv'], ['BAT', 'bat'], ['LOAD', 'out']] as const) {
       const pareja = puertos.filter(p => p.id.startsWith(`${prefijo}-`));
-      if (pareja.length) grupos.push({ etiqueta: nombre, x: pareja.reduce((s, p) => s + p.ancla.x, 0) / pareja.length, y: alto - 46 });
+      if (pareja.length) grupos.push({ etiqueta: nombre, x: pareja.reduce((s, p) => s + p.ancla.x, 0) / pareja.length, y: 310 });
     }
+  }
+  const rotulos: RotuloVista[] = [];
+  for (const p of puertos.filter((actual, i, todos) => todos.findIndex(otro => otro.x === actual.x && otro.y === actual.y) === i)) {
+    const centroX = p.x + p.ancho / 2;
+    const energiaMppt = mppt && p.y < 360 && p.cara === 'abajo';
+    let texto = energiaMppt ? p.id : p.cara === 'arriba' && p.polaridad ? p.polaridad : p.id;
+    if (p.poe === 'out' && ficha.vista === 'router') texto = `${p.id} OUT`;
+    if (p.poe === 'in' && ficha.vista === 'router') texto = `${p.id} IN`;
+    const y = p.cara === 'arriba' && !p.polaridad ? p.y - 14
+      : p.cara === 'izq' || p.cara === 'der' ? p.y + (p.alto - 9) / 2
+        : p.y + p.alto + 4;
+    const x = p.cara === 'izq' ? centroX + 32 : p.cara === 'der' ? centroX - 33 : centroX;
+    const oscuro = mppt || ficha.vista === 'inversor' || ficha.vista === 'cargador' ||
+      (ficha.vista === 'router' && ficha.frente.disposicion?.silueta !== 'antenas' && p.cara !== 'frente');
+    rotulos.push(rotulo(`puerto:${p.id}`, texto, x, y, 6.5,
+      p.poe === 'out' ? '#E8892B' : p.polaridad === '+' ? '#D84B43' : oscuro ? '#F8FAFC' : '#243140'));
+  }
+  for (const [i, b] of botones.entries()) rotulos.push(rotulo(`boton:${i}`, b.etiqueta, b.x, b.y + 11, 6.5,
+    mppt || ficha.vista === 'inversor' || ficha.vista === 'cargador' ||
+    (ficha.vista === 'router' && ficha.frente.disposicion?.silueta !== 'antenas') ? '#F8FAFC' : '#243140'));
+  for (const g of grupos) rotulos.push(rotulo(`grupo:${g.etiqueta}`, g.etiqueta, g.x, g.y, 8, '#F8FAFC'));
+  if (mppt && ledPos === 'columna-izq') for (const l of leds) {
+    const nombre = rotulo(`led:${l.id}`, l.nombre, l.x + 23, l.y - 5, 7, '#F8FAFC');
+    rotulos.push(nombre);
   }
   return {
     plantilla: ficha.vista, ancho, alto,
@@ -147,7 +202,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
     silueta: ficha.frente.disposicion?.silueta,
     carcasa, pantalla,
     ...(mppt ? { modulo: { x: 34, y: 56, ancho: ancho - 68, alto: 155 }, franja: { y: 230, alto: 36 },
-      bornera: { y: alto - 67, alto: 55, division: alto - 42 } } : {}),
-    leds, botones, grupos, puertos,
+      bornera: { y: 294, alto: 136, division: 375 } } : {}),
+    leds, botones, grupos, puertos, rotulos,
   };
 }

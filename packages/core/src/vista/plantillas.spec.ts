@@ -9,6 +9,30 @@ const todas = readdirSync(dir).filter(f => f.endsWith('.json')).map(f => ficha(f
 const dentro = (plano: NonNullable<ReturnType<typeof planoVista>>) => plano.puertos.every(p =>
   p.x >= 0 && p.y >= 0 && p.x + p.ancho <= plano.ancho && p.y + p.alto <= plano.alto &&
   p.ancla.x >= 0 && p.ancla.x <= plano.ancho && p.ancla.y >= 0 && p.ancla.y <= plano.alto);
+const cruza = (a: { x: number; y: number; ancho: number; alto: number }, b: { x: number; y: number; ancho: number; alto: number }) =>
+  Math.min(a.x + a.ancho, b.x + b.ancho) - Math.max(a.x, b.x) > 0.5 &&
+  Math.min(a.y + a.alto, b.y + b.alto) - Math.max(a.y, b.y) > 0.5;
+
+test('ningún rótulo se solapa con otro, un puerto, un LED o un botón en las 18 fichas', () => {
+  for (const f of todas) {
+    const plano = planoVista(f)!;
+    const objetos = [
+      ...plano.puertos.filter((p, i, todos) => todos.findIndex(q => q.x === p.x && q.y === p.y) === i)
+        .map(p => ({ id: `puerto ${p.id}`, x: p.x, y: p.y, ancho: p.ancho, alto: p.alto })),
+      ...plano.leds.map(l => ({ id: `LED ${l.id}`, x: l.x - 5, y: l.y - 5, ancho: 10, alto: 10 })),
+      ...plano.botones.map((b, i) => ({ id: `botón ${i}`, x: b.x - 8, y: b.y - 7, ancho: 16, alto: 14 })),
+    ];
+    for (const [i, r] of plano.rotulos.entries()) {
+      expect(r.x).toBeGreaterThanOrEqual(2);
+      expect(r.y).toBeGreaterThanOrEqual(2);
+      expect(r.x + r.ancho).toBeLessThanOrEqual(plano.ancho - 2);
+      expect(r.y + r.alto).toBeLessThanOrEqual(plano.alto - 2);
+      for (const otro of [...plano.rotulos.slice(i + 1), ...objetos]) {
+        if (cruza(r, otro)) throw new Error(`${f.id}: ${r.id} se solapa con ${otro.id}`);
+      }
+    }
+  }
+});
 
 test('las 18 fichas tienen plano con todos sus puertos, anclas únicas y foto declarada', () => {
   expect(todas).toHaveLength(18);
@@ -23,7 +47,8 @@ test('las 18 fichas tienen plano con todos sus puertos, anclas únicas y foto de
     expect(dentro(plano!)).toBe(true);
     for (const cara of f.frente.disposicion!.caras) {
       const orden = plano!.puertos.filter(p => p.cara === cara.id).sort((a, b) =>
-        cara.id === 'izq' || cara.id === 'der' ? a.y - b.y : a.x - b.x).map(p => p.id);
+        cara.id === 'izq' || cara.id === 'der' || f.vista === 'controlador-mppt'
+          ? (a.y + a.alto / 2) - (b.y + b.alto / 2) || a.x - b.x : a.x - b.x).map(p => p.id);
       expect(orden).toEqual(cara.puertos.flatMap(grupo => grupo.split('|')));
     }
   }
