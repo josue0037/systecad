@@ -113,3 +113,4 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
   }
   return resultados;
 }
+export * from './plantillas';

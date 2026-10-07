@@ -1,11 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native';
+import React, { useMemo, useRef } from 'react';
+import { Animated, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native';
 import { Cable } from 'lucide-react-native';
-import { agruparPuertos, estadoLed, type FichaModelo } from '@compuzells/core';
+import { agruparPuertos, estadoLed, planoVista, type FichaModelo } from '@compuzells/core';
 import { useDoubleTap } from '../utils/useDoubleTap';
+import { useParpadeo } from '../utils/useParpadeo';
+import VistaEquipo, { type EstadoEquipo } from './vistas/VistaEquipo';
 
 type Puerto = FichaModelo['puertos'][number];
-type Estado = { leds: Record<string, string>; pantalla?: string; alarmas: { nivel: 'AVISO' | 'BLOQUEO'; mensaje: string }[] };
+type Estado = EstadoEquipo;
 type Caja = { x: number; y: number; width: number; height: number };
 
 interface Props {
@@ -24,31 +26,20 @@ const encabezado = (rol: FichaModelo['rol']) =>
 
 function Luz({ nombre, valor }: { nombre: string; valor: string }) {
   const { color, parpadeo } = estadoLed(valor);
-  const [reducir, setReducir] = useState(false);
-  const opacity = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    let activo = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (activo) setReducir(value); });
-    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducir);
-    return () => { activo = false; listener.remove(); };
-  }, []);
-  useEffect(() => {
-    opacity.stopAnimation();
-    if (reducir || parpadeo === 'no') { opacity.setValue(1); return; }
-    const animacion = Animated.loop(Animated.sequence([
-      Animated.timing(opacity, { toValue: 0.25, duration: parpadeo === 'rapido' ? 280 : 750, useNativeDriver: true }),
-      Animated.timing(opacity, { toValue: 1, duration: parpadeo === 'rapido' ? 280 : 750, useNativeDriver: true }),
-    ]));
-    animacion.start();
-    return () => animacion.stop();
-  }, [parpadeo, reducir, opacity]);
+  const { opacity, reducir } = useParpadeo(parpadeo);
   return <View style={styles.ledItem} accessibilityLabel={`${nombre}: ${valor}`}>
     <Animated.View style={[styles.ledDot, { backgroundColor: color, opacity }, reducir && parpadeo !== 'no' && { borderColor: color, borderWidth: 2 }]} />
     <Text style={styles.ledName} numberOfLines={1}>{nombre}</Text>
   </View>;
 }
 
-export default function FichaDispositivo({ ficha, estado, selected, onPress, onDoublePress, onPortPress, onPortLayout }: Props) {
+export default function FichaDispositivo(props: Props) {
+  const plano = useMemo(() => planoVista(props.ficha), [props.ficha]);
+  return plano ? <VistaEquipo {...props} plano={plano} /> : <FichaGenerica {...props} />;
+}
+
+/** Tarjeta genérica para las familias que aún no tienen vista dibujada. */
+function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPortPress, onPortLayout }: Props) {
   const [tocarHeader] = useDoubleTap({ onSingleTap: () => onPress?.(), onDoubleTap: () => onDoublePress?.() });
   const zonas = agruparPuertos(ficha);
   const zonasLayout = useRef<Record<string, Caja>>({});
