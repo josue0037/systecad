@@ -130,7 +130,8 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
   for (const conexion of conexiones) {
     const avisos = validaciones.get(conexion.id)?.hallazgos.filter(h =>
       ['POE_INSUFICIENTE', 'POE_VOLTAJE', 'POLARIDAD', 'POLARIDAD_INDEFINIDA',
-        'PERFIL_BATERIA', 'QUIMICA_CARGA'].includes(h.codigo)) ?? [];
+        'PERFIL_BATERIA', 'QUIMICA_CARGA', 'VOLTAJE', 'CORRIENTE_FUENTE',
+        'CA_CD_DIRECTO', 'SALIDA_CON_SALIDA'].includes(h.codigo)) ?? [];
     if (!avisos.length) continue;
     const origen = modelos.get(equipos.get(conexion.desde)?.modeloId ?? '');
     const destinoId = origen?.puertos.find(p => p.id === conexion.puertoDesde)?.tipo === 'poe-in'
@@ -155,21 +156,22 @@ export function estadoTopologia(catalogo: FichaModelo[], dispositivos: Dispositi
     .filter(resultado => resultado.nivel === 'BLOQUEO').length;
   const apagados = dispositivos.filter(d => {
     const ficha = modelos.get(d.modeloId);
-    if (!ficha || ficha.rol === 'bateria' || ficha.rol === 'panel-fv') return false;
-    const requiereEnergia = ficha.puertos.some(p => ['dc-p', 'bat-p'].includes(p.id) || p.tipo === 'poe-in');
+    if (!ficha || ['bateria', 'panel-fv', 'linea-ca', 'linea-cd'].includes(ficha.rol)) return false;
+    const requiereEnergia = ficha.puertos.some(p => p.sentido === 'entrada' &&
+      ['carga-cd', 'bateria', 'ac', 'poe-in'].includes(p.tipo));
     if (!requiereEnergia) return false;
     const valor = magnitudes.get(d.id);
-    return !((valor?.voltajeEntrada ?? 0) > 0 || (valor?.poeEntradaV ?? 0) > 0);
+    return !((valor?.voltajeEntrada ?? 0) > 0 || (valor?.poeEntradaV ?? 0) > 0 || (valor?.voltajeCA ?? 0) > 0);
   }).map(d => d.id);
   const estado = bloqueos ? 'bloqueada' : apagados.length ? 'sin energia' : 'operativa';
   return { estado, bloqueos, apagados };
 }
 
-/** Solo fuentes con salida PoE de 48 V declarada; un inyector pasivo no eleva el voltaje. */
+/** Solo fuentes con salida PoE declarada; un inyector pasivo no eleva el voltaje. */
 export function fuentesPoeCompatibles(catalogo: FichaModelo[], minimoV: number): FichaModelo[] {
-  if (minimoV > 48) return [];
   return catalogo.filter(ficha => ficha.puertos.some(p => p.tipo === 'poe-out' &&
-    ['pasivo-48', 'af', 'at', 'bt'].includes(String(p.poe))));
+    (typeof p.v === 'number' ? p.v >= minimoV :
+      minimoV <= 48 && ['pasivo-48', 'af', 'at', 'bt'].includes(String(p.poe)))));
 }
 export * from './plantillas';
 export * from './posicion-menu';

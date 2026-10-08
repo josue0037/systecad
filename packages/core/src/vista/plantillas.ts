@@ -1,4 +1,5 @@
 import type { FichaModelo } from '../ficha';
+import { planoAlimentacion, VISTAS_ALIMENTACION } from './plantillas-alimentacion';
 
 type Puerto = FichaModelo['puertos'][number];
 export type PlantillaVista = FichaModelo['vista'];
@@ -129,6 +130,7 @@ function nombreBoton(nombre: string): string {
 
 /** La geometría sale de la familia y del orden físico declarado en la ficha. */
 export function planoVista(ficha: FichaModelo): PlanoVista | null {
+  if (VISTAS_ALIMENTACION.has(ficha.vista)) return planoAlimentacion(ficha);
   const dimensiones = tamano(ficha);
   if (!dimensiones) return null;
   const [anchoFrente, alto] = dimensiones;

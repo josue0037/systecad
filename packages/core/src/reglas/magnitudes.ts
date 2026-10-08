@@ -103,8 +103,8 @@ export function calcularMagnitudes(
     if (energiaNueva?.voltajeCA !== undefined) magnitudes.voltajeCA = energiaNueva.voltajeCA;
     if (energiaNueva?.voltajeEntrada !== undefined) magnitudes.voltajeEntrada = energiaNueva.voltajeEntrada;
     if (modelo?.puertos.some(p => p.tipo === 'poe-in') && conexiones.some(c =>
-      (c.desde === equipo.id && modelos.get(equipos.get(c.hacia)?.modeloId ?? '')?.rol === 'inyector-fuente') ||
-      (c.hacia === equipo.id && modelos.get(equipos.get(c.desde)?.modeloId ?? '')?.rol === 'inyector-fuente'))) {
+      (c.desde === equipo.id && equipos.get(c.hacia)?.rol === 'inyector-fuente') ||
+      (c.hacia === equipo.id && equipos.get(c.desde)?.rol === 'inyector-fuente'))) {
       magnitudes.poeEntradaV = energiaNueva?.poeEntradaV ?? 0;
     } else if (energiaNueva?.poeEntradaV !== undefined) magnitudes.poeEntradaV = energiaNueva.poeEntradaV;
     resultados.set(equipo.id, magnitudes);

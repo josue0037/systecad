@@ -13,7 +13,7 @@ const cruza = (a: { x: number; y: number; ancho: number; alto: number }, b: { x:
   Math.min(a.x + a.ancho, b.x + b.ancho) - Math.max(a.x, b.x) > 0.5 &&
   Math.min(a.y + a.alto, b.y + b.alto) - Math.max(a.y, b.y) > 0.5;
 
-test('ningún rótulo se solapa con otro, un puerto, un LED o un botón en las 18 fichas', () => {
+test('ningún rótulo se solapa con otro, un puerto, un LED o un botón en las fichas', () => {
   for (const f of todas) {
     const plano = planoVista(f)!;
     const objetos = [
@@ -98,18 +98,18 @@ test('los puertos y LED del equipo quedan sobre una carcasa o una cara física u
   }
 });
 
-test('las 18 fichas tienen plano con todos sus puertos, anclas únicas y foto declarada', () => {
-  expect(todas).toHaveLength(18);
+test('las 35 fichas tienen plano con todos sus puertos y anclas únicas', () => {
+  expect(todas).toHaveLength(35);
   for (const f of todas) {
     const plano = planoVista(f);
     expect(plano).not.toBeNull();
-    expect(f.frente.disposicion?.foto).toMatch(/^.+\.png$/);
+    if (f.frente.disposicion) expect(f.frente.disposicion.foto).toMatch(/^.+\.png$/);
     expect(plano!.ancho).toBeGreaterThanOrEqual(200);
     expect(plano!.ancho).toBeLessThanOrEqual(520);
     expect(plano!.puertos.map(p => p.id).sort()).toEqual(f.puertos.map(p => p.id).sort());
     expect(new Set(plano!.puertos.map(p => `${p.ancla.x},${p.ancla.y}`)).size).toBe(f.puertos.length);
     expect(dentro(plano!)).toBe(true);
-    for (const cara of f.frente.disposicion!.caras) {
+    for (const cara of f.frente.disposicion?.caras ?? []) {
       const orden = plano!.puertos.filter(p => p.cara === cara.id).sort((a, b) =>
         cara.id === 'izq' || cara.id === 'der' || f.vista === 'controlador-mppt'
           ? (a.y + a.alto / 2) - (b.y + b.alto / 2) || a.x - b.x : a.x - b.x).map(p => p.id);

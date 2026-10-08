@@ -36,6 +36,12 @@ const STATUS_OPTIONS: { id: DeviceStatus; label: string; color: string }[] = [
   { id: "retirado", label: "Retirado", color: "#6B7280" },
 ];
 
+const GRUPOS_ALIMENTACION: Record<string, string> = {
+  'linea-ca': 'Líneas de alimentación CA', 'linea-cd': 'Líneas de alimentación CD',
+  toma: 'Contactos y distribución', eliminador: 'Eliminadores CA a CD',
+  'inyector-fuente': 'Inyectores PoE con fuente', 'convertidor-cd': 'Convertidores CD',
+};
+
 export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrCatalogo, onCreated }: Props) {
   const device = useDataStore((s) => (deviceId ? s.devices[deviceId] : undefined));
   const deviceModels = useDataStore((s) => s.deviceModels);
@@ -50,6 +56,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
   const configFieldKeys = useCatalogStore((s) => s.configFieldKeys);
   const addConfigFieldKey = useCatalogStore((s) => s.addConfigFieldKey);
   const portTypes = useCatalogStore((s) => s.portTypes);
+  const fichasCatalogo = useCatalogStore((s) => s.fichas);
   const addPortType = useCatalogStore((s) => s.addPortType);
 
   // --- selección / creación de modelo (atributos compartidos) ---
@@ -116,6 +123,15 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     () => (soloMvp ? todosModelos.filter((m) => m.mvp || m.id === modelId) : todosModelos),
     [todosModelos, soloMvp, modelId]
   );
+  const modelGroups = useMemo(() => {
+    const grupos = new Map<string, DeviceModel[]>();
+    for (const item of modelOptions) {
+      const rol = fichasCatalogo[item.id]?.rol;
+      const nombre = rol ? GRUPOS_ALIMENTACION[rol] ?? 'Equipos' : 'Equipos';
+      grupos.set(nombre, [...(grupos.get(nombre) ?? []), item]);
+    }
+    return [...grupos];
+  }, [modelOptions, fichasCatalogo]);
 
   useEffect(() => {
     if (!visible) return;
@@ -245,9 +261,11 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
           </TouchableOpacity>
         ))}
       </View>
-      {modelOptions.length > 0 && (
-        <View style={styles.modelGrid}>
-          {modelOptions.map((item) => (
+      {modelGroups.map(([grupo, opciones]) => (
+        <View key={grupo}>
+          <Text style={styles.section}>{grupo}</Text>
+          <View style={styles.modelGrid}>
+          {opciones.map((item) => (
             <TouchableOpacity
               key={item.id}
               style={[styles.modelChip, item.id === modelId && styles.modelChipSelected]}
@@ -262,8 +280,9 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
               </View>
             </TouchableOpacity>
           ))}
+          </View>
         </View>
-      )}
+      ))}
       <View style={styles.sharedRow}>
         <Text style={[styles.hint, { flex: 1 }]}>Los datos compartidos, iconos y la foto de referencia se administran en Catálogo general.</Text>
         {onIrCatalogo && (

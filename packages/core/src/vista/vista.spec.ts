@@ -33,9 +33,9 @@ test('deduce medio y color de conexiones reales', () => {
   expect(colorMedio('utp')).toBe('#2563EB');
 });
 
-test('traduce todos los colores declarados por las 18 fichas', () => {
+test('traduce todos los colores declarados por las fichas', () => {
   const slugs = readdirSync(dir).filter(name => name.endsWith('.json'));
-  expect(slugs).toHaveLength(18);
+  expect(slugs).toHaveLength(35);
   for (const nombre of slugs) {
     const model = ficha(nombre.slice(0, -5));
     for (const led of model.frente.leds) for (const color of led.colores) expect(estadoLed(color).color).toMatch(/^#[0-9A-F]{6}$/);

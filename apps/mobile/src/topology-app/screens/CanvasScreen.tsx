@@ -28,7 +28,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
 import { Building, Container, ID } from "../types";
-import { colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado } from '@compuzells/core';
+import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
@@ -266,6 +266,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     .map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort! })),
     [connections, devices, fichas]);
   const resultados = useMemo(() => validarDiagrama(modelosCore, equiposCore, conexionesCore, {}), [modelosCore, equiposCore, conexionesCore]);
+  const magnitudesEnergia = useMemo(() => calcularMagnitudes(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topologia = useMemo(() => estadoTopologia(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topLevelContainers = containersList.filter((c) => !c.buildingId);
@@ -1056,12 +1057,22 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
               if (!a || !b) return null;
               const pA = c.sourcePort ? getPuerto(c.sourceDeviceId, c.sourcePort) : undefined;
               const pB = c.targetPort ? getPuerto(c.targetDeviceId, c.targetPort) : undefined;
+              const medio = pA && pB ? medioCable(pA, pB) : undefined;
+              const destinoMagnitudes = magnitudesEnergia.get(c.targetDeviceId);
+              const origenMagnitudes = magnitudesEnergia.get(c.sourceDeviceId);
+              const voltajeReal = medio === 'ca' ? destinoMagnitudes?.voltajeCA ?? origenMagnitudes?.voltajeCA
+                : medio === 'cd' ? destinoMagnitudes?.voltajeEntrada ?? origenMagnitudes?.voltajeEntrada
+                  : destinoMagnitudes?.poeEntradaV ?? origenMagnitudes?.poeEntradaV;
+              const origenNombre = fichas[devices[c.sourceDeviceId]?.modelId]?.rol === 'linea-ca' ? 'CFE'
+                : fichas[devices[c.sourceDeviceId]?.modelId]?.rol === 'linea-cd'
+                  ? devices[c.sourceDeviceId]?.ajustes?.origen ?? 'batería/solar' : deviceLabel(c.sourceDeviceId);
               return <TarjetaCable
                 x={(a.x + b.x) / 2} y={(a.y + b.y) / 2}
                 color={pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151"}
                 funcion={pA && pB ? describirCable(pA, pB) : cableTypes.find((t) => t.id === c.cableTypeId)?.label ?? "Cable"}
                 recorrido={`${deviceLabel(c.sourceDeviceId)}:${c.sourcePort ?? "?"} → ${deviceLabel(c.targetDeviceId)}:${c.targetPort ?? "?"}`}
-                voltaje={pA?.poe || pB?.poe ? `PoE: ${[pA?.poe, pB?.poe].filter(Boolean).map(String).join(' → ')}` : pA?.v || pB?.v ? `Voltaje: ${[pA?.v, pB?.v].filter(Boolean).map(String).join(' → ')} V` : undefined}
+                voltaje={voltajeReal !== undefined ? `${medio === 'ca' ? 'CA' : pA?.tipo === 'poe-out' || pB?.tipo === 'poe-in' ? 'PoE' : 'CD'}: ${voltajeReal} V · origen: ${origenNombre}${pA?.imax ? ` · máx. ${pA.imax} A` : ''}`
+                  : pA?.v || pB?.v ? `Voltaje declarado: ${[pA?.v, pB?.v].filter(Boolean).map(String).join(' → ')} V` : undefined}
                 hallazgos={resultados.get(c.id)?.hallazgos ?? []}
                 onEditar={() => { setConnectionForm({ visible: true, id: c.id }); setCableSel(null); }}
                 onEliminar={() => { deleteConnection(c.id); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
