@@ -164,5 +164,12 @@ export function estadoTopologia(catalogo: FichaModelo[], dispositivos: Dispositi
   const estado = bloqueos ? 'bloqueada' : apagados.length ? 'sin energia' : 'operativa';
   return { estado, bloqueos, apagados };
 }
+
+/** Solo fuentes con salida PoE de 48 V declarada; un inyector pasivo no eleva el voltaje. */
+export function fuentesPoeCompatibles(catalogo: FichaModelo[], minimoV: number): FichaModelo[] {
+  if (minimoV > 48) return [];
+  return catalogo.filter(ficha => ficha.puertos.some(p => p.tipo === 'poe-out' &&
+    ['pasivo-48', 'af', 'at', 'bt'].includes(String(p.poe))));
+}
 export * from './plantillas';
 export * from './posicion-menu';

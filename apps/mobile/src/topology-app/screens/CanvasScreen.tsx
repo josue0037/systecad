@@ -45,7 +45,7 @@ type HoverTarget = { id: ID; kind: "building" | "container" } | null;
 const DEFAULT_HELP =
   "Tap en un equipo: seleccionar · Tap en un borne: empezar cable · Mantén presionado un borne: ver datos · Doble tap: editar o crear";
 
-export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => void }) {
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrCatalogo?: () => void; onVerCompatibles?: () => void }) {
   const diagram = useDataStore((s) => s.diagram);
   const buildings = useDataStore((s) => s.buildings);
   const containers = useDataStore((s) => s.containers);
@@ -1239,7 +1239,11 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
       <Modal visible={!!validationBubble} transparent animationType="fade" onRequestClose={() => setValidationBubble(null)}>
         <View style={styles.bubbleShade}><View style={[styles.bubble, { borderColor: validationBubble?.nivel === 'BLOQUEO' ? '#DC2626' : '#D97706' }]}>
           <Text style={[styles.bubbleTitle, { color: validationBubble?.nivel === 'BLOQUEO' ? '#B91C1C' : '#92400E' }]}>{validationBubble?.nivel === 'BLOQUEO' ? 'Conexión bloqueada' : 'Aviso de conexión'}</Text>
-          {validationBubble?.hallazgos.map((h, i) => <View key={`${h.codigo}-${i}`}><Text style={styles.bubbleText}>{h.mensaje}</Text><Text style={styles.bubbleText}>{h.sugerencia}</Text></View>)}
+          {validationBubble?.hallazgos.map((h, i) => <View key={`${h.codigo}-${i}`}><Text style={styles.bubbleText}>{h.mensaje}</Text><Text style={styles.bubbleText}>{h.sugerencia}</Text>
+            {h.codigo === 'POE_INSUFICIENTE' && onVerCompatibles && <TouchableOpacity onPress={() => { setValidationBubble(null); onVerCompatibles(); }}>
+              <Text style={styles.bubbleLink}>Ver equipos compatibles</Text>
+            </TouchableOpacity>}
+          </View>)}
           <TouchableOpacity style={styles.bubbleAction} onPress={() => setValidationBubble(null)}><Text style={styles.bubbleActionText}>Entendido</Text></TouchableOpacity>
         </View></View>
       </Modal>

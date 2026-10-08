@@ -7,11 +7,12 @@ export interface AvisoAgrupado {
   equipos: string;
   nivel: "AVISO" | "BLOQUEO";
   mensaje: string;
+  codigo?: string;
 }
 
 /** Avisos de validación del diagrama: una sola línea plegada para no tapar el
  *  lienzo; al abrirla, cada aviso aparece una vez con los equipos que afecta. */
-export default function AvisosDiagrama({ avisos }: { avisos: AvisoAgrupado[] }) {
+export default function AvisosDiagrama({ avisos, onVerCompatibles }: { avisos: AvisoAgrupado[]; onVerCompatibles?: () => void }) {
   const [abierto, setAbierto] = useState(false);
   if (!avisos.length) return null;
   const bloqueos = avisos.filter((a) => a.nivel === "BLOQUEO").length;
@@ -29,11 +30,15 @@ export default function AvisosDiagrama({ avisos }: { avisos: AvisoAgrupado[] }) 
       </TouchableOpacity>
       {abierto && (
         <View style={styles.lista}>
-          {avisos.map((a, i) => (
-            <Text key={i} style={[styles.item, a.nivel === "BLOQUEO" && styles.textoBloqueo]}>
+          {avisos.map((a, i) => <View key={i}>
+            <Text style={[styles.item, a.nivel === "BLOQUEO" && styles.textoBloqueo]}>
               <Text style={styles.equipos}>{a.equipos}: </Text>{a.mensaje}
             </Text>
-          ))}
+            {a.codigo === 'POE_INSUFICIENTE' && onVerCompatibles &&
+              <TouchableOpacity accessibilityRole="button" onPress={onVerCompatibles}>
+                <Text style={styles.ver}>Ver equipos compatibles</Text>
+              </TouchableOpacity>}
+          </View>)}
         </View>
       )}
     </View>

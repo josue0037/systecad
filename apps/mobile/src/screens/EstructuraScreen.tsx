@@ -8,7 +8,7 @@ import { useCatalogStore } from '../topology-app/store/catalogStore';
 import { useDataStore } from '../topology-app/store/dataStore';
 import { useHistorial } from '../topology-app/store/historial';
 import AvisosDiagrama, { type AvisoAgrupado } from '../topology-app/components/AvisosDiagrama';
-import { validarDiagrama, type FichaModelo } from '@compuzells/core';
+import { fuentesPoeCompatibles, validarDiagrama, type FichaModelo } from '@compuzells/core';
 
 type Removed = Record<'buildings' | 'containers' | 'deviceModels' | 'devices' | 'connections' | 'catalogs', Set<string>>;
 const removedEmpty = (): Removed => ({ buildings: new Set(), containers: new Set(), deviceModels: new Set(), devices: new Set(), connections: new Set(), catalogs: new Set() });
@@ -32,7 +32,7 @@ function agruparAvisos(validaciones: Validaciones): AvisoAgrupado[] {
       const pareja = c ? [c.sourceDeviceId, c.targetDeviceId].sort().join('|') : conexionId;
       const clave = `${pareja}|${h.codigo ?? h.mensaje}`;
       const mensaje = h.sugerencia ? `${h.mensaje} ${h.sugerencia}` : h.mensaje;
-      if (!vistos.has(clave)) vistos.set(clave, { equipos, nivel: h.nivel, mensaje });
+      if (!vistos.has(clave)) vistos.set(clave, { equipos, nivel: h.nivel, mensaje, codigo: h.codigo });
     }
   }
   return [...vistos.values()].sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === 'BLOQUEO' ? -1 : 1));
@@ -49,6 +49,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [avisoGuardado, setAvisoGuardado] = useState<string | null>(null);
+  const [guiaPoe, setGuiaPoe] = useState<string | null>(null);
   const [avisos, setAvisos] = useState<AvisoAgrupado[]>([]);
   const hydrated = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -192,6 +193,20 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
     };
   }, [nodo?.id]);
 
+  const verCompatibles = async () => {
+    const modelos = Object.values(useDataStore.getState().deviceModels).filter(m => m.mvp).map(m => m.id);
+    try {
+      const fichas = await apiFetch<Record<string, FichaModelo>>(`/catalogo-general/fichas?modelos=${modelos.map(encodeURIComponent).join(',')}`);
+      const disponibles48 = fuentesPoeCompatibles(Object.values(fichas), 48);
+      const disponibles56 = fuentesPoeCompatibles(Object.values(fichas), 56);
+      const fuente48 = disponibles48.length ? `Fuentes PoE de 48 V declaradas: ${disponibles48.map(f => `${f.marca ?? ''} ${f.modelo}`).join(', ')}.`
+        : 'El catálogo accesible no tiene una fuente PoE de 48 V declarada.';
+      setGuiaPoe(`Para llevar 12 V a PoE de 48–56 V necesitas una fuente o elevador compatible. ${fuente48} ${disponibles56.length ? 'Revisa el voltaje de las fuentes de 56 V.' : 'No hay una fuente de 56 V declarada.'} El RBGPoE es pasivo: entrega el voltaje de entrada y no eleva 12 V.`);
+    } catch (cause) {
+      setGuiaPoe((cause as { message?: string })?.message ?? 'No se pudo consultar el catálogo PoE.');
+    }
+  };
+
   if (!nodo) return null;
   if (loading) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator /><Text>Cargando topología…</Text></View>;
 
@@ -203,8 +218,11 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
       </View>
       {error ? <Text style={{ color: '#B91C1C', backgroundColor: '#FEE2E2', padding: 8 }}>{error}</Text> : null}
       {avisoGuardado ? <Text style={{ color: '#92400E', backgroundColor: '#FEF3C7', padding: 8 }}>{avisoGuardado}</Text> : null}
-      <AvisosDiagrama avisos={avisos} />
-      <View style={{ flex: 1 }}><CanvasScreen onIrCatalogo={onIrCatalogo} /></View>
+      <AvisosDiagrama avisos={avisos} onVerCompatibles={() => void verCompatibles()} />
+      {guiaPoe && <TouchableOpacity onPress={() => setGuiaPoe(null)} style={{ padding: 8, backgroundColor: '#EFF6FF' }}>
+        <Text style={{ color: '#1E3A8A' }}>{guiaPoe}  Cerrar</Text>
+      </TouchableOpacity>}
+      <View style={{ flex: 1 }}><CanvasScreen onIrCatalogo={onIrCatalogo} onVerCompatibles={() => void verCompatibles()} /></View>
     </View>
   );
 }

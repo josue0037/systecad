@@ -94,7 +94,7 @@
       ],
       "imax": 2,
       "protocolo": "10/100/1000 Base-T",
-      "nota": "PoE pasivo (no 802.3af): pines 4,5 + y 7,8 −, mismo voltaje que la entrada, máx. 2 A, cable hasta 60 m. Con fuente de 48 V, un radio de 24 V se quema."
+      "nota": "PoE pasivo (no 802.3af): pines 4,5 + y 7,8 −, mismo voltaje que la entrada. No eleva 12 V a 48–56 V. Máx. 2 A, cable hasta 60 m. Con fuente de 48 V, un radio de 24 V se quema."
     }
   ],
   "estados": [
