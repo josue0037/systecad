@@ -189,6 +189,14 @@ test('sin disposición explícita se usa el orden de la ficha', () => {
   expect(plano.puertos.map(p => p.id)).toEqual(f.puertos.map(p => p.id));
 });
 
+test('el respaldo del hEX S sobre carcasa clara usa texto oscuro y deja libre la marca', () => {
+  const f = ficha('mikrotik-hex-s-rb760igs');
+  const plano = planoVista({ ...f, frente: { ...f.frente, disposicion: undefined } })!;
+  expect(plano.colorTextoCarcasa).toBe('#243140');
+  const marca = { x: plano.ancho / 2 - 45, y: 53, ancho: 90, alto: 19 };
+  for (const p of plano.puertos) expect(cruza(p, marca)).toBe(false);
+});
+
 test('familia sin plantilla retorna null y rótulos se abrevian', () => {
   const f = ficha('bateria-agm-12v-100ah-pl100d12v2');
   expect(planoVista({ ...f, vista: 'olt' })).toBeNull();
