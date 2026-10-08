@@ -142,7 +142,7 @@ export async function importarCatalogo(
           clave, slug: foto.slug, nombre: foto.descripcion, clasificacionId: categoriaId, tipoId,
           marca: foto.marca, modelo: foto.modelo_sku, especificaciones: foto.especificaciones,
           fuente: foto.fuente, foto: imagen, mvp: mapeo.mvp,
-          ...(ficha ? { ficha, fichaEstado: 'BORRADOR', fichaVersion: 1 } : {}),
+          ...(ficha ? { ficha, fichaEstado: 'EN_REVISION', fichaVersion: 1 } : {}),
         } });
         reporte.creados++;
         if (ficha) reporte.fichasAgregadas.push(foto.slug);
@@ -158,13 +158,13 @@ export async function importarCatalogo(
       if (!Array.isArray(actual.especificaciones) || !actual.especificaciones.length) cambios.especificaciones = foto.especificaciones;
       if (mapeo.mvp && !actual.mvp) cambios.mvp = true;
       if (!actual.ficha && ficha) {
-        Object.assign(cambios, { ficha, fichaEstado: 'BORRADOR', fichaVersion: Math.max(actual.fichaVersion, 1) });
+        Object.assign(cambios, { ficha, fichaEstado: 'EN_REVISION', fichaVersion: Math.max(actual.fichaVersion, 1) });
         reporte.fichasAgregadas.push(foto.slug);
       }
       if (actualizarFichas && ficha && actual.ficha && !isDeepStrictEqual(actual.ficha, ficha)) {
         if (actual.fichaEstado === 'VALIDADA') reporte.requierenRevisionManual.push(foto.slug);
         else {
-          Object.assign(cambios, { ficha, fichaEstado: 'BORRADOR', fichaVersion: actual.fichaVersion + 1,
+          Object.assign(cambios, { ficha, fichaEstado: 'EN_REVISION', fichaVersion: actual.fichaVersion + 1,
             fichaEditadaPorId: null, validadoPorId: null, validadoEn: null, motivoRechazo: null });
           reporte.fichasActualizadas.push(foto.slug);
         }
