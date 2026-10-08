@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Modal, View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from "react-native";
+import { posicionMenu } from '@compuzells/core';
 import { TopologyIcon } from "./TopologyIcon";
 
 interface Props {
@@ -15,10 +16,12 @@ interface Props {
 /** Menú flotante que aparece justo donde el usuario dio doble tap en el
  * lienzo en blanco, con las tres acciones de creación. */
 export default function AddMenu({ visible, x, y, onClose, onAddBuilding, onAddContainer, onAddDevice }: Props) {
+  const { width, height } = useWindowDimensions();
+  const punto = posicionMenu({ x, y }, { ancho: width, alto: height }, { ancho: 200, alto: 150 });
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose}>
-        <View style={[styles.menu, { left: Math.max(8, x - 90), top: Math.max(8, y - 20) }]}>
+        <View style={[styles.menu, { left: punto.x, top: punto.y }]}>
           <TouchableOpacity style={styles.item} onPress={onAddBuilding}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><TopologyIcon name="building" size={18} /><Text style={styles.itemText}>Agregar edificio</Text></View>
           </TouchableOpacity>

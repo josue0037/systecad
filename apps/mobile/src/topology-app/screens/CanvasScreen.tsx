@@ -74,7 +74,8 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
   const dismissGuide = useUiStore((s) => s.dismissGuide);
 
   // ---- menú de doble tap (crear algo suelto en el lienzo) ----
-  const [menu, setMenu] = useState<{ visible: boolean; x: number; y: number }>({ visible: false, x: 0, y: 0 });
+  const [menu, setMenu] = useState<{ visible: boolean; x: number; y: number; canvasX: number; canvasY: number }>(
+    { visible: false, x: 0, y: 0, canvasX: 0, canvasY: 0 });
   const lastTap = useRef<{ time: number; x: number; y: number } | null>(null);
 
   // ---- menú "+" de un edificio (contenedor o dispositivo dentro de él) ----
@@ -327,14 +328,16 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     setObjectMenu(null);
     setPendingPort(null);
     setCableSel(null);
-    const { locationX, locationY } = evt.nativeEvent;
+    const { pageX, pageY } = evt.nativeEvent;
+    const locationX = (pageX - canvasOrigin.x) / zoomLevel;
+    const locationY = (pageY - canvasOrigin.y) / zoomLevel;
     const now = Date.now();
     if (
       lastTap.current &&
       now - lastTap.current.time < 300 &&
       Math.hypot(locationX - lastTap.current.x, locationY - lastTap.current.y) < 30
     ) {
-      setMenu({ visible: true, x: locationX, y: locationY });
+      setMenu({ visible: true, x: pageX, y: pageY, canvasX: locationX, canvasY: locationY });
       lastTap.current = null;
     } else {
       lastTap.current = { time: now, x: locationX, y: locationY };
@@ -1052,15 +1055,15 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         onClose={() => setMenu((m) => ({ ...m, visible: false }))}
         onAddBuilding={() => {
           setMenu((m) => ({ ...m, visible: false }));
-          setBuildingForm({ visible: true, at: { x: menu.x, y: menu.y } });
+          setBuildingForm({ visible: true, at: { x: menu.canvasX, y: menu.canvasY } });
         }}
         onAddContainer={() => {
           setMenu((m) => ({ ...m, visible: false }));
-          setContainerForm({ visible: true, at: { x: menu.x, y: menu.y } });
+          setContainerForm({ visible: true, at: { x: menu.canvasX, y: menu.canvasY } });
         }}
         onAddDevice={() => {
           setMenu((m) => ({ ...m, visible: false }));
-          setDeviceForm({ visible: true, at: { x: menu.x, y: menu.y } });
+          setDeviceForm({ visible: true, at: { x: menu.canvasX, y: menu.canvasY } });
         }}
       />
 

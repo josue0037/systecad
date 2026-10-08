@@ -165,3 +165,4 @@ export function estadoTopologia(catalogo: FichaModelo[], dispositivos: Dispositi
   return { estado, bloqueos, apagados };
 }
 export * from './plantillas';
+export * from './posicion-menu';
