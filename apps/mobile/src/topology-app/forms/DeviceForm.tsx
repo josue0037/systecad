@@ -13,7 +13,7 @@ import { comprimirSiNecesario } from "../utils/image";
 import { TopologyIcon } from "../components/TopologyIcon";
 import { Plus } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
-import { FichaModeloSchema, type FichaModelo } from "@compuzells/core";
+import { describirAlimentacion, FichaModeloSchema, type FichaModelo } from "@compuzells/core";
 import { apiFetch } from "../../lib/api";
 
 /** Nombre corto del modelo para el selector: marca y modelo si existen, no la descripción larga del proveedor. */
@@ -132,6 +132,8 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     }
     return [...grupos];
   }, [modelOptions, fichasCatalogo]);
+  const ayudaAlimentacion = useMemo(() => modelId && fichasCatalogo[modelId]
+    ? describirAlimentacion(fichasCatalogo[modelId], ajustes) : undefined, [modelId, fichasCatalogo, ajustes]);
 
   useEffect(() => {
     if (!visible) return;
@@ -326,6 +328,13 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
           })}
         />
       ))}
+      {ayudaAlimentacion && <View style={{ backgroundColor: '#EFF6FF', padding: 12, borderRadius: 8, marginBottom: 12 }}>
+        <Text style={styles.section}>{ayudaAlimentacion.titulo}</Text>
+        {ayudaAlimentacion.pasos.map((paso, indice) => <Text key={indice} style={styles.hint}>{indice + 1}. {paso}</Text>)}
+        {ayudaAlimentacion.advertencia && <Text style={{ color: '#9A3412', fontWeight: '700', marginTop: 6 }}>
+          {ayudaAlimentacion.advertencia}
+        </Text>}
+      </View>}
       <LabeledInput label="Número de serie" value={serialNumber} onChangeText={setSerialNumber} />
 
       <SimplePicker

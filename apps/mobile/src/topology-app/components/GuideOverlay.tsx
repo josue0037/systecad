@@ -37,6 +37,11 @@ const STEPS: Step[] = [
   },
   {
     icon: "cable",
+    title: "Cómo se alimenta",
+    text: "Agrega una línea CFE o CD, reparte la energía con tomas o bloques y usa un eliminador, inyector o convertidor compatible. En cada dispositivo puedes ver los pasos de alimentación y ajustar el voltaje de instancia.",
+  },
+  {
+    icon: "cable",
     title: "Puertos de cada dispositivo",
     text: "Los puertos y bornes de los modelos con vista vienen de su ficha técnica. Mantén presionado un borne para ver sus datos. En modelos genéricos puedes editar sus puertos en el formulario.",
   },

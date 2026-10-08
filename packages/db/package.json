@@ -15,6 +15,7 @@
     "catalogo:limpiar": "tsx scripts/limpiar-catalogo.ts",
     "catalogo:test": "tsx --test scripts/importar-catalogo.spec.ts scripts/limpiar-catalogo.spec.ts",
     "catalogo:seed-experto": "tsx scripts/seed-experto.ts",
+    "catalogo:seed-alimentacion": "tsx scripts/seed-alimentacion.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit"
   },

@@ -6,4 +6,5 @@ export * from './reglas/motor';
 export * from './reglas/magnitudes';
 export * from './reglas/ocupacion';
 export * from './ficha';
+export * from './alimentacion-ayuda';
 export * from './vista';
