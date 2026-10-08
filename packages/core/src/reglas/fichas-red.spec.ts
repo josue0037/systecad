@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { evaluarEstados, FichaModeloSchema, type FichaModelo } from '../ficha';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama, type EntradasDiagrama } from './magnitudes';
 import { validarDiagrama, validarEnlaceRf } from './motor';
+import { estadoEquipos } from '../vista';
 import type { Nivel } from './tipos';
 
 const carpeta = resolve(__dirname, '../../../db/catalogo/fichas');
@@ -91,6 +92,26 @@ describe('nueve fichas reales de red y reglas PoE', () => {
     expect(resultados.get('c3')).toEqual({ nivel: 'OK', hallazgos: [] });
     expect(resultados.get('c4')).toMatchObject({ nivel: 'AVISO', hallazgos: [{ codigo: 'POE_INSUFICIENTE' }] });
     expect(magnitudes.get('f')?.poeEntradaV).toBe(0);
+  });
+
+  test('un solo polo no energiza el hEX S ni un inyector PoE pasivo', () => {
+    const dispositivos = [
+      { id: 'b', modeloId: fichas.pl100.id },
+      { id: 'h', modeloId: fichas.hex.id },
+      { id: 'i', modeloId: fichas.rbgpoe.id },
+      { id: 'f', modeloId: fichas.force130.id },
+    ];
+    const conexiones = [
+      { id: 'positivo-h', desde: 'b', puertoDesde: 't-p', hacia: 'h', puertoHacia: 'dc-p' },
+      { id: 'positivo-i', desde: 'b', puertoDesde: 't-p', hacia: 'i', puertoHacia: 'dc-p' },
+      { id: 'poe', desde: 'i', puertoDesde: 'poe', hacia: 'f', puertoHacia: 'eth0' },
+    ];
+    const magnitudes = calcularMagnitudes(Object.values(fichas), dispositivos, conexiones);
+    expect(magnitudes.get('h')?.voltajeEntrada).toBeUndefined();
+    expect(magnitudes.get('i')?.voltajeEntrada).toBeUndefined();
+    expect(magnitudes.get('f')?.poeEntradaV).toBe(0);
+    expect(estadoEquipos(Object.values(fichas), dispositivos, conexiones).get('h')?.alarmas)
+      .toEqual(expect.arrayContaining([expect.objectContaining({ mensaje: expect.stringContaining('Circuito incompleto') })]));
   });
 });
 
