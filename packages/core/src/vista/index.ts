@@ -129,14 +129,39 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
   const validaciones = validarDiagrama(catalogo, dispositivos, conexiones, {});
   for (const conexion of conexiones) {
     const avisos = validaciones.get(conexion.id)?.hallazgos.filter(h =>
-      h.codigo === 'POE_INSUFICIENTE' || h.codigo === 'POE_VOLTAJE') ?? [];
+      ['POE_INSUFICIENTE', 'POE_VOLTAJE', 'POLARIDAD', 'POLARIDAD_INDEFINIDA',
+        'PERFIL_BATERIA', 'QUIMICA_CARGA'].includes(h.codigo)) ?? [];
     if (!avisos.length) continue;
     const origen = modelos.get(equipos.get(conexion.desde)?.modeloId ?? '');
     const destinoId = origen?.puertos.find(p => p.id === conexion.puertoDesde)?.tipo === 'poe-in'
       ? conexion.desde : conexion.hacia;
-    const estado = resultados.get(destinoId);
-    if (estado) estado.alarmas.push(...avisos.map(h => ({ nivel: h.nivel, mensaje: h.mensaje })));
+    for (const h of avisos) {
+      const afectados = h.codigo.startsWith('POE_') ? [destinoId] : [conexion.desde, conexion.hacia];
+      for (const id of afectados) {
+        const estado = resultados.get(id);
+        if (estado && !estado.alarmas.some(a => a.mensaje === h.mensaje))
+          estado.alarmas.push({ nivel: h.nivel, mensaje: h.mensaje });
+      }
+    }
   }
   return resultados;
+}
+
+/** Estado calculado del dibujo; independiente del estado administrativo del sitio. */
+export function estadoTopologia(catalogo: FichaModelo[], dispositivos: DispositivoDiagrama[], conexiones: ConexionDiagrama[]) {
+  const modelos = new Map(catalogo.map(f => [f.id, f]));
+  const magnitudes = calcularMagnitudes(catalogo, dispositivos, conexiones);
+  const bloqueos = [...validarDiagrama(catalogo, dispositivos, conexiones, {}).values()]
+    .filter(resultado => resultado.nivel === 'BLOQUEO').length;
+  const apagados = dispositivos.filter(d => {
+    const ficha = modelos.get(d.modeloId);
+    if (!ficha || ficha.rol === 'bateria' || ficha.rol === 'panel-fv') return false;
+    const requiereEnergia = ficha.puertos.some(p => ['dc-p', 'bat-p'].includes(p.id) || p.tipo === 'poe-in');
+    if (!requiereEnergia) return false;
+    const valor = magnitudes.get(d.id);
+    return !((valor?.voltajeEntrada ?? 0) > 0 || (valor?.poeEntradaV ?? 0) > 0);
+  }).map(d => d.id);
+  const estado = bloqueos ? 'bloqueada' : apagados.length ? 'sin energia' : 'operativa';
+  return { estado, bloqueos, apagados };
 }
 export * from './plantillas';

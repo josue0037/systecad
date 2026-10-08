@@ -308,6 +308,11 @@ export function validarDiagrama(
       p2.tipo === 'poe-in' ? { equipoId: d2.id, puerto: p2 } : undefined;
     if (!destino) { resultados.set(conexion.id, base); continue; }
     const valor = magnitudes.get(destino.equipoId)?.poeEntradaV ?? 0;
+    const origenId = destino.equipoId === d1.id ? d2.id : d1.id;
+    const origen = modelos.get(equipos.get(origenId)?.modeloId ?? '');
+    const alimentacionOrigen = magnitudes.get(origenId);
+    const origenApagado = origen?.rol !== 'bateria' && !((alimentacionOrigen?.voltajeEntrada ?? 0) > 0 ||
+      (alimentacionOrigen?.poeEntradaV ?? 0) > 0);
     const otraAlimentacion = magnitudes.get(destino.equipoId)?.voltajeEntrada;
     const minimo = typeof destino.puerto.v === 'number' ? destino.puerto.v :
       Array.isArray(destino.puerto.v) ? Math.min(...destino.puerto.v) : undefined;
@@ -320,7 +325,9 @@ export function validarDiagrama(
                (valor === 0 || (minimo !== undefined && valor < minimo))) {
       hallazgoPoe = hallazgo('AVISO', 'POE_INSUFICIENTE',
         valor === 0
-          ? `Hay enlace de datos, pero el equipo no enciende: este cable no le lleva PoE (necesita al menos ${minimo ?? '?'} V).`
+          ? origenApagado
+            ? `El equipo de origen está apagado; no hay enlace de datos ni alimentación PoE (se necesitan al menos ${minimo ?? '?'} V).`
+            : `Hay enlace de datos, pero el equipo no enciende: este cable no le lleva PoE (necesita al menos ${minimo ?? '?'} V).`
           : `El equipo no enciende: necesita al menos ${minimo ?? '?'} V y recibe ${valor} V.`,
         'Conéctalo a un puerto PoE out con el voltaje correcto o alimenta el cable con un inyector PoE.');
     }
