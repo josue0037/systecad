@@ -28,7 +28,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
 import { Building, Container, ID } from "../types";
-import { colorMedio, describirCable, estadoEquipos, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado } from '@compuzells/core';
+import { colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
@@ -262,6 +262,7 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
     [connections, devices, fichas]);
   const resultados = useMemo(() => validarDiagrama(modelosCore, equiposCore, conexionesCore, {}), [modelosCore, equiposCore, conexionesCore]);
   const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
+  const topologia = useMemo(() => estadoTopologia(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topLevelContainers = containersList.filter((c) => !c.buildingId);
   const topLevelDevices = devicesList.filter((d) => !d.containerId && !d.buildingId);
   const isEmptyCanvas = buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0;
@@ -824,7 +825,10 @@ export default function CanvasScreen({ onIrCatalogo }: { onIrCatalogo?: () => vo
           <Text style={styles.diagramSub}>{diagram.address || "Toca para editar datos del diagrama"}</Text>
         </TouchableOpacity>
         <View style={[styles.statusBadge, { backgroundColor: STATUS_COLOR[diagram.operativeStatus] }]}>
-          <Text style={styles.statusBadgeText}>{diagram.operativeStatus}</Text>
+          <Text style={styles.statusBadgeText}>Sitio: {diagram.operativeStatus}</Text>
+        </View>
+        <View style={[styles.statusBadge, { backgroundColor: topologia.bloqueos ? '#B91C1C' : topologia.apagados.length ? '#D97706' : '#16A34A' }]}>
+          <Text style={styles.statusBadgeText}>Topología: {topologia.estado}</Text>
         </View>
         <TouchableOpacity
           style={[styles.connectBtn, connectMode && styles.connectBtnActive]}
@@ -1232,7 +1236,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
       <Modal visible={!!validationBubble} transparent animationType="fade" onRequestClose={() => setValidationBubble(null)}>
         <View style={styles.bubbleShade}><View style={[styles.bubble, { borderColor: validationBubble?.nivel === 'BLOQUEO' ? '#DC2626' : '#D97706' }]}>
           <Text style={[styles.bubbleTitle, { color: validationBubble?.nivel === 'BLOQUEO' ? '#B91C1C' : '#92400E' }]}>{validationBubble?.nivel === 'BLOQUEO' ? 'Conexión bloqueada' : 'Aviso de conexión'}</Text>
-          {validationBubble?.hallazgos.map((h, i) => <View key={`${h.codigo}-${i}`}><Text style={styles.bubbleText}>{h.codigo}: {h.mensaje}</Text><Text style={styles.bubbleText}>{h.sugerencia}</Text></View>)}
+          {validationBubble?.hallazgos.map((h, i) => <View key={`${h.codigo}-${i}`}><Text style={styles.bubbleText}>{h.mensaje}</Text><Text style={styles.bubbleText}>{h.sugerencia}</Text></View>)}
           <TouchableOpacity style={styles.bubbleAction} onPress={() => setValidationBubble(null)}><Text style={styles.bubbleActionText}>Entendido</Text></TouchableOpacity>
         </View></View>
       </Modal>

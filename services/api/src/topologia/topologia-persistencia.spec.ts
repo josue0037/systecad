@@ -73,4 +73,25 @@ describe('persistencia de la topología', () => {
     expect(tx.conexionTopologia.upsert).not.toHaveBeenCalled();
     expect(respuesta).toMatchObject({ cablesDescartados: ['cable'] });
   });
+
+  it('no entrega al cliente cables con un extremo borrado', async () => {
+    const prisma = {
+      nodo: { findFirst: jest.fn(async () => ({ id: 'n', nombreNodo: 'Prueba', latitud: 0, longitud: 0 })) },
+      diagramaTopologia: {
+        upsert: jest.fn(async () => ({ id: 'diag_n', nombre: 'Prueba' })),
+        findUniqueOrThrow: jest.fn(async () => ({ id: 'diag_n', nombre: 'Prueba', estadoOperativo: 'OPERATIVO',
+          edificios: [], contenedores: [], modelos: [], catalogos: [],
+          dispositivos: [{ id: 'diag_n:a', estado: 'OPERATIVO' }, { id: 'diag_n:z', estado: 'OPERATIVO' }],
+          conexiones: [
+            { id: 'diag_n:bueno', dispositivoOrigenId: 'diag_n:a', dispositivoDestinoId: 'diag_n:z' },
+            { id: 'diag_n:roto', dispositivoOrigenId: 'diag_n:a', dispositivoDestinoId: 'diag_n:borrado' },
+          ] })),
+      },
+      catalogoTopologia: { createMany: jest.fn() },
+    };
+    const catalogo = { obtener: jest.fn(async () => ({ deviceModels: [], classifications: [], deviceTypesByClassification: {} })) };
+    const servicio = new TopologiaService(prisma as unknown as PrismaService, catalogo as unknown as CatalogoGeneralService);
+    const respuesta = await servicio.obtener('n');
+    expect(Object.keys(respuesta.connections)).toEqual(['bueno']);
+  });
 });

@@ -145,7 +145,7 @@ export default function ConnectionsLayer({
 
   // --- geometría derivada: path + curva muestreada por conexión ---
   const lines: { connectionId: string; pts: NodePos[] }[] = [];
-  const art: { c: Connection; d: string; color: string; aviso: boolean }[] = [];
+  const art: { c: Connection; d: string; color: string; aviso: boolean; bloqueo: boolean }[] = [];
   for (const c of connections) {
     const aRaw = getDevicePos(c.sourceDeviceId);
     const bRaw = getDevicePos(c.targetDeviceId);
@@ -161,7 +161,7 @@ export default function ConnectionsLayer({
     const color = nivel === 'BLOQUEO' ? '#DC2626' : base;
     const { c1, c2 } = bezierControls(A, B);
     const d = `M ${A.x},${A.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${B.x},${B.y}`;
-    art.push({ c, d, color, aviso: nivel === 'AVISO' });
+    art.push({ c, d, color, aviso: nivel === 'AVISO', bloqueo: nivel === 'BLOQUEO' });
     lines.push({ connectionId: c.id, pts: sampleCurve(A, c1, c2, B) });
   }
   const linesRef = useRef(lines);
@@ -215,12 +215,14 @@ export default function ConnectionsLayer({
             </Marker>
           ))}
         </Defs>
-{art.map(({ c, d, color, aviso }) => (
-          <React.Fragment key={c.id}><Path
+{art.map(({ c, d, color, aviso, bloqueo }) => (
+          <React.Fragment key={c.id}>{bloqueo && <Path d={d} fill="none" stroke="#FFFFFF" strokeWidth={7} strokeLinecap="round" />}
+          <Path
             d={d}
             fill="none"
             stroke={color}
-            strokeWidth={3}
+            strokeWidth={bloqueo ? 4 : 3}
+            strokeDasharray={bloqueo ? '7 6' : undefined}
             strokeLinecap="round"
             markerEnd={`url(#arrow-${c.id})`}
           />

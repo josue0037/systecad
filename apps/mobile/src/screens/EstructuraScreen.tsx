@@ -8,13 +8,13 @@ import { useCatalogStore } from '../topology-app/store/catalogStore';
 import { useDataStore } from '../topology-app/store/dataStore';
 import { useHistorial } from '../topology-app/store/historial';
 import AvisosDiagrama, { type AvisoAgrupado } from '../topology-app/components/AvisosDiagrama';
-import type { FichaModelo } from '@compuzells/core';
+import { validarDiagrama, type FichaModelo } from '@compuzells/core';
 
 type Removed = Record<'buildings' | 'containers' | 'deviceModels' | 'devices' | 'connections' | 'catalogs', Set<string>>;
 const removedEmpty = (): Removed => ({ buildings: new Set(), containers: new Set(), deviceModels: new Set(), devices: new Set(), connections: new Set(), catalogs: new Set() });
 const ids = (value: Record<string, unknown>) => new Set(Object.keys(value));
 
-type Validaciones = Record<string, { nivel: 'OK' | 'AVISO' | 'BLOQUEO'; hallazgos: { nivel: 'AVISO' | 'BLOQUEO'; mensaje: string }[] }>;
+type Validaciones = Record<string, { nivel: 'OK' | 'AVISO' | 'BLOQUEO'; hallazgos: { nivel: 'AVISO' | 'BLOQUEO'; codigo?: string; mensaje: string; sugerencia?: string }[] }>;
 
 /** Un aviso por mensaje y par de equipos (QA-06): sin repetir el mismo texto
  *  y diciendo a qué equipos afecta. */
@@ -29,8 +29,10 @@ function agruparAvisos(validaciones: Validaciones): AvisoAgrupado[] {
     const c = connections[conexionId];
     const equipos = c ? `${nombre(c.sourceDeviceId)} ↔ ${nombre(c.targetDeviceId)}` : 'Conexión';
     for (const h of resultado.hallazgos) {
-      const clave = `${equipos}|${h.mensaje}`;
-      if (!vistos.has(clave)) vistos.set(clave, { equipos, nivel: h.nivel, mensaje: h.mensaje });
+      const pareja = c ? [c.sourceDeviceId, c.targetDeviceId].sort().join('|') : conexionId;
+      const clave = `${pareja}|${h.codigo ?? h.mensaje}`;
+      const mensaje = h.sugerencia ? `${h.mensaje} ${h.sugerencia}` : h.mensaje;
+      if (!vistos.has(clave)) vistos.set(clave, { equipos, nivel: h.nivel, mensaje });
     }
   }
   return [...vistos.values()].sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === 'BLOQUEO' ? -1 : 1));
@@ -46,6 +48,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
   const nodo = useEstructuraStore((s) => s.nodo);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [avisoGuardado, setAvisoGuardado] = useState<string | null>(null);
   const [avisos, setAvisos] = useState<AvisoAgrupado[]>([]);
   const hydrated = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -57,6 +60,17 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
     let saving = false;
     let rerun = false;
     const fichasPedidas = new Set<string>();
+    const actualizarAvisos = () => {
+      const data = useDataStore.getState();
+      const fichas = useCatalogStore.getState().fichas;
+      const devices = Object.values(data.devices).filter(d => fichas[d.modelId]);
+      const conexiones = Object.values(data.connections).filter(c =>
+        fichas[data.devices[c.sourceDeviceId]?.modelId] && fichas[data.devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort);
+      const resultados = validarDiagrama(Object.values(fichas), devices.map(d => ({ id: d.id, modeloId: fichas[d.modelId].id,
+        ajustes: d.ajustes })), conexiones.map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!,
+        hacia: c.targetDeviceId, puertoHacia: c.targetPort! })), {});
+      if (active) setAvisos(agruparAvisos(Object.fromEntries(resultados)));
+    };
     const cargarFichas = async (devices: Record<string, { modelId: string }>) => {
       const nuevos = [...new Set(Object.values(devices).map(d => d.modelId))].filter(id => !fichasPedidas.has(id));
       if (!nuevos.length) return;
@@ -99,9 +113,15 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
       saving = true;
       const sent = payload();
       try {
-        const response = await apiFetch<{ validaciones?: Record<string, { nivel: 'OK' | 'AVISO' | 'BLOQUEO'; hallazgos: { nivel: 'AVISO' | 'BLOQUEO'; mensaje: string }[] }> }>(
+        const response = await apiFetch<{ validaciones?: Record<string, { nivel: 'OK' | 'AVISO' | 'BLOQUEO'; hallazgos: { nivel: 'AVISO' | 'BLOQUEO'; mensaje: string }[] }>; cablesDescartados?: string[] }>(
           `/topologia/${nodo.id}`, { method: 'PUT', body: JSON.stringify(sent) });
-        if (active) setAvisos(agruparAvisos(response.validaciones ?? {}));
+        if (active) actualizarAvisos();
+        if (active && response.cablesDescartados?.length) {
+          const descartados = new Set(response.cablesDescartados);
+          useDataStore.setState(state => ({ connections: Object.fromEntries(
+            Object.entries(state.connections).filter(([id]) => !descartados.has(id))) }));
+          setAvisoGuardado(`Se quitaron ${descartados.size} cable(s) con un extremo inexistente. Revisa la topología antes de continuar.`);
+        }
         for (const [kind, values] of Object.entries(sent.removed)) values.forEach((id) => removed.current[kind as keyof Removed].delete(id));
         if (active) setError(null);
       } catch (e) {
@@ -125,6 +145,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
         diff(next[kind], previous[kind]).forEach((id) => removed.current[kind].delete(id));
       });
       schedule();
+      if (hydrated.current) actualizarAvisos();
       if (hydrated.current && next.devices !== previous.devices) void cargarFichas(next.devices);
     });
     const unsubscribeCatalog = useCatalogStore.subscribe((next, previous) => {
@@ -132,6 +153,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
           next.deviceTypesByClassification !== previous.deviceTypesByClassification ||
           next.configFieldKeys !== previous.configFieldKeys || next.cableTypes !== previous.cableTypes ||
           next.protocols !== previous.protocols || next.portTypes !== previous.portTypes) schedule();
+      if (hydrated.current && next.fichas !== previous.fichas) actualizarAvisos();
     });
 
     void apiFetch<any>(`/topologia/${nodo.id}`)
@@ -150,7 +172,9 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
         useCatalogStore.setState({ fichas: {} });
         void cargarFichas(snapshot.devices);
         removed.current = removedEmpty();
+        setAvisoGuardado(null);
         hydrated.current = true;
+        actualizarAvisos();
         setLoading(false);
       })
       .catch((e) => {
@@ -178,6 +202,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
         <Text style={{ flex: 1, fontWeight: '800', color: '#111827' }}>{nodo.nombreNodo}</Text>
       </View>
       {error ? <Text style={{ color: '#B91C1C', backgroundColor: '#FEE2E2', padding: 8 }}>{error}</Text> : null}
+      {avisoGuardado ? <Text style={{ color: '#92400E', backgroundColor: '#FEF3C7', padding: 8 }}>{avisoGuardado}</Text> : null}
       <AvisosDiagrama avisos={avisos} />
       <View style={{ flex: 1 }}><CanvasScreen onIrCatalogo={onIrCatalogo} /></View>
     </View>
