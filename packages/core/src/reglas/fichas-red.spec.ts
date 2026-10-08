@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { evaluarEstados, FichaModeloSchema, type FichaModelo } from '../ficha';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama, type EntradasDiagrama } from './magnitudes';
 import { validarDiagrama, validarEnlaceRf } from './motor';
-import { estadoEquipos } from '../vista';
+import { estadoEquipos, estadoTopologia } from '../vista';
 import type { Nivel } from './tipos';
 
 const carpeta = resolve(__dirname, '../../../db/catalogo/fichas');
@@ -112,6 +112,27 @@ describe('nueve fichas reales de red y reglas PoE', () => {
     expect(magnitudes.get('f')?.poeEntradaV).toBe(0);
     expect(estadoEquipos(Object.values(fichas), dispositivos, conexiones).get('h')?.alarmas)
       .toEqual(expect.arrayContaining([expect.objectContaining({ mensaje: expect.stringContaining('Circuito incompleto') })]));
+  });
+
+  test('la inversión de polaridad aparece también en la tarjeta del equipo afectado', () => {
+    const dispositivos = [{ id: 'b', modeloId: fichas.pl100.id }, { id: 'h', modeloId: fichas.hex.id }];
+    const conexiones = [{ id: 'mal', desde: 'b', puertoDesde: 't-p', hacia: 'h', puertoHacia: 'dc-n' }];
+    expect(estadoEquipos(Object.values(fichas), dispositivos, conexiones).get('h')?.alarmas)
+      .toEqual(expect.arrayContaining([expect.objectContaining({ mensaje: expect.stringContaining('Polaridad invertida') })]));
+  });
+
+  test('el estado de topología no es operativo con bloqueos o equipos apagados', () => {
+    const dispositivos = [{ id: 'b', modeloId: fichas.pl100.id }, { id: 'h', modeloId: fichas.hex.id }];
+    expect(estadoTopologia(Object.values(fichas), dispositivos, [])).toMatchObject({ estado: 'sin energia', apagados: ['h'] });
+    const conexiones = [{ id: 'mal', desde: 'b', puertoDesde: 't-p', hacia: 'h', puertoHacia: 'dc-n' }];
+    expect(estadoTopologia(Object.values(fichas), dispositivos, conexiones)).toMatchObject({ estado: 'bloqueada', bloqueos: 1 });
+  });
+
+  test('no anuncia enlace de datos cuando el origen PoE está apagado', () => {
+    const { resultados } = diagrama({ h: 'hex', f: 'force130' }, [['h', 'eth2', 'f', 'eth0']]);
+    const texto = resultados.get('c1')?.hallazgos.find(h => h.codigo === 'POE_INSUFICIENTE')?.mensaje;
+    expect(texto).toContain('origen está apagado');
+    expect(texto).not.toContain('Hay enlace de datos');
   });
 });
 
