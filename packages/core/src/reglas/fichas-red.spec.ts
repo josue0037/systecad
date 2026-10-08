@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { evaluarEstados, FichaModeloSchema, type FichaModelo } from '../ficha';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama, type EntradasDiagrama } from './magnitudes';
 import { validarDiagrama, validarEnlaceRf } from './motor';
-import { estadoEquipos, estadoTopologia } from '../vista';
+import { estadoEquipos, estadoTopologia, fuentesPoeCompatibles } from '../vista';
 import type { Nivel } from './tipos';
 
 const carpeta = resolve(__dirname, '../../../db/catalogo/fichas');
@@ -133,6 +133,11 @@ describe('nueve fichas reales de red y reglas PoE', () => {
     const texto = resultados.get('c1')?.hallazgos.find(h => h.codigo === 'POE_INSUFICIENTE')?.mensaje;
     expect(texto).toContain('origen está apagado');
     expect(texto).not.toContain('Hay enlace de datos');
+  });
+
+  test('RBGPoE no se recomienda como elevador de 12 a 48–56 V', () => {
+    expect(fuentesPoeCompatibles(Object.values(fichas), 48).map(f => f.id)).not.toContain(fichas.rbgpoe.id);
+    expect(fuentesPoeCompatibles(Object.values(fichas), 56)).toEqual([]);
   });
 });
 
