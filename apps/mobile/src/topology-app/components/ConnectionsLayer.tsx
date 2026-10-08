@@ -243,8 +243,11 @@ export default function ConnectionsLayer({
 
 /** Puntos decorativos de conexión visibles sobre los cuerpos de los equipos. */
 export function ConnectionTerminalsLayer({
-  connections, getPortAnchor, getPort, resultados, width, height,
-}: Pick<Props, 'connections' | 'getPortAnchor' | 'getPort' | 'resultados' | 'width' | 'height'>) {
+  connections, getPortAnchor, getPort, resultados, width, height, selectedConnectionId, pending,
+}: Pick<Props, 'connections' | 'getPortAnchor' | 'getPort' | 'resultados' | 'width' | 'height'> & {
+  selectedConnectionId?: string | null;
+  pending?: { deviceId: string; portId: string } | null;
+}) {
   const puntos: { id: string; x: number; y: number; color: string }[] = [];
   for (const c of connections) {
     if (!c.sourcePort || !c.targetPort) continue;
@@ -261,9 +264,17 @@ export function ConnectionTerminalsLayer({
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 3, elevation: 3 }]}>
     <Svg width={width} height={height}>
       {puntos.map(p => <React.Fragment key={p.id}>
+        {(selectedConnectionId && p.id.startsWith(`${selectedConnectionId}:`)) && <Circle cx={p.x} cy={p.y} r={11} fill="none" stroke="#2563EB" strokeWidth={3} />}
         <Circle cx={p.x} cy={p.y} r={5} fill="#FFF" />
         <Circle cx={p.x} cy={p.y} r={3} fill={p.color} />
       </React.Fragment>)}
+      {pending && (() => {
+        const p = getPortAnchor?.(pending.deviceId, pending.portId);
+        return p ? <React.Fragment>
+          <Circle cx={p.x} cy={p.y} r={12} fill="none" stroke="#2563EB" strokeWidth={3} />
+          <Circle cx={p.x} cy={p.y} r={5} fill="#2563EB" />
+        </React.Fragment> : null;
+      })()}
     </Svg>
   </View>;
 }

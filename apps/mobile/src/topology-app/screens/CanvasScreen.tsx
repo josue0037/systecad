@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform, Modal } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform, Modal, useWindowDimensions } from "react-native";
 import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2 } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
@@ -46,6 +46,9 @@ const DEFAULT_HELP =
   "Tap en un equipo: seleccionar · Tap en un borne: empezar cable · Mantén presionado un borne: ver datos · Doble tap: editar o crear";
 
 export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrCatalogo?: () => void; onVerCompatibles?: () => void }) {
+  const { width: windowWidth } = useWindowDimensions();
+  const compact = windowWidth <= 600;
+  const [showHelp, setShowHelp] = useState(false);
   const diagram = useDataStore((s) => s.diagram);
   const buildings = useDataStore((s) => s.buildings);
   const containers = useDataStore((s) => s.containers);
@@ -126,6 +129,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
 
   // ---- navegación del lienzo (Zoom & Pan) ----
   const [zoomLevel, setZoomLevel] = useState(1);
+  const [pendingFocusId, setPendingFocusId] = useState<ID | null>(null);
   const [navMode, setNavMode] = useState<"edit" | "pan">("edit");
 
   const handleZoomIn = () => setZoomLevel((v) => Math.min(v + 0.2, 3));
@@ -692,6 +696,60 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     focusTimer.current = setTimeout(() => setFocusHighlight(null), 2800);
   };
 
+  const ajustarTodaTopologia = () => {
+    const puntos = [
+      ...buildingsList.map(b => ({ x: b.x, y: b.y, w: boxSizes.current[b.id]?.width ?? 400, h: boxSizes.current[b.id]?.height ?? 300 })),
+      ...topLevelContainers.map(c => ({ x: c.x, y: c.y, w: boxSizes.current[c.id]?.width ?? 350, h: boxSizes.current[c.id]?.height ?? 240 })),
+      ...topLevelDevices.map(d => {
+        const plano = fichas[d.modelId] ? planoVista(fichas[d.modelId]) : null;
+        return { x: d.x, y: d.y, w: plano?.ancho ?? 300, h: plano?.alto ?? 180 };
+      }),
+    ];
+    if (!puntos.length) return;
+    const left = Math.min(...puntos.map(p => p.x));
+    const top = Math.min(...puntos.map(p => p.y));
+    const right = Math.max(...puntos.map(p => p.x + p.w));
+    const bottom = Math.max(...puntos.map(p => p.y + p.h));
+    const { w, h } = viewSize.current;
+    const escala = Math.min(1, Math.max(0.1, Math.min((w - 48) / (right - left), (h - 48) / (bottom - top))));
+    setSidebarOpen(false);
+    setZoomLevel(escala);
+    setTimeout(() => {
+      hScrollRef.current?.scrollTo({ x: Math.max(0, (left + right) * escala / 2 - w / 2), animated: true });
+      vScrollRef.current?.scrollTo({ y: Math.max(0, (top + bottom) * escala / 2 - h / 2), animated: true });
+    }, 80);
+  };
+
+  const colocarNuevoEquipo = (id: ID) => {
+    const actual = useDataStore.getState();
+    const nuevo = actual.devices[id];
+    if (!nuevo || nuevo.buildingId || nuevo.containerId) { setPendingFocusId(id); return; }
+    const plano = fichas[nuevo.modelId] ? planoVista(fichas[nuevo.modelId]) : null;
+    const w = plano?.ancho ?? 300, h = plano?.alto ?? 180;
+    const ocupados = [
+      ...Object.values(actual.buildings).map(b => ({ x: b.x, y: b.y, w: boxSizes.current[b.id]?.width ?? 400, h: boxSizes.current[b.id]?.height ?? 300 })),
+      ...Object.values(actual.containers).filter(c => !c.buildingId).map(c => ({ x: c.x, y: c.y, w: boxSizes.current[c.id]?.width ?? 350, h: boxSizes.current[c.id]?.height ?? 240 })),
+      ...Object.values(actual.devices).filter(d => d.id !== id && !d.buildingId && !d.containerId).map(d => {
+        const p = fichas[d.modelId] ? planoVista(fichas[d.modelId]) : null;
+        return { x: d.x, y: d.y, w: p?.ancho ?? 300, h: p?.alto ?? 180 };
+      }),
+    ];
+    let pos = { x: nuevo.x, y: nuevo.y };
+    for (let i = 0; i < 100; i++) {
+      const libre = ocupados.every(o => pos.x + w + 32 <= o.x || o.x + o.w + 32 <= pos.x || pos.y + h + 32 <= o.y || o.y + o.h + 32 <= pos.y);
+      if (libre) break;
+      pos = { x: nuevo.x + ((i + 1) % 4) * (w + 48), y: nuevo.y + Math.floor((i + 1) / 4) * (h + 48) };
+    }
+    if (pos.x !== nuevo.x || pos.y !== nuevo.y) updateDevice(id, pos);
+    setPendingFocusId(id);
+  };
+
+  useEffect(() => {
+    if (!pendingFocusId || !devices[pendingFocusId]) return;
+    const timer = setTimeout(() => { focusOnCanvas("device", pendingFocusId); setPendingFocusId(null); }, 100);
+    return () => clearTimeout(timer);
+  }, [pendingFocusId, devices]);
+
   useEffect(() => () => {
     if (focusTimer.current) clearTimeout(focusTimer.current);
   }, []);
@@ -820,7 +878,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   return (
     <View style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
       {/* ---- barra superior ---- */}
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, compact && { paddingHorizontal: 8, paddingTop: Platform.OS === 'web' ? 5 : 46, paddingBottom: 5, gap: 5 }]}>
         <TouchableOpacity style={{ flex: 1, minWidth: 160 }} onPress={() => setDiagramSettings(true)}>
           <Text style={styles.diagramName} numberOfLines={1}>
             {diagram.name}
@@ -833,6 +891,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
         <View style={[styles.statusBadge, { backgroundColor: topologia.bloqueos ? '#B91C1C' : topologia.apagados.length ? '#D97706' : '#16A34A' }]}>
           <Text style={styles.statusBadgeText}>Topología: {topologia.estado}</Text>
         </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, maxWidth: '100%' }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <TouchableOpacity
           style={[styles.connectBtn, connectMode && styles.connectBtnActive]}
           onPress={() => {
@@ -886,17 +945,24 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
             <RotateCcw size={14} color="#374151" />
           </TouchableOpacity>
         </View>
+        <TouchableOpacity accessibilityLabel="Ajustar toda la topología" style={styles.listBtn} onPress={ajustarTodaTopologia}>
+          <Text style={styles.listBtnText}>Ajustar</Text>
+        </TouchableOpacity>
         <TouchableOpacity style={[styles.listBtn, sidebarOpen && { backgroundColor: "#F3F4F6" }]} onPress={() => setSidebarOpen((v) => !v)}>
           <Text style={styles.listBtnText}>Lista</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.helpBtn} onPress={() => setShowGuide(true)}>
           <Text style={styles.helpBtnText}>?</Text>
         </TouchableOpacity>
+        {compact && <TouchableOpacity style={styles.listBtn} onPress={() => setShowHelp(v => !v)} accessibilityLabel="Mostrar u ocultar ayuda">
+          <Text style={styles.listBtnText}>Ayuda</Text>
+        </TouchableOpacity>}
+        </ScrollView>
       </View>
 
-      <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
+      {(!compact || showHelp || draggingKind || statusMessage || connectMode || pendingPort) && <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
         {helpText}
-      </Text>
+      </Text>}
 
       {/* ---- lienzo ---- */}
       <View testID="canvas-viewport" style={styles.viewport} onLayout={(e) => {
@@ -995,6 +1061,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
                 color={pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151"}
                 funcion={pA && pB ? describirCable(pA, pB) : cableTypes.find((t) => t.id === c.cableTypeId)?.label ?? "Cable"}
                 recorrido={`${deviceLabel(c.sourceDeviceId)}:${c.sourcePort ?? "?"} → ${deviceLabel(c.targetDeviceId)}:${c.targetPort ?? "?"}`}
+                voltaje={pA?.poe || pB?.poe ? `PoE: ${[pA?.poe, pB?.poe].filter(Boolean).map(String).join(' → ')}` : pA?.v || pB?.v ? `Voltaje: ${[pA?.v, pB?.v].filter(Boolean).map(String).join(' → ')} V` : undefined}
                 hallazgos={resultados.get(c.id)?.hallazgos ?? []}
                 onEditar={() => { setConnectionForm({ visible: true, id: c.id }); setCableSel(null); }}
                 onEliminar={() => { deleteConnection(c.id); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
@@ -1009,6 +1076,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
               resultados={resultados}
               width={lienzo.w}
               height={lienzo.h}
+              selectedConnectionId={cableSel}
+              pending={pendingPort ? { deviceId: pendingPort.deviceId, portId: pendingPort.puerto.id } : null}
             />
 
             {focusHighlight && focusHighlight.kind !== "connection" && (() => {
@@ -1185,6 +1254,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         deviceId={deviceForm.id}
         createAt={deviceForm.at}
         onClose={() => setDeviceForm({ visible: false })}
+        onCreated={colocarNuevoEquipo}
         onIrCatalogo={onIrCatalogo}
       />
       <ConnectionForm

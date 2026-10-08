@@ -28,17 +28,17 @@ const STEPS: Step[] = [
   {
     icon: "cable",
     title: "Conecta dispositivos",
-    text: "Usa el botón \"Conectar\" y toca origen y destino. El estado operativo del diagrama se calcula solo.",
+    text: "Toca un borne del equipo de origen para empezar el cable y luego un borne del destino. También puedes usar Conectar con tarjetas sin ficha. El estado calculado de la topología aparece junto al estado del sitio.",
   },
   {
     icon: "cable",
     title: "Cables con curvas suaves",
-    text: "Las conexiones se dibujan como curvas automáticas (Bézier) entre los dispositivos, calculando dos puntos de control según la distancia y dirección. Tocar un trazo abre sus atributos para editarlos.",
+    text: "Toca un trazo para seleccionarlo. La tarjeta muestra los dos extremos, la función, el voltaje o PoE y los avisos. Desde allí puedes editar o quitar el cable.",
   },
   {
     icon: "cable",
     title: "Puertos de cada dispositivo",
-    text: "En el formulario de un dispositivo hay una sección \"Puertos\": agrega cada conexión con su nombre, número y tipo (UTP, IEC u otro). Al conectar un cable, esos puertos aparecen como opciones para elegir origen y destino.",
+    text: "Los puertos y bornes de los modelos con vista vienen de su ficha técnica. Mantén presionado un borne para ver sus datos. En modelos genéricos puedes editar sus puertos en el formulario.",
   },
   {
     icon: "package",
@@ -48,7 +48,7 @@ const STEPS: Step[] = [
   {
     icon: "database",
     title: "Panel de elementos",
-    text: "Toca \"Lista\" en la barra superior para ver todos los edificios, contenedores, dispositivos y conexiones del lienzo. Toca un elemento para abrir sus opciones.",
+    text: "Toca Lista para localizar y centrar un elemento. Usa Ajustar para ver toda la topología y ? para volver a esta guía.",
   },
 ];
 

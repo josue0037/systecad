@@ -100,7 +100,7 @@ export default function RightCatalogOverlay({
 
   const deviceLabel = (id: ID) => {
     const m = devices[id] ? deviceModels[devices[id].modelId] : undefined;
-    return m ? m.name : "Dispositivo";
+    return m ? (m.model ? `${m.brand ?? ""} ${m.model}`.trim() : m.name) : "Dispositivo";
   };
 
   const deviceParent = (d: DeviceInstance) => {

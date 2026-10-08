@@ -208,6 +208,20 @@ export function NodosScreen({
       {error ? <ErrorHint mensaje={error.message} /> : null}
       {isLoading ? (
         <Loader />
+      ) : narrow ? (
+        <View style={{ gap: 10 }}>
+          {(nodos ?? []).map((nodo) => (
+            <View key={nodo.id} style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10, padding: 12, gap: 8 }}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text }}>{nodo.nombreNodo}</Text>
+              <Text style={{ color: colors.textMuted }}>{nodo.direccionIp ?? 'Sin IP'} · {nodo.estadoOperativo}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                <Btn label="Topología" variant="ghost" onPress={() => onEstructura?.(nodo)} />
+                <Btn label="Editar" variant="ghost" onPress={() => openEditar(nodo)} />
+                <Btn label="Eliminar" variant="ghost" onPress={() => confirmarEliminar(nodo)} />
+              </View>
+            </View>
+          ))}
+        </View>
       ) : (
         <DataTable
           columnas={['Nombre', 'IP', 'Estado', 'Altura (m)', 'Responsable', '']}

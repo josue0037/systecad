@@ -15,6 +15,7 @@ const { ValidationPipe } = require('../services/api/node_modules/@nestjs/common'
 const request = require('../services/api/node_modules/supertest');
 const { TopologiaController } = require('../services/api/src/topologia/topologia.controller.ts');
 const { TopologiaService } = require('../services/api/src/topologia/topologia.service.ts');
+const { CatalogoGeneralService } = require('../services/api/src/topologia/catalogo-general.service.ts');
 const { PrismaService } = require('../services/api/src/prisma/prisma.service.ts');
 const { useDataStore } = require('../apps/mobile/src/topology-app/store/dataStore.ts');
 const root = path.resolve(__dirname, '..');
@@ -79,7 +80,13 @@ function clientPayload(f, kind, mode) {
   try {
     const push = spawnSync(process.execPath, [require.resolve('../packages/db/node_modules/prisma/build/index.js'), 'db', 'push', '--schema', 'packages/db/prisma/schema.prisma', '--skip-generate'], { cwd: root, encoding: 'utf8', env: { ...process.env, DATABASE_URL: url.toString(), DIRECT_URL: url.toString() } });
     assert.equal(push.status, 0, push.stderr);
-    const module = await Test.createTestingModule({ controllers: [TopologiaController], providers: [TopologiaService, { provide: PrismaService, useValue: db }] }).compile();
+    await db.entradaCatalogoGeneral.create({ data: { id: 'cls_radiorf', clave: 'cls_radiorf', nombre: 'Radio RF' } });
+    await db.entradaCatalogoGeneral.create({ data: { id: 'typ_antena', clave: 'typ_antena', nombre: 'Antena', padreId: 'cls_radiorf' } });
+    await db.modeloCatalogoGeneral.create({ data: { id: 'm', clave: 'm', nombre: 'Radio', clasificacionId: 'cls_radiorf', tipoId: 'typ_antena' } });
+    const module = await Test.createTestingModule({ controllers: [TopologiaController], providers: [TopologiaService,
+      { provide: PrismaService, useValue: db },
+      { provide: CatalogoGeneralService, useValue: { obtener: async () => ({ deviceModels: [{ id: 'm', name: 'Radio', classificationId: 'cls_radiorf', typeId: 'typ_antena' }], classifications: [], deviceTypesByClassification: {} }) } },
+    ] }).compile();
     // Se prueba HTTP/DTO/servicio/DB; autenticación global queda fuera de esta regresión.
     app = module.createNestApplication();
     app.setGlobalPrefix('api');
@@ -91,6 +98,28 @@ function clientPayload(f, kind, mode) {
     async function scenario(name, run) {
       try { await run(); console.log('PASS:', name); } catch (error) { failures.push(name); console.error('FAIL:', name, error.message); }
     }
+    await scenario('crear, borrar, deshacer y recargar equipo y cable', async () => {
+      const f = await fixture();
+      const removed = structuredClone(f.data);
+      delete removed.devices.nested;
+      delete removed.connections.link;
+      removed.removed = { devices: ['nested'], connections: ['link'] };
+      await put(f.node, removed);
+      await state(f, 'devices', 'nested', true);
+      await state(f, 'connections', 'link', true);
+      const restored = await put(f.node, f.data);
+      await state(f, 'devices', 'nested', false);
+      await state(f, 'connections', 'link', false);
+      const reloaded = await http.get(`/api/topologia/${f.node}`);
+      assert.equal(reloaded.status, 200);
+      assert.equal(Object.keys(reloaded.body.devices).length, Object.keys(restored.devices).length);
+      assert.equal(Object.keys(reloaded.body.connections).length, Object.keys(restored.connections).length);
+      assert.ok(reloaded.body.devices.nested && reloaded.body.connections.link);
+      await put(f.node, { ...removed, removed: { devices: ['nested'] } });
+      await state(f, 'connections', 'link', true);
+      const withoutOrphan = await http.get(`/api/topologia/${f.node}`);
+      assert.equal(withoutOrphan.body.connections.link, undefined);
+    });
     await scenario('solo removed.buildings borra contenedor, dispositivo directo y anidado; idempotente', async () => {
       const f = await fixture();
       const payload = empty({ buildings: ['b'] });

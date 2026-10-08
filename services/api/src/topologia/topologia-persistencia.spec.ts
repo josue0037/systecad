@@ -41,6 +41,15 @@ function armar() {
 }
 
 describe('persistencia de la topología', () => {
+  it('el tablero consulta únicamente dispositivos y nodos activos', async () => {
+    const findMany = jest.fn(async () => []);
+    const servicio = new TopologiaService({ dispositivoTopologia: { findMany } } as unknown as PrismaService, {} as CatalogoGeneralService);
+    expect(await servicio.dispositivos()).toEqual([]);
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { deleted_at: null, diagrama: { nodo: { deleted_at: null } } },
+    }));
+  });
+
   it('reactiva edificio, contenedor, equipo y cable al deshacer un borrado', async () => {
     const { servicio, tx } = armar();
     await servicio.guardar('n', dto());

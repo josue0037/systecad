@@ -26,6 +26,7 @@ interface Props {
   createAt?: { x: number; y: number; buildingId?: ID; containerId?: ID };
   /** acceso directo al Catálogo general (solo si el anfitrión lo provee) */
   onIrCatalogo?: () => void;
+  onCreated?: (id: ID) => void;
 }
 
 const STATUS_OPTIONS: { id: DeviceStatus; label: string; color: string }[] = [
@@ -35,7 +36,7 @@ const STATUS_OPTIONS: { id: DeviceStatus; label: string; color: string }[] = [
   { id: "retirado", label: "Retirado", color: "#6B7280" },
 ];
 
-export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrCatalogo }: Props) {
+export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrCatalogo, onCreated }: Props) {
   const device = useDataStore((s) => (deviceId ? s.devices[deviceId] : undefined));
   const deviceModels = useDataStore((s) => s.deviceModels);
   const buildingsRecord = useDataStore((s) => s.buildings);
@@ -200,6 +201,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     } else {
       const created = addDevice(data);
       updateDevice(created.id, { photos, config, ports });
+      onCreated?.(created.id);
     }
     onClose();
   };

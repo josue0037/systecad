@@ -11,6 +11,7 @@ interface Props {
   recorrido: string;
   /** "CD positivo", "UTP · datos + PoE", "UTP · solo datos"… */
   funcion: string;
+  voltaje?: string;
   hallazgos: Hallazgo[];
   onEditar: () => void;
   onEliminar: () => void;
@@ -19,7 +20,7 @@ interface Props {
 
 /** Ficha flotante del cable seleccionado: de dónde a dónde va, qué lleva y
  *  sus avisos, sin tapar el lienzo (QA-03). */
-export default function TarjetaCable({ x, y, color, recorrido, funcion, hallazgos, onEditar, onEliminar, onCerrar }: Props) {
+export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje, hallazgos, onEditar, onEliminar, onCerrar }: Props) {
   return (
     <View style={[styles.tarjeta, { left: x - ANCHO / 2, top: y + 12 }]} testID="tarjeta-cable">
       <View style={styles.fila}>
@@ -30,6 +31,7 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, hallazgo
         </TouchableOpacity>
       </View>
       <Text style={styles.recorrido}>{recorrido}</Text>
+      {!!voltaje && <Text style={styles.recorrido}>{voltaje}</Text>}
       {hallazgos.map((h, i) => (
         <Text key={i} style={[styles.hallazgo, h.nivel === "BLOQUEO" && styles.bloqueo]}>{h.mensaje}</Text>
       ))}
