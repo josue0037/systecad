@@ -40,9 +40,11 @@ export function calcularMagnitudes(
       for (const idPuerto of ['dc-p', 'bat-p']) {
         if (!modelo.puertos.some(p => p.id === idPuerto)) continue;
         const otro = vecino(equipoId, idPuerto);
+        const negativo = vecino(equipoId, idPuerto.replace(/-p$/, '-n'));
+        if (!otro || !negativo || negativo.equipoId !== otro.equipoId) continue;
         const fuente = otro && equipos.get(otro.equipoId);
-        if (fuente?.rol === 'bateria' && otro?.puertoId === 't-p') valor = voltaje(otro.equipoId);
-        else if (fuente?.rol === 'controlador-mppt' && otro?.puertoId === 'out-p') valor = voltaje(otro.equipoId);
+        if (fuente?.rol === 'bateria' && otro.puertoId === 't-p' && negativo.puertoId === 't-n') valor = voltaje(otro.equipoId);
+        else if (fuente?.rol === 'controlador-mppt' && otro.puertoId === 'out-p' && negativo.puertoId === 'out-n') valor = voltaje(otro.equipoId);
         if (valor !== undefined) break;
       }
       valor ??= entradas[equipoId]?.voltajeEntrada;

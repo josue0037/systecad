@@ -111,10 +111,20 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
   const resultados = new Map<string, ReturnType<typeof evaluarEstados>>();
   for (const d of dispositivos) {
     const ficha = modelos.get(d.modeloId);
-    if (ficha) resultados.set(d.id, evaluarEstados(ficha, {
+    if (ficha) {
+      const estado = evaluarEstados(ficha, {
       conectados: conectados.get(d.id) ?? new Set(),
       magnitudes: magnitudes.get(d.id) ?? {},
-    }));
+      });
+      for (const prefijo of ['dc', 'bat']) {
+        if (!ficha.puertos.some(p => p.id === `${prefijo}-p`) || !ficha.puertos.some(p => p.id === `${prefijo}-n`)) continue;
+        const polos = conectados.get(d.id) ?? new Set<string>();
+        if (polos.has(`${prefijo}-p`) !== polos.has(`${prefijo}-n`)) {
+          estado.alarmas.push({ nivel: 'AVISO', mensaje: 'Circuito incompleto: conecta los polos positivo y negativo de la alimentación.' });
+        }
+      }
+      resultados.set(d.id, estado);
+    }
   }
   const validaciones = validarDiagrama(catalogo, dispositivos, conexiones, {});
   for (const conexion of conexiones) {
