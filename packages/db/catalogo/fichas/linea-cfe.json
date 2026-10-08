@@ -1,0 +1,98 @@
+{
+  "id": "linea-cfe",
+  "modelo": "Línea de red CFE 127/220 Vca",
+  "marca": "CFE",
+  "sigla": "CFE",
+  "vista": "linea-ca",
+  "rol": "linea-ca",
+  "fidelidad": {
+    "fuente": "https://sisproter.cfe.mx/sisprotergob/documentos/proasol.pdf",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-out-1",
+      "nombre": "Salida CA 1",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "ac-out-2",
+      "nombre": "Salida CA 2",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "ac-out-3",
+      "nombre": "Salida CA 3",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "ac-out-4",
+      "nombre": "Salida CA 4",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "ac-out-5",
+      "nombre": "Salida CA 5",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "ac-out-6",
+      "nombre": "Salida CA 6",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "ajusteV": "voltaje"
+    }
+  ],
+  "estados": [],
+  "ajustes": [
+    {
+      "id": "voltaje",
+      "nombre": "Voltaje de línea",
+      "defecto": "127",
+      "opciones": [
+        {
+          "valor": "127",
+          "etiqueta": "127 V"
+        },
+        {
+          "valor": "220",
+          "etiqueta": "220 V"
+        }
+      ]
+    }
+  ]
+}

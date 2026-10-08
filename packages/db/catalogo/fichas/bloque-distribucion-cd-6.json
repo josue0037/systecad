@@ -1,0 +1,231 @@
+{
+  "id": "bloque-distribucion-cd-6",
+  "modelo": "Bloque de distribución CD de seis circuitos",
+  "marca": "Blue Sea Systems",
+  "sigla": "6 CD",
+  "vista": "toma",
+  "rol": "toma",
+  "fidelidad": {
+    "fuente": "https://www.bluesea.com/products/5025",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "in-p",
+      "nombre": "IN +",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 100
+    },
+    {
+      "id": "in-n",
+      "nombre": "IN −",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 100
+    },
+    {
+      "id": "out-1-p",
+      "nombre": "OUT-1 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-1-n",
+      "nombre": "OUT-1 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-2-p",
+      "nombre": "OUT-2 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-2-n",
+      "nombre": "OUT-2 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-3-p",
+      "nombre": "OUT-3 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-3-n",
+      "nombre": "OUT-3 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-4-p",
+      "nombre": "OUT-4 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-4-n",
+      "nombre": "OUT-4 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-5-p",
+      "nombre": "OUT-5 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-5-n",
+      "nombre": "OUT-5 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-6-p",
+      "nombre": "OUT-6 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    },
+    {
+      "id": "out-6-n",
+      "nombre": "OUT-6 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        24
+      ],
+      "imax": 30
+    }
+  ],
+  "estados": []
+}

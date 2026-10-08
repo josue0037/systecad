@@ -1,0 +1,112 @@
+{
+  "id": "regleta-6-tomas",
+  "modelo": "Regleta de seis tomas CA",
+  "marca": "Eaton",
+  "sigla": "6 CA",
+  "vista": "toma",
+  "rol": "toma",
+  "fidelidad": {
+    "fuente": "https://www.eaton.com/us/en-us/skuPage.PS66B.html",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "ac-out-1",
+      "nombre": "Toma CA 1",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "ac-out-2",
+      "nombre": "Toma CA 2",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "ac-out-3",
+      "nombre": "Toma CA 3",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "ac-out-4",
+      "nombre": "Toma CA 4",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "ac-out-5",
+      "nombre": "Toma CA 5",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "ac-out-6",
+      "nombre": "Toma CA 6",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    }
+  ],
+  "estados": []
+}

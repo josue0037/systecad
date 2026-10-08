@@ -1,0 +1,189 @@
+{
+  "id": "linea-cd-bateria-solar",
+  "modelo": "Línea CD de batería/solar",
+  "marca": "Genérico",
+  "sigla": "CD",
+  "vista": "linea-cd",
+  "rol": "linea-cd",
+  "fidelidad": {
+    "fuente": "https://www.phoenixcontact.com/en-pc/products/fuse-modular-terminal-block-pt-6-fsi-c-led-48-3212175",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "out-1-p",
+      "nombre": "OUT-1 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-1-n",
+      "nombre": "OUT-1 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-2-p",
+      "nombre": "OUT-2 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-2-n",
+      "nombre": "OUT-2 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-3-p",
+      "nombre": "OUT-3 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-3-n",
+      "nombre": "OUT-3 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-4-p",
+      "nombre": "OUT-4 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-4-n",
+      "nombre": "OUT-4 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-5-p",
+      "nombre": "OUT-5 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-5-n",
+      "nombre": "OUT-5 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-6-p",
+      "nombre": "OUT-6 +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "ajusteV": "voltaje"
+    },
+    {
+      "id": "out-6-n",
+      "nombre": "OUT-6 −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "ajusteV": "voltaje"
+    }
+  ],
+  "estados": [],
+  "ajustes": [
+    {
+      "id": "voltaje",
+      "nombre": "Voltaje de línea",
+      "defecto": "12",
+      "opciones": [
+        {
+          "valor": "12",
+          "etiqueta": "12 V"
+        },
+        {
+          "valor": "24",
+          "etiqueta": "24 V"
+        },
+        {
+          "valor": "48",
+          "etiqueta": "48 V"
+        }
+      ]
+    },
+    {
+      "id": "origen",
+      "nombre": "Origen",
+      "defecto": "batería",
+      "opciones": [
+        {
+          "valor": "batería",
+          "etiqueta": "batería"
+        },
+        {
+          "valor": "solar",
+          "etiqueta": "solar"
+        }
+      ]
+    }
+  ]
+}

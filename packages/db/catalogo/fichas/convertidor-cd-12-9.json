@@ -1,0 +1,67 @@
+{
+  "id": "convertidor-cd-12-9",
+  "modelo": "Convertidor CD 12 a 9 V",
+  "marca": "Pololu",
+  "sigla": "12→9",
+  "vista": "convertidor-cd",
+  "rol": "convertidor-cd",
+  "fidelidad": {
+    "fuente": "https://www.pololu.com/product/2861",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "in-p",
+      "nombre": "IN +",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": 12
+    },
+    {
+      "id": "in-n",
+      "nombre": "IN −",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": 12
+    },
+    {
+      "id": "out-p",
+      "nombre": "OUT +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": 9,
+      "imax": 2.3
+    },
+    {
+      "id": "out-n",
+      "nombre": "OUT −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": 9,
+      "imax": 2.3
+    }
+  ],
+  "estados": []
+}

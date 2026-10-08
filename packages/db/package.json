@@ -11,6 +11,7 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "catalogo:importar": "pnpm --filter @compuzells/core build && tsx scripts/importar-catalogo.ts",
+    "catalogo:alimentacion": "tsx scripts/importar-alimentacion.ts",
     "catalogo:limpiar": "tsx scripts/limpiar-catalogo.ts",
     "catalogo:test": "tsx --test scripts/importar-catalogo.spec.ts scripts/limpiar-catalogo.spec.ts",
     "catalogo:seed-experto": "tsx scripts/seed-experto.ts",

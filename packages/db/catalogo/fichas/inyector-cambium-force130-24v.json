@@ -1,0 +1,54 @@
+{
+  "id": "inyector-cambium-force130-24v",
+  "modelo": "Inyector Force 130 24 V",
+  "marca": "Cambium",
+  "sigla": "24 PoE",
+  "vista": "inyector-fuente",
+  "rol": "inyector-fuente",
+  "fidelidad": {
+    "fuente": "https://brandcentral.cambiumnetworks.com/asset/9079ec36-87c3-49b9-9a76-eeaf0f1884f7/Cambium_Networks_data_sheet_ePMP_Force_L-Series.pdf",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "lan-in",
+      "nombre": "Entrada LAN",
+      "tipo": "datos",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      }
+    },
+    {
+      "id": "poe-out",
+      "nombre": "Salida PoE",
+      "tipo": "poe-out",
+      "sentido": "salida",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "v": 24,
+      "poe": "pasivo-24"
+    }
+  ],
+  "estados": []
+}

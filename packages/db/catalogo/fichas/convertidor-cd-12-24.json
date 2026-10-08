@@ -1,0 +1,68 @@
+{
+  "id": "convertidor-cd-12-24",
+  "modelo": "Convertidor CD 12 a 24 V",
+  "marca": "MEAN WELL",
+  "sigla": "12→24",
+  "vista": "convertidor-cd",
+  "rol": "convertidor-cd",
+  "potenciaW": 25,
+  "fidelidad": {
+    "fuente": "https://www.meanwell.com/Upload/PDF/sd-25/sd-25-spec.pdf",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "in-p",
+      "nombre": "IN +",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": 12
+    },
+    {
+      "id": "in-n",
+      "nombre": "IN −",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": 12
+    },
+    {
+      "id": "out-p",
+      "nombre": "OUT +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": 24,
+      "imax": 1.1
+    },
+    {
+      "id": "out-n",
+      "nombre": "OUT −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": 24,
+      "imax": 1.1
+    }
+  ],
+  "estados": []
+}

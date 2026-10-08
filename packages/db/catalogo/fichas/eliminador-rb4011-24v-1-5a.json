@@ -1,0 +1,59 @@
+{
+  "id": "eliminador-rb4011-24v-1-5a",
+  "modelo": "Eliminador RB4011iGS+RM 24 V 1.5 A",
+  "marca": "MikroTik",
+  "sigla": "24 V",
+  "vista": "eliminador",
+  "rol": "eliminador",
+  "potenciaW": 36,
+  "fidelidad": {
+    "fuente": "https://mikrotik.com/product/saw36_240_1500_power_supply",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "+",
+      "v": 24,
+      "imax": 1.5
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "-",
+      "v": 24,
+      "imax": 1.5
+    }
+  ],
+  "estados": []
+}

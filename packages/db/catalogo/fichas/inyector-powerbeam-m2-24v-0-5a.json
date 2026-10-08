@@ -1,0 +1,55 @@
+{
+  "id": "inyector-powerbeam-m2-24v-0-5a",
+  "modelo": "Inyector PowerBeam M2-400 24 V",
+  "marca": "Ubiquiti",
+  "sigla": "24 PoE",
+  "vista": "inyector-fuente",
+  "rol": "inyector-fuente",
+  "fidelidad": {
+    "fuente": "https://store.ui.com/us/en/products/pbe-m2-400",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "lan-in",
+      "nombre": "Entrada LAN",
+      "tipo": "datos",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      }
+    },
+    {
+      "id": "poe-out",
+      "nombre": "Salida PoE",
+      "tipo": "poe-out",
+      "sentido": "salida",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "v": 24,
+      "poe": "pasivo-24",
+      "imax": 0.5
+    }
+  ],
+  "estados": []
+}

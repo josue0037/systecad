@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Conector, ModoPoe, Polaridad, Quimica, Rol, Sentido } from './reglas/tipos';
 
 const texto = z.string().trim().min(1);
-const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga', 'poeEntradaV', 'rssi', 'voltajeEntrada']);
+const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga', 'poeEntradaV', 'rssi', 'voltajeEntrada', 'voltajeCA']);
 export type Magnitud = z.infer<typeof magnitud>;
 
 const conector: z.ZodType<Conector> = z.object({
@@ -14,9 +14,10 @@ const conector: z.ZodType<Conector> = z.object({
 const quimica: z.ZodType<Quimica> = z.enum(['AGM', 'GEL', 'LiFePO4']);
 const polaridad: z.ZodType<Polaridad> = z.enum(['+', '-']);
 const sentido: z.ZodType<Sentido> = z.enum(['entrada', 'salida', 'bidireccional']);
-const modoPoe: z.ZodType<ModoPoe> = z.enum(['pasivo-24', 'pasivo-48', 'af', 'at', 'bt']);
+const modoPoe: z.ZodType<ModoPoe> = z.enum(['pasivo-24', 'pasivo-48', 'pasivo-56', 'af', 'at', 'bt']);
 const rol: z.ZodType<Rol> = z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'carga',
-  'radio', 'router', 'switch', 'inyector-poe', 'antena', 'fibra', 'infraestructura']);
+  'radio', 'router', 'switch', 'inyector-poe', 'antena', 'fibra', 'infraestructura',
+  'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']);
 
 export type Condicion =
   | { conectado: string }
@@ -58,6 +59,8 @@ const puerto = z.object({
   vmax: z.number().finite().optional(),
   voc: z.number().finite().optional(),
   imax: z.number().finite().optional(),
+  ajusteV: texto.optional(),
+  ajusteImax: texto.optional(),
   quimicas: z.array(quimica).optional(),
   poe: z.union([modoPoe, z.array(modoPoe).min(1), z.literal('pasivo')]).optional(),
   poeDe: z.array(texto).optional(),
@@ -97,7 +100,7 @@ export const FichaModeloSchema = z.object({
   modelo: texto,
   marca: texto.optional(),
   sigla: texto,
-  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'onu', 'splitter', 'cierre', 'antena', 'carga']),
+  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'onu', 'splitter', 'cierre', 'antena', 'carga', 'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']),
   rol,
   potenciaW: z.number().finite().positive().optional(),
   quimica: quimica.optional(),
@@ -161,6 +164,14 @@ export const FichaModeloSchema = z.object({
       if (!ids.has(puertoId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ajustes', indice, 'puertos'], message: `Puerto de ajuste inexistente: ${puertoId}` });
     }
   }
+  for (const [indice, item] of ficha.puertos.entries()) {
+    for (const clave of ['ajusteV', 'ajusteImax'] as const) {
+      const referencia = item[clave];
+      if (referencia && !ajustesIds.has(referencia)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['puertos', indice, clave], message: `Ajuste inexistente: ${referencia}` });
+      }
+    }
+  }
 });
 
 export type FichaModelo = z.infer<typeof FichaModeloSchema>;
@@ -197,7 +208,7 @@ export function evaluarEstados(ficha: FichaModelo, ctx: ContextoEstado) {
     Object.assign(leds, estado.entonces.led);
     Object.assign(salidas, estado.entonces.salida);
     if (estado.entonces.pantalla !== undefined) {
-      pantalla = estado.entonces.pantalla.replace(/\{(vocEntrada|voltajeBateria|potenciaCarga|poeEntradaV|rssi|voltajeEntrada)\}/g, (texto, clave: Magnitud) => {
+      pantalla = estado.entonces.pantalla.replace(/\{(vocEntrada|voltajeBateria|potenciaCarga|poeEntradaV|rssi|voltajeEntrada|voltajeCA)\}/g, (texto, clave: Magnitud) => {
         const valor = ctx.magnitudes[clave];
         return valor === undefined || !Number.isFinite(valor) ? texto : valor.toFixed(1);
       });

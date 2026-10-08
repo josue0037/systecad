@@ -1,0 +1,141 @@
+{
+  "id": "eliminador-cd-generico",
+  "modelo": "Eliminador CA a CD ajustable",
+  "marca": "Genérico",
+  "sigla": "AC→CD",
+  "vista": "eliminador",
+  "rol": "eliminador",
+  "fidelidad": {
+    "fuente": "https://www.meanwell.com/productPdf.aspx?i=675",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "+",
+      "ajusteV": "voltaje",
+      "ajusteImax": "corriente"
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "-",
+      "ajusteV": "voltaje",
+      "ajusteImax": "corriente"
+    }
+  ],
+  "estados": [],
+  "ajustes": [
+    {
+      "id": "voltaje",
+      "nombre": "Voltaje de salida",
+      "defecto": "9",
+      "opciones": [
+        {
+          "valor": "9",
+          "etiqueta": "9 V"
+        },
+        {
+          "valor": "12",
+          "etiqueta": "12 V"
+        },
+        {
+          "valor": "24",
+          "etiqueta": "24 V"
+        },
+        {
+          "valor": "48",
+          "etiqueta": "48 V"
+        },
+        {
+          "valor": "56",
+          "etiqueta": "56 V"
+        }
+      ]
+    },
+    {
+      "id": "corriente",
+      "nombre": "Corriente máxima",
+      "defecto": "0.2",
+      "opciones": [
+        {
+          "valor": "0.2",
+          "etiqueta": "0.2 A"
+        },
+        {
+          "valor": "0.5",
+          "etiqueta": "0.5 A"
+        },
+        {
+          "valor": "0.6",
+          "etiqueta": "0.6 A"
+        },
+        {
+          "valor": "1.2",
+          "etiqueta": "1.2 A"
+        },
+        {
+          "valor": "1.5",
+          "etiqueta": "1.5 A"
+        },
+        {
+          "valor": "2",
+          "etiqueta": "2 A"
+        },
+        {
+          "valor": "3",
+          "etiqueta": "3 A"
+        }
+      ]
+    },
+    {
+      "id": "medida",
+      "nombre": "Conector de salida",
+      "defecto": "5.5×2.1 mm",
+      "opciones": [
+        {
+          "valor": "5.5×2.1 mm",
+          "etiqueta": "5.5×2.1 mm"
+        },
+        {
+          "valor": "5.5×2.5 mm",
+          "etiqueta": "5.5×2.5 mm"
+        },
+        {
+          "valor": "otro",
+          "etiqueta": "otro"
+        }
+      ]
+    }
+  ]
+}

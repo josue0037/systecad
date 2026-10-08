@@ -1,0 +1,59 @@
+{
+  "id": "eliminador-tl-wr840n-9v-0-6a",
+  "modelo": "Eliminador TL-WR840N v6 9 V 0.6 A",
+  "marca": "TP-Link",
+  "sigla": "9 V",
+  "vista": "eliminador",
+  "rol": "eliminador",
+  "potenciaW": 5.3999999999999995,
+  "fidelidad": {
+    "fuente": "https://www.tp-link.com/br/service-provider/wifi-router/tl-wr840n-w/v6/",
+    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        127,
+        220
+      ]
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "+",
+      "v": 9,
+      "imax": 0.6
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "-",
+      "v": 9,
+      "imax": 0.6
+    }
+  ],
+  "estados": []
+}
