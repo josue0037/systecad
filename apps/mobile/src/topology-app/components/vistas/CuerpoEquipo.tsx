@@ -15,8 +15,7 @@ const lateralSeparado = (plano: PlanoVista) => plano.plantilla === 'inversor' ||
 const esLateral = (plano: PlanoVista, cara: string) => lateralSeparado(plano) && (cara === 'izq' || cara === 'der');
 const colorLeyenda = (plano: PlanoVista) => {
   if (plano.plantilla.startsWith('radio-') || plano.silueta === 'antenas') return '#536473';
-  const rgb = plano.colorCarcasa.match(/[\da-f]{2}/gi)?.map(c => parseInt(c, 16)) ?? [0, 0, 0];
-  return (rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722) > 150 ? T.tinta : T.claro;
+  return plano.colorTextoCarcasa;
 };
 
 function CarasFisicas({ plano, laterales = false }: { plano: PlanoVista; laterales?: boolean }) {
@@ -94,7 +93,7 @@ function Router({ ficha, plano }: Props) {
         r={2.5} fill="#9DA8A2" />)}
     </G>}
     <SvgText x={c.x + c.ancho / 2} y={claro ? 106 : 68} textAnchor="middle" fontSize={claro ? 16 : 13} fontWeight="800"
-      fill={claro ? '#7D8996' : T.claro}>{ficha.marca ?? 'Router'}</SvgText>
+      fill={claro ? '#7D8996' : plano.colorTextoCarcasa}>{ficha.marca ?? 'Router'}</SvgText>
     {!claro && plano.silueta === 'rack' && <G>{Array.from({ length: 18 }, (_, i) => <Line key={i} x1={32 + i * 25} y1={44} x2={40 + i * 25} y2={44} stroke="#24282D" strokeWidth={3} />)}</G>}
     <Puertos plano={plano} />
     <Botones plano={plano} />

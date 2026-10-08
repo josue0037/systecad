@@ -24,6 +24,7 @@ export interface PlanoVista {
   plantilla: PlantillaVista;
   ancho: number; alto: number;
   colorCarcasa: string;
+  colorTextoCarcasa: string;
   superficies: SuperficieDecorativa[];
   silueta?: NonNullable<NonNullable<FichaModelo['frente']['disposicion']>['silueta']>;
   carcasa: { x: number; y: number; ancho: number; alto: number };
@@ -300,6 +301,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   return {
     plantilla: ficha.vista, ancho, alto,
     colorCarcasa: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2',
+    colorTextoCarcasa: luminancia(ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2') > 0.3 ? '#243140' : '#F8FAFC',
     silueta: ficha.frente.disposicion?.silueta,
     carcasa, carasFisicas, pantalla,
     superficies,
