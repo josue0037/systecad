@@ -151,11 +151,49 @@ export function reglaPolaridad(a: ContextoPuerto, b: ContextoPuerto): Hallazgo |
 }
 
 export function reglaVoltaje(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const fuente = a.puerto.sentido === 'salida' ? a : b.puerto.sentido === 'salida' ? b : undefined;
+  const destino = fuente === a ? b : a;
+  const elegido = fuente?.puerto.ajusteV && fuente.modelo.ajustes?.find(item => item.id === fuente.puerto.ajusteV);
+  const valor = elegido ? Number(fuente?.ajustes?.[elegido.id] ?? elegido.defecto) : fuente?.puerto.v;
+  if (fuente && typeof valor === 'number' && Number.isFinite(valor) && valor > 0) {
+    const limite = destino.puerto.v;
+    const minimo = typeof limite === 'number' ? limite : Array.isArray(limite) ? Math.min(...limite) : undefined;
+    const maximo = destino.puerto.vmax ?? (typeof limite === 'number' ? limite : Array.isArray(limite) ? Math.max(...limite) : undefined);
+    if (minimo === undefined && maximo === undefined) return null;
+    if ((minimo === undefined || valor >= minimo - 2) && (maximo === undefined || valor <= maximo + 2)) return null;
+    return hallazgo('BLOQUEO', 'VOLTAJE',
+      `Voltaje incompatible: ${fuente.puerto.nombre} entrega ${valor} V y ${destino.puerto.nombre} admite ${minimo ?? '?'}–${maximo ?? '?'} V.`,
+      'Selecciona una fuente y un ajuste de voltaje compatibles con el equipo.');
+  }
   const v1 = a.puerto.v, v2 = b.puerto.v;
   if (typeof v1 !== 'number' || typeof v2 !== 'number' || !v1 || !v2 || v1 > 60 || v2 > 60 || Math.abs(v1 - v2) <= 2) return null;
   return hallazgo('BLOQUEO', 'VOLTAJE',
     `Voltajes incompatibles: ${a.puerto.nombre} (${v1} V) con ${b.puerto.nombre} (${v2} V). Un equipo de ${v2} V no acepta entrada de ${v1} V.`,
     `Busca el puerto correcto en ${a.modelo.modelo}: debe declarar ~${v2} V como el lado ${b.puerto.conector.familia}.`);
+}
+
+export function reglaTipoEnergia(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const ac = [a, b].filter(ctx => ctx.puerto.tipo === 'ac');
+  const cd = [a, b].filter(ctx => ['bateria', 'carga-cd', 'FV'].includes(ctx.puerto.tipo));
+  if (!ac.length || !cd.length) return null;
+  return hallazgo('BLOQUEO', 'CA_CD_DIRECTO',
+    'La corriente alterna no se conecta directamente a una entrada de corriente directa.',
+    'Usa un eliminador CA→CD o el cargador y la batería adecuados.');
+}
+
+export function reglaCorrienteFuente(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const fuente = a.puerto.sentido === 'salida' ? a : b.puerto.sentido === 'salida' ? b : undefined;
+  const destino = fuente === a ? b : a;
+  if (!fuente || destino.puerto.sentido === 'salida' || fuente.puerto.polaridad === '-' || !destino.modelo.potenciaW) return null;
+  const ajuste = fuente.puerto.ajusteImax && fuente.modelo.ajustes?.find(item => item.id === fuente.puerto.ajusteImax);
+  const limite = ajuste ? Number(fuente.ajustes?.[ajuste.id] ?? ajuste.defecto) : fuente.puerto.imax;
+  const ajusteV = fuente.puerto.ajusteV && fuente.modelo.ajustes?.find(item => item.id === fuente.puerto.ajusteV);
+  const voltaje = ajusteV ? Number(fuente.ajustes?.[ajusteV.id] ?? ajusteV.defecto) : fuente.puerto.v;
+  if (typeof limite !== 'number' || typeof voltaje !== 'number' || !Number.isFinite(limite) ||
+    !Number.isFinite(voltaje) || limite <= 0 || voltaje <= 0 || limite * voltaje + 0.001 >= destino.modelo.potenciaW) return null;
+  return hallazgo('BLOQUEO', 'CORRIENTE_FUENTE',
+    `La fuente entrega hasta ${limite} A a ${voltaje} V (${limite * voltaje} W), pero ${destino.modelo.modelo} requiere hasta ${destino.modelo.potenciaW} W.`,
+    'Usa una fuente con suficiente corriente para la carga máxima.');
 }
 
 export function reglaQuimicaCarga(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
@@ -229,7 +267,7 @@ export function reglaBancoMppt(a: ContextoPuerto, b: ContextoPuerto): Hallazgo |
 }
 
 export function validarConexion(a: ContextoPuerto, b: ContextoPuerto): Resultado {
-  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaFvABateria, reglaFuenteAInversor, reglaPoeDirecto]) {
+  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaFvABateria, reglaFuenteAInversor, reglaPoeDirecto, reglaTipoEnergia]) {
     const encontrado = regla(a, b);
     if (encontrado) return resultado([encontrado]);
   }
@@ -242,7 +280,7 @@ export function validarConexion(a: ContextoPuerto, b: ContextoPuerto): Resultado
     const indefinida = reglaPolaridad(a, b);
     if (indefinida) return resultado([...encontrados, indefinida]);
   }
-  for (const regla of [reglaConector, reglaPolaridad, reglaVoltaje, reglaQuimicaCarga, reglaPerfilBateria, reglaSalidaConSalida]) {
+  for (const regla of [reglaConector, reglaPolaridad, reglaVoltaje, reglaCorrienteFuente, reglaQuimicaCarga, reglaPerfilBateria, reglaSalidaConSalida]) {
     const encontrado = regla(a, b);
     if (encontrado) {
       encontrados.push(encontrado);

@@ -1,4 +1,5 @@
 import type { FichaModelo, Magnitud } from '../ficha';
+import { resolverEnergia } from './energia';
 
 export interface DispositivoDiagrama { id: string; modeloId: string; ajustes?: Record<string, string> }
 export interface ConexionDiagrama { id: string; desde: string; puertoDesde: string; hacia: string; puertoHacia: string }
@@ -90,6 +91,7 @@ export function calcularMagnitudes(
   }
 
   const resultados = new Map<string, MagnitudesDiagrama>();
+  const energia = resolverEnergia(catalogo, dispositivos, conexiones, entradas);
   for (const equipo of dispositivos) {
     const modelo = equipos.get(equipo.id);
     const magnitudes: MagnitudesDiagrama = { ...entradas[equipo.id] };
@@ -97,6 +99,14 @@ export function calcularMagnitudes(
     if (v !== undefined && modelo?.rol !== 'bateria') magnitudes.voltajeEntrada = v;
     if (modelo?.rol === 'bateria' && v !== undefined) magnitudes.voltajeBateria = v;
     if (modelo?.puertos.some(p => p.tipo === 'poe-in')) magnitudes.poeEntradaV = poe(equipo.id);
+    const energiaNueva = energia.equipos.get(equipo.id);
+    if (energiaNueva?.voltajeCA !== undefined) magnitudes.voltajeCA = energiaNueva.voltajeCA;
+    if (energiaNueva?.voltajeEntrada !== undefined) magnitudes.voltajeEntrada = energiaNueva.voltajeEntrada;
+    if (modelo?.puertos.some(p => p.tipo === 'poe-in') && conexiones.some(c =>
+      (c.desde === equipo.id && modelos.get(equipos.get(c.hacia)?.modeloId ?? '')?.rol === 'inyector-fuente') ||
+      (c.hacia === equipo.id && modelos.get(equipos.get(c.desde)?.modeloId ?? '')?.rol === 'inyector-fuente'))) {
+      magnitudes.poeEntradaV = energiaNueva?.poeEntradaV ?? 0;
+    } else if (energiaNueva?.poeEntradaV !== undefined) magnitudes.poeEntradaV = energiaNueva.poeEntradaV;
     resultados.set(equipo.id, magnitudes);
   }
   return resultados;
