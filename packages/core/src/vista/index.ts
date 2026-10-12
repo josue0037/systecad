@@ -73,6 +73,9 @@ export function describirCable(a: Puerto, b: Puerto): string {
   return 'UTP: solo datos';
 }
 
+const SIN_FUENTE_DE_CARGA = 'Sin fuente de carga: la batería se descarga y deja de alimentar al sistema. ' +
+  'Conecta panel → controlador → batería, o un cargador con corriente alterna.';
+
 const COLORES_LED: Record<string, string> = {
   verde: '#16A34A', rojo: '#DC2626', amarillo: '#EAB308',
   ambar: '#D97706', naranja: '#EA580C', encendido: '#F8FAFC', apagado: '#64748B',
@@ -125,6 +128,9 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
         const salida = ficha.puertos.find(p => p.sentido === 'salida' && ['ac', 'carga-cd', 'poe-out'].includes(p.tipo));
         const senal = salida && energia.senalSalida(d.id, salida.id);
         if (senal) estado.pantalla = `${senal.voltaje} V ${senal.tipo} · ${senal.origen}`;
+      }
+      if (ficha.rol === 'bateria' && (conectados.get(d.id)?.size ?? 0) > 0 && !energia.cargaBateria(d.id)) {
+        estado.alarmas.push({ nivel: 'AVISO', mensaje: SIN_FUENTE_DE_CARGA });
       }
       for (const prefijo of ['dc', 'bat']) {
         if (!ficha.puertos.some(p => p.id === `${prefijo}-p`) || !ficha.puertos.some(p => p.id === `${prefijo}-n`)) continue;

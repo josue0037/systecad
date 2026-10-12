@@ -27,6 +27,8 @@ export function calcularMagnitudes(
   const voltajes = new Map<string, number | undefined>();
   const poes = new Map<string, number>();
 
+  const energia = resolverEnergia(catalogo, dispositivos, conexiones, entradas);
+
   function voltaje(equipoId: string): number | undefined {
     if (voltajes.has(equipoId)) return voltajes.get(equipoId);
     const clave = `V:${equipoId}`;
@@ -44,7 +46,9 @@ export function calcularMagnitudes(
         const negativo = vecino(equipoId, idPuerto.replace(/-p$/, '-n'));
         if (!otro || !negativo || negativo.equipoId !== otro.equipoId) continue;
         const fuente = otro && equipos.get(otro.equipoId);
-        if (fuente?.rol === 'bateria' && otro.puertoId === 't-p' && negativo.puertoId === 't-n') valor = voltaje(otro.equipoId);
+        // La batería enciende al controlador que la mide, pero solo sostiene cargas si algo la recarga.
+        if (fuente?.rol === 'bateria' && otro.puertoId === 't-p' && negativo.puertoId === 't-n')
+          valor = energia.cargaBateria(otro.equipoId) ? voltaje(otro.equipoId) : undefined;
         else if (fuente?.rol === 'controlador-mppt' && otro.puertoId === 'out-p' && negativo.puertoId === 'out-n') valor = voltaje(otro.equipoId);
         if (valor !== undefined) break;
       }
@@ -91,7 +95,6 @@ export function calcularMagnitudes(
   }
 
   const resultados = new Map<string, MagnitudesDiagrama>();
-  const energia = resolverEnergia(catalogo, dispositivos, conexiones, entradas);
   for (const equipo of dispositivos) {
     const modelo = equipos.get(equipo.id);
     const magnitudes: MagnitudesDiagrama = { ...entradas[equipo.id] };

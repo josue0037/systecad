@@ -6,6 +6,7 @@ import { calcularMagnitudes } from './magnitudes';
 import { resolverEnergia } from './energia';
 import { estadoTopologia } from '../vista';
 import type { ConexionDiagrama, DispositivoDiagrama } from './magnitudes';
+import { BATERIA_SOLAR, cadenaSolar, SLUGS_CADENA_SOLAR } from '../__fixtures__/cadena-solar';
 
 const dir = resolve(__dirname, '../../../db/catalogo/fichas');
 const ficha = (slug: string) => FichaModeloSchema.parse(JSON.parse(readFileSync(resolve(dir, `${slug}.json`), 'utf8')));
@@ -14,7 +15,7 @@ const catalogo = [
   'eliminador-cd-generico', 'eliminador-hex-s-24v-1-2a', 'inyector-cambium-epmp3000-56v',
   'inyector-litebeam-m5-24v-0-2a', 'convertidor-cd-12-24', 'router-wisp-tl-wr840n',
   'mikrotik-hex-s-rb760igs', 'ubiquiti-litebeam-m5-23', 'cambium-epmp-3000',
-  'inversor-ipower-280w-ip35011',
+  'inversor-ipower-280w-ip35011', ...SLUGS_CADENA_SOLAR,
 ].map(ficha);
 const equipo = (id: string, modeloId: string, ajustes?: Record<string, string>): DispositivoDiagrama => ({ id, modeloId, ajustes });
 const cable = (id: string, desde: string, puertoDesde: string, hacia: string, puertoHacia: string): ConexionDiagrama =>
@@ -59,10 +60,14 @@ test('sin entrada CA el eliminador y el equipo quedan apagados', () => {
   expect(magnitudes.get('hex')?.voltajeEntrada).toBeUndefined();
 });
 
-test('línea CD 12 → convertidor 24 → hEX S exige par completo', () => {
-  const equipos = [equipo('cd', 'linea-cd-bateria-solar'), equipo('conv', 'convertidor-cd-12-24'),
+const solar = cadenaSolar();
+const lineaSolar = [cable('l+', BATERIA_SOLAR, 't-p', 'cd', 'in-p'), cable('l-', BATERIA_SOLAR, 't-n', 'cd', 'in-n')];
+
+test('sistema solar → línea CD 12 → convertidor 24 → hEX S exige par completo', () => {
+  const equipos = [...solar.equipos, equipo('cd', 'linea-cd-bateria-solar'), equipo('conv', 'convertidor-cd-12-24'),
     equipo('hex', 'mikrotik-hex-s-rb760igs')];
-  const cables = [cable('i+', 'cd', 'out-1-p', 'conv', 'in-p'), cable('i-', 'cd', 'out-1-n', 'conv', 'in-n'),
+  const cables = [...solar.cables, ...lineaSolar,
+    cable('i+', 'cd', 'out-1-p', 'conv', 'in-p'), cable('i-', 'cd', 'out-1-n', 'conv', 'in-n'),
     cable('o+', 'conv', 'out-p', 'hex', 'dc-p'), cable('o-', 'conv', 'out-n', 'hex', 'dc-n')];
   expect(evaluar(equipos, cables).magnitudes.get('hex')?.voltajeEntrada).toBe(24);
   expect(evaluar(equipos, cables.filter(c => c.id !== 'i-')).magnitudes.get('hex')?.voltajeEntrada).toBeUndefined();
@@ -123,9 +128,9 @@ test('subvoltaje deja apagado al equipo y produce aviso comprensible', () => {
 });
 
 test('red CFE y línea solar no se unen por cable directo', () => {
-  const actual = evaluar([equipo('red', 'linea-cfe'), equipo('solar', 'linea-cd-bateria-solar',
-    { origen: 'solar', voltaje: '12' })], [cable('x', 'red', 'ac-out-1', 'solar', 'out-1-p')]);
+  const actual = evaluar([equipo('red', 'linea-cfe'), equipo('cd', 'linea-cd-bateria-solar')],
+    [cable('x', 'red', 'ac-out-1', 'cd', 'out-1-p')]);
   expect(actual.validaciones.get('x')?.hallazgos.some(h => h.codigo === 'FUENTES_DIRECTAS')).toBe(true);
-  expect(resolverEnergia(catalogo, [equipo('solar', 'linea-cd-bateria-solar', { origen: 'solar', voltaje: '24' })], [])
-    .senalSalida('solar', 'out-1-p')).toMatchObject({ tipo: 'CD', voltaje: 24, origen: 'solar' });
+  expect(resolverEnergia(catalogo, [...solar.equipos, equipo('cd', 'linea-cd-bateria-solar')], [...solar.cables, ...lineaSolar])
+    .senalSalida('cd', 'out-1-p')).toMatchObject({ tipo: 'CD', voltaje: 12, origen: 'solar' });
 });

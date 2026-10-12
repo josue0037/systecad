@@ -1,7 +1,7 @@
 {
   "id": "linea-cd-bateria-solar",
-  "modelo": "Línea CD de batería/solar",
-  "marca": "Genérico",
+  "modelo": "Línea CD: barra de distribución con fusibles",
+  "marca": "Phoenix Contact",
   "sigla": "CD",
   "vista": "linea-cd",
   "rol": "linea-cd",
@@ -16,6 +16,34 @@
   },
   "puertos": [
     {
+      "id": "in-p",
+      "nombre": "IN +",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": [
+        12,
+        48
+      ]
+    },
+    {
+      "id": "in-n",
+      "nombre": "IN −",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": [
+        12,
+        48
+      ]
+    },
+    {
       "id": "out-1-p",
       "nombre": "OUT-1 +",
       "tipo": "carga-cd",
@@ -23,8 +51,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "+",
-      "ajusteV": "voltaje"
+      "polaridad": "+"
     },
     {
       "id": "out-1-n",
@@ -34,8 +61,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "-",
-      "ajusteV": "voltaje"
+      "polaridad": "-"
     },
     {
       "id": "out-2-p",
@@ -45,8 +71,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "+",
-      "ajusteV": "voltaje"
+      "polaridad": "+"
     },
     {
       "id": "out-2-n",
@@ -56,8 +81,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "-",
-      "ajusteV": "voltaje"
+      "polaridad": "-"
     },
     {
       "id": "out-3-p",
@@ -67,8 +91,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "+",
-      "ajusteV": "voltaje"
+      "polaridad": "+"
     },
     {
       "id": "out-3-n",
@@ -78,8 +101,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "-",
-      "ajusteV": "voltaje"
+      "polaridad": "-"
     },
     {
       "id": "out-4-p",
@@ -89,8 +111,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "+",
-      "ajusteV": "voltaje"
+      "polaridad": "+"
     },
     {
       "id": "out-4-n",
@@ -100,8 +121,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "-",
-      "ajusteV": "voltaje"
+      "polaridad": "-"
     },
     {
       "id": "out-5-p",
@@ -111,8 +131,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "+",
-      "ajusteV": "voltaje"
+      "polaridad": "+"
     },
     {
       "id": "out-5-n",
@@ -122,8 +141,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "-",
-      "ajusteV": "voltaje"
+      "polaridad": "-"
     },
     {
       "id": "out-6-p",
@@ -133,8 +151,7 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "+",
-      "ajusteV": "voltaje"
+      "polaridad": "+"
     },
     {
       "id": "out-6-n",
@@ -144,45 +161,8 @@
       "conector": {
         "familia": "TERMINAL"
       },
-      "polaridad": "-",
-      "ajusteV": "voltaje"
+      "polaridad": "-"
     }
   ],
-  "estados": [],
-  "ajustes": [
-    {
-      "id": "voltaje",
-      "nombre": "Voltaje de línea",
-      "defecto": "12",
-      "opciones": [
-        {
-          "valor": "12",
-          "etiqueta": "12 V"
-        },
-        {
-          "valor": "24",
-          "etiqueta": "24 V"
-        },
-        {
-          "valor": "48",
-          "etiqueta": "48 V"
-        }
-      ]
-    },
-    {
-      "id": "origen",
-      "nombre": "Origen",
-      "defecto": "batería",
-      "opciones": [
-        {
-          "valor": "batería",
-          "etiqueta": "batería"
-        },
-        {
-          "valor": "solar",
-          "etiqueta": "solar"
-        }
-      ]
-    }
-  ]
+  "estados": []
 }

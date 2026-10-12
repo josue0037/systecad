@@ -106,3 +106,23 @@ Observación del usuario: faltaba una regleta de la línea solar con salidas de 
 - La etiqueta de salida («120 V CA · inversor») se muestra en cualquier vista de alimentación, también en este inversor.
 - 7 pruebas nuevas en `alimentacion-solar-ca.spec.ts` (core: 196). Con autorización implícita en la petición («agregarlo al catálogo») se ejecutó `catalogo:alimentacion -- --apply` en la BD local: 1 ficha creada y 11 actualizadas por el cambio de rangos, todas `EN_REVISION`.
 - Comprobado en navegador con BD real en un nodo temporal ya borrado: [solar-contactos-ca-2026-10-12.png](solar-contactos-ca-2026-10-12.png).
+
+## Energía solar solo con la cadena completa (2026-10-12)
+
+Observación del usuario: la salida de batería/solar solo debe dar corriente cuando existe todo el sistema (paneles, controlador y batería que almacena la energía); nada inventado, todo según manuales y fichas.
+
+Cómo estaba: la «Línea CD de batería/solar» era una fuente por sí sola (se le elegía 12/24/48 V y «origen») y una batería suelta alimentaba cargas para siempre.
+
+Cómo queda:
+
+- **La batería solo sostiene cargas si algo la recarga**: panel → controlador → batería (los dos bornes PV y los dos de batería), un cargador con corriente alterna, u otra batería del banco que sí se recarga. Sin eso se descarga, y el controlador corta la salida por bajo voltaje; el manual del XTRA (`imagenes/_datos/docs/XTRA-N-manual.pdf`) da la desconexión a 11.1 V y el orden de conexión batería → carga → paneles. La batería muestra el aviso «Sin fuente de carga…».
+- El controlador conectado a la batería sigue encendiendo su pantalla (así lo indica el manual: la batería va primero), pero su salida LOAD no entrega nada hasta que hay panel.
+- **La línea CD ya no es fuente**: es una barra de distribución con entrada (`in-p`/`in-n`) y seis salidas. Reparte lo que recibe de la batería o del LOAD; ya no tiene ajustes de voltaje ni de origen. El origen «solar» se muestra solo si la cadena desde el panel está completa.
+- Inversor con contactos: la fuente ahora es la [página del fabricante](https://samlexamerica.com/products/300-watt-pure-sine-wave-inverter-pst-300-12/) (12 V CD, 120 V CA, 300 W, 2 contactos; máximo 16.5 V según su [manual](https://samlexamerica.com/wp-content/uploads/2020/01/11001-PST-300-12-24-1221_Lrez.pdf)). El mínimo de entrada de 10.5 V viene de un distribuidor y queda anotado como pendiente de confirmar.
+- Cargador NPB-240: su entrada de CA pasa de «110 V» al rango de su hoja, 90–264 V (antes una línea CFE de 127 V no lo encendía).
+- El escenario de capacitación «Sitio solar» del script queda con la cadena real (panel, controlador, batería, línea CD, convertidor, hEX S). **No se aplicó a la BD**: el nodo actual tiene cambios hechos a mano y, con la regla nueva, se ve sin energía hasta que se le agregue la cadena o se vuelva a sembrar.
+- Pruebas: `cadena-solar.spec.ts` (11) y 15 pruebas anteriores reescritas para partir de un sistema solar real (`__fixtures__/cadena-solar.ts`). Core: 207; API: 80.
+- BD local: se reimportaron las fichas de alimentación (`catalogo:alimentacion -- --apply`). La ficha del cargador es del lote MVP y no se reimportó: en la BD sigue con 110 V hasta que se corra ese importador.
+- Navegador con BD real, nodo temporal ya borrado: [cadena completa](cadena-solar-completa-2026-10-12.png) (topología operativa, línea «12 V CD · solar») y [sin panel](cadena-solar-sin-panel-2026-10-12.png) (sin energía, aviso en la batería, línea «Sin alimentación»).
+
+Pendiente de decidir con el usuario: el «eliminador genérico» y el «inyector PoE genérico» son modelos ajustables sin un producto concreto detrás; si la regla es «nada inventado», conviene retirarlos de la paleta y dejar solo los de cada equipo.

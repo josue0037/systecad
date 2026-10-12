@@ -35,10 +35,11 @@ add('linea-cfe', 'Línea de red CFE 127/220 Vca', 'CFE', 'CFE', 'linea-ca', 'lin
   'https://sisproter.cfe.mx/sisprotergob/documentos/proasol.pdf',
   Array.from({ length: 6 }, (_, i) => puerto(`ac-out-${i + 1}`, `Salida CA ${i + 1}`, 'ac', 'salida', ac, { ajusteV: 'voltaje' })),
   [ajuste('voltaje', 'Voltaje de línea', [127, 220])]);
-add('linea-cd-bateria-solar', 'Línea CD de batería/solar', 'Genérico', 'CD', 'linea-cd', 'linea-cd',
+// Reparte lo que recibe de la batería o de la salida LOAD del controlador; no es una fuente.
+add('linea-cd-bateria-solar', 'Línea CD: barra de distribución con fusibles', 'Phoenix Contact', 'CD', 'linea-cd', 'linea-cd',
   'https://www.phoenixcontact.com/en-pc/products/fuse-modular-terminal-block-pt-6-fsi-c-led-48-3212175',
-  Array.from({ length: 6 }, (_, i) => par(`out-${i + 1}`, 'salida', borne, undefined, undefined, 'voltaje')).flat(),
-  [ajuste('voltaje', 'Voltaje de línea', [12, 24, 48]), ajuste('origen', 'Origen', ['batería', 'solar'])]);
+  [...par('in', 'entrada', borne, [12, 48]),
+    ...Array.from({ length: 6 }, (_, i) => par(`out-${i + 1}`, 'salida', borne)).flat()]);
 add('contacto-doble', 'Contacto doble CA 127 V', 'VOLTECK', '2 CA', 'toma', 'toma',
   'https://www.truper.com/ficha_tecnica/Contacto-duplex-2-polos-3-hilos-Standard-blanco-Volteck.html',
   [entradaAc(15, CA_TOMA_127), ...[1, 2].map(n => salidaAc(n, 15, CA_TOMA_127))]);
@@ -46,10 +47,12 @@ add('regleta-6-tomas', 'Regleta de seis tomas CA 127 V', 'VOLTECK', '6 CA', 'tom
   'https://www.truper.com/ficha_tecnica/Multicontacto-aterrizado-ovalado-6-entradas-Volteck-9048.html',
   [entradaAc(15, CA_TOMA_127), ...[1, 2, 3, 4, 5, 6].map(n => salidaAc(n, 15, CA_TOMA_127))]);
 add('inversor-contactos-12v-300w', 'Inversor solar 12 V con dos contactos CA 120 V (300 W)', 'Samlex', 'CD→CA', 'toma', 'inversor',
-  'https://www.solacity.com/product/samlex-pst-300-12/',
+  'https://samlexamerica.com/products/300-watt-pure-sine-wave-inverter-pst-300-12/',
   [...['p', 'n'].map(signo => puerto(`dc-${signo}`, `Entrada CD ${signo === 'p' ? '+' : '−'}`, 'bateria', 'entrada', borne,
-    { polaridad: signo === 'p' ? '+' : '-', v: [10.5, 16.5], vmax: 16.5, imax: 40 })),
-  ...[1, 2].map(n => puerto(`ac-out-${n}`, `Contacto CA ${n}`, 'ac', 'salida', ac, { v: 120, imax: 2.5 }))],
+    { polaridad: signo === 'p' ? '+' : '-', v: [10.5, 16.5], vmax: 16.5, imax: 40,
+      nota: 'Entrada de 12 V CD; máximo 16.5 V según el manual de Samlex. El mínimo de 10.5 V viene de la hoja de un distribuidor: confirmar en el manual.' })),
+  ...[1, 2].map(n => puerto(`ac-out-${n}`, `Contacto CA ${n}`, 'ac', 'salida', ac,
+    { v: 120, imax: 2.5, nota: '120 V CA, 60 Hz, onda senoidal pura; 300 W continuos entre los dos contactos (Samlex PST-300-12).' }))],
   undefined, 300);
 add('bloque-distribucion-cd-6', 'Bloque de distribución CD de seis circuitos', 'Blue Sea Systems', '6 CD', 'toma', 'toma',
   'https://www.bluesea.com/products/5025', [...par('in', 'entrada', borne, [12, 24], 100),

@@ -38,7 +38,7 @@ const STEPS: Step[] = [
   {
     icon: "cable",
     title: "Cómo se alimenta",
-    text: "Agrega una línea CFE o CD, reparte la energía con tomas o bloques y usa un eliminador, inyector o convertidor compatible. En cada dispositivo puedes ver los pasos de alimentación y ajustar el voltaje de instancia.",
+    text: "La energía sale de una línea CFE o de un sistema solar completo (panel → controlador → batería); una batería sin recarga no sostiene nada. Repártela con tomas, bloques o la línea CD y usa un eliminador, inyector o convertidor compatible. En cada dispositivo puedes ver los pasos de alimentación y ajustar el voltaje de instancia.",
   },
   {
     icon: "cable",

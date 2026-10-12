@@ -7,7 +7,7 @@
   "rol": "inversor",
   "potenciaW": 300,
   "fidelidad": {
-    "fuente": "https://www.solacity.com/product/samlex-pst-300-12/",
+    "fuente": "https://samlexamerica.com/products/300-watt-pure-sine-wave-inverter-pst-300-12/",
     "fecha": "2026-10-08"
   },
   "frente": {
@@ -30,7 +30,8 @@
         16.5
       ],
       "vmax": 16.5,
-      "imax": 40
+      "imax": 40,
+      "nota": "Entrada de 12 V CD; máximo 16.5 V según el manual de Samlex. El mínimo de 10.5 V viene de la hoja de un distribuidor: confirmar en el manual."
     },
     {
       "id": "dc-n",
@@ -46,7 +47,8 @@
         16.5
       ],
       "vmax": 16.5,
-      "imax": 40
+      "imax": 40,
+      "nota": "Entrada de 12 V CD; máximo 16.5 V según el manual de Samlex. El mínimo de 10.5 V viene de la hoja de un distribuidor: confirmar en el manual."
     },
     {
       "id": "ac-out-1",
@@ -57,7 +59,8 @@
         "familia": "AC"
       },
       "v": 120,
-      "imax": 2.5
+      "imax": 2.5,
+      "nota": "120 V CA, 60 Hz, onda senoidal pura; 300 W continuos entre los dos contactos (Samlex PST-300-12)."
     },
     {
       "id": "ac-out-2",
@@ -68,7 +71,8 @@
         "familia": "AC"
       },
       "v": 120,
-      "imax": 2.5
+      "imax": 2.5,
+      "nota": "120 V CA, 60 Hz, onda senoidal pura; 300 W continuos entre los dos contactos (Samlex PST-300-12)."
     }
   ],
   "estados": []

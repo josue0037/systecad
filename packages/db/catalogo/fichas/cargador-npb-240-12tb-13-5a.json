@@ -88,7 +88,10 @@
         "familia": "AC",
         "tipo": "toma-110"
       },
-      "v": 110,
+      "v": [
+        90,
+        264
+      ],
       "imax": 3,
       "nota": "Entrada 90–264 Vca, 47–63 Hz (3 A a 115 Vca). Conectar a una toma con tierra física."
     },

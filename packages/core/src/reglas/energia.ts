@@ -8,6 +8,8 @@ export interface EnergiaEquipo { voltajeCA?: number; voltajeEntrada?: number; po
 export interface EnergiaGrafo {
   equipos: Map<string, EnergiaEquipo>;
   voltajeSalida: (equipoId: string, puertoId: string) => number | undefined;
+  /** De dónde se recarga una batería, o undefined si nada la sostiene. */
+  cargaBateria: (equipoId: string) => OrigenEnergia | undefined;
   senalSalida: (equipoId: string, puertoId: string) => SenalEnergia | undefined;
 }
 
@@ -67,6 +69,51 @@ export function resolverEnergia(
     return undefined;
   }
 
+  /** Par +/− de `id` conectado a un mismo equipo vecino que cumple `acepta`. */
+  function vecinoDelPar(id: string, positivo: string, negativo: string,
+    acepta: (equipoId: string, puertoP: string, puertoN: string) => boolean): string | undefined {
+    const negativos = vecinos.get(`${id}:${negativo}`) ?? [];
+    for (const p of vecinos.get(`${id}:${positivo}`) ?? []) {
+      const n = negativos.find(item => item.equipoId === p.equipoId);
+      if (n && acepta(p.equipoId, p.puertoId, n.puertoId)) return p.equipoId;
+    }
+    return undefined;
+  }
+
+  /** El controlador recibe sol: sus dos bornes PV llegan a un panel con la polaridad correcta. */
+  const panelCompleto = (controladorId: string) => (['pv-p', 'pv-n'] as const).every(borne =>
+    (vecinos.get(`${controladorId}:${borne}`) ?? []).some(otro => ficha(otro.equipoId)?.rol === 'panel-fv' &&
+      puerto(otro.equipoId, otro.puertoId)?.polaridad === (borne === 'pv-p' ? '+' : '-')));
+
+  const cargas = new Map<string, OrigenEnergia | undefined>();
+  const revisando = new Set<string>();
+  /**
+   * Una batería solo entrega energía de forma sostenida si algo la recarga:
+   * panel → controlador → batería, cargador con CA, u otra batería del banco
+   * que sí se recarga. Sin eso se descarga y el controlador corta la salida
+   * por bajo voltaje (LVD), así que en el diagrama cuenta como sin energía.
+   */
+  function cargaBateria(id: string): OrigenEnergia | undefined {
+    if (cargas.has(id)) return cargas.get(id);
+    if (revisando.has(id) || ficha(id)?.rol !== 'bateria') return undefined;
+    revisando.add(id);
+    let origen: OrigenEnergia | undefined;
+    if (vecinoDelPar(id, 't-p', 't-n', (otro, p, n) =>
+      ficha(otro)?.rol === 'controlador-mppt' && p === 'bat-p' && n === 'bat-n' && panelCompleto(otro))) origen = 'solar';
+    if (!origen && vecinoDelPar(id, 't-p', 't-n', (otro, p, n) => {
+      const ca = ficha(otro)?.puertos.find(item => item.tipo === 'ac' && item.sentido === 'entrada');
+      return ficha(otro)?.rol === 'cargador' && p === 'out-p' && n === 'out-n' && !!ca && entrada(otro, ca.id) !== undefined;
+    })) origen = 'bateria';
+    if (!origen) {
+      const hermana = vecinoDelPar(id, 't-p', 't-n', (otro, p, n) =>
+        ficha(otro)?.rol === 'bateria' && p === 't-p' && n === 't-n' && cargaBateria(otro) !== undefined);
+      if (hermana) origen = cargaBateria(hermana);
+    }
+    revisando.delete(id);
+    cargas.set(id, origen);
+    return origen;
+  }
+
   function salida(id: string, port: string): number | undefined {
     const key = `${id}:${port}`;
     if (memo.has(key)) return memo.get(key);
@@ -76,9 +123,10 @@ export function resolverEnergia(
     let valor: number | undefined;
     if (modelo && p && (p.sentido === 'salida' || (modelo.rol === 'bateria' && p.sentido === 'bidireccional'))) {
       switch (modelo.rol) {
-        case 'linea-ca':
-        case 'linea-cd': valor = ajuste(id, p.ajusteV ?? 'voltaje'); break;
-        case 'bateria': valor = entradas[id]?.voltajeBateria ?? escalar(p.v); break;
+        case 'linea-ca': valor = ajuste(id, p.ajusteV ?? 'voltaje'); break;
+        // La línea CD reparte lo que recibe de una fuente real; no genera energía.
+        case 'linea-cd': valor = parCompleto(id, 'in-p', 'in-n'); break;
+        case 'bateria': valor = cargaBateria(id) ? entradas[id]?.voltajeBateria ?? escalar(p.v) : undefined; break;
         case 'toma': valor = p.tipo === 'ac' ? entrada(id, 'ac-in') : parCompleto(id, 'in-p', 'in-n'); break;
         case 'eliminador': valor = entrada(id, 'ac-in') ? (p.ajusteV ? ajuste(id, p.ajusteV) : escalar(p.v)) : undefined; break;
         case 'inyector-fuente': valor = entrada(id, 'ac-in') ? (p.ajusteV ? ajuste(id, p.ajusteV) : escalar(p.v)) : undefined; break;
@@ -115,8 +163,7 @@ export function resolverEnergia(
     if (activosOrigen.has(key)) return undefined;
     activosOrigen.add(key);
     const origen: OrigenEnergia | undefined = modelo.rol === 'linea-ca' ? 'CFE'
-      : modelo.rol === 'linea-cd' ? (instancias.get(id)?.ajustes?.origen === 'solar' ? 'solar' : 'bateria')
-        : modelo.rol === 'bateria' ? 'bateria' : modelo.rol === 'inversor' ? 'inversor'
+        : modelo.rol === 'bateria' ? cargaBateria(id) : modelo.rol === 'inversor' ? 'inversor'
           : origenEntrada(id, (modelo.rol === 'controlador-mppt' ? 'bat-p' : undefined) ??
               modelo.puertos.find(item => item.sentido === 'entrada' && item.tipo === 'ac')?.id ??
               modelo.puertos.find(item => item.sentido === 'entrada' && item.polaridad === '+')?.id ?? '');
@@ -132,17 +179,15 @@ export function resolverEnergia(
       ['carga-cd', 'bateria'].includes(p.tipo));
     const poe = modelo?.puertos.find(p => p.tipo === 'poe-in');
     const voltajeCA = ca ? entrada(instance.id, ca.id) : modelo?.rol === 'linea-ca' ? ajuste(instance.id, 'voltaje') : undefined;
-    const voltajeEntrada = dc ? parCompleto(instance.id, dc.id, dc.id.replace(/-p$/, '-n'))
-      : modelo?.rol === 'linea-cd' ? ajuste(instance.id, 'voltaje') : undefined;
+    const voltajeEntrada = dc ? parCompleto(instance.id, dc.id, dc.id.replace(/-p$/, '-n')) : undefined;
     const poeEntradaV = poe ? entrada(instance.id, poe.id) : undefined;
     const origen = ca ? origenEntrada(instance.id, ca.id) : dc ? origenEntrada(instance.id, dc.id)
       : poe ? origenEntrada(instance.id, poe.id) : modelo?.rol === 'linea-ca' ? 'CFE'
-        : modelo?.rol === 'linea-cd' ? (instance.ajustes?.origen === 'solar' ? 'solar' : 'bateria')
-          : modelo?.rol === 'bateria' ? 'bateria' : undefined;
+        : modelo?.rol === 'bateria' ? cargaBateria(instance.id) : undefined;
     equipos.set(instance.id, { ...(voltajeCA !== undefined ? { voltajeCA } : {}),
       ...(voltajeEntrada !== undefined ? { voltajeEntrada } : {}),
       ...(poeEntradaV !== undefined ? { poeEntradaV } : {}),
       ...(origen ? { origen: origen as OrigenEnergia } : {}) });
   }
-  return { equipos, voltajeSalida: salida, senalSalida };
+  return { equipos, voltajeSalida: salida, senalSalida, cargaBateria };
 }

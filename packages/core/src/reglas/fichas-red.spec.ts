@@ -12,6 +12,7 @@ const slugs = {
   hex: 'mikrotik-hex-s-rb760igs', rb4011: 'mikrotik-rb4011igs-rm', rbgpoe: 'mikrotik-rbgpoe',
   tplink: 'router-wisp-tl-wr840n', litebeam: 'ubiquiti-litebeam-m5-23', powerbeam: 'ubiquiti-powerbeam-m2-400',
   pl100: 'bateria-agm-12v-100ah-pl100d12v2', xtra: 'mppt-40a-voc100-xtra4210n',
+  panel: 'panel-longi-hi-mo-x10-540w',
 } as const;
 type Clave = keyof typeof slugs;
 const fichas = Object.fromEntries(Object.entries(slugs).map(([clave, slug]) =>
@@ -42,8 +43,9 @@ const conexiones: CasoConexion[] = [
   [10, 'RB4011 48 → hEX S', { r: 'rb4011', h: 'hex' }, [['r', 'eth10', 'h', 'eth1']], { r: { voltajeEntrada: 48 } }, 'c1', 'OK', null],
   [11, 'PoE propagado dos saltos', { r: 'rb4011', h: 'hex', f: 'force130' },
     [['r', 'eth10', 'h', 'eth1'], ['h', 'eth5', 'f', 'eth0']], { r: { voltajeEntrada: 48 } }, 'c2', 'BLOQUEO', 'POE_VOLTAJE'],
-  [12, 'XTRA → TL-WR840N', { b: 'pl100', x: 'xtra', t: 'tplink' },
-    [['b', 't-p', 'x', 'bat-p'], ['b', 't-n', 'x', 'bat-n'], ['x', 'out-p', 't', 'dc-p'], ['x', 'out-n', 't', 'dc-n']],
+  [12, 'panel → XTRA → TL-WR840N', { b: 'pl100', x: 'xtra', t: 'tplink', p: 'panel' },
+    [['b', 't-p', 'x', 'bat-p'], ['b', 't-n', 'x', 'bat-n'], ['x', 'out-p', 't', 'dc-p'], ['x', 'out-n', 't', 'dc-n'],
+      ['p', 'pv-p', 'x', 'pv-p'], ['p', 'pv-n', 'x', 'pv-n']],
     { b: { voltajeBateria: 12.8 } }, 'c3', 'AVISO', 'CONECTOR_ADAPTADOR'],
 ];
 
@@ -84,9 +86,10 @@ describe('nueve fichas reales de red y reglas PoE', () => {
 
   test('18. hEX S alimentado por jack usa ether1 como datos; Force 130 sin PoE sigue sin encender', () => {
     const { resultados, magnitudes } = diagrama(
-      { b: 'pl100', h: 'hex', t: 'tplink', f: 'force130' },
+      { b: 'pl100', h: 'hex', t: 'tplink', f: 'force130', x: 'xtra', p: 'panel' },
       [['b', 't-p', 'h', 'dc-p'], ['b', 't-n', 'h', 'dc-n'],
-        ['h', 'eth1', 't', 'lan1'], ['h', 'eth2', 'f', 'eth0']],
+        ['h', 'eth1', 't', 'lan1'], ['h', 'eth2', 'f', 'eth0'],
+        ['x', 'bat-p', 'b', 't-p'], ['x', 'bat-n', 'b', 't-n'], ['p', 'pv-p', 'x', 'pv-p'], ['p', 'pv-n', 'x', 'pv-n']],
     );
     expect(magnitudes.get('h')?.voltajeEntrada).toBe(12);
     expect(resultados.get('c3')).toEqual({ nivel: 'OK', hallazgos: [] });

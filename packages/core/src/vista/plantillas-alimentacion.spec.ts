@@ -15,13 +15,13 @@ test('la regleta dibuja su entrada y sus seis tomas en una sola fila', () => {
   expect(filas.size).toBe(1);
 });
 
-test('la línea CD reparte sus doce bornes en dos filas iguales', () => {
+test('la línea CD reparte sus catorce bornes en dos filas iguales', () => {
   const plano = planoAlimentacion(ficha('linea-cd-bateria-solar'));
 
   const porFila = new Map<number, number>();
   for (const p of plano.puertos) porFila.set(p.ancla.y, (porFila.get(p.ancla.y) ?? 0) + 1);
 
-  expect([...porFila.values()]).toEqual([6, 6]);
+  expect([...porFila.values()]).toEqual([7, 7]);
 });
 
 test.each(['regleta-6-tomas', 'linea-cd-bateria-solar', 'linea-cfe', 'eliminador-hex-s-24v-1-2a'])(

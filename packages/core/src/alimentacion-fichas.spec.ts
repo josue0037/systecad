@@ -34,13 +34,13 @@ test.each(slugs)('ficha de alimentación con fuente verificable: %s', slug => {
   expect(parsed.puertos.length).toBeGreaterThan(0);
 });
 
-test('líneas y eliminador genérico ofrecen voltaje mediante ajustes de instancia', () => {
+test('la línea CFE y el eliminador genérico ofrecen voltaje por ajustes; la línea CD lo toma de su fuente', () => {
   const dir = resolve(__dirname, '../../db/catalogo/fichas');
   const read = (slug: string) => FichaModeloSchema.parse(JSON.parse(readFileSync(resolve(dir, `${slug}.json`), 'utf8')));
   const cfe = read('linea-cfe');
   const cd = read('linea-cd-bateria-solar');
   const eliminador = read('eliminador-cd-generico');
   expect(cfe.ajustes?.find(a => a.id === 'voltaje')?.opciones.map(o => o.valor)).toEqual(['127', '220']);
-  expect(cd.ajustes?.find(a => a.id === 'voltaje')?.opciones.map(o => o.valor)).toEqual(['12', '24', '48']);
+  expect(cd.ajustes ?? []).toEqual([]);
   expect(eliminador.ajustes?.map(a => a.id)).toEqual(expect.arrayContaining(['voltaje', 'corriente', 'medida']));
 });
