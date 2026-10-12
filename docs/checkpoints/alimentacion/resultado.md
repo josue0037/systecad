@@ -92,3 +92,7 @@ Observación del usuario: en la vida real a una entrada jack se le conecta un so
 - De un jack a bornes (LOAD del MPPT, bloque CD, convertidor) sigue siendo un gesto, pero se ven las dos puntas del cable adaptador. Si se toca el borne de polaridad contraria, el cable completo queda invertido y la regla de polaridad lo bloquea.
 - El modelo de datos y el motor no cambian: se siguen guardando dos conductores, así que los nodos existentes y la regla de «ambos polos» siguen igual.
 - 12 pruebas nuevas (core: 184). Comprobado en navegador con BD real en un nodo temporal ya borrado (conteos iguales a los de antes): [jack-un-cable-2026-10-12.png](jack-un-cable-2026-10-12.png).
+
+## El eliminador muestra una sola salida (2026-10-12)
+
+Referencia del usuario: un eliminador real tiene un cable con un plug; no se ven dos salidas. En las vistas de alimentación, los dos polos de una salida jack (`dc-p` y `dc-n`) ocupan ahora el mismo lugar y se rotulan una vez como «plug CD». Los bornes (convertidor, línea CD, bloque) siguen separados porque ahí sí van dos puntas. Cubierto en `plantillas-alimentacion.spec.ts` (core: 188). Captura con la BD real: [eliminador-un-plug-2026-10-12.png](eliminador-un-plug-2026-10-12.png).

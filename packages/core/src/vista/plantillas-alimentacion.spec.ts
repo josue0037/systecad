@@ -48,3 +48,36 @@ test('el título se recorta para caber en la carcasa', () => {
 test('un título corto se conserva completo', () => {
   expect(tituloAlimentacion('Contacto doble', 236, 14)).toBe('Contacto doble');
 });
+
+describe('el eliminador muestra una sola salida: su plug', () => {
+  const plano = planoAlimentacion(ficha('eliminador-hex-s-24v-1-2a'));
+  const de = (id: string) => plano.puertos.find(p => p.id === id)!;
+
+  test('los dos polos del plug ocupan el mismo lugar', () => {
+    expect({ x: de('dc-n').x, y: de('dc-n').y }).toEqual({ x: de('dc-p').x, y: de('dc-p').y });
+    expect(Math.abs(de('dc-n').ancla.x - de('dc-p').ancla.x)).toBeLessThanOrEqual(6);
+    expect(de('dc-n').ancla.y).toBe(de('dc-p').ancla.y);
+  });
+
+  test('a la vista quedan dos conectores: la clavija de CA y el plug', () => {
+    const lugares = new Set(plano.puertos.map(p => `${p.x},${p.y}`));
+
+    expect(lugares.size).toBe(2);
+  });
+
+  test('el plug lleva un solo rótulo', () => {
+    const rotulos = plano.rotulos.map(r => r.id);
+
+    expect(rotulos).toContain('puerto:dc-p');
+    expect(rotulos).not.toContain('puerto:dc-n');
+    expect(plano.rotulos.find(r => r.id === 'puerto:dc-p')!.texto).toBe('plug CD');
+  });
+});
+
+test('los bornes del convertidor siguen separados: ahí sí van dos puntas', () => {
+  const plano = planoAlimentacion(ficha('convertidor-cd-12-24'));
+
+  const lugares = new Set(plano.puertos.map(p => `${p.x},${p.y}`));
+
+  expect(lugares.size).toBe(plano.puertos.length);
+});
