@@ -96,9 +96,11 @@ export function reglaConector(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | 
     }
     if (['carga-cd', 'bateria'].includes(a.puerto.tipo) && ['carga-cd', 'bateria'].includes(b.puerto.tipo) &&
         [c1.familia, c2.familia].includes('DC-JACK') && [c1.familia, c2.familia].includes('TERMINAL')) {
-      return hallazgo('AVISO', 'CONECTOR_ADAPTADOR',
-        'Usa cable con plug DC (centro +) y punta al borne; respeta la polaridad.',
-        'Comprueba el voltaje, la polaridad y el calibre del cable adaptador.');
+      // Un técnico no mete dos cables sueltos en un jack: el equipo se alimenta con el plug de su eliminador.
+      return hallazgo('BLOQUEO', 'JACK_SOLO_PLUG',
+        'A una entrada CD de jack no se le conectan dos cables sueltos: solo entra el plug de un eliminador.',
+        'Usa el eliminador original del equipo: enchúfalo a una toma de corriente alterna y mete su plug en la entrada CD. ' +
+        'En un sitio solar, la corriente alterna sale de un inversor conectado a la batería.');
     }
     const tramoSolar = a.modelo.rol === 'panel-fv' || a.modelo.rol === 'controlador-mppt';
     return hallazgo('BLOQUEO', 'CONECTOR',

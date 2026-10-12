@@ -63,14 +63,12 @@ test('sin entrada CA el eliminador y el equipo quedan apagados', () => {
 const solar = cadenaSolar();
 const lineaSolar = [cable('l+', BATERIA_SOLAR, 't-p', 'cd', 'in-p'), cable('l-', BATERIA_SOLAR, 't-n', 'cd', 'in-n')];
 
-test('sistema solar → línea CD 12 → convertidor 24 → hEX S exige par completo', () => {
-  const equipos = [...solar.equipos, equipo('cd', 'linea-cd-bateria-solar'), equipo('conv', 'convertidor-cd-12-24'),
-    equipo('hex', 'mikrotik-hex-s-rb760igs')];
+test('sistema solar → línea CD 12 → convertidor a 24 V exige par completo', () => {
+  const equipos = [...solar.equipos, equipo('cd', 'linea-cd-bateria-solar'), equipo('conv', 'convertidor-cd-12-24')];
   const cables = [...solar.cables, ...lineaSolar,
-    cable('i+', 'cd', 'out-1-p', 'conv', 'in-p'), cable('i-', 'cd', 'out-1-n', 'conv', 'in-n'),
-    cable('o+', 'conv', 'out-p', 'hex', 'dc-p'), cable('o-', 'conv', 'out-n', 'hex', 'dc-n')];
-  expect(evaluar(equipos, cables).magnitudes.get('hex')?.voltajeEntrada).toBe(24);
-  expect(evaluar(equipos, cables.filter(c => c.id !== 'i-')).magnitudes.get('hex')?.voltajeEntrada).toBeUndefined();
+    cable('i+', 'cd', 'out-1-p', 'conv', 'in-p'), cable('i-', 'cd', 'out-1-n', 'conv', 'in-n')];
+  expect(resolverEnergia(catalogo, equipos, cables).voltajeSalida('conv', 'out-p')).toBe(24);
+  expect(resolverEnergia(catalogo, equipos, cables.filter(c => c.id !== 'i-')).voltajeSalida('conv', 'out-p')).toBeUndefined();
 });
 
 test('9 V en TL-WR840N es válido; 24 V bloquea', () => {

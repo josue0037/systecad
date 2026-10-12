@@ -148,7 +148,7 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
       ['POE_INSUFICIENTE', 'POE_VOLTAJE', 'POLARIDAD', 'POLARIDAD_INDEFINIDA',
         'PERFIL_BATERIA', 'QUIMICA_CARGA', 'VOLTAJE', 'CORRIENTE_FUENTE',
         'CA_CD_DIRECTO', 'SALIDA_CON_SALIDA', 'MARGEN_VOLTAJE', 'PRESUPUESTO_CORRIENTE',
-        'SUBVOLTAJE', 'FUENTES_DIRECTAS', 'INVERSOR_RED'].includes(h.codigo)) ?? [];
+        'SUBVOLTAJE', 'FUENTES_DIRECTAS', 'INVERSOR_RED', 'JACK_SOLO_PLUG'].includes(h.codigo)) ?? [];
     if (!avisos.length) continue;
     const origen = modelos.get(equipos.get(conexion.desde)?.modeloId ?? '');
     const destinoId = origen?.puertos.find(p => p.id === conexion.puertoDesde)?.tipo === 'poe-in'

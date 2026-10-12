@@ -137,3 +137,15 @@ Observación del usuario y del informe `docs/informes/2026-10-12-prueba-aprendiz
 - 17 pruebas nuevas en `jack-unico.spec.ts` (core: 224; API: 80). Comprobado en navegador con BD real, nodo temporal ya borrado: [plug-entrada-cd-2026-10-12.png](plug-entrada-cd-2026-10-12.png).
 
 Del mismo informe siguen pendientes: el formulario «Puertos físicos» aún lista `dc-p` y `dc-n` por separado; los routers sin energía no muestran letrero propio; y los cables salen del borde de la caja en vez de su jack.
+
+## A la entrada CD de jack solo entra el plug de un eliminador (2026-10-12)
+
+Regla del usuario: un técnico nunca mete dos cables sueltos (`out-p`/`out-n`) en la entrada CD de un MikroTik; siempre se usa el eliminador original.
+
+- Conectar bornes sueltos (LOAD del controlador, línea CD, convertidor, bornes de batería) a una entrada de jack pasa de aviso («usa cable con plug…») a **BLOQUEO `JACK_SOLO_PLUG`**: «A una entrada CD de jack no se le conectan dos cables sueltos: solo entra el plug de un eliminador», con la indicación de usar el eliminador original y, en un sitio solar, sacar la corriente alterna de un inversor conectado a la batería. Aplica a todo jack de entrada: hEX S, RB4011, TL-WR840N y RBGPoE.
+- El camino real en un sitio solar queda: panel → controlador → batería → inversor con contactos → eliminador → equipo. El escenario «Sitio solar» del script se actualizó así (sigue sin aplicarse a la BD).
+- Corrección encontrada al probar ese camino: un hEX S alimentado por su eliminador no pasaba su voltaje al PoE pasivo de ether5 (el cálculo solo miraba batería y controlador). Ahora pasa los 24 V y enciende, por ejemplo, un LiteBeam M5.
+- Pruebas: `jack-solo-plug.spec.ts` (10) y el escenario 10; se reescribieron las pruebas que alimentaban un jack desde bornes. Core: 235; API: 80.
+- Navegador con BD real, nodo temporal ya borrado: [jack-solo-plug-2026-10-12.png](jack-solo-plug-2026-10-12.png).
+
+Consecuencia a tener presente: los nodos guardados que alimentan un router por su jack desde LOAD, una línea CD o un convertidor (por ejemplo «QA red completa» y el «Sitio solar» actual) ahora muestran ese cable como bloqueado. El RBGPoE no trae eliminador: para alimentarlo hace falta una fuente con plug (hoy, el eliminador genérico).

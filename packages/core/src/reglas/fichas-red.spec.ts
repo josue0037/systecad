@@ -46,7 +46,7 @@ const conexiones: CasoConexion[] = [
   [12, 'panel → XTRA → TL-WR840N', { b: 'pl100', x: 'xtra', t: 'tplink', p: 'panel' },
     [['b', 't-p', 'x', 'bat-p'], ['b', 't-n', 'x', 'bat-n'], ['x', 'out-p', 't', 'dc-p'], ['x', 'out-n', 't', 'dc-n'],
       ['p', 'pv-p', 'x', 'pv-p'], ['p', 'pv-n', 'x', 'pv-n']],
-    { b: { voltajeBateria: 12.8 } }, 'c3', 'AVISO', 'CONECTOR_ADAPTADOR'],
+    { b: { voltajeBateria: 12.8 } }, 'c3', 'BLOQUEO', 'JACK_SOLO_PLUG'],
 ];
 
 describe('nueve fichas reales de red y reglas PoE', () => {
@@ -68,7 +68,7 @@ describe('nueve fichas reales de red y reglas PoE', () => {
       expect(evaluarEstados(fichas.force130, { conectados: new Set(['eth0']), magnitudes: magnitudes.get('f') ?? {} }).leds.eth).toBe('rojo');
     }
     if (numero === 4) expect(magnitudes.get('f')?.poeEntradaV).toBe(48);
-    if (numero === 5) expect(resultados.get('c1')?.hallazgos.map(h => h.codigo)).toContain('CONECTOR_ADAPTADOR');
+    if (numero === 5) expect(resultados.get('c1')?.hallazgos.map(h => h.codigo)).toContain('JACK_SOLO_PLUG');
     if (numero === 10) expect(magnitudes.get('h')?.poeEntradaV).toBe(48);
     if (numero === 11) expect(magnitudes.get('f')?.poeEntradaV).toBe(48);
     if (numero === 12) {
@@ -118,9 +118,9 @@ describe('nueve fichas reales de red y reglas PoE', () => {
   });
 
   test('la inversión de polaridad aparece también en la tarjeta del equipo afectado', () => {
-    const dispositivos = [{ id: 'b', modeloId: fichas.pl100.id }, { id: 'h', modeloId: fichas.hex.id }];
-    const conexiones = [{ id: 'mal', desde: 'b', puertoDesde: 't-p', hacia: 'h', puertoHacia: 'dc-n' }];
-    expect(estadoEquipos(Object.values(fichas), dispositivos, conexiones).get('h')?.alarmas)
+    const dispositivos = [{ id: 'b', modeloId: fichas.pl100.id }, { id: 'x', modeloId: fichas.xtra.id }];
+    const conexiones = [{ id: 'mal', desde: 'b', puertoDesde: 't-p', hacia: 'x', puertoHacia: 'bat-n' }];
+    expect(estadoEquipos(Object.values(fichas), dispositivos, conexiones).get('x')?.alarmas)
       .toEqual(expect.arrayContaining([expect.objectContaining({ mensaje: expect.stringContaining('Polaridad invertida') })]));
   });
 

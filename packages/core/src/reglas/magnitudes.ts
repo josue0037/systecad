@@ -78,7 +78,9 @@ export function calcularMagnitudes(
           const ordenados = [...puertosFuente].sort((a, b) => Number(conectado(otro.equipoId, b)) - Number(conectado(otro.equipoId, a)));
           valor = ordenados.map(id => {
             const entrada = equipos.get(otro.equipoId)?.puertos.find(p => p.id === id);
-            return entrada?.tipo === 'poe-in' ? poe(otro.equipoId) : voltaje(otro.equipoId);
+            // El voltaje que pasa por PoE pasivo es el que recibe el equipo, venga de batería o de su eliminador.
+            return entrada?.tipo === 'poe-in' ? poe(otro.equipoId)
+              : energia.equipos.get(otro.equipoId)?.voltajeEntrada ?? voltaje(otro.equipoId);
           }).find(v => v !== undefined && v > 0) ?? 0;
         } else if (modo === 'pasivo-24') valor = 24;
         else if (modo === 'pasivo-48') valor = 48;

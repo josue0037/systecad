@@ -24,26 +24,26 @@ const escenarios: Escenario[] = [
       { id: 'inyector-radio', desde: 'inyector', puertoDesde: 'poe-out', hacia: 'radio', puertoHacia: 'eth0', medio: 'UTP' },
     ] },
   { id: 'cap-alimentacion-solar', nodoId: 'a1100000-0000-4000-8000-000000000002', nombre: 'Sitio solar',
-    // Cadena real: el panel carga la batería por el controlador y la línea CD reparte lo que da la batería.
+    // Cadena real: el panel carga la batería por el controlador y un inversor da la CA del eliminador.
     equipos: [
       { id: 'panel', slug: 'panel-longi-hi-mo-x10-540w', x: 60, y: 60 },
       { id: 'mppt', slug: 'mppt-40a-voc100-xtra4210n', x: 420, y: 60 },
       { id: 'bateria', slug: 'bateria-agm-12v-100ah-pl100d12v2', x: 820, y: 60 },
-      { id: 'cd', slug: 'linea-cd-bateria-solar', x: 820, y: 420 },
-      { id: 'convertidor', slug: 'convertidor-cd-12-24', x: 1400, y: 420 },
-      { id: 'hex', slug: 'mikrotik-hex-s-rb760igs', x: 1800, y: 420 },
+      { id: 'inversor', slug: 'inversor-contactos-12v-300w', x: 820, y: 420 },
+      { id: 'eliminador', slug: 'eliminador-hex-s-24v-1-2a', x: 1240, y: 420 },
+      { id: 'hex', slug: 'mikrotik-hex-s-rb760igs', x: 1620, y: 400 },
     ],
+    // El router se alimenta con su eliminador original; en un sitio solar la CA sale del inversor.
     cables: [
       { id: 'panel-mppt-p', desde: 'panel', puertoDesde: 'pv-p', hacia: 'mppt', puertoHacia: 'pv-p', medio: 'CD' },
       { id: 'panel-mppt-n', desde: 'panel', puertoDesde: 'pv-n', hacia: 'mppt', puertoHacia: 'pv-n', medio: 'CD' },
       { id: 'mppt-bateria-p', desde: 'mppt', puertoDesde: 'bat-p', hacia: 'bateria', puertoHacia: 't-p', medio: 'CD' },
       { id: 'mppt-bateria-n', desde: 'mppt', puertoDesde: 'bat-n', hacia: 'bateria', puertoHacia: 't-n', medio: 'CD' },
-      { id: 'bateria-linea-p', desde: 'bateria', puertoDesde: 't-p', hacia: 'cd', puertoHacia: 'in-p', medio: 'CD' },
-      { id: 'bateria-linea-n', desde: 'bateria', puertoDesde: 't-n', hacia: 'cd', puertoHacia: 'in-n', medio: 'CD' },
-      { id: 'entrada-p', desde: 'cd', puertoDesde: 'out-1-p', hacia: 'convertidor', puertoHacia: 'in-p', medio: 'CD' },
-      { id: 'entrada-n', desde: 'cd', puertoDesde: 'out-1-n', hacia: 'convertidor', puertoHacia: 'in-n', medio: 'CD' },
-      { id: 'salida-p', desde: 'convertidor', puertoDesde: 'out-p', hacia: 'hex', puertoHacia: 'dc-p', medio: 'CD' },
-      { id: 'salida-n', desde: 'convertidor', puertoDesde: 'out-n', hacia: 'hex', puertoHacia: 'dc-n', medio: 'CD' },
+      { id: 'bateria-inversor-p', desde: 'bateria', puertoDesde: 't-p', hacia: 'inversor', puertoHacia: 'dc-p', medio: 'CD' },
+      { id: 'bateria-inversor-n', desde: 'bateria', puertoDesde: 't-n', hacia: 'inversor', puertoHacia: 'dc-n', medio: 'CD' },
+      { id: 'inversor-eliminador', desde: 'inversor', puertoDesde: 'ac-out-1', hacia: 'eliminador', puertoHacia: 'ac-in', medio: 'CA' },
+      { id: 'eliminador-hex-p', desde: 'eliminador', puertoDesde: 'dc-p', hacia: 'hex', puertoHacia: 'dc-p', medio: 'CD' },
+      { id: 'eliminador-hex-n', desde: 'eliminador', puertoDesde: 'dc-n', hacia: 'hex', puertoHacia: 'dc-n', medio: 'CD' },
     ] },
 ];
 

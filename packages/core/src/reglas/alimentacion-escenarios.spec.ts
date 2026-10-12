@@ -12,7 +12,8 @@ const ids = [
   'eliminador-hex-s-24v-1-2a', 'inyector-cambium-epmp3000-56v',
   'convertidor-cd-12-9', 'mikrotik-hex-s-rb760igs', 'router-wisp-tl-wr840n',
   'cambium-epmp-3000', 'bateria-agm-12v-100ah-pl100d12v2',
-  'inversor-ipower-280w-ip35011', 'convertidor-cd-12-24',
+  'inversor-ipower-280w-ip35011', 'inversor-contactos-12v-300w', 'eliminador-cd-generico',
+  'eliminador-tl-wr840n-9v-0-6a', 'ubiquiti-litebeam-m5-23',
   'panel-longi-hi-mo-x10-540w', 'mppt-40a-voc100-xtra4210n',
 ];
 const fichas = ids.map(id => FichaModeloSchema.parse(JSON.parse(readFileSync(resolve(dir, `${id}.json`), 'utf8'))));
@@ -39,33 +40,41 @@ const solar = cadenaSolar();
 const desdeBateria = (hacia: string, entrada: string) => [
   c(`${hacia}+`, BATERIA_SOLAR, 't-p', hacia, `${entrada}-p`), c(`${hacia}-`, BATERIA_SOLAR, 't-n', hacia, `${entrada}-n`)];
 
-test('2. sistema solar 12 V → bloque → hEX S enciende con aviso de margen', () => {
-  const equipos = [...solar.equipos, e('bloque', 'bloque-distribucion-cd-6'), e('hex', 'mikrotik-hex-s-rb760igs')];
-  const cables = [...solar.cables, ...desdeBateria('bloque', 'in'),
-    c('o+', 'bloque', 'out-1-p', 'hex', 'dc-p'), c('o-', 'bloque', 'out-1-n', 'hex', 'dc-n')];
+const conEliminador = (voltaje: string) => {
+  const equipos = [e('red', 'linea-cfe'), e('fuente', 'eliminador-cd-generico', { voltaje, corriente: '2' }),
+    e('hex', 'mikrotik-hex-s-rb760igs')];
+  const cables = [c('ca', 'red', 'ac-out-1', 'fuente', 'ac-in'),
+    c('p', 'fuente', 'dc-p', 'hex', 'dc-p'), c('n', 'fuente', 'dc-n', 'hex', 'dc-n')];
+  return { equipos, cables };
+};
+/** Sitio solar real: la batería alimenta un inversor y de sus contactos sale la CA para el eliminador. */
+const solarConEliminador = (slugEliminador: string, slugEquipo: string) => {
+  const equipos = [...solar.equipos, e('inv', 'inversor-contactos-12v-300w'), e('fuente', slugEliminador), e('equipo', slugEquipo)];
+  const cables = [...solar.cables, ...desdeBateria('inv', 'dc'), c('ca', 'inv', 'ac-out-1', 'fuente', 'ac-in'),
+    c('p', 'fuente', 'dc-p', 'equipo', 'dc-p'), c('n', 'fuente', 'dc-n', 'equipo', 'dc-n')];
+  return probar(equipos, cables);
+};
+
+test('2. eliminador de 12 V → hEX S enciende con aviso de margen', () => {
+  const { equipos, cables } = conEliminador('12');
   const actual = probar(equipos, cables);
   expect(actual.magnitudes.get('hex')?.voltajeEntrada).toBe(12);
   expect(actual.estados.get('hex')?.alarmas.some(a => /margen|24 V/i.test(a.mensaje))).toBe(true);
 });
-test('3. sistema solar 12 V → elevador a 24 V → hEX S enciende sin aviso de margen', () => {
-  const equipos = [...solar.equipos, e('elevador', 'convertidor-cd-12-24'), e('hex', 'mikrotik-hex-s-rb760igs')];
-  const cables = [...solar.cables, ...desdeBateria('elevador', 'in'),
-    c('o+', 'elevador', 'out-p', 'hex', 'dc-p'), c('o-', 'elevador', 'out-n', 'hex', 'dc-n')];
-  const actual = probar(equipos, cables);
-  expect(actual.magnitudes.get('hex')?.voltajeEntrada).toBe(24);
-  expect(actual.estados.get('hex')?.alarmas.some(a => /margen/i.test(a.mensaje))).toBe(false);
+test('3. sistema solar → inversor → eliminador original → hEX S enciende a 24 V sin aviso de margen', () => {
+  const actual = solarConEliminador('eliminador-hex-s-24v-1-2a', 'mikrotik-hex-s-rb760igs');
+  expect(actual.magnitudes.get('equipo')?.voltajeEntrada).toBe(24);
+  expect(actual.estados.get('equipo')?.alarmas.some(a => /margen/i.test(a.mensaje))).toBe(false);
+  expect([...actual.resultados.values()].every(r => r.nivel !== 'BLOQUEO')).toBe(true);
 });
-test('4. batería 12 → TL-WR840N directo bloquea sobrevoltaje', () => {
+test('4. bornes de batería directo al jack del TL-WR840N: bloqueado, va con su eliminador', () => {
   const actual = probar([e('bat', 'bateria-agm-12v-100ah-pl100d12v2'), e('tp', 'router-wisp-tl-wr840n')],
     [c('p', 'bat', 't-p', 'tp', 'dc-p'), c('n', 'bat', 't-n', 'tp', 'dc-n')]);
-  expect(actual.resultados.get('p')?.hallazgos.some(h => h.codigo === 'VOLTAJE')).toBe(true);
+  expect(actual.resultados.get('p')?.hallazgos.some(h => h.codigo === 'JACK_SOLO_PLUG')).toBe(true);
 });
-test('5. sistema solar 12 V → reductor 12→9 → TL-WR840N encendido', () => {
-  const equipos = [...solar.equipos, e('reductor', 'convertidor-cd-12-9'), e('tp', 'router-wisp-tl-wr840n')];
-  const cables = [...solar.cables, ...desdeBateria('reductor', 'in'),
-    c('o+', 'reductor', 'out-p', 'tp', 'dc-p'), c('o-', 'reductor', 'out-n', 'tp', 'dc-n')];
-  const actual = probar(equipos, cables);
-  expect(actual.magnitudes.get('tp')?.voltajeEntrada).toBe(9);
+test('5. sistema solar → inversor → eliminador de 9 V → TL-WR840N encendido', () => {
+  const actual = solarConEliminador('eliminador-tl-wr840n-9v-0-6a', 'router-wisp-tl-wr840n');
+  expect(actual.magnitudes.get('equipo')?.voltajeEntrada).toBe(9);
   expect([...actual.resultados.values()].every(r => r.nivel !== 'BLOQUEO')).toBe(true);
 });
 test('6. CFE → fuente Cambium 56 → ePMP 3000 encendido', () => {
@@ -74,9 +83,9 @@ test('6. CFE → fuente Cambium 56 → ePMP 3000 encendido', () => {
   expect(actual.magnitudes.get('radio')?.poeEntradaV).toBe(56);
   expect(actual.resultados.get('poe')?.nivel).not.toBe('BLOQUEO');
 });
-test('7. hEX S 12 V → ether5 → ePMP 3000 apagado con aviso', () => {
-  const actual = probar([...solar.equipos, e('hex', 'mikrotik-hex-s-rb760igs'), e('radio', 'cambium-epmp-3000')],
-    [...solar.cables, ...desdeBateria('hex', 'dc'), c('poe', 'hex', 'eth5', 'radio', 'eth0')]);
+test('7. hEX S a 12 V → ether5 → ePMP 3000 apagado con aviso', () => {
+  const { equipos, cables } = conEliminador('12');
+  const actual = probar([...equipos, e('radio', 'cambium-epmp-3000')], [...cables, c('poe', 'hex', 'eth5', 'radio', 'eth0')]);
   expect(actual.magnitudes.get('radio')?.poeEntradaV).toBe(12);
   expect(actual.resultados.get('poe')?.hallazgos.some(h => h.codigo === 'POE_INSUFICIENTE')).toBe(true);
 });
@@ -90,4 +99,13 @@ test('9. inversor → línea CFE bloquea unión de fuentes CA', () => {
   const actual = probar([e('red', 'linea-cfe'), e('inv', 'inversor-ipower-280w-ip35011')],
     [c('x', 'inv', 'ac', 'red', 'ac-out-1')]);
   expect(actual.resultados.get('x')?.nivel).toBe('BLOQUEO');
+});
+test('10. hEX S con su eliminador de 24 V pasa esos 24 V por ether5 y enciende un LiteBeam M5', () => {
+  const equipos = [e('red', 'linea-cfe'), e('fuente', 'eliminador-hex-s-24v-1-2a'),
+    e('hex', 'mikrotik-hex-s-rb760igs'), e('radio', 'ubiquiti-litebeam-m5-23')];
+  const cables = [c('ca', 'red', 'ac-out-1', 'fuente', 'ac-in'), c('p', 'fuente', 'dc-p', 'hex', 'dc-p'),
+    c('n', 'fuente', 'dc-n', 'hex', 'dc-n'), c('poe', 'hex', 'eth5', 'radio', 'eth0')];
+  const actual = probar(equipos, cables);
+  expect(actual.magnitudes.get('radio')?.poeEntradaV).toBe(24);
+  expect(actual.resultados.get('poe')?.nivel).not.toBe('BLOQUEO');
 });
