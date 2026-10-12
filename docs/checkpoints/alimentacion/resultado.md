@@ -1,0 +1,77 @@
+# Alimentación eléctrica · checkpoint local
+
+Fecha: 2026-10-08. Rama: `feat/alimentacion-lineas`, creada desde `feat/visualizador-f2b-vistas`. Sin remoto configurado; no se hizo merge a `main`.
+
+## Entrega por fase
+
+| Fase | Commit | Resultado |
+| --- | --- | --- |
+| 1. Esquema y fichas | `8a7d114` | Roles, vistas, ajustes y 17 fichas validadas por Zod. Importador idempotente preparado. |
+| 2. Motor | `08324e6` | Grafo de energía CA/CD/PoE, procedencia, pares completos y reglas. Nueve escenarios unitarios y presupuesto de corriente. |
+| 3. Lienzo | `896b835` | Paleta, cuerpos SVG, voltaje y origen en línea/conectores, avisos al abrir y resumen de potencia. |
+| 4. Contenido | `a96c788` | Ayuda «Cómo se alimenta» y dos escenarios de capacitación preparados. |
+
+Las correcciones de verificación posteriores a los cuatro commits quedan en el commit final de este checkpoint.
+
+## Comprobación
+
+- `pnpm test`: 164 pruebas de core y 80 de API, todas pasan.
+- `pnpm typecheck`: cuatro paquetes correctos.
+- Validación local del importador: 17 fichas válidas, sin conexión a BD.
+- Validación local del seed: «Sitio con CFE» (6 equipos, 6 cables) y «Sitio solar» (3 equipos, 4 cables), sin conexión a BD.
+- Capturas Playwright de [1440×900](lienzo-1440x900.png), [390×844](lienzo-390x844.png) y [531×613](lienzo-531x613.png), con sus variantes `-ajustado`.
+- Nueve capturas `escenario-01.png` a `escenario-09.png`; sus datos de topología y catálogo se simularon en el navegador para no modificar la BD. El inicio de sesión sí usó la API local. No hubo errores de página.
+- `pnpm audit --offline`: 9 avisos en dependencias existentes (2 moderados, 3 altos, 4 críticos); no se agregaron dependencias.
+
+El guardado y recarga reales del escenario completo siguen pendientes de importar las fichas y crear los nodos de capacitación en la BD. La API tiene pruebas de persistencia y de ajustes, pero las capturas no prueban ese ciclo con la BD real.
+
+## Fichas y fuentes
+
+| Ficha | Fuente oficial |
+| --- | --- |
+| `linea-cfe` | [CFE](https://sisproter.cfe.mx/sisprotergob/documentos/proasol.pdf) |
+| `linea-cd-bateria-solar` | [Phoenix Contact](https://www.phoenixcontact.com/en-pc/products/fuse-modular-terminal-block-pt-6-fsi-c-led-48-3212175) |
+| `contacto-doble` | [VOLTECK/Truper, 127 V y 15 A](https://www.truper.com/ficha_tecnica/Contacto-duplex-2-polos-3-hilos-Standard-blanco-Volteck.html) |
+| `regleta-6-tomas` | [VOLTECK/Truper, 127 V y 15 A](https://www.truper.com/ficha_tecnica/Multicontacto-aterrizado-ovalado-6-entradas-Volteck-9048.html) |
+| `bloque-distribucion-cd-6` | [Blue Sea Systems 5025](https://www.bluesea.com/products/5025) |
+| `eliminador-cd-generico` | [MEAN WELL](https://www.meanwell.com/productPdf.aspx?i=675) |
+| `inyector-poe-fuente-generico` | [TP-Link](https://www.tp-link.com/us/business-networking/accessory/tl-poe4824g/) |
+| `convertidor-cd-12-24` | [MEAN WELL SD-25](https://www.meanwell.com/Upload/PDF/sd-25/sd-25-spec.pdf) |
+| `convertidor-cd-12-9` | [Pololu D24V22F9](https://www.pololu.com/product/2861) |
+| `eliminador-hex-s-24v-1-2a` | [MikroTik hEX S](https://mikrotik.com/product/hex_s) |
+| `eliminador-rb4011-24v-1-5a` | [MikroTik](https://mikrotik.com/product/saw36_240_1500_power_supply) |
+| `eliminador-tl-wr840n-9v-0-6a` | [TP-Link](https://www.tp-link.com/br/service-provider/wifi-router/tl-wr840n-w/v6/) |
+| `inyector-litebeam-m5-24v-0-2a` | [Ubiquiti LiteBeam M5](https://store.ui.com/us/en/category/all-wireless/products/lbe-m5-23) |
+| `inyector-powerbeam-m2-24v-0-5a` | [Ubiquiti PowerBeam M2](https://store.ui.com/us/en/products/pbe-m2-400) |
+| `inyector-cambium-force130-24v` | [Cambium Force L](https://brandcentral.cambiumnetworks.com/asset/9079ec36-87c3-49b9-9a76-eeaf0f1884f7/Cambium_Networks_data_sheet_ePMP_Force_L-Series.pdf) |
+| `inyector-cambium-epmp3000-56v` | [Cambium accesorios](https://www.cambiumnetworks.com/accessories/) |
+| `inyector-cambium-force4625-56v` | [Cambium Force 4625](https://www.cambiumnetworks.com/resource/force-4625-quick-start-guide/) |
+
+Todas se importan como `EN_REVISION`. Los modelos genéricos sirven para simular la arquitectura; el equipo concreto, su clavija, calibre y fusible se deben verificar antes de usarlo físicamente. El contacto y la regleta se limitaron a 127 V según sus fichas, y una línea CFE ajustada a 220 V los bloquea.
+
+## Pendientes de datos y aplicación
+
+- Confirmar la variante de LS108G (5 o 9 V) y la alimentación de ONU XC220-G3. No se incluyeron fichas inventadas.
+- Decidir si se modelará la alimentación −48 V de OLT; queda fuera de estos escenarios.
+- Los inyectores genéricos y las fuentes Cambium requieren confirmar el modelo exacto, el pinout y la corriente del adaptador antes de marcar sus fichas como `VALIDADA`.
+- El importador y el seed tienen opción `--apply`, pero **no se ejecutaron**. Comandos preparados: `pnpm --filter @compuzells/db catalogo:alimentacion -- --apply` y, después, `pnpm --filter @compuzells/db catalogo:seed-alimentacion -- --apply`. Requieren autorización explícita y una revisión de los registros existentes.
+
+## Reproducción visual
+
+Con API local en `localhost:3000` y Expo web en `localhost:8082`, ejecutar `node scripts/qa-alimentacion-local.mjs` y `node scripts/qa-alimentacion-escenarios.mjs`. Los scripts interceptan las respuestas de topología y fichas; no escriben datos de prueba en BD.
+
+## Comprobación real de guardado y recarga (2026-10-08, cierre 2026-10-12)
+
+Con autorización del usuario se importaron las 17 fichas y se crearon «Sitio con CFE» y «Sitio solar» en la BD local; esto reemplaza las notas anteriores que decían que el importador y el seed no se habían ejecutado.
+
+Prueba en navegador real (Playwright/Chromium, 2000×1100) contra `localhost:8081` y la API local, sin simular respuestas:
+
+- **Sitio con CFE:** abre con 6 equipos y 6 cables, `SITIO: OPERATIVO` y `TOPOLOGÍA: OPERATIVA`, línea y regleta en «127 V CA · CFE», eliminador en «24 V CD · CFE» e inyector en «56 V CD · CFE». Se arrastró el eliminador 72 px: el `PUT /api/topologia/:id` respondió 200 con la nueva posición, y tras recargar la página la Lista y la API conservan 6 equipos, 6 cables, 0 cables huérfanos y la posición movida. Sin errores de página. Después se devolvieron las posiciones a las del seed.
+- **Sitio solar:** abre y recarga con los mismos conteos en la Lista y en la API, sin cables huérfanos ni errores de página. Al momento de la prueba el nodo tenía 4 equipos (alguien agregó un «Contacto doble CA 127 V» sin conectar y movió dos equipos desde la interfaz), por lo que la cabecera mostraba `TOPOLOGÍA: SIN ENERGIA` y un aviso; es el comportamiento esperado para un contacto sin alimentación. No se modificó.
+- `pnpm test` (164 de core, 80 de API) y `pnpm typecheck` se repitieron el 2026-10-12 sobre el árbol final: todo pasa.
+
+Observaciones abiertas:
+
+- En la primera pasada, la línea CFE apareció guardada en (11, 13) sin haberla movido. No se reprodujo en dos repeticiones con captura del cuerpo del `PUT`; coincidió con otra sesión editando la BD local, así que se deja como no confirmado.
+- El servidor de desarrollo de Expo tarda cerca de 3 minutos en entregar el bundle comprimido (4 s sin compresión). Las pruebas automáticas deben pedirlo sin `Accept-Encoding` o servirlo desde caché.
+- Detalles visuales: la sexta toma de la regleta cae sola en una segunda fila y el título del eliminador del hEX S se sale de su caja.
