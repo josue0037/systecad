@@ -2,10 +2,13 @@ import type { FichaModelo } from '../ficha';
 import type { ConexionDiagrama, DispositivoDiagrama, EntradasDiagrama } from './magnitudes';
 
 type Puerto = FichaModelo['puertos'][number];
-export interface EnergiaEquipo { voltajeCA?: number; voltajeEntrada?: number; poeEntradaV?: number }
+export type OrigenEnergia = 'CFE' | 'bateria' | 'solar' | 'inversor';
+export interface SenalEnergia { tipo: 'CA' | 'CD'; voltaje: number; origen: OrigenEnergia }
+export interface EnergiaEquipo { voltajeCA?: number; voltajeEntrada?: number; poeEntradaV?: number; origen?: OrigenEnergia }
 export interface EnergiaGrafo {
   equipos: Map<string, EnergiaEquipo>;
   voltajeSalida: (equipoId: string, puertoId: string) => number | undefined;
+  senalSalida: (equipoId: string, puertoId: string) => SenalEnergia | undefined;
 }
 
 const numero = (valor: unknown) => typeof valor === 'number' && Number.isFinite(valor) ? valor : undefined;
@@ -30,6 +33,12 @@ export function resolverEnergia(
   };
   const memo = new Map<string, number | undefined>();
   const activos = new Set<string>();
+  const activosOrigen = new Set<string>();
+  const admite = (p: Puerto, voltaje: number) => {
+    const minimo = typeof p.v === 'number' ? p.v : Array.isArray(p.v) ? Math.min(...p.v) : undefined;
+    const maximo = p.vmax ?? (typeof p.v === 'number' ? p.v : Array.isArray(p.v) ? Math.max(...p.v) : undefined);
+    return (minimo === undefined || voltaje >= minimo) && (maximo === undefined || voltaje <= maximo);
+  };
 
   function entrada(id: string, port: string): number | undefined {
     const local = puerto(id, port);
@@ -39,7 +48,7 @@ export function resolverEnergia(
       if (!remoto || remoto.sentido !== 'salida' ||
         !(remoto.tipo === local.tipo || (remoto.tipo === 'poe-out' && local.tipo === 'poe-in'))) continue;
       const valor = salida(otro.equipoId, otro.puertoId);
-      if (valor !== undefined) return valor;
+      if (valor !== undefined && admite(local, valor)) return valor;
     }
     return undefined;
   }
@@ -52,7 +61,8 @@ export function resolverEnergia(
         puerto(n.equipoId, n.puertoId)?.polaridad === '-');
       if (!par || puerto(p.equipoId, p.puertoId)?.polaridad !== '+') continue;
       const v = salida(p.equipoId, p.puertoId);
-      if (v !== undefined && salida(par.equipoId, par.puertoId) === v) return v;
+      const local = puerto(id, positivo);
+      if (v !== undefined && salida(par.equipoId, par.puertoId) === v && (!local || admite(local, v))) return v;
     }
     return undefined;
   }
@@ -64,7 +74,7 @@ export function resolverEnergia(
     activos.add(key);
     const modelo = ficha(id), p = puerto(id, port);
     let valor: number | undefined;
-    if (modelo && p?.sentido === 'salida') {
+    if (modelo && p && (p.sentido === 'salida' || (modelo.rol === 'bateria' && p.sentido === 'bidireccional'))) {
       switch (modelo.rol) {
         case 'linea-ca':
         case 'linea-cd': valor = ajuste(id, p.ajusteV ?? 'voltaje'); break;
@@ -78,12 +88,40 @@ export function resolverEnergia(
           valor = vin !== undefined && (typeof esperado !== 'number' || Math.abs(vin - esperado) <= 2) ? escalar(p.v) : undefined;
           break;
         }
+        case 'controlador-mppt': valor = port.startsWith('out-') ? parCompleto(id, 'bat-p', 'bat-n') : undefined; break;
         case 'inversor': valor = parCompleto(id, 'dc-p', 'dc-n') ? escalar(p.v) : undefined; break;
       }
     }
     activos.delete(key);
     memo.set(key, valor);
     return valor;
+  }
+
+  function origenEntrada(id: string, port: string): OrigenEnergia | undefined {
+    for (const otro of vecinos.get(`${id}:${port}`) ?? []) {
+      const remoto = puerto(otro.equipoId, otro.puertoId);
+      if (remoto && (remoto.sentido === 'salida' || ficha(otro.equipoId)?.rol === 'bateria')) {
+        const senal = senalSalida(otro.equipoId, otro.puertoId);
+        if (senal) return senal.origen;
+      }
+    }
+    return undefined;
+  }
+
+  function senalSalida(id: string, port: string): SenalEnergia | undefined {
+    const p = puerto(id, port), modelo = ficha(id), voltaje = salida(id, port);
+    if (!p || !modelo || voltaje === undefined) return undefined;
+    const key = `${id}:${port}`;
+    if (activosOrigen.has(key)) return undefined;
+    activosOrigen.add(key);
+    const origen: OrigenEnergia | undefined = modelo.rol === 'linea-ca' ? 'CFE'
+      : modelo.rol === 'linea-cd' ? (instancias.get(id)?.ajustes?.origen === 'solar' ? 'solar' : 'bateria')
+        : modelo.rol === 'bateria' ? 'bateria' : modelo.rol === 'inversor' ? 'inversor'
+          : origenEntrada(id, (modelo.rol === 'controlador-mppt' ? 'bat-p' : undefined) ??
+              modelo.puertos.find(item => item.sentido === 'entrada' && item.tipo === 'ac')?.id ??
+              modelo.puertos.find(item => item.sentido === 'entrada' && item.polaridad === '+')?.id ?? '');
+    activosOrigen.delete(key);
+    return origen ? { tipo: p.tipo === 'ac' ? 'CA' : 'CD', voltaje, origen } : undefined;
   }
 
   const equipos = new Map<string, EnergiaEquipo>();
@@ -94,11 +132,17 @@ export function resolverEnergia(
       ['carga-cd', 'bateria'].includes(p.tipo));
     const poe = modelo?.puertos.find(p => p.tipo === 'poe-in');
     const voltajeCA = ca ? entrada(instance.id, ca.id) : modelo?.rol === 'linea-ca' ? ajuste(instance.id, 'voltaje') : undefined;
-    const voltajeEntrada = dc ? parCompleto(instance.id, dc.id, dc.id.replace(/-p$/, '-n')) : undefined;
+    const voltajeEntrada = dc ? parCompleto(instance.id, dc.id, dc.id.replace(/-p$/, '-n'))
+      : modelo?.rol === 'linea-cd' ? ajuste(instance.id, 'voltaje') : undefined;
     const poeEntradaV = poe ? entrada(instance.id, poe.id) : undefined;
+    const origen = ca ? origenEntrada(instance.id, ca.id) : dc ? origenEntrada(instance.id, dc.id)
+      : poe ? origenEntrada(instance.id, poe.id) : modelo?.rol === 'linea-ca' ? 'CFE'
+        : modelo?.rol === 'linea-cd' ? (instance.ajustes?.origen === 'solar' ? 'solar' : 'bateria')
+          : modelo?.rol === 'bateria' ? 'bateria' : undefined;
     equipos.set(instance.id, { ...(voltajeCA !== undefined ? { voltajeCA } : {}),
       ...(voltajeEntrada !== undefined ? { voltajeEntrada } : {}),
-      ...(poeEntradaV !== undefined ? { poeEntradaV } : {}) });
+      ...(poeEntradaV !== undefined ? { poeEntradaV } : {}),
+      ...(origen ? { origen: origen as OrigenEnergia } : {}) });
   }
-  return { equipos, voltajeSalida: salida };
+  return { equipos, voltajeSalida: salida, senalSalida };
 }

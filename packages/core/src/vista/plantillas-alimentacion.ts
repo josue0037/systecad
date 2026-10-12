@@ -18,7 +18,7 @@ export function planoAlimentacion(ficha: FichaModelo): PlanoVista {
   const columnas = Math.min(6, ficha.puertos.length);
   const filas = Math.ceil(ficha.puertos.length / 6);
   const ancho = Math.max(260, columnas * 64 + 50);
-  const alto = Math.max(165, filas * 100 + 40);
+  const alto = Math.max(170, filas * 100 + 70);
   const carcasa = { x: 12, y: 12, ancho: ancho - 24, alto: alto - 24 };
   const puertos: PuertoDibujo[] = ficha.puertos.map((p, indice) => {
     const fila = Math.floor(indice / 6), columna = indice % 6;

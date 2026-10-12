@@ -5,9 +5,9 @@
   "sigla": "56 PoE",
   "vista": "inyector-fuente",
   "rol": "inyector-fuente",
+  "potenciaW": 30,
   "fidelidad": {
     "fuente": "https://www.cambiumnetworks.com/accessories/",
-    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
     "fecha": "2026-10-08"
   },
   "frente": {

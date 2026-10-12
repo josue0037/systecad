@@ -7,7 +7,6 @@
   "rol": "inyector-fuente",
   "fidelidad": {
     "fuente": "https://www.tp-link.com/us/business-networking/accessory/tl-poe4824g/",
-    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
     "fecha": "2026-10-08"
   },
   "frente": {

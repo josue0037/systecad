@@ -6,7 +6,7 @@ interface Cable { id: string; desde: string; puertoDesde: string; hacia: string;
 interface Equipo { id: string; slug: string; x: number; y: number; ajustes?: Record<string, string> }
 interface Escenario { id: string; nodoId: string; nombre: string; equipos: Equipo[]; cables: Cable[] }
 const escenarios: Escenario[] = [
-  { id: 'cap-alimentacion-cfe', nodoId: 'a1100000-0000-4000-8000-000000000001', nombre: 'Capacitación · CFE a hEX S y ePMP 3000',
+  { id: 'cap-alimentacion-cfe', nodoId: 'a1100000-0000-4000-8000-000000000001', nombre: 'Sitio con CFE',
     equipos: [
       { id: 'red', slug: 'linea-cfe', x: 80, y: 100 },
       { id: 'regleta', slug: 'regleta-6-tomas', x: 550, y: 100 },
@@ -23,7 +23,7 @@ const escenarios: Escenario[] = [
       { id: 'regleta-inyector', desde: 'regleta', puertoDesde: 'ac-out-2', hacia: 'inyector', puertoHacia: 'ac-in', medio: 'CA' },
       { id: 'inyector-radio', desde: 'inyector', puertoDesde: 'poe-out', hacia: 'radio', puertoHacia: 'eth0', medio: 'UTP' },
     ] },
-  { id: 'cap-alimentacion-solar', nodoId: 'a1100000-0000-4000-8000-000000000002', nombre: 'Capacitación · CD 12 a 24 V',
+  { id: 'cap-alimentacion-solar', nodoId: 'a1100000-0000-4000-8000-000000000002', nombre: 'Sitio solar',
     equipos: [
       { id: 'cd', slug: 'linea-cd-bateria-solar', x: 80, y: 100, ajustes: { origen: 'solar', voltaje: '12' } },
       { id: 'convertidor', slug: 'convertidor-cd-12-24', x: 550, y: 100 },
@@ -54,36 +54,36 @@ async function sembrar(prisma: PrismaClient, plan: Escenario) {
     latitud: '19.43260000', longitud: '-99.13320000', indicaciones: 'Escenario ficticio de capacitación' } });
   await prisma.diagramaTopologia.upsert({ where: { id: plan.id }, update: {},
     create: { id: plan.id, nodoId: plan.nodoId, nombre: plan.nombre } });
-  const clasificacionId = `${plan.id}-clasificacion`;
+  const clasificacionId = `${plan.id}:clasificacion`;
   await prisma.catalogoTopologia.upsert({ where: { id: clasificacionId }, update: {},
     create: { id: clasificacionId, diagramaId: plan.id, categoria: 'CLASIFICACION', nombre: 'Alimentación y red' } });
-  const tipoId = `${plan.id}-tipo`;
+  const tipoId = `${plan.id}:tipo`;
   await prisma.catalogoTopologia.upsert({ where: { id: tipoId }, update: {},
     create: { id: tipoId, diagramaId: plan.id, categoria: 'TIPO_DISPOSITIVO', nombre: 'Equipo eléctrico', padreId: clasificacionId } });
   for (const medio of ['CA', 'CD', 'UTP'] as const) {
-    const id = `${plan.id}-cable-${medio.toLowerCase()}`;
+    const id = `${plan.id}:cable-${medio.toLowerCase()}`;
     await prisma.catalogoTopologia.upsert({ where: { id }, update: {},
       create: { id, diagramaId: plan.id, categoria: 'TIPO_CABLE', nombre: medio } });
   }
   for (const e of plan.equipos) {
     const global = await prisma.modeloCatalogoGeneral.findUnique({ where: { slug: e.slug } });
     if (!global?.ficha) throw new Error(`Importa primero la ficha ${e.slug}`);
-    const modeloId = `${plan.id}-modelo-${e.id}`;
+    const modeloId = `${plan.id}:modelo-${e.id}`;
     await prisma.modeloDispositivoTopologia.upsert({ where: { id: modeloId }, update: {}, create: {
       id: modeloId, diagramaId: plan.id, catalogoGeneralId: global.id, nombre: global.nombre,
       clasificacionId, tipoId, marca: global.marca, modelo: global.modelo,
     } });
-    await prisma.dispositivoTopologia.upsert({ where: { id: `${plan.id}-${e.id}` }, update: {}, create: {
-      id: `${plan.id}-${e.id}`, diagramaId: plan.id, modeloId,
+    await prisma.dispositivoTopologia.upsert({ where: { id: `${plan.id}:${e.id}` }, update: {}, create: {
+      id: `${plan.id}:${e.id}`, diagramaId: plan.id, modeloId,
       posicionX: e.x, posicionY: e.y, ajustes: e.ajustes ?? {},
     } });
   }
   for (const c of plan.cables) {
-    await prisma.conexionTopologia.upsert({ where: { id: `${plan.id}-${c.id}` }, update: {}, create: {
-      id: `${plan.id}-${c.id}`, diagramaId: plan.id, nombre: c.id,
-      tipoCableId: `${plan.id}-cable-${c.medio.toLowerCase()}`,
-      dispositivoOrigenId: `${plan.id}-${c.desde}`, puertoOrigen: c.puertoDesde,
-      dispositivoDestinoId: `${plan.id}-${c.hacia}`, puertoDestino: c.puertoHacia,
+    await prisma.conexionTopologia.upsert({ where: { id: `${plan.id}:${c.id}` }, update: {}, create: {
+      id: `${plan.id}:${c.id}`, diagramaId: plan.id, nombre: c.id,
+      tipoCableId: `${plan.id}:cable-${c.medio.toLowerCase()}`,
+      dispositivoOrigenId: `${plan.id}:${c.desde}`, puertoOrigen: c.puertoDesde,
+      dispositivoDestinoId: `${plan.id}:${c.hacia}`, puertoDestino: c.puertoHacia,
     } });
   }
 }

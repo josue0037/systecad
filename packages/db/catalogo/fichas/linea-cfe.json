@@ -7,7 +7,6 @@
   "rol": "linea-ca",
   "fidelidad": {
     "fuente": "https://sisproter.cfe.mx/sisprotergob/documentos/proasol.pdf",
-    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
     "fecha": "2026-10-08"
   },
   "frente": {

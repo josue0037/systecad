@@ -2,6 +2,7 @@ import type { FichaModelo } from '../ficha';
 import type { Conector, ContextoPuerto, Hallazgo, Resultado } from './tipos';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama, type EntradasDiagrama } from './magnitudes';
 import { puertosSobreocupados } from './ocupacion';
+import { calcularPresupuestos } from './presupuesto';
 
 const ok = (): Resultado => ({ nivel: 'OK', hallazgos: [] });
 const hallazgo = (nivel: Hallazgo['nivel'], codigo: string, mensaje: string, sugerencia = ''): Hallazgo =>
@@ -160,7 +161,10 @@ export function reglaVoltaje(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | n
     const minimo = typeof limite === 'number' ? limite : Array.isArray(limite) ? Math.min(...limite) : undefined;
     const maximo = destino.puerto.vmax ?? (typeof limite === 'number' ? limite : Array.isArray(limite) ? Math.max(...limite) : undefined);
     if (minimo === undefined && maximo === undefined) return null;
-    if ((minimo === undefined || valor >= minimo - 2) && (maximo === undefined || valor <= maximo + 2)) return null;
+    if (destino.modelo.rol !== 'bateria' && minimo !== undefined && valor < minimo) return hallazgo('AVISO', 'SUBVOLTAJE',
+      `El equipo necesita al menos ${minimo} V y recibe ${valor} V; permanece apagado.`,
+      'Usa un eliminador o convertidor que entregue el voltaje mínimo de la ficha.');
+    if (destino.modelo.rol === 'bateria' || maximo === undefined || valor <= maximo) return null;
     return hallazgo('BLOQUEO', 'VOLTAJE',
       `Voltaje incompatible: ${fuente.puerto.nombre} entrega ${valor} V y ${destino.puerto.nombre} admite ${minimo ?? '?'}–${maximo ?? '?'} V.`,
       'Selecciona una fuente y un ajuste de voltaje compatibles con el equipo.');
@@ -179,6 +183,18 @@ export function reglaTipoEnergia(a: ContextoPuerto, b: ContextoPuerto): Hallazgo
   return hallazgo('BLOQUEO', 'CA_CD_DIRECTO',
     'La corriente alterna no se conecta directamente a una entrada de corriente directa.',
     'Usa un eliminador CA→CD o el cargador y la batería adecuados.');
+}
+
+export function reglaFuentesDirectas(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const roles = [a.modelo.rol, b.modelo.rol];
+  if (roles.includes('linea-ca') && roles.includes('linea-cd')) return hallazgo('BLOQUEO', 'FUENTES_DIRECTAS',
+    'No unas directamente la red CFE con la línea de batería o solar.',
+    'La red CFE llega al cargador; el cargador alimenta la batería, y la batería alimenta la línea CD.');
+  if (roles.includes('linea-ca') && roles.includes('inversor') && a.puerto.tipo === 'ac' && b.puerto.tipo === 'ac')
+    return hallazgo('BLOQUEO', 'INVERSOR_RED',
+      'La salida de este inversor aislado no se conecta a la red CFE.',
+      'Conecta las cargas CA al inversor o a la red mediante un equipo de transferencia adecuado.');
+  return null;
 }
 
 export function reglaCorrienteFuente(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
@@ -267,7 +283,7 @@ export function reglaBancoMppt(a: ContextoPuerto, b: ContextoPuerto): Hallazgo |
 }
 
 export function validarConexion(a: ContextoPuerto, b: ContextoPuerto): Resultado {
-  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaFvABateria, reglaFuenteAInversor, reglaPoeDirecto, reglaTipoEnergia]) {
+  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaFvABateria, reglaFuenteAInversor, reglaPoeDirecto, reglaFuentesDirectas, reglaTipoEnergia]) {
     const encontrado = regla(a, b);
     if (encontrado) return resultado([encontrado]);
   }
@@ -344,7 +360,24 @@ export function validarDiagrama(
     if (!magnitudes || base.nivel === 'BLOQUEO') { resultados.set(conexion.id, base); continue; }
     const destino = p1.tipo === 'poe-in' ? { equipoId: d1.id, puerto: p1 } :
       p2.tipo === 'poe-in' ? { equipoId: d2.id, puerto: p2 } : undefined;
-    if (!destino) { resultados.set(conexion.id, base); continue; }
+    if (!destino) {
+      const entrada = p1.sentido === 'entrada' && p1.polaridad === '+' ? { equipoId: d1.id, puerto: p1 }
+        : p2.sentido === 'entrada' && p2.polaridad === '+' ? { equipoId: d2.id, puerto: p2 } : undefined;
+      const fichaEntrada = entrada && modelos.get(equipos.get(entrada.equipoId)?.modeloId ?? '');
+      const esConsumoFinal = fichaEntrada && ![
+        'toma', 'linea-ca', 'linea-cd', 'bloque-distribucion', 'convertidor-cd', 'eliminador',
+        'inyector-fuente', 'bateria', 'mppt',
+      ].includes(fichaEntrada.rol);
+      const minimo = esConsumoFinal && entrada && Array.isArray(entrada.puerto.v)
+        ? Math.min(...entrada.puerto.v) : undefined;
+      const valor = entrada && magnitudes.get(entrada.equipoId)?.voltajeEntrada;
+      const margen = minimo !== undefined && valor !== undefined && valor >= minimo && valor <= minimo * 1.1
+        ? hallazgo('AVISO', 'MARGEN_VOLTAJE',
+          `Margen de voltaje bajo: el equipo recibe ${valor} V, muy cerca de su mínimo de ${minimo} V; una caída en el cable puede apagarlo.`,
+          'Para este equipo considera 24 V o un elevador compatible, según su ficha técnica.') : undefined;
+      resultados.set(conexion.id, margen ? resultado([...base.hallazgos, margen]) : base);
+      continue;
+    }
     const valor = magnitudes.get(destino.equipoId)?.poeEntradaV ?? 0;
     const origenId = destino.equipoId === d1.id ? d2.id : d1.id;
     const origen = modelos.get(equipos.get(origenId)?.modeloId ?? '');
@@ -375,6 +408,22 @@ export function validarDiagrama(
   for (const [id, ocupado] of sobreocupadas) {
     const actual = resultados.get(id);
     resultados.set(id, resultado([ocupado, ...(actual?.hallazgos.filter(h => h.codigo !== 'PUERTO_OCUPADO') ?? [])]));
+  }
+  const presupuestos = calcularPresupuestos(catalogo, dispositivos, conexiones);
+  for (const conexion of conexiones) {
+    const par = [[conexion.desde, conexion.puertoDesde], [conexion.hacia, conexion.puertoHacia]] as const;
+    for (const [equipoId, puertoId] of par) {
+      const modelo = modelos.get(equipos.get(equipoId)?.modeloId ?? '');
+      if (modelo?.puertos.find(p => p.id === puertoId)?.sentido !== 'salida') continue;
+      const presupuesto = presupuestos.get(equipoId);
+      if (!presupuesto?.disponibleW || presupuesto.usadaW <= presupuesto.disponibleW) continue;
+      const aviso = hallazgo('AVISO', 'PRESUPUESTO_CORRIENTE',
+        `Las cargas usan hasta ${presupuesto.usadaW.toFixed(1)} W y este distribuidor admite ${presupuesto.disponibleW.toFixed(1)} W en total.`,
+        'Reduce las cargas o usa una distribución y protección de mayor capacidad.');
+      const actual = resultados.get(conexion.id);
+      if (actual && !actual.hallazgos.some(h => h.codigo === aviso.codigo))
+        resultados.set(conexion.id, resultado([...actual.hallazgos, aviso]));
+    }
   }
   return resultados;
 }

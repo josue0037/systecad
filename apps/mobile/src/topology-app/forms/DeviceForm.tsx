@@ -13,7 +13,7 @@ import { comprimirSiNecesario } from "../utils/image";
 import { TopologyIcon } from "../components/TopologyIcon";
 import { Plus } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
-import { describirAlimentacion, FichaModeloSchema, type FichaModelo } from "@compuzells/core";
+import { calcularPresupuestos, describirAlimentacion, FichaModeloSchema, resolverEnergia, type FichaModelo } from "@compuzells/core";
 import { apiFetch } from "../../lib/api";
 
 /** Nombre corto del modelo para el selector: marca y modelo si existen, no la descripción larga del proveedor. */
@@ -134,6 +134,24 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
   }, [modelOptions, fichasCatalogo]);
   const ayudaAlimentacion = useMemo(() => modelId && fichasCatalogo[modelId]
     ? describirAlimentacion(fichasCatalogo[modelId], ajustes) : undefined, [modelId, fichasCatalogo, ajustes]);
+  const resumenElectrico = useMemo(() => {
+    if (!deviceId || !modelId || !fichasCatalogo[modelId]) return undefined;
+    const catalogo = Object.values(fichasCatalogo);
+    const equipos = Object.values(devices).filter(d => fichasCatalogo[d.modelId]).map(d => ({
+      id: d.id, modeloId: fichasCatalogo[d.modelId].id, ajustes: d.id === deviceId ? ajustes : d.ajustes,
+    }));
+    const cables = Object.values(connections).filter(c => c.sourcePort && c.targetPort).map(c => ({
+      id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort!,
+    }));
+    const presupuesto = calcularPresupuestos(catalogo, equipos, cables).get(deviceId);
+    const energia = resolverEnergia(catalogo, equipos, cables).equipos.get(deviceId);
+    const ficha = fichasCatalogo[modelId];
+    const tipo = ficha.puertos.some(p => p.tipo === 'ac' && p.sentido === 'salida') ? 'CA' : 'CD';
+    const configurado = ajustes.voltaje ?? ficha.ajustes?.find(a => a.id === 'voltaje')?.defecto;
+    const voltaje = presupuesto?.voltajeV ?? energia?.voltajeCA ?? energia?.voltajeEntrada ?? Number(configurado);
+    return { tipo, voltaje: Number.isFinite(voltaje) ? voltaje : undefined,
+      origen: energia?.origen, presupuesto };
+  }, [deviceId, modelId, fichasCatalogo, devices, connections, ajustes]);
 
   useEffect(() => {
     if (!visible) return;
@@ -334,6 +352,12 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
         {ayudaAlimentacion.advertencia && <Text style={{ color: '#9A3412', fontWeight: '700', marginTop: 6 }}>
           {ayudaAlimentacion.advertencia}
         </Text>}
+      </View>}
+      {resumenElectrico && <View style={{ backgroundColor: '#F0FDF4', padding: 12, borderRadius: 8, marginBottom: 12 }}>
+        <Text style={styles.section}>Alimentación de esta instancia</Text>
+        <Text style={styles.hint}>Tipo: {resumenElectrico.tipo} · Voltaje: {resumenElectrico.voltaje ?? 'sin energía'} V</Text>
+        <Text style={styles.hint}>Origen: {resumenElectrico.origen ?? 'sin fuente conectada'}</Text>
+        <Text style={styles.hint}>Potencia usada: {resumenElectrico.presupuesto?.usadaW.toFixed(1) ?? '0'} W · disponible: {resumenElectrico.presupuesto?.disponibleW?.toFixed(1) ?? 'no declarada'} W</Text>
       </View>}
       <LabeledInput label="Número de serie" value={serialNumber} onChangeText={setSerialNumber} />
 

@@ -5,9 +5,9 @@
   "sigla": "24 PoE",
   "vista": "inyector-fuente",
   "rol": "inyector-fuente",
+  "potenciaW": 4.800000000000001,
   "fidelidad": {
     "fuente": "https://store.ui.com/us/en/category/all-wireless/products/lbe-m5-23",
-    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
     "fecha": "2026-10-08"
   },
   "frente": {

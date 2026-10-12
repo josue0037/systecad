@@ -1,6 +1,7 @@
 import { evaluarEstados, type FichaModelo } from '../ficha';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama } from '../reglas/magnitudes';
 import { validarDiagrama } from '../reglas/motor';
+import { resolverEnergia } from '../reglas/energia';
 
 type Puerto = FichaModelo['puertos'][number];
 export type ZonaPuertos = 'energia' | 'red' | 'rf';
@@ -88,6 +89,7 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
   const modelos = new Map(catalogo.map(ficha => [ficha.id, ficha]));
   const equipos = new Map(dispositivos.map(d => [d.id, d]));
   const magnitudes = calcularMagnitudes(catalogo, dispositivos, conexiones);
+  const energia = resolverEnergia(catalogo, dispositivos, conexiones);
   const conectados = new Map(dispositivos.map(d => [d.id, new Set<string>()]));
   for (const c of conexiones) {
     conectados.get(c.desde)?.add(c.puertoDesde);
@@ -116,6 +118,11 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
       conectados: conectados.get(d.id) ?? new Set(),
       magnitudes: magnitudes.get(d.id) ?? {},
       });
+      if (['linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd'].includes(ficha.rol)) {
+        const salida = ficha.puertos.find(p => p.sentido === 'salida' && ['ac', 'carga-cd', 'poe-out'].includes(p.tipo));
+        const senal = salida && energia.senalSalida(d.id, salida.id);
+        if (senal) estado.pantalla = `${senal.voltaje} V ${senal.tipo} · ${senal.origen}`;
+      }
       for (const prefijo of ['dc', 'bat']) {
         if (!ficha.puertos.some(p => p.id === `${prefijo}-p`) || !ficha.puertos.some(p => p.id === `${prefijo}-n`)) continue;
         const polos = conectados.get(d.id) ?? new Set<string>();
@@ -131,13 +138,15 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
     const avisos = validaciones.get(conexion.id)?.hallazgos.filter(h =>
       ['POE_INSUFICIENTE', 'POE_VOLTAJE', 'POLARIDAD', 'POLARIDAD_INDEFINIDA',
         'PERFIL_BATERIA', 'QUIMICA_CARGA', 'VOLTAJE', 'CORRIENTE_FUENTE',
-        'CA_CD_DIRECTO', 'SALIDA_CON_SALIDA'].includes(h.codigo)) ?? [];
+        'CA_CD_DIRECTO', 'SALIDA_CON_SALIDA', 'MARGEN_VOLTAJE', 'PRESUPUESTO_CORRIENTE',
+        'SUBVOLTAJE', 'FUENTES_DIRECTAS', 'INVERSOR_RED'].includes(h.codigo)) ?? [];
     if (!avisos.length) continue;
     const origen = modelos.get(equipos.get(conexion.desde)?.modeloId ?? '');
     const destinoId = origen?.puertos.find(p => p.id === conexion.puertoDesde)?.tipo === 'poe-in'
       ? conexion.desde : conexion.hacia;
     for (const h of avisos) {
-      const afectados = h.codigo.startsWith('POE_') ? [destinoId] : [conexion.desde, conexion.hacia];
+      const afectados = h.codigo.startsWith('POE_') || h.codigo === 'MARGEN_VOLTAJE'
+        ? [destinoId] : [conexion.desde, conexion.hacia];
       for (const id of afectados) {
         const estado = resultados.get(id);
         if (estado && !estado.alarmas.some(a => a.mensaje === h.mensaje))

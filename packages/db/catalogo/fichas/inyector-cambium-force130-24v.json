@@ -5,9 +5,9 @@
   "sigla": "24 PoE",
   "vista": "inyector-fuente",
   "rol": "inyector-fuente",
+  "potenciaW": 8,
   "fidelidad": {
     "fuente": "https://brandcentral.cambiumnetworks.com/asset/9079ec36-87c3-49b9-9a76-eeaf0f1884f7/Cambium_Networks_data_sheet_ePMP_Force_L-Series.pdf",
-    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
     "fecha": "2026-10-08"
   },
   "frente": {

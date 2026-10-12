@@ -1,13 +1,12 @@
 {
   "id": "regleta-6-tomas",
-  "modelo": "Regleta de seis tomas CA",
-  "marca": "Eaton",
+  "modelo": "Regleta de seis tomas CA 127 V",
+  "marca": "VOLTECK",
   "sigla": "6 CA",
   "vista": "toma",
   "rol": "toma",
   "fidelidad": {
-    "fuente": "https://www.eaton.com/us/en-us/skuPage.PS66B.html",
-    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fuente": "https://www.truper.com/ficha_tecnica/Multicontacto-aterrizado-ovalado-6-entradas-Volteck-9048.html",
     "fecha": "2026-10-08"
   },
   "frente": {
@@ -25,9 +24,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     },
     {
       "id": "ac-out-1",
@@ -38,9 +37,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     },
     {
       "id": "ac-out-2",
@@ -51,9 +50,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     },
     {
       "id": "ac-out-3",
@@ -64,9 +63,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     },
     {
       "id": "ac-out-4",
@@ -77,9 +76,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     },
     {
       "id": "ac-out-5",
@@ -90,9 +89,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     },
     {
       "id": "ac-out-6",
@@ -103,9 +102,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     }
   ],
   "estados": []

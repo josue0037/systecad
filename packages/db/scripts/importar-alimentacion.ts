@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { FichaModeloSchema } from '@compuzells/core';
 import { config as loadEnv } from 'dotenv';
@@ -42,6 +43,10 @@ export async function importarFichasAlimentacion(prisma: PrismaClient, fichas: F
     const actual = await prisma.modeloCatalogoGeneral.findUnique({ where: { slug: ficha.id } });
     if (actual?.fichaEstado === 'VALIDADA') {
       resultados.push({ slug: ficha.id, accion: 'conservar ficha validada; revisión manual' });
+      continue;
+    }
+    if (actual?.ficha && isDeepStrictEqual(actual.ficha, ficha)) {
+      resultados.push({ slug: ficha.id, accion: 'sin cambios' });
       continue;
     }
     if (!aplicar) {

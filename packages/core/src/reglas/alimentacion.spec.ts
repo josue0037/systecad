@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { FichaModeloSchema } from '../ficha';
 import { validarDiagrama } from './motor';
 import { calcularMagnitudes } from './magnitudes';
+import { resolverEnergia } from './energia';
+import { estadoTopologia } from '../vista';
 import type { ConexionDiagrama, DispositivoDiagrama } from './magnitudes';
 
 const dir = resolve(__dirname, '../../../db/catalogo/fichas');
@@ -33,12 +35,22 @@ test('CFE 127 → regleta → eliminador 24 → hEX S', () => {
   expect(magnitudes.get('toma')?.voltajeCA).toBe(127);
   expect(magnitudes.get('fuente')?.voltajeCA).toBe(127);
   expect(magnitudes.get('hex')?.voltajeEntrada).toBe(24);
+  expect(resolverEnergia(catalogo, equipos, cables).senalSalida('fuente', 'dc-p')).toMatchObject({ tipo: 'CD', voltaje: 24, origen: 'CFE' });
 });
 
-test('CFE 220 cambia el voltaje en toda la rama CA', () => {
-  const { magnitudes } = evaluar([equipo('red', 'linea-cfe', { voltaje: '220' }), equipo('toma', 'contacto-doble')],
+test('CFE 220 no alimenta un contacto de 127 V', () => {
+  const { magnitudes, validaciones } = evaluar([equipo('red', 'linea-cfe', { voltaje: '220' }), equipo('toma', 'contacto-doble')],
     [cable('a', 'red', 'ac-out-1', 'toma', 'ac-in')]);
-  expect(magnitudes.get('toma')?.voltajeCA).toBe(220);
+  expect(validaciones.get('a')?.nivel).toBe('BLOQUEO');
+  expect(magnitudes.get('toma')?.voltajeCA).toBeUndefined();
+});
+
+test('CFE 220 alimenta un eliminador que admite 220 V', () => {
+  const { magnitudes, validaciones } = evaluar([equipo('red', 'linea-cfe', { voltaje: '220' }),
+    equipo('fuente', 'eliminador-hex-s-24v-1-2a')],
+  [cable('a', 'red', 'ac-out-1', 'fuente', 'ac-in')]);
+  expect(validaciones.get('a')?.nivel).toBe('OK');
+  expect(magnitudes.get('fuente')?.voltajeCA).toBe(220);
 });
 
 test('sin entrada CA el eliminador y el equipo quedan apagados', () => {
@@ -97,4 +109,23 @@ test('polos CD cruzados bloquean y salida no excede corriente de carga', () => {
   const cables = [cable('ac', 'red', 'ac-out-1', 'fuente', 'ac-in'), cable('p', 'fuente', 'dc-p', 'hex', 'dc-p'),
     cable('n', 'fuente', 'dc-n', 'hex', 'dc-n')];
   expect(evaluar(limitados, cables).validaciones.get('p')?.hallazgos.some(h => h.codigo === 'CORRIENTE_FUENTE')).toBe(true);
+});
+
+test('subvoltaje deja apagado al equipo y produce aviso comprensible', () => {
+  const equipos = [equipo('red', 'linea-cfe'), equipo('fuente', 'eliminador-cd-generico',
+    { voltaje: '9', corriente: '3' }), equipo('hex', 'mikrotik-hex-s-rb760igs')];
+  const cables = [cable('ac', 'red', 'ac-out-1', 'fuente', 'ac-in'),
+    cable('p', 'fuente', 'dc-p', 'hex', 'dc-p'), cable('n', 'fuente', 'dc-n', 'hex', 'dc-n')];
+  const actual = evaluar(equipos, cables);
+  expect(actual.validaciones.get('p')?.hallazgos.some(h => h.codigo === 'SUBVOLTAJE')).toBe(true);
+  expect(actual.magnitudes.get('hex')?.voltajeEntrada).toBeUndefined();
+  expect(estadoTopologia(catalogo, equipos, cables).apagados).toContain('hex');
+});
+
+test('red CFE y línea solar no se unen por cable directo', () => {
+  const actual = evaluar([equipo('red', 'linea-cfe'), equipo('solar', 'linea-cd-bateria-solar',
+    { origen: 'solar', voltaje: '12' })], [cable('x', 'red', 'ac-out-1', 'solar', 'out-1-p')]);
+  expect(actual.validaciones.get('x')?.hallazgos.some(h => h.codigo === 'FUENTES_DIRECTAS')).toBe(true);
+  expect(resolverEnergia(catalogo, [equipo('solar', 'linea-cd-bateria-solar', { origen: 'solar', voltaje: '24' })], [])
+    .senalSalida('solar', 'out-1-p')).toMatchObject({ tipo: 'CD', voltaje: 24, origen: 'solar' });
 });

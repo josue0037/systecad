@@ -187,6 +187,25 @@ function Inyector({ plano }: Props) {
   </G>;
 }
 
+function Alimentacion({ ficha, plano, pantalla }: Props) {
+  const c = plano.carcasa;
+  const linea = ficha.rol === 'linea-ca' || ficha.rol === 'linea-cd';
+  const distribuidor = ficha.rol === 'toma';
+  const color = ficha.rol === 'linea-ca' ? '#92400E' : ficha.rol === 'linea-cd' ? '#DC2626'
+    : ficha.rol === 'inyector-fuente' ? '#EA580C' : ficha.rol === 'convertidor-cd' ? '#2563EB' : '#334155';
+  return <G>
+    <Rect x={c.x} y={c.y} width={c.ancho} height={c.alto} rx={linea ? 7 : 14}
+      fill={plano.colorCarcasa} stroke={color} strokeWidth={2.5} />
+    {linea && <Rect x={c.x + 16} y={c.y + 20} width={c.ancho - 32} height={15} rx={4} fill={color} />}
+    {distribuidor && <Rect x={c.x + 16} y={c.y + 20} width={c.ancho - 32} height={10} rx={3} fill={color} />}
+    <SvgText x={plano.ancho / 2} y={linea || distribuidor ? 62 : 48} textAnchor="middle"
+      fontWeight="800" fontSize={linea ? 17 : 14} fill={T.tinta}>{titulo(ficha.modelo, 32)}</SvgText>
+    <SvgText x={plano.ancho / 2} y={plano.alto - 23} textAnchor="middle"
+      fontWeight="800" fontSize={12} fill={color}>{pantalla ?? 'Sin alimentación'}</SvgText>
+    <Puertos plano={plano} />
+  </G>;
+}
+
 export default function CuerpoEquipo(props: Props) {
   let cuerpo: React.ReactNode;
   switch (props.plano.plantilla) {
@@ -198,6 +217,8 @@ export default function CuerpoEquipo(props: Props) {
     case 'inversor': cuerpo = <Inversor {...props} />; break;
     case 'cargador': cuerpo = <Cargador {...props} />; break;
     case 'inyector-poe': cuerpo = <Inyector {...props} />; break;
+    case 'linea-ca': case 'linea-cd': case 'toma': case 'eliminador':
+    case 'inyector-fuente': case 'convertidor-cd': cuerpo = <Alimentacion {...props} />; break;
     default: cuerpo = <G />;
   }
   return <G><CarasFisicas plano={props.plano} />{cuerpo}

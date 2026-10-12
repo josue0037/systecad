@@ -7,7 +7,6 @@
   "rol": "convertidor-cd",
   "fidelidad": {
     "fuente": "https://www.pololu.com/product/2861",
-    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
     "fecha": "2026-10-08"
   },
   "frente": {

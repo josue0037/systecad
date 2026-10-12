@@ -1,13 +1,12 @@
 {
   "id": "contacto-doble",
-  "modelo": "Contacto doble CA",
-  "marca": "Leviton",
+  "modelo": "Contacto doble CA 127 V",
+  "marca": "VOLTECK",
   "sigla": "2 CA",
   "vista": "toma",
   "rol": "toma",
   "fidelidad": {
-    "fuente": "https://leviton.com/products/16462-e",
-    "validadoPor": "Ficha del fabricante; verificar variante y disponibilidad local",
+    "fuente": "https://www.truper.com/ficha_tecnica/Contacto-duplex-2-polos-3-hilos-Standard-blanco-Volteck.html",
     "fecha": "2026-10-08"
   },
   "frente": {
@@ -25,9 +24,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     },
     {
       "id": "ac-out-1",
@@ -38,9 +37,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     },
     {
       "id": "ac-out-2",
@@ -51,9 +50,9 @@
         "familia": "AC"
       },
       "v": [
-        127,
-        220
-      ]
+        127
+      ],
+      "imax": 15
     }
   ],
   "estados": []

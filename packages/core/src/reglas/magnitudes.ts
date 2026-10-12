@@ -107,6 +107,11 @@ export function calcularMagnitudes(
       (c.hacia === equipo.id && equipos.get(c.desde)?.rol === 'inyector-fuente'))) {
       magnitudes.poeEntradaV = energiaNueva?.poeEntradaV ?? 0;
     } else if (energiaNueva?.poeEntradaV !== undefined) magnitudes.poeEntradaV = energiaNueva.poeEntradaV;
+    const entradaCd = modelo?.puertos.find(p => p.sentido === 'entrada' && p.polaridad === '+');
+    const minimoCd = typeof entradaCd?.v === 'number' ? entradaCd.v
+      : Array.isArray(entradaCd?.v) ? Math.min(...entradaCd.v) : undefined;
+    if (minimoCd !== undefined && magnitudes.voltajeEntrada !== undefined && magnitudes.voltajeEntrada < minimoCd)
+      magnitudes.voltajeEntrada = undefined;
     resultados.set(equipo.id, magnitudes);
   }
   return resultados;

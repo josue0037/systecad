@@ -15,11 +15,13 @@ const par = (prefijo, sentido, conector, v, imax, ajusteV, ajusteImax) => ['p', 
       ...(ajusteV ? { ajusteV } : {}), ...(ajusteImax ? { ajusteImax } : {}) }));
 const fuente = (id, modelo, marca, sigla, vista, rol, url, puertos, ajustes, potenciaW) => ({
   id, modelo, marca, sigla, vista, rol, ...(potenciaW ? { potenciaW } : {}),
-  fidelidad: { fuente: url, validadoPor: 'Ficha del fabricante; verificar variante y disponibilidad local', fecha: '2026-10-08' },
+  fidelidad: { fuente: url, fecha: '2026-10-08' },
   frente: { pantalla: false, leds: [], botones: [] }, puertos, estados: [], ...(ajustes ? { ajustes } : {}),
 });
-const entradaAc = () => puerto('ac-in', 'Entrada CA', 'ac', 'entrada', ac, { v: [127, 220] });
-const salidaAc = numero => puerto(`ac-out-${numero}`, `Toma CA ${numero}`, 'ac', 'salida', ac, { v: [127, 220] });
+const entradaAc = (imax, voltajes = [127, 220]) => puerto('ac-in', 'Entrada CA', 'ac', 'entrada', ac,
+  { v: voltajes, ...(imax ? { imax } : {}) });
+const salidaAc = (numero, imax, voltajes = [127, 220]) => puerto(`ac-out-${numero}`, `Toma CA ${numero}`, 'ac', 'salida', ac,
+  { v: voltajes, ...(imax ? { imax } : {}) });
 const salidaPoe = (v, modo, imax) => puerto('poe-out', 'Salida PoE', 'poe-out', 'salida', rj45,
   { v, poe: modo, ...(imax ? { imax } : {}) });
 const entradaLan = () => puerto('lan-in', 'Entrada LAN', 'datos', 'entrada', rj45);
@@ -34,10 +36,12 @@ add('linea-cd-bateria-solar', 'Línea CD de batería/solar', 'Genérico', 'CD', 
   'https://www.phoenixcontact.com/en-pc/products/fuse-modular-terminal-block-pt-6-fsi-c-led-48-3212175',
   Array.from({ length: 6 }, (_, i) => par(`out-${i + 1}`, 'salida', borne, undefined, undefined, 'voltaje')).flat(),
   [ajuste('voltaje', 'Voltaje de línea', [12, 24, 48]), ajuste('origen', 'Origen', ['batería', 'solar'])]);
-add('contacto-doble', 'Contacto doble CA', 'Leviton', '2 CA', 'toma', 'toma',
-  'https://leviton.com/products/16462-e', [entradaAc(), ...[1, 2].map(salidaAc)]);
-add('regleta-6-tomas', 'Regleta de seis tomas CA', 'Eaton', '6 CA', 'toma', 'toma',
-  'https://www.eaton.com/us/en-us/skuPage.PS66B.html', [entradaAc(), ...[1, 2, 3, 4, 5, 6].map(salidaAc)]);
+add('contacto-doble', 'Contacto doble CA 127 V', 'VOLTECK', '2 CA', 'toma', 'toma',
+  'https://www.truper.com/ficha_tecnica/Contacto-duplex-2-polos-3-hilos-Standard-blanco-Volteck.html',
+  [entradaAc(15, [127]), ...[1, 2].map(n => salidaAc(n, 15, [127]))]);
+add('regleta-6-tomas', 'Regleta de seis tomas CA 127 V', 'VOLTECK', '6 CA', 'toma', 'toma',
+  'https://www.truper.com/ficha_tecnica/Multicontacto-aterrizado-ovalado-6-entradas-Volteck-9048.html',
+  [entradaAc(15, [127]), ...[1, 2, 3, 4, 5, 6].map(n => salidaAc(n, 15, [127]))]);
 add('bloque-distribucion-cd-6', 'Bloque de distribución CD de seis circuitos', 'Blue Sea Systems', '6 CD', 'toma', 'toma',
   'https://www.bluesea.com/products/5025', [...par('in', 'entrada', borne, [12, 24], 100),
     ...Array.from({ length: 6 }, (_, i) => par(`out-${i + 1}`, 'salida', borne, [12, 24], 30)).flat()]);
@@ -66,13 +70,13 @@ for (const [id, equipo, marca, v, imax, url] of eliminadores) {
 const inyectores = [
   ['inyector-litebeam-m5-24v-0-2a', 'LiteBeam M5-23', 'Ubiquiti', 24, 0.2, 'https://store.ui.com/us/en/category/all-wireless/products/lbe-m5-23'],
   ['inyector-powerbeam-m2-24v-0-5a', 'PowerBeam M2-400', 'Ubiquiti', 24, 0.5, 'https://store.ui.com/us/en/products/pbe-m2-400'],
-  ['inyector-cambium-force130-24v', 'Force 130', 'Cambium', 24, undefined, 'https://brandcentral.cambiumnetworks.com/asset/9079ec36-87c3-49b9-9a76-eeaf0f1884f7/Cambium_Networks_data_sheet_ePMP_Force_L-Series.pdf'],
-  ['inyector-cambium-epmp3000-56v', 'ePMP 3000', 'Cambium', 56, undefined, 'https://www.cambiumnetworks.com/accessories/'],
-  ['inyector-cambium-force4625-56v', 'Force 4625', 'Cambium', 56, undefined, 'https://www.cambiumnetworks.com/resource/force-4625-quick-start-guide/'],
+  ['inyector-cambium-force130-24v', 'Force 130', 'Cambium', 24, undefined, 'https://brandcentral.cambiumnetworks.com/asset/9079ec36-87c3-49b9-9a76-eeaf0f1884f7/Cambium_Networks_data_sheet_ePMP_Force_L-Series.pdf', 8],
+  ['inyector-cambium-epmp3000-56v', 'ePMP 3000', 'Cambium', 56, undefined, 'https://www.cambiumnetworks.com/accessories/', 30],
+  ['inyector-cambium-force4625-56v', 'Force 4625', 'Cambium', 56, undefined, 'https://www.cambiumnetworks.com/resource/force-4625-quick-start-guide/', 15],
 ];
-for (const [id, equipo, marca, v, imax, url] of inyectores) {
+for (const [id, equipo, marca, v, imax, url, potenciaW] of inyectores) {
   add(id, `Inyector ${equipo} ${v} V`, marca, `${v} PoE`, 'inyector-fuente', 'inyector-fuente', url,
-    [entradaAc(), entradaLan(), salidaPoe(v, `pasivo-${v}`, imax)]);
+    [entradaAc(), entradaLan(), salidaPoe(v, `pasivo-${v}`, imax)], undefined, potenciaW ?? (imax ? v * imax : undefined));
 }
 for (const ficha of fichas) writeFileSync(resolve(destino, `${ficha.id}.json`), `${JSON.stringify(ficha, null, 2)}\n`);
 console.log(`Generadas ${fichas.length} fichas`);
