@@ -1,6 +1,7 @@
 import type { FichaModelo } from '../ficha';
 import type { ConexionDiagrama, DispositivoDiagrama } from './magnitudes';
 import type { Hallazgo } from './tipos';
+import { nombreDeConector } from './cable-par';
 
 type Puerto = FichaModelo['puertos'][number];
 
@@ -19,11 +20,11 @@ export function conexionesEnPuerto<C extends ConexionDiagrama>(conexiones: C[], 
     ((c.desde === equipoId && c.puertoDesde === puertoId) || (c.hacia === equipoId && c.puertoHacia === puertoId)));
 }
 
-const mensajeOcupado = (puerto: Puerto, maximo: number): Hallazgo => ({
+const mensajeOcupado = (ficha: FichaModelo, puerto: Puerto, maximo: number): Hallazgo => ({
   nivel: 'BLOQUEO',
   codigo: 'PUERTO_OCUPADO',
   mensaje: maximo === 1
-    ? `El puerto ${puerto.id} ya tiene un cable. Un conector físico recibe un solo cable.`
+    ? `El puerto ${nombreDeConector(ficha, puerto)} ya tiene un cable. Un conector físico recibe un solo cable.`
     : `El borne ${puerto.id} ya tiene ${maximo} zapatas, el máximo que admite.`,
   sugerencia: 'Quita o cambia el cable que ya está en ese puerto, o usa otro puerto libre.',
 });
@@ -38,7 +39,7 @@ export function validarOcupacion(
   for (const lado of [a, b]) {
     const maximo = cablesMaximos(lado.ficha, lado.puerto);
     if (conexionesEnPuerto(conexiones, lado.equipoId, lado.puerto.id, ignorar).length >= maximo) {
-      return mensajeOcupado(lado.puerto, maximo);
+      return mensajeOcupado(lado.ficha, lado.puerto, maximo);
     }
   }
   return null;
@@ -64,7 +65,7 @@ export function puertosSobreocupados(
       const cuenta = (usados.get(clave) ?? 0) + 1;
       usados.set(clave, cuenta);
       const maximo = cablesMaximos(ficha, puerto);
-      if (cuenta > maximo && !exceso.has(c.id)) exceso.set(c.id, mensajeOcupado(puerto, maximo));
+      if (cuenta > maximo && !exceso.has(c.id)) exceso.set(c.id, mensajeOcupado(ficha, puerto, maximo));
     }
   }
   return exceso;

@@ -29,7 +29,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
 import { Building, Container, ID } from "../types";
-import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable } from '@compuzells/core';
+import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
@@ -280,8 +280,30 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   const isEmptyCanvas = buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0;
 
   const getPuerto = (deviceId: ID, id: string) => fichas[devices[deviceId]?.modelId]?.puertos.find(p => p.id === id);
-  const tocarPuerto = (deviceId: ID, puerto: FichaModelo['puertos'][number]) => {
+  /** Jack del equipo tocado que casa con el cable pendiente: plug → entrada única, o entrada → plug único. */
+  const jackParaPendiente = (id: ID) => {
+    const destino = fichas[devices[id]?.modelId];
+    const origen = pendingPort ? fichas[devices[pendingPort.deviceId]?.modelId] : undefined;
+    if (!pendingPort || !destino || !origen || pendingPort.deviceId === id) return undefined;
+    if (nombreDeConector(origen, pendingPort.puerto) === pendingPort.puerto.id) return undefined; // no es un jack
+    return pendingPort.puerto.sentido === 'salida' ? entradaJackUnica(destino) : plugUnico(destino);
+  };
+
+  /** Nombre de un puerto como lo ve el usuario («plug CD», «entrada CD», o su id corto). */
+  const nombrePuerto = (deviceId: ID, portId?: string) => {
+    const ficha = fichas[devices[deviceId]?.modelId];
+    const puerto = ficha?.puertos.find(p => p.id === portId);
+    return ficha && puerto ? nombreDeConector(ficha, puerto) : portId ?? '?';
+  };
+
+  const tocarPuerto = (deviceId: ID, tocado: FichaModelo['puertos'][number]) => {
     if (navMode === 'pan') return;
+    // El jack es un solo punto: da igual cuál de sus polos recibió el toque.
+    const fichaTocada = fichas[devices[deviceId]?.modelId];
+    // Con un plug en la mano, un toque que cae en otro puerto del equipo va a su única entrada CD:
+    // un plug no entra en un RJ45, así que no tiene sentido marcarlo como error.
+    const desviado = fichaTocada && nombreDeConector(fichaTocada, tocado) === tocado.id ? jackParaPendiente(deviceId) : undefined;
+    const puerto = desviado ?? (fichaTocada ? poloPrincipalDeJack(fichaTocada, tocado) : tocado);
     if (!pendingPort) {
       // como en Tinkercad: tocar un borne empieza el cable; los datos del puerto van con pulsación larga
       setObjectMenu(null);
@@ -378,6 +400,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
       connectTapDevice(id);
       return;
     }
+    // Con un plug en la mano basta tocar el equipo: si solo tiene una entrada CD, ahí entra.
+    const jack = jackParaPendiente(id);
+    if (jack) { tocarPuerto(id, jack); return; }
     // un tap selecciona el equipo y muestra su barra flotante (no bloquea el lienzo)
     setPendingPort(null);
     setObjectMenu({ type: "device", id });
@@ -777,7 +802,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
       <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
         onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
         onPortPress={puerto => tocarPuerto(d.id, puerto)}
-        onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto }); }}
+        onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
         onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
     </View>;
     return (
@@ -861,12 +886,18 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     );
   };
 
+  const fichaInfo = portInfo ? fichas[devices[portInfo.deviceId]?.modelId] : undefined;
+  const infoJack = !!portInfo && !!fichaInfo && nombreDeConector(fichaInfo, portInfo.puerto) !== portInfo.puerto.id;
+
   // ---- barra de ayuda contextual ----
+  const fichaPendiente = pendingPort ? fichas[devices[pendingPort.deviceId]?.modelId] : undefined;
+  const nombrePendiente = pendingPort && fichaPendiente ? nombreDeConector(fichaPendiente, pendingPort.puerto) : pendingPort?.puerto.id;
+  const esPlugPendiente = !!pendingPort && nombrePendiente !== pendingPort.puerto.id;
   let helpText: string;
   if (navMode === "pan") {
     helpText = "Arrastra para recorrer el lienzo. Pulsa Editar para mover o modificar elementos.";
   } else if (connectMode) {
-    helpText = pendingPort ? `Toca el puerto destino para conectar desde ${pendingPort.puerto.id}…`
+    helpText = pendingPort ? `Toca el puerto destino para conectar desde ${nombrePendiente}…`
       : pendingSource ? "Toca el dispositivo destino para crear la conexión…"
         : "Toca un puerto de la ficha para empezar la conexión…";
   } else if (draggingKind && hoverTarget) {
@@ -880,7 +911,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   } else if (pendingSource) {
     helpText = "Toca el dispositivo destino…";
   } else if (pendingPort) {
-    helpText = `Toca el puerto destino para conectar desde ${pendingPort.puerto.id}…`;
+    helpText = esPlugPendiente ? `Toca el equipo o su entrada CD para conectar el ${nombrePendiente}…`
+      : `Toca el puerto destino para conectar desde ${nombrePendiente}…`;
   } else if (isEmptyCanvas) {
     helpText = "Empieza aquí: da doble tap en el lienzo para crear un edificio, un contenedor o un dispositivo.";
   } else {
@@ -1030,7 +1062,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
                 <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
                   onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
                   onPortPress={puerto => tocarPuerto(d.id, puerto)}
-        onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto }); }}
+        onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
                   onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
               </Draggable>;
               return (
@@ -1081,7 +1113,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
                 x={(a.x + b.x) / 2} y={(a.y + b.y) / 2}
                 color={pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151"}
                 funcion={pA && pB ? describirCable(pA, pB) : cableTypes.find((t) => t.id === c.cableTypeId)?.label ?? "Cable"}
-                recorrido={`${deviceLabel(c.sourceDeviceId)}:${c.sourcePort ?? "?"} → ${deviceLabel(c.targetDeviceId)}:${c.targetPort ?? "?"}`}
+                recorrido={`${deviceLabel(c.sourceDeviceId)}:${nombrePuerto(c.sourceDeviceId, c.sourcePort)} → ${deviceLabel(c.targetDeviceId)}:${nombrePuerto(c.targetDeviceId, c.targetPort)}`}
                 voltaje={voltajeReal !== undefined ? `${medio === 'ca' ? 'CA' : pA?.tipo === 'poe-out' || pB?.tipo === 'poe-in' ? 'PoE' : 'CD'}: ${voltajeReal} V · origen: ${origenNombre}${pA?.imax ? ` · máx. ${pA.imax} A` : ''}`
                   : pA?.v || pB?.v ? `Voltaje declarado: ${[pA?.v, pB?.v].filter(Boolean).map(String).join(' → ')} V` : undefined}
                 hallazgos={resultados.get(c.id)?.hallazgos ?? []}
@@ -1128,7 +1160,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
           buildings={buildings}
           containers={containers}
           devices={devices}
-          connections={Object.fromEntries(cablesVisibles.map(c => [c.id, c]))}
+          connections={Object.fromEntries(cablesVisibles.map(c => [c.id, { ...c,
+            sourcePort: c.sourcePort && nombrePuerto(c.sourceDeviceId, c.sourcePort),
+            targetPort: c.targetPort && nombrePuerto(c.targetDeviceId, c.targetPort) }]))}
           deviceModels={deviceModels}
           containerTypes={containerTypes}
           deviceIcon={deviceIcon}
@@ -1304,11 +1338,12 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
 
       <GuideOverlay visible={showGuide} onClose={() => { setShowGuide(false); dismissGuide(); }} />
 
+      {/* datos del puerto; un jack se describe como un solo conector, sin polos */}
       <Modal visible={!!portInfo} transparent animationType="fade" onRequestClose={() => setPortInfo(null)}>
         <View style={styles.bubbleShade}><View style={styles.bubble}>
-          <Text style={styles.bubbleTitle}>{portInfo?.puerto.nombre} · {portInfo?.puerto.id}</Text>
+          <Text style={styles.bubbleTitle}>{infoJack ? (portInfo?.puerto.sentido === 'salida' ? 'Plug CD' : 'Entrada CD (jack)') : `${portInfo?.puerto.nombre} · ${portInfo?.puerto.id}`}</Text>
           {portInfo && <>
-            <Text style={styles.bubbleText}>Tipo: {portInfo.puerto.tipo} · Conector: {portInfo.puerto.conector.familia}{portInfo.puerto.polaridad ? ` · Polaridad: ${portInfo.puerto.polaridad}` : ''}</Text>
+            <Text style={styles.bubbleText}>Tipo: {portInfo.puerto.tipo} · Conector: {portInfo.puerto.conector.familia}{infoJack ? ' · Un solo conector: el centro es + y el exterior −' : portInfo.puerto.polaridad ? ` · Polaridad: ${portInfo.puerto.polaridad}` : ''}</Text>
             <Text style={styles.bubbleText}>{[
               portInfo.puerto.v !== undefined ? `V: ${Array.isArray(portInfo.puerto.v) ? portInfo.puerto.v.join('/') : portInfo.puerto.v}` : '',
               portInfo.puerto.vmax !== undefined ? `Vmax: ${portInfo.puerto.vmax}` : '',

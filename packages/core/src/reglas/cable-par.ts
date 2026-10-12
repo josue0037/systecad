@@ -22,6 +22,33 @@ export function polaridadPar(ficha: FichaModelo, puerto: Puerto): Puerto | undef
 const esPoloDeJack = ({ ficha, puerto }: Extremo): boolean =>
   puerto.conector.familia === JACK && polaridadPar(ficha, puerto) !== undefined;
 
+/** Un jack es un solo punto para el usuario: cualquiera de sus polos se resuelve al positivo. */
+export function poloPrincipalDeJack(ficha: FichaModelo, puerto: Puerto): Puerto {
+  if (!esPoloDeJack({ ficha, puerto }) || puerto.polaridad === '+') return puerto;
+  return polaridadPar(ficha, puerto) ?? puerto;
+}
+
+/** Nombre que ve el usuario: el jack es «plug CD» o «entrada CD»; lo demás conserva su id corto. */
+export function nombreDeConector(ficha: FichaModelo, puerto: Puerto): string {
+  if (!esPoloDeJack({ ficha, puerto })) return puerto.id;
+  return puerto.sentido === 'salida' ? 'plug CD' : 'entrada CD';
+}
+
+/** La entrada de jack de un equipo cuando solo tiene una: permite conectar tocando el equipo. */
+export function entradaJackUnica(ficha: FichaModelo): Puerto | undefined {
+  return jackUnico(ficha, 'entrada');
+}
+
+/** El plug de un equipo cuando solo tiene uno (un eliminador): mismo atajo en sentido contrario. */
+export function plugUnico(ficha: FichaModelo): Puerto | undefined {
+  return jackUnico(ficha, 'salida');
+}
+
+function jackUnico(ficha: FichaModelo, sentido: Puerto['sentido']): Puerto | undefined {
+  const jacks = ficha.puertos.filter(p => p.sentido === sentido && p.polaridad === '+' && esPoloDeJack({ ficha, puerto: p }));
+  return jacks.length === 1 ? jacks[0] : undefined;
+}
+
 /**
  * Conductores que lleva un cable entre dos puertos. Un jack DC recibe UN cable
  * con plug que trae positivo y negativo; por eso, si algún extremo es un jack,
@@ -29,6 +56,11 @@ const esPoloDeJack = ({ ficha, puerto }: Extremo): boolean =>
  * sueltos cada conductor sigue siendo un cable aparte.
  */
 export function conductoresDeCable(a: Extremo, b: Extremo): [Puerto, Puerto][] {
+  // Plug contra entrada: no hay forma de meterlo al revés, así que da igual qué polo se tocó.
+  if (esPoloDeJack(a) && esPoloDeJack(b)) {
+    const pa = poloPrincipalDeJack(a.ficha, a.puerto), pb = poloPrincipalDeJack(b.ficha, b.puerto);
+    return [[pa, pb], [polaridadPar(a.ficha, pa)!, polaridadPar(b.ficha, pb)!]];
+  }
   const principal: [Puerto, Puerto] = [a.puerto, b.puerto];
   if (!esPoloDeJack(a) && !esPoloDeJack(b)) return [principal];
   const parA = polaridadPar(a.ficha, a.puerto), parB = polaridadPar(b.ficha, b.puerto);

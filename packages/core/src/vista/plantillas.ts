@@ -1,5 +1,6 @@
 import type { FichaModelo } from '../ficha';
 import { planoAlimentacion, VISTAS_ALIMENTACION } from './plantillas-alimentacion';
+import { nombreDeConector, poloPrincipalDeJack } from '../reglas/cable-par';
 export { tituloAlimentacion } from './plantillas-alimentacion';
 
 type Puerto = FichaModelo['puertos'][number];
@@ -234,14 +235,19 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   for (const p of puertos.filter((actual, i, todos) => todos.findIndex(otro => otro.x === actual.x && otro.y === actual.y) === i)) {
     const centroX = p.x + p.ancho / 2;
     const energiaMppt = mppt && p.y < 360 && p.cara === 'abajo';
-    let texto = p.cara === 'arriba' && p.polaridad ? p.polaridad : p.id;
+    const original = ficha.puertos.find(item => item.id === p.id);
+    // El jack es un solo punto: se rotula una vez, sin polos.
+    if (original && poloPrincipalDeJack(ficha, original).id !== p.id) continue;
+    const texto = p.cara === 'arriba' && p.polaridad ? p.polaridad : original ? nombreDeConector(ficha, original) : p.id;
+    // Un rótulo al lado del puerto se aleja lo necesario para no taparlo, por largo que sea.
+    const alLado = p.ancho / 2 + (texto.length * 8 * 0.58) / 2 + 4;
     // El marco naranja ya comunica PoE out y el tipo del puerto viene del dato.
     const y = p.cara === 'arriba' && !p.polaridad ? p.y - 14
       : lateralSeparado && (p.cara === 'izq' || p.cara === 'der') ? p.y + p.alto + 2
         : p.cara === 'izq' || p.cara === 'der' ? p.y + (p.alto - 9) / 2
         : p.y + p.alto + 4;
     const x = lateralSeparado && (p.cara === 'izq' || p.cara === 'der') ? centroX
-      : p.cara === 'izq' ? centroX + 32 : p.cara === 'der' ? centroX - 33 : centroX;
+      : p.cara === 'izq' ? centroX + Math.max(32, alLado) : p.cara === 'der' ? centroX - Math.max(33, alLado) : centroX;
     const oscuro = mppt || ficha.vista === 'inversor' || ficha.vista === 'cargador' ||
       (ficha.vista === 'router' && ficha.frente.disposicion?.silueta !== 'antenas' && p.cara !== 'frente');
     if (energiaMppt && p.polaridad) rotulos.push(rotulo(`signo:${p.id}`, p.polaridad, x, y, 8,

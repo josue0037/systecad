@@ -126,3 +126,14 @@ Cómo queda:
 - Navegador con BD real, nodo temporal ya borrado: [cadena completa](cadena-solar-completa-2026-10-12.png) (topología operativa, línea «12 V CD · solar») y [sin panel](cadena-solar-sin-panel-2026-10-12.png) (sin energía, aviso en la batería, línea «Sin alimentación»).
 
 Pendiente de decidir con el usuario: el «eliminador genérico» y el «inyector PoE genérico» son modelos ajustables sin un producto concreto detrás; si la regla es «nada inventado», conviene retirarlos de la paleta y dejar solo los de cada equipo.
+
+## Plug CD y entrada CD: sin forma de fallar (2026-10-12)
+
+Observación del usuario y del informe `docs/informes/2026-10-12-prueba-aprendiz-visualizador.md`: en la vida real hay un plug y una entrada, sin polos que elegir; en la simulación un toque que no atinaba daba error, y el jack respondía como «dc-n / DC − / Polaridad: -».
+
+- **Plug contra entrada siempre conecta bien**: da igual qué polo recibió el toque (`conductoresDeCable` alinea positivo con positivo). Hacia bornes sueltos sí importa cuál se toca, porque ahí el cable se atornilla.
+- **Basta tocar el equipo**: con un plug pendiente, tocar el cuerpo del equipo o cualquier otro de sus puertos lo lleva a su única entrada CD (un plug no entra en un RJ45, así que ya no aparece «Conectores incompatibles»). Funciona igual en sentido contrario, de la entrada al único plug de un eliminador.
+- **Una sola identidad**: el jack se rotula «entrada CD» en routers e inyector y «plug CD» en eliminadores; ya no aparecen `dc-p` ni `dc-n` en el dibujo, la barra de ayuda, el aviso de jack ocupado, la tarjeta del cable ni la Lista. Al mantener presionado dice «Entrada CD (jack) · Un solo conector: el centro es + y el exterior −».
+- 17 pruebas nuevas en `jack-unico.spec.ts` (core: 224; API: 80). Comprobado en navegador con BD real, nodo temporal ya borrado: [plug-entrada-cd-2026-10-12.png](plug-entrada-cd-2026-10-12.png).
+
+Del mismo informe siguen pendientes: el formulario «Puertos físicos» aún lista `dc-p` y `dc-n` por separado; los routers sin energía no muestran letrero propio; y los cables salen del borde de la caja en vez de su jack.

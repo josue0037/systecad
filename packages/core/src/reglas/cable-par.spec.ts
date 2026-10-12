@@ -24,7 +24,7 @@ test('empezar por el polo negativo del jack da el mismo cable completo', () => {
   const pares = conductoresDeCable(
     { ficha: eliminador, puerto: puerto(eliminador, 'dc-n') }, { ficha: hex, puerto: puerto(hex, 'dc-n') });
 
-  expect(ids(pares)).toEqual(['dc-n>dc-n', 'dc-p>dc-p']);
+  expect(ids(pares)).toEqual(['dc-p>dc-p', 'dc-n>dc-n']);
 });
 
 test('del jack a los bornes del controlador: un cable adaptador con sus dos puntas', () => {
