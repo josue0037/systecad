@@ -1,6 +1,7 @@
 import { evaluarEstados, type FichaModelo } from '../ficha';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama } from '../reglas/magnitudes';
 import { validarDiagrama } from '../reglas/motor';
+import { VISTAS_ALIMENTACION } from './plantillas-alimentacion';
 import { resolverEnergia } from '../reglas/energia';
 
 type Puerto = FichaModelo['puertos'][number];
@@ -119,7 +120,8 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
       conectados: conectados.get(d.id) ?? new Set(),
       magnitudes: magnitudes.get(d.id) ?? {},
       });
-      if (['linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd'].includes(ficha.rol)) {
+      // Toda vista de alimentación rotula su salida, también un inversor dibujado como toma.
+      if (VISTAS_ALIMENTACION.has(ficha.vista)) {
         const salida = ficha.puertos.find(p => p.sentido === 'salida' && ['ac', 'carga-cd', 'poe-out'].includes(p.tipo));
         const senal = salida && energia.senalSalida(d.id, salida.id);
         if (senal) estado.pantalla = `${senal.voltaje} V ${senal.tipo} · ${senal.origen}`;

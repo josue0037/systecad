@@ -18,9 +18,12 @@ const fuente = (id, modelo, marca, sigla, vista, rol, url, puertos, ajustes, pot
   fidelidad: { fuente: url, fecha: '2026-10-08' },
   frente: { pantalla: false, leds: [], botones: [] }, puertos, estados: [], ...(ajustes ? { ajustes } : {}),
 });
-const entradaAc = (imax, voltajes = [127, 220]) => puerto('ac-in', 'Entrada CA', 'ac', 'entrada', ac,
+// Rango [mínimo, máximo]: las fuentes son universales (100–240 V) y aceptan los 110–120 V de un inversor.
+const CA_UNIVERSAL = [100, 240];
+const CA_TOMA_127 = [100, 127];
+const entradaAc = (imax, voltajes = CA_UNIVERSAL) => puerto('ac-in', 'Entrada CA', 'ac', 'entrada', ac,
   { v: voltajes, ...(imax ? { imax } : {}) });
-const salidaAc = (numero, imax, voltajes = [127, 220]) => puerto(`ac-out-${numero}`, `Toma CA ${numero}`, 'ac', 'salida', ac,
+const salidaAc = (numero, imax, voltajes = CA_UNIVERSAL) => puerto(`ac-out-${numero}`, `Toma CA ${numero}`, 'ac', 'salida', ac,
   { v: voltajes, ...(imax ? { imax } : {}) });
 const salidaPoe = (v, modo, imax) => puerto('poe-out', 'Salida PoE', 'poe-out', 'salida', rj45,
   { v, poe: modo, ...(imax ? { imax } : {}) });
@@ -38,10 +41,16 @@ add('linea-cd-bateria-solar', 'Línea CD de batería/solar', 'Genérico', 'CD', 
   [ajuste('voltaje', 'Voltaje de línea', [12, 24, 48]), ajuste('origen', 'Origen', ['batería', 'solar'])]);
 add('contacto-doble', 'Contacto doble CA 127 V', 'VOLTECK', '2 CA', 'toma', 'toma',
   'https://www.truper.com/ficha_tecnica/Contacto-duplex-2-polos-3-hilos-Standard-blanco-Volteck.html',
-  [entradaAc(15, [127]), ...[1, 2].map(n => salidaAc(n, 15, [127]))]);
+  [entradaAc(15, CA_TOMA_127), ...[1, 2].map(n => salidaAc(n, 15, CA_TOMA_127))]);
 add('regleta-6-tomas', 'Regleta de seis tomas CA 127 V', 'VOLTECK', '6 CA', 'toma', 'toma',
   'https://www.truper.com/ficha_tecnica/Multicontacto-aterrizado-ovalado-6-entradas-Volteck-9048.html',
-  [entradaAc(15, [127]), ...[1, 2, 3, 4, 5, 6].map(n => salidaAc(n, 15, [127]))]);
+  [entradaAc(15, CA_TOMA_127), ...[1, 2, 3, 4, 5, 6].map(n => salidaAc(n, 15, CA_TOMA_127))]);
+add('inversor-contactos-12v-300w', 'Inversor solar 12 V con dos contactos CA 120 V (300 W)', 'Samlex', 'CD→CA', 'toma', 'inversor',
+  'https://www.solacity.com/product/samlex-pst-300-12/',
+  [...['p', 'n'].map(signo => puerto(`dc-${signo}`, `Entrada CD ${signo === 'p' ? '+' : '−'}`, 'bateria', 'entrada', borne,
+    { polaridad: signo === 'p' ? '+' : '-', v: [10.5, 16.5], vmax: 16.5, imax: 40 })),
+  ...[1, 2].map(n => puerto(`ac-out-${n}`, `Contacto CA ${n}`, 'ac', 'salida', ac, { v: 120, imax: 2.5 }))],
+  undefined, 300);
 add('bloque-distribucion-cd-6', 'Bloque de distribución CD de seis circuitos', 'Blue Sea Systems', '6 CD', 'toma', 'toma',
   'https://www.bluesea.com/products/5025', [...par('in', 'entrada', borne, [12, 24], 100),
     ...Array.from({ length: 6 }, (_, i) => par(`out-${i + 1}`, 'salida', borne, [12, 24], 30)).flat()]);

@@ -14,7 +14,7 @@ const slugs = [
   'eliminador-rb4011-24v-1-5a', 'eliminador-tl-wr840n-9v-0-6a',
   'inyector-litebeam-m5-24v-0-2a', 'inyector-powerbeam-m2-24v-0-5a',
   'inyector-cambium-force130-24v', 'inyector-cambium-epmp3000-56v',
-  'inyector-cambium-force4625-56v',
+  'inyector-cambium-force4625-56v', 'inversor-contactos-12v-300w',
 ];
 type Ficha = ReturnType<typeof FichaModeloSchema.parse>;
 

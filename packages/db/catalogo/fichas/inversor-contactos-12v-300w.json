@@ -1,0 +1,75 @@
+{
+  "id": "inversor-contactos-12v-300w",
+  "modelo": "Inversor solar 12 V con dos contactos CA 120 V (300 W)",
+  "marca": "Samlex",
+  "sigla": "CD→CA",
+  "vista": "toma",
+  "rol": "inversor",
+  "potenciaW": 300,
+  "fidelidad": {
+    "fuente": "https://www.solacity.com/product/samlex-pst-300-12/",
+    "fecha": "2026-10-08"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "dc-p",
+      "nombre": "Entrada CD +",
+      "tipo": "bateria",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "+",
+      "v": [
+        10.5,
+        16.5
+      ],
+      "vmax": 16.5,
+      "imax": 40
+    },
+    {
+      "id": "dc-n",
+      "nombre": "Entrada CD −",
+      "tipo": "bateria",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL"
+      },
+      "polaridad": "-",
+      "v": [
+        10.5,
+        16.5
+      ],
+      "vmax": 16.5,
+      "imax": 40
+    },
+    {
+      "id": "ac-out-1",
+      "nombre": "Contacto CA 1",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": 120,
+      "imax": 2.5
+    },
+    {
+      "id": "ac-out-2",
+      "nombre": "Contacto CA 2",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": 120,
+      "imax": 2.5
+    }
+  ],
+  "estados": []
+}

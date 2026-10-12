@@ -96,3 +96,13 @@ Observación del usuario: en la vida real a una entrada jack se le conecta un so
 ## El eliminador muestra una sola salida (2026-10-12)
 
 Referencia del usuario: un eliminador real tiene un cable con un plug; no se ven dos salidas. En las vistas de alimentación, los dos polos de una salida jack (`dc-p` y `dc-n`) ocupan ahora el mismo lugar y se rotulan una vez como «plug CD». Los bornes (convertidor, línea CD, bloque) siguen separados porque ahí sí van dos puntas. Cubierto en `plantillas-alimentacion.spec.ts` (core: 188). Captura con la BD real: [eliminador-un-plug-2026-10-12.png](eliminador-un-plug-2026-10-12.png).
+
+## Contactos de CA en la línea solar (2026-10-12)
+
+Observación del usuario: faltaba una regleta de la línea solar con salidas de CA para clavijas.
+
+- Ficha nueva `inversor-contactos-12v-300w`: «Inversor solar 12 V con dos contactos CA 120 V (300 W)», basada en el [Samlex PST-300-12](https://www.solacity.com/product/samlex-pst-300-12/) (entrada 10.5–16.5 V CD, 300 W, contacto dúplex). Se conecta a la línea CD de batería/solar y entrega CA en sus dos contactos; para más tomas se le cuelga la regleta de seis. Queda `EN_REVISION`: la fuente es la página de un distribuidor, falta confirmar con la hoja del fabricante.
+- Rangos reales de CA: las tomas (contacto doble, regleta) aceptan 100–127 V y los eliminadores e inyectores 100–240 V. Antes exigían al menos 127 V, así que los 110–120 V de un inversor no encendían nada. La regleta sigue rechazando una línea CFE de 220 V.
+- La etiqueta de salida («120 V CA · inversor») se muestra en cualquier vista de alimentación, también en este inversor.
+- 7 pruebas nuevas en `alimentacion-solar-ca.spec.ts` (core: 196). Con autorización implícita en la petición («agregarlo al catálogo») se ejecutó `catalogo:alimentacion -- --apply` en la BD local: 1 ficha creada y 11 actualizadas por el cambio de rangos, todas `EN_REVISION`.
+- Comprobado en navegador con BD real en un nodo temporal ya borrado: [solar-contactos-ca-2026-10-12.png](solar-contactos-ca-2026-10-12.png).
