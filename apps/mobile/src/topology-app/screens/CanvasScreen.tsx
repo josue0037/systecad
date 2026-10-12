@@ -13,6 +13,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import TarjetaCable from "../components/TarjetaCable";
 import LeyendaCables from "../components/LeyendaCables";
 import { hallazgoOcupacion } from "../utils/ocupacion";
+import { conductoresOcultos, idsDelCable } from "../utils/cablePar";
 import { useHistorial } from "../store/historial";
 import GuideOverlay from "../components/GuideOverlay";
 import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/ConnectionsLayer";
@@ -28,7 +29,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
 import { Building, Container, ID } from "../types";
-import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado } from '@compuzells/core';
+import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
@@ -265,6 +266,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     .filter(c => fichas[devices[c.sourceDeviceId]?.modelId] && fichas[devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort)
     .map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort! })),
     [connections, devices, fichas]);
+  // Entre dos jacks el cable se ve como uno solo: su conductor negativo no se dibuja aparte.
+  const cablesVisibles = useMemo(() => {
+    const ocultos = conductoresOcultos(connections, devices, fichas);
+    return Object.values(connections).filter(c => !ocultos.has(c.id));
+  }, [connections, devices, fichas]);
   const resultados = useMemo(() => validarDiagrama(modelosCore, equiposCore, conexionesCore, {}), [modelosCore, equiposCore, conexionesCore]);
   const magnitudesEnergia = useMemo(() => calcularMagnitudes(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
@@ -289,28 +295,33 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     if (pendingPort.deviceId === deviceId) { setPendingPort({ deviceId, puerto }); return; }
     const a = fichas[devices[pendingPort.deviceId]?.modelId], b = fichas[devices[deviceId]?.modelId];
     if (!a || !b) return;
-    const ocupado = hallazgoOcupacion(connections, devices, fichas,
-      { deviceId: pendingPort.deviceId, portId: pendingPort.puerto.id }, { deviceId, portId: puerto.id });
-    if (ocupado) {
-      setPendingPort(null);
-      setConnectMode(false);
-      setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] });
-      return;
+    // Un jack recibe un solo cable con plug: ese cable lleva + y −, así que se crean juntos.
+    const origenId = pendingPort.deviceId;
+    const conductores = conductoresDeCable({ ficha: a, puerto: pendingPort.puerto }, { ficha: b, puerto });
+    const terminar = () => { setPendingPort(null); setConnectMode(false); };
+    for (const [pa, pb] of conductores) {
+      const ocupado = hallazgoOcupacion(connections, devices, fichas,
+        { deviceId: origenId, portId: pa.id }, { deviceId, portId: pb.id });
+      if (ocupado) { terminar(); setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] }); return; }
     }
-    const resultado = validarConexion(
-      { modelo: a, puerto: pendingPort.puerto, equipoId: pendingPort.deviceId, ajustes: devices[pendingPort.deviceId]?.ajustes },
-      { modelo: b, puerto, equipoId: deviceId, ajustes: devices[deviceId]?.ajustes });
-    setPendingPort(null);
-    setConnectMode(false);
-    if (resultado.nivel === 'BLOQUEO') { setValidationBubble(resultado); return; }
-    const medio = medioCable(pendingPort.puerto, puerto);
-    const etiqueta = { cd: 'CD', ca: 'CA', utp: 'UTP', fibra: 'Fibra', rf: 'RF' }[medio];
-    const cableTypeId = cableTypes.find(item => item.label.toLowerCase() === etiqueta.toLowerCase())?.id ?? addCableType(etiqueta).id;
-    const nueva = addConnection({ sourceDeviceId: pendingPort.deviceId, sourcePort: pendingPort.puerto.id,
-      targetDeviceId: deviceId, targetPort: puerto.id, cableTypeId,
-      color: colorMedio(medio, pendingPort.puerto.polaridad ?? puerto.polaridad) });
-    if (resultado.nivel === 'AVISO') setValidationBubble(resultado);
-    setRecienCreada(nueva.id);
+    const revisados = conductores.map(([pa, pb]) => validarConexion(
+      { modelo: a, puerto: pa, equipoId: origenId, ajustes: devices[origenId]?.ajustes },
+      { modelo: b, puerto: pb, equipoId: deviceId, ajustes: devices[deviceId]?.ajustes }));
+    terminar();
+    const bloqueado = revisados.find(r => r.nivel === 'BLOQUEO');
+    if (bloqueado) { setValidationBubble(bloqueado); return; }
+    const nuevas = conductores.map(([pa, pb]) => {
+      const medio = medioCable(pa, pb);
+      const etiqueta = { cd: 'CD', ca: 'CA', utp: 'UTP', fibra: 'Fibra', rf: 'RF' }[medio];
+      const cableTypeId = cableTypes.find(item => item.label.toLowerCase() === etiqueta.toLowerCase())?.id ?? addCableType(etiqueta).id;
+      return addConnection({ sourceDeviceId: origenId, sourcePort: pa.id, targetDeviceId: deviceId, targetPort: pb.id,
+        cableTypeId, color: colorMedio(medio, pa.polaridad ?? pb.polaridad) });
+    });
+    // Los dos conductores suelen repetir el mismo aviso: se muestra una sola vez.
+    const vistos = new Set<string>();
+    const avisos = revisados.flatMap(r => r.hallazgos).filter(h => !vistos.has(h.mensaje) && vistos.add(h.mensaje));
+    if (avisos.length) setValidationBubble({ nivel: 'AVISO', hallazgos: avisos });
+    setRecienCreada(nuevas[0].id);
   };
 
   // Al terminar un cable, anticipar si el equipo queda sin alimentación PoE (QA-06):
@@ -456,7 +467,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
           ? [
               {
                 icon: "connections" as const,
-                label: `Conexiones (${Object.values(connections).filter(
+                label: `Conexiones (${cablesVisibles.filter(
                   (c) => c.sourceDeviceId === objectMenu.id || c.targetDeviceId === objectMenu.id
                 ).length})`,
                 onPress: () => setConnectionsModal({ deviceId: objectMenu.id }),
@@ -990,7 +1001,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
             onResponderRelease={handleBackgroundPress}
           >
 <ConnectionsLayer
-              connections={Object.values(connections)}
+              connections={cablesVisibles}
               getDevicePos={getAnchorPos}
               getPortAnchor={anclaPuerto}
               getPort={getPuerto}
@@ -1075,13 +1086,13 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
                   : pA?.v || pB?.v ? `Voltaje declarado: ${[pA?.v, pB?.v].filter(Boolean).map(String).join(' → ')} V` : undefined}
                 hallazgos={resultados.get(c.id)?.hallazgos ?? []}
                 onEditar={() => { setConnectionForm({ visible: true, id: c.id }); setCableSel(null); }}
-                onEliminar={() => { deleteConnection(c.id); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
+                onEliminar={() => { idsDelCable(connections, devices, fichas, c.id).forEach(deleteConnection); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
                 onCerrar={() => setCableSel(null)}
               />;
             })()}
 
             <ConnectionTerminalsLayer
-              connections={Object.values(connections)}
+              connections={cablesVisibles}
               getPortAnchor={anclaPuerto}
               getPort={getPuerto}
               resultados={resultados}
@@ -1117,7 +1128,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
           buildings={buildings}
           containers={containers}
           devices={devices}
-          connections={connections}
+          connections={Object.fromEntries(cablesVisibles.map(c => [c.id, c]))}
           deviceModels={deviceModels}
           containerTypes={containerTypes}
           deviceIcon={deviceIcon}

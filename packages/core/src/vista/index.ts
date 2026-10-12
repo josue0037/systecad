@@ -59,6 +59,7 @@ export function colorMedio(medio: MedioCable, polaridad?: '+' | '-'): string {
 export function describirCable(a: Puerto, b: Puerto): string {
   const medio = medioCable(a, b);
   if (medio === 'cd') {
+    if (a.conector.familia === 'DC-JACK' && b.conector.familia === 'DC-JACK') return 'CD: un cable con plug (lleva + y −)';
     const polaridad = a.polaridad ?? b.polaridad;
     return polaridad === '+' ? 'CD positivo (+)' : polaridad === '-' ? 'CD negativo (−)' : 'Corriente directa';
   }

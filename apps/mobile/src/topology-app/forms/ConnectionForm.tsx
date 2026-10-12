@@ -8,6 +8,7 @@ import PortSetupBubble from "../components/PortSetupBubble";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { hallazgoOcupacion } from "../utils/ocupacion";
+import { idsDelCable } from "../utils/cablePar";
 import { Connection, DevicePort, ID } from "../types";
 import { Plus } from "lucide-react-native";
 
@@ -170,7 +171,7 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
 
   const remove = () => {
     if (!connectionId) return;
-    deleteConnection(connectionId);
+    idsDelCable(connections, devices, fichas, connectionId).forEach(deleteConnection);
     onClose();
   };
 

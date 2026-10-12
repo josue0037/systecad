@@ -82,3 +82,13 @@ Observaciones abiertas:
 - El título de eliminadores, inyectores y convertidores se recorta según el ancho real de la carcasa (`tituloAlimentacion`), así que ya no se sale de la caja.
 - Cubierto por `plantillas-alimentacion.spec.ts` (8 pruebas; core pasa a 172). Comprobado en el navegador con la BD real: [sitio-cfe-real-2026-10-12.png](sitio-cfe-real-2026-10-12.png).
 - Nota de entorno: `apps/mobile/.env` apunta la API a `192.168.0.116`, que ya no es la IP de este equipo; con ese valor el inicio de sesión en web se queda esperando. No se modificó.
+
+## Un jack, un cable (2026-10-12)
+
+Observación del usuario: en la vida real a una entrada jack se le conecta un solo cable (aunque por dentro lleve dos conductores). Antes había que dibujar dos cables, `dc-p` y `dc-n`.
+
+- `packages/core/src/reglas/cable-par.ts`: si algún extremo es un jack DC, el cable arrastra los dos polos (`conductoresDeCable`). Entre bornes sueltos (MPPT ↔ batería) cada conductor sigue siendo un cable aparte.
+- Lienzo: un solo gesto (tocar un polo del jack y el puerto de destino) crea los dos conductores, y deshacer los quita juntos. Entre dos jacks se dibuja y se lista un solo cable, descrito como «CD: un cable con plug (lleva + y −)». «Quitar cable» borra ambos conductores.
+- De un jack a bornes (LOAD del MPPT, bloque CD, convertidor) sigue siendo un gesto, pero se ven las dos puntas del cable adaptador. Si se toca el borne de polaridad contraria, el cable completo queda invertido y la regla de polaridad lo bloquea.
+- El modelo de datos y el motor no cambian: se siguen guardando dos conductores, así que los nodos existentes y la regla de «ambos polos» siguen igual.
+- 12 pruebas nuevas (core: 184). Comprobado en navegador con BD real en un nodo temporal ya borrado (conteos iguales a los de antes): [jack-un-cable-2026-10-12.png](jack-un-cable-2026-10-12.png).

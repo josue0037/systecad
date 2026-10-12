@@ -7,6 +7,7 @@ export * from './reglas/magnitudes';
 export * from './reglas/ocupacion';
 export * from './reglas/presupuesto';
 export * from './reglas/energia';
+export * from './reglas/cable-par';
 export * from './ficha';
 export * from './alimentacion-ayuda';
 export * from './vista';
