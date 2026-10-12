@@ -1,6 +1,7 @@
 import React from 'react';
 import { Circle, Ellipse, G, Line, Path, Rect, Text as TextoSvg } from 'react-native-svg';
 import type { FichaModelo, PlanoVista } from '@compuzells/core';
+import { tituloAlimentacion } from '@compuzells/core';
 import FormaPuerto from './FormaPuerto';
 
 const T = {
@@ -199,7 +200,7 @@ function Alimentacion({ ficha, plano, pantalla }: Props) {
     {linea && <Rect x={c.x + 16} y={c.y + 20} width={c.ancho - 32} height={15} rx={4} fill={color} />}
     {distribuidor && <Rect x={c.x + 16} y={c.y + 20} width={c.ancho - 32} height={10} rx={3} fill={color} />}
     <SvgText x={plano.ancho / 2} y={linea || distribuidor ? 62 : 48} textAnchor="middle"
-      fontWeight="800" fontSize={linea ? 17 : 14} fill={T.tinta}>{titulo(ficha.modelo, 32)}</SvgText>
+      fontWeight="800" fontSize={linea ? 17 : 14} fill={T.tinta}>{tituloAlimentacion(ficha.modelo, c.ancho, linea ? 17 : 14)}</SvgText>
     <SvgText x={plano.ancho / 2} y={plano.alto - 23} textAnchor="middle"
       fontWeight="800" fontSize={12} fill={color}>{pantalla ?? 'Sin alimentación'}</SvgText>
     <Puertos plano={plano} />

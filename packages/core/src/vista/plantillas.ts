@@ -1,5 +1,6 @@
 import type { FichaModelo } from '../ficha';
 import { planoAlimentacion, VISTAS_ALIMENTACION } from './plantillas-alimentacion';
+export { tituloAlimentacion } from './plantillas-alimentacion';
 
 type Puerto = FichaModelo['puertos'][number];
 export type PlantillaVista = FichaModelo['vista'];

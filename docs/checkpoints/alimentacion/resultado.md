@@ -75,3 +75,10 @@ Observaciones abiertas:
 - En la primera pasada, la línea CFE apareció guardada en (11, 13) sin haberla movido. No se reprodujo en dos repeticiones con captura del cuerpo del `PUT`; coincidió con otra sesión editando la BD local, así que se deja como no confirmado.
 - El servidor de desarrollo de Expo tarda cerca de 3 minutos en entregar el bundle comprimido (4 s sin compresión). Las pruebas automáticas deben pedirlo sin `Accept-Encoding` o servirlo desde caché.
 - Detalles visuales: la sexta toma de la regleta cae sola en una segunda fila y el título del eliminador del hEX S se sale de su caja.
+
+## Cierre de detalles visuales (2026-10-12)
+
+- La regleta dibuja su entrada y sus seis tomas en una sola fila (hasta 7 puertos por fila; la línea CD sigue en dos filas de 6).
+- El título de eliminadores, inyectores y convertidores se recorta según el ancho real de la carcasa (`tituloAlimentacion`), así que ya no se sale de la caja.
+- Cubierto por `plantillas-alimentacion.spec.ts` (8 pruebas; core pasa a 172). Comprobado en el navegador con la BD real: [sitio-cfe-real-2026-10-12.png](sitio-cfe-real-2026-10-12.png).
+- Nota de entorno: `apps/mobile/.env` apunta la API a `192.168.0.116`, que ya no es la IP de este equipo; con ese valor el inicio de sesión en web se queda esperando. No se modificó.
