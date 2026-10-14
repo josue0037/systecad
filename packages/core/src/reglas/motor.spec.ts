@@ -72,6 +72,12 @@ describe('plano y reglas', () => {
     cambiado.modelo = { ...cambiado.modelo, potenciaW: 600 };
     expect(reglaCableInversor(ctx('m-agm', 't-p'), cambiado)?.mensaje).toContain('55.6 A');
     expect(reglaCableInversor(ctx('m-agm', 't-p'), cambiado)?.sugerencia).toContain('80 A');
+    // Inversor con rango de entrada (10.5–16.5 V): se calcula con el mínimo, que es el peor caso.
+    const rango = ctx('m-inv', 'dc-p');
+    rango.modelo = { ...rango.modelo, potenciaW: 300 };
+    rango.puerto = { ...rango.puerto, v: [10.5, 16.5] };
+    expect(reglaCableInversor(ctx('m-agm', 't-p'), rango)?.mensaje).toBe('Entrada de inversor 300 W @ 10.5 V → ~31.7 A con eficiencia del 90 %.');
+    expect(reglaCableInversor(ctx('m-agm', 't-p'), rango)?.sugerencia).toContain('40 A');
   });
 
   test('precedencia y casos individuales de las reglas', () => {

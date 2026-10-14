@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { FichaModeloSchema } from './ficha';
+import { validarDiagrama } from './reglas/motor';
 import { FICHA_TRACER4210AN } from './__fixtures__/ficha-tracer4210an';
 
 const slugs = [
@@ -43,4 +44,19 @@ test('la línea CFE y el eliminador genérico ofrecen voltaje por ajustes; la l�
   expect(cfe.ajustes?.find(a => a.id === 'voltaje')?.opciones.map(o => o.valor)).toEqual(['127', '220']);
   expect(cd.ajustes ?? []).toEqual([]);
   expect(eliminador.ajustes?.map(a => a.id)).toEqual(expect.arrayContaining(['voltaje', 'corriente', 'medida']));
+});
+
+test('el inyector genérico entrega por PoE el voltaje que se le elige', () => {
+  const dir = resolve(__dirname, '../../db/catalogo/fichas');
+  const read = (slug: string) => FichaModeloSchema.parse(JSON.parse(readFileSync(resolve(dir, `${slug}.json`), 'utf8')));
+  const radio = { ...read('inyector-poe-fuente-generico'), id: 'radio', rol: 'radio', ajustes: undefined,
+    puertos: [{ id: 'eth0', nombre: 'eth0', tipo: 'poe-in' as const, sentido: 'entrada' as const, conector: { familia: 'RJ45' }, v: [44, 59] as [number, number] }] };
+  const catalogo = [read('linea-cfe'), read('inyector-poe-fuente-generico'), radio];
+  const avisos = (voltaje: string) => [...validarDiagrama(catalogo,
+    [{ id: 'cfe', modeloId: 'linea-cfe' }, { id: 'iny', modeloId: 'inyector-poe-fuente-generico', ajustes: { voltaje } }, { id: 'r', modeloId: 'radio' }],
+    [{ id: 'ca', desde: 'cfe', puertoDesde: 'ac-out-1', hacia: 'iny', puertoHacia: 'ac-in' },
+     { id: 'poe', desde: 'iny', puertoDesde: 'poe-out', hacia: 'r', puertoHacia: 'eth0' }], {}).values()]
+    .flatMap(r => r.hallazgos.map(h => h.codigo));
+  expect(avisos('48')).not.toContain('POE_INSUFICIENTE');
+  expect(avisos('24')).toContain('POE_INSUFICIENTE');
 });

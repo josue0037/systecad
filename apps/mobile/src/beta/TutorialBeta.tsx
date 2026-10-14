@@ -10,7 +10,7 @@ const PASOS: Paso[] = [
   { Icono: Share2, titulo: "Arma tu topología",
     texto: "En Lienzo, da doble tap o deja presionado el espacio en blanco para agregar un edificio, un contenedor o un dispositivo. Da doble tap sobre un objeto para editarlo y arrástralo encima de otro para meterlo dentro. Para recorrer el lienzo, arrastra desde un espacio vacío o usa Desplazar." },
   { Icono: Share2, titulo: "Conecta los equipos",
-    texto: "Toca un borne del equipo de origen y luego uno del destino para crear el cable. Los avisos de arriba te dicen si falta alimentación o algo no es compatible." },
+    texto: "Toca un borne del equipo de origen y luego uno del destino para crear el cable. Los avisos de arriba te dicen si falta alimentación o algo no es compatible. Con Ver ejemplo (el foco de arriba) abres una instalación completa para explorarla." },
   { Icono: BookOpen, titulo: "Consulta el catálogo",
     texto: "En Catálogo están las fichas de los equipos. Las que dicen \"en revisión\" pueden tener errores: confirma con el fabricante antes de instalar. Si eres validador, ahí mismo puedes validarlas o rechazarlas." },
   { Icono: MessageSquare, titulo: "Cuéntanos qué encontraste",

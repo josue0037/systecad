@@ -45,7 +45,9 @@
       "conector": {
         "familia": "RJ45"
       },
-      "poe": "pasivo"
+      "poe": "pasivo",
+      "ajusteV": "voltaje",
+      "ajusteImax": "corriente"
     }
   ],
   "estados": [],

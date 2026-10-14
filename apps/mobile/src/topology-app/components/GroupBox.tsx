@@ -148,7 +148,8 @@ export default function GroupBox(props: Props) {
 
 const styles = StyleSheet.create({
   box: {
-    backgroundColor: "#F9FAFB",
+    // translúcido: los cables se dibujan debajo de edificios y contenedores y deben verse a través
+    backgroundColor: "rgba(249,250,251,0.45)",
     borderRadius: 12,
     borderWidth: 2,
     borderStyle: "dashed",
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
   boxHighlighted: {
     borderStyle: "solid",
     borderWidth: 3,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "rgba(239,246,255,0.6)",
     shadowColor: "#2563EB",
     shadowOpacity: 0.35,
     shadowRadius: 10,

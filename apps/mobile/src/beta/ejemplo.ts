@@ -1,0 +1,191 @@
+import { colorMedio, medioCable, type FichaModelo } from "@compuzells/core";
+import type { Building, CatalogEntry, Connection, Container, DeviceInstance, TopologyDiagram } from "../topology-app/types";
+
+/**
+ * Lienzo de ejemplo de la beta: un nodo solar que reparte internet a dos casas,
+ * con todos los equipos del catálogo conectados y sin avisos. Se arma siempre
+ * desde cero, así que el técnico puede moverlo o romperlo y vuelve a su estado
+ * original la siguiente vez que lo abre.
+ */
+
+type Lugar = { edificio: string; contenedor?: string };
+type Equipo = { id: string; modelo: string; en: Lugar; nota?: string; ajustes?: Record<string, string> };
+
+const NODO = "nodo", CASA_A = "casa-a", CASA_B = "casa-b";
+const TORRE: Lugar = { edificio: NODO, contenedor: "torre" };
+const ENERGIA: Lugar = { edificio: NODO, contenedor: "energia" };
+const RED: Lugar = { edificio: NODO, contenedor: "red" };
+
+const EDIFICIOS: { id: string; nombre: string; indicaciones: string; x: number; y: number }[] = [
+  { id: NODO, nombre: "Ejemplo · Nodo solar", indicaciones: "Torre con radios alimentada por paneles, baterías e inversores.", x: 40, y: 40 },
+  { id: CASA_A, nombre: "Ejemplo · Casa A (CFE con respaldo)", indicaciones: "Cliente con Force 130 y respaldo de batería para el WiFi.", x: 500, y: 40 },
+  { id: CASA_B, nombre: "Ejemplo · Casa B (CFE)", indicaciones: "Cliente con LiteBeam, hEX S y fuentes genéricas.", x: 960, y: 40 },
+];
+
+const CONTENEDORES: { id: string; edificio: string; nombre: string; tipo: string }[] = [
+  { id: "torre", edificio: NODO, nombre: "Torre", tipo: "ct_torre" },
+  { id: "energia", edificio: NODO, nombre: "Gabinete de energía", tipo: "ct_gabinete" },
+  { id: "red", edificio: NODO, nombre: "Gabinete de red", tipo: "ct_gabinete" },
+];
+
+const EQUIPOS: Equipo[] = [
+  // Torre: paneles y radios
+  { id: "panel-1", modelo: "panel-longi-hi-mo-x10-540w", en: TORRE },
+  { id: "panel-2", modelo: "panel-longi-hi-mo-x10-540w", en: TORRE },
+  { id: "epmp3000", modelo: "cambium-epmp-3000", en: TORRE, nota: "AP sectorial para los clientes" },
+  { id: "force4625", modelo: "cambium-epmp-force-4625", en: TORRE, nota: "Enlace de 6 GHz hacia el proveedor" },
+  { id: "powerbeam", modelo: "ubiquiti-powerbeam-m2-400", en: TORRE },
+  { id: "litebeam-1", modelo: "ubiquiti-litebeam-m5-23", en: TORRE },
+  // Energía: dos sistemas solares independientes
+  { id: "tracer", modelo: "mppt-80a-voc200-tracer8420an", en: ENERGIA },
+  { id: "agm-120", modelo: "bateria-agm-12v-120ah-pl120d12v2", en: ENERGIA },
+  { id: "inv-450", modelo: "inversor-onda-pura-450w-nts450", en: ENERGIA },
+  { id: "xtra", modelo: "mppt-40a-voc100-xtra4210n", en: ENERGIA },
+  { id: "agm-100", modelo: "bateria-agm-12v-100ah-pl100d12v2", en: ENERGIA },
+  { id: "ipower", modelo: "inversor-ipower-280w-ip35011", en: ENERGIA },
+  { id: "linea-cd", modelo: "linea-cd-bateria-solar", en: ENERGIA },
+  { id: "bloque", modelo: "bloque-distribucion-cd-6", en: ENERGIA },
+  { id: "conv-24", modelo: "convertidor-cd-12-24", en: ENERGIA },
+  { id: "conv-9", modelo: "convertidor-cd-12-9", en: ENERGIA },
+  // Red: regleta, inyectores y routers
+  { id: "regleta", modelo: "regleta-6-tomas", en: RED },
+  { id: "iny-3000", modelo: "inyector-cambium-epmp3000-56v", en: RED },
+  { id: "iny-4625", modelo: "inyector-cambium-force4625-56v", en: RED },
+  { id: "iny-pb", modelo: "inyector-powerbeam-m2-24v-0-5a", en: RED },
+  { id: "iny-lb", modelo: "inyector-litebeam-m5-24v-0-2a", en: RED },
+  { id: "elim-4011", modelo: "eliminador-rb4011-24v-1-5a", en: RED },
+  { id: "rb4011", modelo: "mikrotik-rb4011igs-rm", en: RED, nota: "Router principal del nodo" },
+  { id: "elim-hex", modelo: "eliminador-hex-s-24v-1-2a", en: RED },
+  { id: "rbgpoe", modelo: "mikrotik-rbgpoe", en: RED },
+  { id: "hex-nodo", modelo: "mikrotik-hex-s-rb760igs", en: RED, nota: "Router del WiFi del sitio" },
+  // Casa A: CFE con cargador, batería e inversor de respaldo
+  { id: "cfe-a", modelo: "linea-cfe", en: { edificio: CASA_A } },
+  { id: "contacto", modelo: "contacto-doble", en: { edificio: CASA_A } },
+  { id: "cargador", modelo: "cargador-npb-240-12tb-13-5a", en: { edificio: CASA_A }, ajustes: { curvaCarga: "2-etapas" } },
+  { id: "litio", modelo: "bateria-lifepo4-12v-100ah-li10012c", en: { edificio: CASA_A } },
+  { id: "inv-300", modelo: "inversor-contactos-12v-300w", en: { edificio: CASA_A } },
+  { id: "iny-f130", modelo: "inyector-cambium-force130-24v", en: { edificio: CASA_A } },
+  { id: "force130", modelo: "cambium-epmp-force-130", en: { edificio: CASA_A }, nota: "Cliente del ePMP 3000" },
+  { id: "elim-tl", modelo: "eliminador-tl-wr840n-9v-0-6a", en: { edificio: CASA_A } },
+  { id: "tl-a", modelo: "router-wisp-tl-wr840n", en: { edificio: CASA_A } },
+  // Casa B: CFE con equipos genéricos
+  { id: "cfe-b", modelo: "linea-cfe", en: { edificio: CASA_B } },
+  { id: "iny-gen", modelo: "inyector-poe-fuente-generico", en: { edificio: CASA_B } },
+  { id: "litebeam-2", modelo: "ubiquiti-litebeam-m5-23", en: { edificio: CASA_B } },
+  { id: "hex-b", modelo: "mikrotik-hex-s-rb760igs", en: { edificio: CASA_B } },
+  { id: "elim-gen", modelo: "eliminador-cd-generico", en: { edificio: CASA_B }, ajustes: { voltaje: "24", corriente: "1.5" } },
+];
+
+/** [equipo, puerto, equipo, puerto]. Entre bornes con polaridad se agrega solo el conductor negativo. */
+type Cable = [string, string, string, string];
+const CABLES: Cable[] = [
+  // Sistema solar 1: panel → Tracer → AGM 120 Ah → inversor 450 W → regleta
+  ["panel-1", "pv-p", "tracer", "pv-p"],
+  ["tracer", "bat-p", "agm-120", "t-p"],
+  ["agm-120", "t-p", "inv-450", "dc-p"],
+  ["inv-450", "ac", "regleta", "ac-in"],
+  ["regleta", "ac-out-1", "iny-3000", "ac-in"],
+  ["regleta", "ac-out-2", "iny-4625", "ac-in"],
+  ["regleta", "ac-out-3", "iny-pb", "ac-in"],
+  ["iny-3000", "poe-out", "epmp3000", "eth0"],
+  ["iny-4625", "poe-out", "force4625", "eth0"],
+  ["iny-pb", "poe-out", "powerbeam", "eth0"],
+  ["iny-lb", "poe-out", "litebeam-1", "eth0"],
+  // Sistema solar 2: panel → XTRA → AGM 100 Ah, con línea CD e inversor Ipower
+  ["panel-2", "pv-p", "xtra", "pv-p"],
+  ["xtra", "bat-p", "agm-100", "t-p"],
+  ["agm-100", "t-p", "ipower", "dc-p"],
+  ["ipower", "ac", "iny-lb", "ac-in"],
+  ["regleta", "ac-out-4", "elim-4011", "ac-in"],
+  ["elim-4011", "dc-p", "rb4011", "dc-p"],
+  ["xtra", "out-p", "linea-cd", "in-p"],
+  // Los convertidores solo tienen bornes y los routers solo jack: se dejan listos para un bus de 24 V y otro de 9 V
+  ["linea-cd", "out-2-p", "conv-24", "in-p"],
+  ["linea-cd", "out-3-p", "conv-9", "in-p"],
+  ["conv-24", "out-p", "bloque", "in-p"],
+  ["regleta", "ac-out-5", "elim-hex", "ac-in"],
+  ["elim-hex", "dc-p", "rbgpoe", "dc-p"],
+  ["rbgpoe", "poe", "hex-nodo", "eth1"],
+  // Datos del nodo
+  ["rb4011", "eth2", "iny-3000", "lan-in"],
+  ["rb4011", "eth3", "iny-4625", "lan-in"],
+  ["rb4011", "eth4", "iny-pb", "lan-in"],
+  ["rb4011", "eth5", "iny-lb", "lan-in"],
+  ["rb4011", "eth6", "rbgpoe", "data"],
+  // Casa A: CFE → contacto → cargador → litio → inversor → WiFi con respaldo
+  ["cfe-a", "ac-out-1", "contacto", "ac-in"],
+  ["contacto", "ac-out-1", "cargador", "ac"],
+  ["cargador", "out-p", "litio", "t-p"],
+  ["litio", "t-p", "inv-300", "dc-p"],
+  ["inv-300", "ac-out-1", "elim-tl", "ac-in"],
+  ["elim-tl", "dc-p", "tl-a", "dc-p"],
+  ["contacto", "ac-out-2", "iny-f130", "ac-in"],
+  ["iny-f130", "poe-out", "force130", "eth0"],
+  ["tl-a", "wan", "iny-f130", "lan-in"],
+  // Casa B
+  ["cfe-b", "ac-out-1", "iny-gen", "ac-in"],
+  ["cfe-b", "ac-out-2", "elim-gen", "ac-in"],
+  ["iny-gen", "poe-out", "litebeam-2", "eth0"],
+  ["elim-gen", "dc-p", "hex-b", "dc-p"],
+  ["hex-b", "eth1", "iny-gen", "lan-in"],
+];
+
+const negativo = (puerto: string) => puerto.replace(/-p$/, "-n");
+const MEDIOS = { cd: "CD", ca: "CA", utp: "UTP", fibra: "Fibra", rf: "RF" } as const;
+const id = (tipo: string, clave: string) => `ejemplo-${tipo}-${clave}`;
+
+export interface TopologiaEjemplo {
+  diagram: TopologyDiagram;
+  buildings: Record<string, Building>;
+  containers: Record<string, Container>;
+  devices: Record<string, DeviceInstance>;
+  connections: Record<string, Connection>;
+}
+
+/** Arma el ejemplo con las fichas del catálogo. Si un modelo o puerto ya no existe, se omite. */
+export function armarEjemplo(fichas: Record<string, FichaModelo>, cableTypes: CatalogEntry[]): { datos: TopologiaEjemplo; cableTypes: CatalogEntry[] } {
+  const tipos = [...cableTypes];
+  const tipoCable = (etiqueta: string) => {
+    const hallado = tipos.find(t => t.label.toLowerCase() === etiqueta.toLowerCase());
+    if (hallado) return hallado.id;
+    const nuevo = { id: `cable_${etiqueta.toLowerCase()}`, label: etiqueta };
+    tipos.push(nuevo);
+    return nuevo.id;
+  };
+
+  const buildings = Object.fromEntries(EDIFICIOS.map(e => [id("edificio", e.id),
+    { id: id("edificio", e.id), name: e.nombre, indications: e.indicaciones, x: e.x, y: e.y }]));
+  const containers = Object.fromEntries(CONTENEDORES.map(c => [id("contenedor", c.id),
+    { id: id("contenedor", c.id), buildingId: id("edificio", c.edificio), name: c.nombre, typeId: c.tipo, photos: [], x: 0, y: 0 }]));
+  const devices: Record<string, DeviceInstance> = {};
+  for (const e of EQUIPOS) {
+    if (!fichas[e.modelo]) continue;
+    devices[id("equipo", e.id)] = {
+      id: id("equipo", e.id), modelId: e.modelo, ...(e.ajustes ? { ajustes: e.ajustes } : {}),
+      ...(e.en.contenedor ? { containerId: id("contenedor", e.en.contenedor) } : { buildingId: id("edificio", e.en.edificio) }),
+      ...(e.nota ? { notes: e.nota } : {}),
+      photos: [], status: "operativo", config: [], x: 0, y: 0,
+    };
+  }
+
+  const connections: Record<string, Connection> = {};
+  const puerto = (equipo: string, clave: string) => fichas[devices[id("equipo", equipo)]?.modelId]?.puertos.find(p => p.id === clave);
+  const agregar = (a: string, pa: string, b: string, pb: string) => {
+    const p1 = puerto(a, pa), p2 = puerto(b, pb);
+    if (!p1 || !p2) return;
+    const medio = medioCable(p1, p2);
+    const clave = id("cable", `${a}.${pa}-${b}.${pb}`);
+    connections[clave] = { id: clave, cableTypeId: tipoCable(MEDIOS[medio]), color: colorMedio(medio, p1.polaridad ?? p2.polaridad),
+      sourceDeviceId: id("equipo", a), sourcePort: pa, targetDeviceId: id("equipo", b), targetPort: pb };
+  };
+  for (const [a, pa, b, pb] of CABLES) {
+    agregar(a, pa, b, pb);
+    if (puerto(a, pa)?.polaridad === "+") agregar(a, negativo(pa), b, negativo(pb));
+  }
+
+  return {
+    datos: { diagram: { id: "ejemplo", name: "Ejemplo: nodo solar y dos casas", operativeStatus: "operativo" },
+      buildings, containers, devices, connections },
+    cableTypes: tipos,
+  };
+}
