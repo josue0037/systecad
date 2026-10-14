@@ -1,0 +1,88 @@
+name: Validaciones de la beta
+
+# Lleva las validaciones que hicieron los técnicos en la beta (hoja de Google)
+# a un PR que cambia packages/db/catalogo/estado-fichas.json. Josue lo revisa
+# y lo integra; nada cambia en la beta sin ese merge.
+#
+# Necesita los secretos HOJA_URL y HOJA_CLAVE (Settings → Secrets and variables
+# → Actions) y permitir que Actions abra PRs (Settings → Actions → General →
+# "Allow GitHub Actions to create and approve pull requests").
+
+on:
+  schedule:
+    - cron: '0 14 * * *' # 8:00 en Ciudad de México
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: validaciones-beta
+
+jobs:
+  pr:
+    name: PR con validaciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOJA_URL: ${{ secrets.HOJA_URL }}
+      HOJA_CLAVE: ${{ secrets.HOJA_CLAVE }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Revisar secretos
+        id: secretos
+        run: |
+          if [ -z "$HOJA_URL" ] || [ -z "$HOJA_CLAVE" ]; then
+            echo "::notice title=Validaciones::Faltan los secretos HOJA_URL y HOJA_CLAVE; no hay nada que hacer."
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secretos.outputs.listo == 'si'
+      - uses: pnpm/action-setup@v4
+        if: steps.secretos.outputs.listo == 'si'
+      - uses: actions/setup-node@v4
+        if: steps.secretos.outputs.listo == 'si'
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Instalar y compilar core
+        if: steps.secretos.outputs.listo == 'si'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @compuzells/core build
+      - name: Leer validaciones de la hoja
+        if: steps.secretos.outputs.listo == 'si'
+        run: pnpm --filter @compuzells/db exec tsx scripts/aplicar-validaciones.ts --salida "$RUNNER_TEMP"
+      - name: Regenerar catálogo de la beta
+        id: cambios
+        if: steps.secretos.outputs.listo == 'si'
+        run: |
+          pnpm --filter @compuzells/db catalogo:beta
+          if git diff --quiet; then
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+            echo "Sin validaciones nuevas."
+          else
+            echo "hay=si" >> "$GITHUB_OUTPUT"
+          fi
+      # Los PR que abre esta acción no disparan CI, así que las pruebas corren aquí.
+      - name: Pruebas
+        if: steps.cambios.outputs.hay == 'si'
+        run: |
+          pnpm --filter @compuzells/core test
+          pnpm --filter @compuzells/db catalogo:beta --check
+      - name: Abrir PR
+        if: steps.cambios.outputs.hay == 'si'
+        run: |
+          rama="validaciones/$(date -u +%Y%m%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$rama"
+          git add packages/db/catalogo/estado-fichas.json apps/mobile/src/beta/catalogo-beta.json
+          git commit -m "Validaciones de fichas desde la beta"
+          git push -u origin "$rama"
+          url=$(gh pr create --base main --head "$rama" --title "Validaciones de fichas desde la beta ($(date -u +%Y-%m-%d))" --body-file "$RUNNER_TEMP/cuerpo-pr.md")
+          echo "PR: $url"
+          pnpm --filter @compuzells/db exec tsx scripts/aplicar-validaciones.ts --marcar "$url" --filas "$RUNNER_TEMP/filas.json"

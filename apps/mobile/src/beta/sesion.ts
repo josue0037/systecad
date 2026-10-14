@@ -75,18 +75,23 @@ function sinFotos<T extends object>(registro: Record<string, T>): Record<string,
 const conFotos = (registro: Registro): Registro =>
   Object.fromEntries(Object.entries(registro).map(([id, item]) => [id, { ...item, photos: [] }]));
 
+/** La topología de la pestaña tal como se guarda (sin fotos); también va adjunta al feedback. */
+export function instantanea() {
+  const d = useDataStore.getState();
+  const c = useCatalogStore.getState();
+  return {
+    formato: FORMATO_SESION,
+    datos: { diagram: d.diagram, buildings: sinFotos(d.buildings), containers: sinFotos(d.containers),
+      devices: sinFotos(d.devices), connections: d.connections },
+    listas: Object.fromEntries(LISTAS.map(k => [k, c[k]])),
+  };
+}
+
 export function escribirSesion(): boolean {
   const s = almacen();
   if (!s) return false;
-  const d = useDataStore.getState();
-  const c = useCatalogStore.getState();
   try {
-    s.setItem(CLAVE, JSON.stringify({
-      formato: FORMATO_SESION,
-      datos: { diagram: d.diagram, buildings: sinFotos(d.buildings), containers: sinFotos(d.containers),
-        devices: sinFotos(d.devices), connections: d.connections },
-      listas: Object.fromEntries(LISTAS.map(k => [k, c[k]])),
-    }));
+    s.setItem(CLAVE, JSON.stringify(instantanea()));
     return true;
   } catch {
     return false;
