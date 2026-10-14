@@ -92,12 +92,12 @@ function DetalleFicha({ modelo, pendiente, usuario, onVolver, onComentar, onDeci
   const puedeDecidir = !!usuario?.validador && modelo.fichaEstado === "EN_REVISION" && !pendiente;
 
   const decidir = async (decision: "VALIDAR" | "RECHAZAR") => {
-    if (decision === "VALIDAR" && !confirmar(`¿Validar la ficha de ${modelo.model}? Josue la revisa antes de publicarla.`)) return;
+    if (decision === "VALIDAR" && !confirmar(`¿Validar la ficha de ${modelo.model}? Se revisa antes de publicarla.`)) return;
     setEnviando(true);
     const r = await enviar("/api/validacion", { ficha: modelo.id, decision, motivo: decision === "RECHAZAR" ? motivo : undefined });
     setEnviando(false);
     if (r.ok) {
-      setMensaje({ ok: true, texto: decision === "VALIDAR" ? "Validación registrada. Se publica cuando Josue la integre." : "Rechazo registrado. Se publica cuando Josue lo integre." });
+      setMensaje({ ok: true, texto: decision === "VALIDAR" ? "Validación registrada. Se publica cuando se apruebe." : "Rechazo registrado. Se publica cuando se apruebe." });
       setRechazando(false);
       onDecision();
     } else setMensaje({ ok: false, texto: r.mensaje });
@@ -128,7 +128,7 @@ function DetalleFicha({ modelo, pendiente, usuario, onVolver, onComentar, onDeci
 
     {puedeDecidir ? <View style={styles.caja}>
       <Text style={styles.seccion}>Eres validador</Text>
-      <Text style={styles.sub}>Revisa los datos contra el equipo real. Tu decisión queda a nombre de {usuario?.nombre} y llega a Josue como un cambio que él aprueba.</Text>
+      <Text style={styles.sub}>Revisa los datos contra el equipo real. Tu decisión queda a nombre de {usuario?.nombre} y se publica cuando se apruebe.</Text>
       {rechazando ? <>
         <TextInput value={motivo} onChangeText={setMotivo} multiline maxLength={1000} placeholder="¿Qué está mal o qué falta?" placeholderTextColor="#9CA3AF"
           accessibilityLabel="Motivo del rechazo" style={[styles.buscar, { minHeight: 80, textAlignVertical: "top" }]} />

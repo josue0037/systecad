@@ -143,7 +143,7 @@ las pruebas antes de abrirlo, y el CI completo corre al integrarlo en `main`.
 
 En `systecad.pages.dev` o en el dominio final:
 - Sin sesión, cualquier ruta lleva a la página de entrada y `/api/estado` responde 401.
-- Un correo de Google que no está en Tecnicos ve "todavía no está aprobado".
+- Un correo de Google que no está en Tecnicos ve "no tiene acceso a la beta".
 - Mandar un comentario con `=HYPERLINK("http://x")` y `<script>`: en la hoja queda como texto.
 - Un correo sin "sí" en Validador no ve los botones; si los fuerza desde el navegador, recibe "Tu correo no tiene permiso de validador".
 - El nombre que aparece en la hoja es el de la pestaña Tecnicos, aunque el navegador mande otro.
