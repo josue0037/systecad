@@ -14,6 +14,9 @@ const fotosPath = resolve(repo, 'imagenes/fichas_tecnicas.json');
 const mapeoPath = resolve(repo, 'imagenes/_datos/mapeo-catalogo.json');
 const salidaJson = resolve(repo, 'apps/mobile/src/beta/catalogo-beta.json');
 const salidaFotos = resolve(repo, 'apps/mobile/public/catalogo-beta/fotos');
+// Las funciones de Pages solo necesitan el estado de cada ficha; va como módulo TS
+// porque el empaquetador de Pages no acepta importar JSON con `with { type: 'json' }`.
+const salidaEstados = resolve(repo, 'apps/mobile/functions/_lib/estados.generado.ts');
 
 export type EstadoFicha = 'EN_REVISION' | 'VALIDADA' | 'RECHAZADA';
 /** validadoPor es quien decidió (validó o rechazó); motivo solo en rechazos. */
@@ -81,6 +84,11 @@ export function construirCatalogo(fichas: FichaModelo[], estados: Record<string,
   };
 }
 
+export function moduloEstados(modelos: Record<string, { fichaEstado: string }>) {
+  const filas = Object.keys(modelos).sort().map(slug => `  ${JSON.stringify(slug)}: ${JSON.stringify(modelos[slug].fichaEstado)},`);
+  return `// Generado por \`pnpm --filter @compuzells/db catalogo:beta\`; no editar a mano.\nexport const estadosFichas: Record<string, string> = {\n${filas.join('\n')}\n};\n`;
+}
+
 async function main() {
   const check = process.argv.includes('--check');
   const fichas = cargarFichas();
@@ -89,11 +97,13 @@ async function main() {
   const mapeo = new Map(leerJson<Mapeo[]>(mapeoPath).map(m => [m.slug, m]));
   const catalogo = construirCatalogo(fichas, estados, fotos, mapeo);
   const texto = `${JSON.stringify(catalogo, null, 2)}\n`;
+  const estadosFn = moduloEstados(catalogo.deviceModels as Record<string, { fichaEstado: string }>);
   const faltanFotos = fichas.filter(f => fotos.has(f.id) && !existsSync(resolve(salidaFotos, `${f.id}.webp`))).map(f => f.id);
 
   if (check) {
     const actual = existsSync(salidaJson) ? readFileSync(salidaJson, 'utf8') : '';
-    if (actual !== texto || faltanFotos.length) {
+    const actualFn = existsSync(salidaEstados) ? readFileSync(salidaEstados, 'utf8') : '';
+    if (actual !== texto || actualFn !== estadosFn || faltanFotos.length) {
       console.error('El catálogo de la beta no coincide con las fichas del repo. Corre: pnpm --filter @compuzells/db catalogo:beta');
       if (faltanFotos.length) console.error(`Fotos faltantes: ${faltanFotos.join(', ')}`);
       process.exitCode = 1;
@@ -113,6 +123,7 @@ async function main() {
     await sharp(origen).rotate().resize({ width: 480, withoutEnlargement: true }).webp({ quality: 75 }).toFile(destino);
   }
   writeFileSync(salidaJson, texto);
+  writeFileSync(salidaEstados, estadosFn);
   console.log(`Catálogo de la beta: ${fichas.length} fichas, ${fichas.filter(f => fotos.has(f.id)).length} fotos.`);
 }
 

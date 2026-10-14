@@ -1,13 +1,13 @@
 // Revisión de lo que manda el navegador. Todo campo tiene tipo y largo
 // cerrados; lo demás se rechaza.
-import catalogo from '../../src/beta/catalogo-beta.json' with { type: 'json' };
+import { estadosFichas } from './estados.generado.ts';
 
 export const MAX_CUERPO = 64 * 1024;
 export const TIPOS_FEEDBACK = ['error', 'sugerencia', 'falta-equipo', 'ficha-incorrecta'] as const;
 export const DECISIONES = ['VALIDAR', 'RECHAZAR'] as const;
 
-const modelos = (catalogo as { deviceModels: Record<string, { fichaEstado?: string }> }).deviceModels;
-export const estadoFicha = (slug: string) => modelos[slug]?.fichaEstado;
+export const estadoFicha = (slug: string): string | undefined =>
+  Object.prototype.hasOwnProperty.call(estadosFichas, slug) ? estadosFichas[slug] : undefined;
 
 export class EntradaInvalida extends Error {}
 
@@ -36,7 +36,7 @@ function uno<T extends string>(o: Objeto, campo: string, opciones: readonly T[])
 
 function ficha(o: Objeto, requerida: boolean): string | undefined {
   const slug = texto(o, 'ficha', 120, requerida);
-  if (slug && !modelos[slug]) throw new EntradaInvalida('esa ficha no está en el catálogo');
+  if (slug && !estadoFicha(slug)) throw new EntradaInvalida('esa ficha no está en el catálogo');
   return slug;
 }
 

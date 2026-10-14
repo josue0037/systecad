@@ -80,7 +80,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$rama"
-          git add packages/db/catalogo/estado-fichas.json apps/mobile/src/beta/catalogo-beta.json
+          git add packages/db/catalogo/estado-fichas.json apps/mobile/src/beta/catalogo-beta.json apps/mobile/functions/_lib/estados.generado.ts
           git commit -m "Validaciones de fichas desde la beta"
           git push -u origin "$rama"
           url=$(gh pr create --base main --head "$rama" --title "Validaciones de fichas desde la beta ($(date -u +%Y-%m-%d))" --body-file "$RUNNER_TEMP/cuerpo-pr.md")
