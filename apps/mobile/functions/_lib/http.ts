@@ -1,4 +1,5 @@
-import { AccesoDenegado, verificarAccess } from './access.ts';
+import { TokenInvalido } from './jwt.ts';
+import { leerSesion } from './sesion.ts';
 import { EntradaInvalida, MAX_CUERPO } from './entrada.ts';
 import type { Contexto, Entorno } from './tipos.ts';
 
@@ -16,11 +17,23 @@ export function requerir(env: Entorno, ...claves: (keyof Entorno)[]) {
   if (faltan.length) throw new FaltaConfiguracion(`faltan variables: ${faltan.join(', ')}`);
 }
 
-/** Correo verificado de quien llama. */
+export class AccesoDenegado extends Error {}
+
+/** Correo verificado de quien llama, sacado de la cookie de sesión firmada. */
 export async function quien({ request, env }: Contexto): Promise<string> {
-  requerir(env, 'ACCESS_TEAM_DOMAIN', 'ACCESS_AUD');
-  return verificarAccess(request.headers.get('cf-access-jwt-assertion'), env.ACCESS_TEAM_DOMAIN!, env.ACCESS_AUD!);
+  requerir(env, 'SESION_SECRETO');
+  const sesion = await leerSesion(request, env.SESION_SECRETO);
+  if (!sesion) throw new AccesoDenegado('sin sesión');
+  return sesion.correo;
 }
+
+/** Las peticiones que cambian algo solo se aceptan desde la propia beta. */
+export function mismoOrigen(request: Request) {
+  const origen = request.headers.get('origin');
+  if (origen !== new URL(request.url).origin) throw new OrigenAjeno();
+}
+
+export class OrigenAjeno extends Error {}
 
 /** Lee un cuerpo JSON pequeño; rechaza otros tipos y tamaños. */
 export async function leerCuerpo(request: Request): Promise<unknown> {
@@ -39,7 +52,8 @@ export async function atender(fn: () => Promise<Response>): Promise<Response> {
   try {
     return await fn();
   } catch (e) {
-    if (e instanceof AccesoDenegado) return error(401, 'Sesión no válida. Vuelve a entrar.');
+    if (e instanceof AccesoDenegado || e instanceof TokenInvalido) return error(401, 'Sesión no válida. Vuelve a entrar.');
+    if (e instanceof OrigenAjeno) return error(403, 'Origen no permitido.');
     if (e instanceof CuerpoGrande) return error(413, 'El envío es demasiado grande.');
     if (e instanceof EntradaInvalida) return error(400, e.message);
     if (e instanceof BotDetectado) return error(403, 'No pudimos confirmar que eres una persona. Intenta de nuevo.');

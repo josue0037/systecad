@@ -1,17 +1,21 @@
 # Beta web: configuración (una sola vez)
 
-La beta es un sitio estático en Cloudflare Pages, detrás de Cloudflare Access.
-El feedback y las validaciones van a una hoja de Google a través de las
-funciones de `apps/mobile/functions/api/`. Nada de esto guarda secretos en el
+La beta es un sitio estático en Cloudflare Pages. Una función que corre antes
+de cada petición (`apps/mobile/functions/_middleware.ts`) solo deja pasar a
+quien entró con Google y está registrado en la pestaña Tecnicos de la hoja;
+los demás solo ven la página de entrada. El feedback y las validaciones van a
+la hoja a través de `apps/mobile/functions/api/`. Ningún secreto vive en el
 repo ni en el navegador.
 
 ```
-Técnico ──Access (Google o código)──▶ systecad.yskrow.com
-                                        ├─ sitio estático (catálogo, lienzo, feedback)
-                                        └─ /api/estado · /api/feedback · /api/validacion
-                                              │ verifica el token de Access y Turnstile
-                                              ▼
-                                        Apps Script (clave compartida) ──▶ Hoja de Google
+Técnico ──"Iniciar sesión con Google"──▶ /api/sesion
+                                          │ verifica el token de Google y que el correo
+                                          │ esté en Tecnicos → cookie firmada (12 h, HttpOnly)
+                                          ▼
+systecad.yskrow.com ── sitio (catálogo, lienzo, feedback) + /api/estado · /api/feedback · /api/validacion
+                                          │ cookie + Turnstile en el feedback
+                                          ▼
+                       Apps Script (clave compartida) ──▶ Hoja de Google (Feedback · Tecnicos · Validaciones)
                                                                               ▲
 GitHub Action "Validaciones de la beta" (diario) ─── lee validaciones ────────┘
         └─▶ PR que cambia packages/db/catalogo/estado-fichas.json ──▶ Josue lo integra
@@ -31,13 +35,13 @@ GitHub Action "Validaciones de la beta" (diario) ─── lee validaciones ─�
    - Quién tiene acceso: **Cualquier persona** (el script rechaza todo lo que no traiga la clave)
    - Copia la URL que termina en `/exec`. Es `HOJA_URL`.
 5. Las pestañas Feedback, Tecnicos y Validaciones se crean solas con el primer uso.
-6. **Tecnicos**: cuando apruebes a alguien en Access, regístralo aquí con su
+6. **Tecnicos** (la lista de acceso): para aprobar a alguien, regístralo aquí con su
    correo (columna A), su nombre (B) y "sí" en Validador (C) si puede validar
    fichas. Ese nombre es el que aparece en cada comentario y validación: la
    beta no deja que el técnico lo escriba, así nadie puede firmar como otro.
-   Si un correo no está registrado, sus comentarios se guardan con el correo
-   como nombre y no puede validar. Para quitar el permiso de validar, borra el
-   "sí"; no hace falta publicar nada.
+   Un correo que no está registrado no puede entrar. Para quitar el permiso
+   de validar, borra el "sí"; para quitar el acceso, borra la fila. No hace
+   falta publicar nada.
 
 Cuando cambies `Codigo.gs`, vuelve a pegarlo y usa **Implementar → Gestionar
 implementaciones → Editar → Nueva versión** para conservar la misma URL.
@@ -74,8 +78,8 @@ Variables de las **funciones** (mismas pantallas; las marcadas como secreto, tip
 
 | Variable | Valor |
 |---|---|
-| `ACCESS_TEAM_DOMAIN` | tu equipo de Zero Trust, p. ej. `compuzells.cloudflareaccess.com` |
-| `ACCESS_AUD` | el *Application Audience (AUD) Tag* de la aplicación de Access (paso 4) |
+| `GOOGLE_CLIENT_ID` | el ID de cliente de Google del paso 4 (termina en `.apps.googleusercontent.com`) |
+| `SESION_SECRETO` (secreto) | una clave larga al azar, distinta de la de la hoja (mínimo 32 caracteres) |
 | `HOJA_URL` | la URL `/exec` del Apps Script |
 | `HOJA_CLAVE` (secreto) | la clave del paso 1.3 |
 | `TURNSTILE_SECRET` (secreto) | el Secret Key de Turnstile |
@@ -88,17 +92,27 @@ no guardan nada (fallan cerradas).
 `public/_headers` ya trae la política de seguridad (CSP sin `unsafe-eval`, HSTS,
 `nosniff`, sin iframes ajenos) y la caché larga de los archivos con hash.
 
-## 4. Cloudflare Access
+## 4. Login con Google
 
-Zero Trust → **Access → Applications → Add → Self-hosted**:
-- Dominios: `systecad.yskrow.com` y `*.<proyecto>.pages.dev` (vistas previas).
-- Proveedores: Google y One-time PIN.
-- Duración de sesión: 24 h.
-- Política "Beta técnicos": *Allow* → *Emails* → los correos aprobados.
-- Copia el **AUD tag** (Overview de la aplicación) para `ACCESS_AUD`.
+1. Entra a console.cloud.google.com con tu cuenta y crea un proyecto
+   ("Systecad beta"). No pide tarjeta.
+2. **APIs y servicios → Pantalla de consentimiento de OAuth** (o "Google Auth
+   Platform → Branding"): tipo **Externo**, nombre "Systecad beta", tu correo
+   de soporte y de contacto. En **Audiencia**, publica la app (**En
+   producción**); con solo correo y nombre no requiere verificación de Google.
+3. **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**:
+   - Orígenes autorizados de JavaScript: `https://systecad.yskrow.com` y
+     `https://systecad.pages.dev`.
+   - No hace falta URI de redireccionamiento.
+4. Copia el **ID de cliente** para `GOOGLE_CLIENT_ID`.
 
-Aprobar a alguien es agregar su correo a esa política. Quitarlo es borrarlo y
-revocar sus sesiones (Access → Users).
+**Quién entra**: solo los correos registrados en la pestaña Tecnicos. Aprobar a
+alguien es agregar su fila; quitarlo es borrarla (su sesión se cierra la
+próxima vez que la app consulte su estado, y como máximo en 12 horas).
+
+Las vistas previas de cada PR (`<algo>.systecad.pages.dev`) no pueden usar el
+login de Google porque Google no acepta comodines en los orígenes; se prueban
+en `systecad.pages.dev` o en el dominio final.
 
 ## 5. Límite por IP
 
@@ -127,8 +141,9 @@ las pruebas antes de abrirlo, y el CI completo corre al integrarlo en `main`.
 
 ## Probar antes de abrirlo a los técnicos
 
-En la vista previa de Pages (también detrás de Access):
-- Sin sesión, el sitio y `/api/estado` muestran el login de Access.
+En `systecad.pages.dev` o en el dominio final:
+- Sin sesión, cualquier ruta lleva a la página de entrada y `/api/estado` responde 401.
+- Un correo de Google que no está en Tecnicos ve "todavía no está aprobado".
 - Mandar un comentario con `=HYPERLINK("http://x")` y `<script>`: en la hoja queda como texto.
 - Un correo sin "sí" en Validador no ve los botones; si los fuerza desde el navegador, recibe "Tu correo no tiene permiso de validador".
 - El nombre que aparece en la hoja es el de la pestaña Tecnicos, aunque el navegador mande otro.

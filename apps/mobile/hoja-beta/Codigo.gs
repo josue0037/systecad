@@ -9,7 +9,8 @@
  *
  * Pestañas que crea solas la primera vez: Feedback, Tecnicos, Validaciones.
  * En Tecnicos, Josue registra a cada técnico aprobado: correo, nombre y "sí" en
- * Validador si puede validar fichas. El nombre que aparece en el feedback y en
+ * Validador si puede validar fichas. Solo los correos registrados aquí pueden
+ * entrar a la beta (la lista de acceso es esta pestaña). El nombre que aparece en el feedback y en
  * las validaciones sale de aquí según el correo de la sesión, nunca de lo que
  * escriba el técnico, para que nadie pueda firmar como otra persona.
  */
@@ -116,7 +117,7 @@ function estado_(datos) {
     if (estadoPr === 'pendiente' || estadoPr === 'en PR') pendientes.push({ ficha: String(filas[i][3]), decision: String(filas[i][4]), nombre: String(filas[i][1]) });
   }
   var t = tecnico_(correo);
-  return { ok: true, nombre: t.nombre, validador: t.validador, pendientes: pendientes };
+  return { ok: true, registrado: t.registrado, nombre: t.nombre, validador: t.validador, pendientes: pendientes };
 }
 
 function feedback_(datos) {

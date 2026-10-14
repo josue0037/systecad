@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import { BookOpen, Eraser, MessageSquare, Share2 } from "lucide-react-native";
+import { BookOpen, Eraser, LogOut, MessageSquare, Share2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -8,7 +8,7 @@ import { useDataStore } from "../topology-app/store/dataStore";
 import { useHistorial } from "../topology-app/store/historial";
 import { calcularAvisos, textoGuiaPoe } from "../topology-app/utils/avisos";
 import { confirmar } from "../lib/confirm";
-import { VERSION, pedirUsuario, type Usuario } from "./api";
+import { VERSION, pedirUsuario, salir, type Usuario } from "./api";
 import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
@@ -85,7 +85,12 @@ export default function BetaApp() {
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Eraser size={16} color="#B91C1C" />
             <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Limpiar</Text>
-          </TouchableOpacity> : <View style={{ minHeight: 44 }} />}
+          </TouchableOpacity> : null}
+          <TouchableOpacity onPress={() => { if (confirmar("¿Cerrar sesión? Tu topología se queda en esta pestaña.")) salir(); }}
+            accessibilityRole="button" accessibilityLabel="Cerrar sesión" testID="beta-salir"
+            style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <LogOut size={16} color="#374151" />
+          </TouchableOpacity>
         </View>
         <View style={{ flexDirection: "row" }} accessibilityRole="tablist">
           {PESTANAS.map(({ id, texto, Icono }) => {
