@@ -18,7 +18,7 @@ export const onRequestPost: Manejador = contexto => atender(async () => {
   if (typeof cuerpo?.credencial !== 'string' || cuerpo.credencial.length > 4096) throw new EntradaInvalida('falta la credencial de Google');
   const { correo } = await verificarGoogle(cuerpo.credencial, env.GOOGLE_CLIENT_ID!);
   const { registrado } = await hoja<{ registrado: boolean }>(env, 'estado', { correo });
-  if (registrado !== true) throw new SinPermiso(`${correo} todavía no está aprobado. Pide acceso a Josue.`);
+  if (registrado !== true) throw new SinPermiso(`${correo} no tiene acceso a la beta.`);
   const respuesta = json({ ok: true });
   respuesta.headers.set('set-cookie', cookieSesion(await firmarSesion(correo, env.SESION_SECRETO!)));
   return respuesta;
