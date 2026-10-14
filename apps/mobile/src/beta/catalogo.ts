@@ -9,6 +9,7 @@ export interface ModeloBeta extends DeviceModel {
   generico?: boolean;
   validadoPor?: string;
   validadoEn?: string;
+  motivoRechazo?: string;
 }
 
 export interface CatalogoBeta {

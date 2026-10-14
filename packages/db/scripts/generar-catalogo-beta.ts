@@ -15,8 +15,9 @@ const mapeoPath = resolve(repo, 'imagenes/_datos/mapeo-catalogo.json');
 const salidaJson = resolve(repo, 'apps/mobile/src/beta/catalogo-beta.json');
 const salidaFotos = resolve(repo, 'apps/mobile/public/catalogo-beta/fotos');
 
-export type EstadoFicha = 'EN_REVISION' | 'VALIDADA';
-export interface EstadoRegistrado { estado: EstadoFicha; validadoPor?: string; fecha?: string }
+export type EstadoFicha = 'EN_REVISION' | 'VALIDADA' | 'RECHAZADA';
+/** validadoPor es quien decidió (validó o rechazó); motivo solo en rechazos. */
+export interface EstadoRegistrado { estado: EstadoFicha; validadoPor?: string; fecha?: string; motivo?: string }
 interface FotoFuente { slug: string; marca: string; modelo_sku: string; descripcion: string; especificaciones: string[]; imagen_local: string; fuente: string }
 interface Mapeo { slug: string; clasificacion: string; tipo: string }
 
@@ -55,13 +56,14 @@ export function construirCatalogo(fichas: FichaModelo[], estados: Record<string,
     if (!(tipos[clasificacionId] ??= []).some(t => t.id === tipoId)) tipos[clasificacionId].push({ id: tipoId, label: tipo });
     const estado = estados[ficha.id];
     if (!estado) throw new Error(`${ficha.id}: falta en estado-fichas.json`);
+    if (!['EN_REVISION', 'VALIDADA', 'RECHAZADA'].includes(estado.estado)) throw new Error(`${ficha.id}: estado ${estado.estado} no válido`);
     deviceModels[ficha.id] = {
       id: ficha.id, slug: ficha.id, name: foto?.descripcion ?? ficha.modelo, classificationId: clasificacionId, typeId: tipoId,
       brand: foto?.marca ?? ficha.marca ?? 'Genérico', model: foto?.modelo_sku ?? ficha.modelo,
       photo: foto ? `/catalogo-beta/fotos/${ficha.id}.webp` : undefined,
       specifications: foto?.especificaciones ?? [], source: foto?.fuente ?? ficha.fidelidad.fuente, mvp: true,
       fichaEstado: estado.estado, generico: ficha.id.includes('generico'),
-      validadoPor: estado.validadoPor, validadoEn: estado.fecha,
+      validadoPor: estado.validadoPor, validadoEn: estado.fecha, motivoRechazo: estado.motivo,
     };
     fichasPorModelo[ficha.id] = ficha;
   }

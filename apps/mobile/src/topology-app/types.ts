@@ -66,7 +66,7 @@ export interface DeviceModel {
   specifications?: string[];
   source?: string;
   mvp?: boolean;
-  fichaEstado?: 'BORRADOR' | 'EN_REVISION' | 'VALIDADA';
+  fichaEstado?: 'BORRADOR' | 'EN_REVISION' | 'VALIDADA' | 'RECHAZADA';
   fichaVersion?: number;
 }
 
