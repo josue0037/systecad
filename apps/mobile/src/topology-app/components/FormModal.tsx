@@ -8,11 +8,13 @@ interface Props {
   onSave?: () => void;
   onDelete?: () => void;
   children: React.ReactNode;
+  /** Se queda fija entre el encabezado y el contenido que se desplaza. */
+  fijo?: React.ReactNode;
   saveLabel?: string;
   saving?: boolean;
 }
 
-export default function FormModal({ visible, title, onClose, onSave, onDelete, children, saveLabel = "Guardar", saving = false }: Props) {
+export default function FormModal({ visible, title, onClose, onSave, onDelete, children, fijo, saveLabel = "Guardar", saving = false }: Props) {
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -25,6 +27,7 @@ export default function FormModal({ visible, title, onClose, onSave, onDelete, c
             <Text style={styles.save}>{saving ? "Guardando…" : saveLabel}</Text>
           </TouchableOpacity> : <View style={{ width: 64 }} />}
         </View>
+        {fijo}
         <ScrollView style={styles.body} contentContainerStyle={{ paddingBottom: 40 }}>
           {children}
           {onDelete && (

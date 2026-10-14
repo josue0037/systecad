@@ -42,6 +42,22 @@ const GRUPOS_ALIMENTACION: Record<string, string> = {
   'inyector-fuente': 'Inyectores PoE con fuente', 'convertidor-cd': 'Convertidores CD',
 };
 
+/** Foto del modelo elegido, fija arriba del formulario: se sigue viendo al
+ *  desplazarse por la lista de modelos y cambia al tocar otro. */
+function FotoModelo({ modelo }: { modelo?: DeviceModel }) {
+  return (
+    <View style={styles.fotoFija} testID="foto-modelo">
+      {modelo?.photo
+        ? <Image accessibilityLabel={`Foto de ${nombreCorto(modelo)}`} source={{ uri: modelo.photo }} style={styles.foto} resizeMode="contain" />
+        : <View style={[styles.foto, styles.fotoVacia]}><TopologyIcon name={modelo?.icon ?? "cable"} size={36} color="#94A3B8" /></View>}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.fotoNombre} numberOfLines={2}>{modelo ? nombreCorto(modelo) : "Elige un modelo"}</Text>
+        <Text style={styles.hint} numberOfLines={2}>{!modelo ? "Toca un modelo de la lista para ver su foto." : modelo.photo ? "Foto de referencia del catálogo." : "Este modelo aún no tiene foto."}</Text>
+      </View>
+    </View>
+  );
+}
+
 export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrCatalogo, onCreated }: Props) {
   const device = useDataStore((s) => (deviceId ? s.devices[deviceId] : undefined));
   const deviceModels = useDataStore((s) => s.deviceModels);
@@ -261,7 +277,8 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 
   return (
     <>
-      <FormModal visible={visible} title={deviceId ? "Editar dispositivo" : "Nuevo dispositivo"} onClose={onClose} onSave={save} onDelete={deviceId ? () => setConfirmingDelete(true) : undefined}>
+      <FormModal visible={visible} title={deviceId ? "Editar dispositivo" : "Nuevo dispositivo"} onClose={onClose} onSave={save} onDelete={deviceId ? () => setConfirmingDelete(true) : undefined}
+        fijo={<FotoModelo modelo={modelId ? deviceModels[modelId] : undefined} />}>
         {!!error && <Text style={styles.formError}>{error}</Text>}
         {/* ---------- Modelo (atributos compartidos) ---------- */}
       <Text style={styles.section}>Modelo de dispositivo</Text>
@@ -318,12 +335,6 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
           </TouchableOpacity>
         )}
       </View>
-      {modelId && deviceModels[modelId]?.photo && (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 }}>
-          <Image accessibilityLabel="Foto de referencia del catálogo" source={{ uri: deviceModels[modelId].photo }} style={{ width: 120, height: 90 }} resizeMode="contain" />
-          <Text style={[styles.hint, { flex: 1 }]}>Foto de referencia del catálogo, compartida por todos los equipos del modelo.</Text>
-        </View>
-      )}
 
       {/* ---------- Instancia ---------- */}
       <Text style={styles.section}>Datos de esta instancia</Text>
@@ -529,6 +540,10 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 }
 
 const styles = StyleSheet.create({
+  fotoFija: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  foto: { width: 140, height: 110, borderRadius: 8, backgroundColor: "#F8FAFC" },
+  fotoVacia: { alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#E5E7EB", borderStyle: "dashed" },
+  fotoNombre: { fontSize: 15, fontWeight: "800", color: "#111827" },
   puertoFisico: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: "#FFF" },
   puertoOcupado: { borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
   puertoId: { fontSize: 12, fontWeight: "700", color: "#1E293B", fontFamily: "monospace" },
