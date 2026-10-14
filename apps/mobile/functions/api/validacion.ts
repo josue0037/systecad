@@ -5,7 +5,7 @@ import type { Manejador } from '../_lib/tipos.ts';
 
 /**
  * Registra que un validador aprobó o rechazó una ficha en revisión. El permiso
- * lo decide la hoja (pestaña Validadores) con el correo verificado; mostrar los
+ * lo decide la hoja (pestaña Tecnicos) con el correo verificado; mostrar los
  * botones desde el inspector del navegador no sirve de nada.
  */
 export const onRequestPost: Manejador = contexto => atender(async () => {
@@ -13,7 +13,6 @@ export const onRequestPost: Manejador = contexto => atender(async () => {
   const datos = leerValidacion(await leerCuerpo(contexto.request));
   await hoja(contexto.env, 'validacion', {
     correo,
-    nombre: celda(datos.nombre),
     ficha: datos.ficha,
     decision: datos.decision,
     motivo: celda(datos.motivo),

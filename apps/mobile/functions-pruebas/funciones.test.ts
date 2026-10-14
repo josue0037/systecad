@@ -43,7 +43,7 @@ async function peticion(cuerpo: unknown, token?: string, extra: Record<string, s
     body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo),
   });
 }
-const feedbackValido = { nombre: 'Ana', tipo: 'error', texto: 'No conecta', turnstile: 'tok', version: '0.1.0' };
+const feedbackValido = { tipo: 'error', texto: 'No conecta', turnstile: 'tok', version: '0.1.0' };
 
 beforeEach(() => { olvidarLlaves(); llamadas.length = 0; respuestaHoja = { ok: true }; turnstileOk = true; });
 
@@ -76,14 +76,13 @@ describe('entrada', () => {
     assert.equal(leerFeedback(feedbackValido).texto, 'No conecta');
     assert.throws(() => leerFeedback({ ...feedbackValido, tipo: 'admin' }));
     assert.throws(() => leerFeedback({ ...feedbackValido, texto: 'x'.repeat(2001) }));
-    assert.throws(() => leerFeedback({ ...feedbackValido, nombre: '   ' }));
     assert.throws(() => leerFeedback({ ...feedbackValido, ficha: '../../etc' }));
     assert.throws(() => leerFeedback({ ...feedbackValido, texto: 42 }));
   });
   test('validación: solo fichas en revisión y rechazo con motivo', () => {
-    assert.equal(leerValidacion({ nombre: 'Ana', ficha: SLUG, decision: 'VALIDAR' }).decision, 'VALIDAR');
-    assert.throws(() => leerValidacion({ nombre: 'Ana', ficha: SLUG, decision: 'RECHAZAR' }));
-    assert.throws(() => leerValidacion({ nombre: 'Ana', ficha: SLUG, decision: 'ADMIN' }));
+    assert.equal(leerValidacion({ ficha: SLUG, decision: 'VALIDAR' }).decision, 'VALIDAR');
+    assert.throws(() => leerValidacion({ ficha: SLUG, decision: 'RECHAZAR' }));
+    assert.throws(() => leerValidacion({ ficha: SLUG, decision: 'ADMIN' }));
   });
   test('celda: nada se guarda como fórmula', () => {
     assert.equal(celda('=HYPERLINK("http://x")'), `'=HYPERLINK("http://x")`);
@@ -93,12 +92,13 @@ describe('entrada', () => {
 });
 
 describe('/api/feedback', () => {
-  test('guarda con el correo del token, no con el del cuerpo', async () => {
-    const r = await feedback({ request: await peticion({ ...feedbackValido, correo: 'josue@ejemplo.com' }, await firmar(validos())), env });
+  test('quién lo manda sale del token: correo y nombre del cuerpo se ignoran', async () => {
+    const r = await feedback({ request: await peticion({ ...feedbackValido, correo: 'josue@ejemplo.com', nombre: 'Josue' }, await firmar(validos())), env });
     assert.equal(r.status, 200);
     assert.equal(llamadas.length, 1);
     assert.equal(llamadas[0].cuerpo?.correo, 'tecnico@ejemplo.com');
     assert.equal(llamadas[0].cuerpo?.clave, 'secreta');
+    assert.equal(llamadas[0].cuerpo?.nombre, undefined);
   });
   test('sin sesión 401, sin Turnstile 403, cuerpo grande 413, no JSON 400', async () => {
     const token = await firmar(validos());
@@ -124,18 +124,18 @@ describe('/api/feedback', () => {
 describe('/api/validacion y /api/estado', () => {
   test('quien no está en Validadores recibe 403', async () => {
     respuestaHoja = { ok: false, codigo: 'SIN_PERMISO' };
-    const r = await validacion({ request: await peticion({ nombre: 'Ana', ficha: SLUG, decision: 'VALIDAR' }, await firmar(validos())), env });
+    const r = await validacion({ request: await peticion({ ficha: SLUG, decision: 'VALIDAR' }, await firmar(validos())), env });
     assert.equal(r.status, 403);
   });
   test('un validador registra la decisión con su correo verificado', async () => {
-    const r = await validacion({ request: await peticion({ nombre: 'Ana', ficha: SLUG, decision: 'RECHAZAR', motivo: 'Faltan puertos' }, await firmar(validos())), env });
+    const r = await validacion({ request: await peticion({ nombre: 'Josue', ficha: SLUG, decision: 'RECHAZAR', motivo: 'Faltan puertos' }, await firmar(validos())), env });
     assert.equal(r.status, 200);
-    assert.deepEqual([llamadas[0].cuerpo?.accion, llamadas[0].cuerpo?.correo, llamadas[0].cuerpo?.motivo], ['validacion', 'tecnico@ejemplo.com', 'Faltan puertos']);
+    assert.deepEqual([llamadas[0].cuerpo?.accion, llamadas[0].cuerpo?.correo, llamadas[0].cuerpo?.motivo, llamadas[0].cuerpo?.nombre], ['validacion', 'tecnico@ejemplo.com', 'Faltan puertos', undefined]);
   });
   test('estado devuelve el correo y si es validador', async () => {
-    respuestaHoja = { ok: true, validador: true, pendientes: [{ ficha: SLUG, decision: 'VALIDAR', nombre: 'Ana' }] };
+    respuestaHoja = { ok: true, nombre: 'Ana López', validador: true, pendientes: [{ ficha: SLUG, decision: 'VALIDAR', nombre: 'Ana' }] };
     const token = await firmar(validos());
     const r = await estado({ request: new Request('https://systecad.yskrow.com/api/estado', { headers: { 'cf-access-jwt-assertion': token } }), env });
-    assert.deepEqual(await r.json(), { correo: 'tecnico@ejemplo.com', validador: true, pendientes: [{ ficha: SLUG, decision: 'VALIDAR', nombre: 'Ana' }] });
+    assert.deepEqual(await r.json(), { correo: 'tecnico@ejemplo.com', nombre: 'Ana López', validador: true, pendientes: [{ ficha: SLUG, decision: 'VALIDAR', nombre: 'Ana' }] });
   });
 });

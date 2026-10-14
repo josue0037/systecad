@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { BookOpen, Eraser, MessageSquare, Share2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
@@ -8,7 +8,7 @@ import { useDataStore } from "../topology-app/store/dataStore";
 import { useHistorial } from "../topology-app/store/historial";
 import { calcularAvisos, textoGuiaPoe } from "../topology-app/utils/avisos";
 import { confirmar } from "../lib/confirm";
-import { VERSION, guardarNombre, leerNombre, nombreDeAccess, pedirUsuario, type Usuario } from "./api";
+import { VERSION, pedirUsuario, type Usuario } from "./api";
 import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
@@ -29,8 +29,6 @@ export default function BetaApp() {
   const [avisos, setAvisos] = useState<AvisoAgrupado[]>([]);
   const [guiaPoe, setGuiaPoe] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
-  const [nombre, setNombre] = useState(leerNombre);
-  const [pidiendoNombre, setPidiendoNombre] = useState(false);
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -48,7 +46,6 @@ export default function BetaApp() {
     setAvisos(calcularAvisos());
     setListo(true);
     actualizarUsuario();
-    if (!leerNombre()) nombreDeAccess().then(n => { if (n) { setNombre(n); guardarNombre(n); } });
 
     const guardar = () => {
       if (timer.current) clearTimeout(timer.current);
@@ -68,8 +65,6 @@ export default function BetaApp() {
     };
   }, [actualizarUsuario]);
 
-  const cambiarNombre = (n: string) => { setNombre(n); guardarNombre(n); };
-
   const limpiar = () => {
     if (!confirmar("¿Borrar toda la topología de esta pestaña? No se puede deshacer.")) return;
     limpiarSesion();
@@ -85,7 +80,7 @@ export default function BetaApp() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
-          <Text style={{ flex: 1, fontSize: 11, color: "#6B7280" }} numberOfLines={1}>v{VERSION}{nombre ? ` · ${nombre}` : ""}{usuario?.validador ? " · validador" : ""}</Text>
+          <Text style={{ flex: 1, fontSize: 11, color: "#6B7280" }} numberOfLines={1}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}</Text>
           {pestana === "lienzo" ? <TouchableOpacity onPress={limpiar} accessibilityRole="button" accessibilityLabel="Limpiar topología" testID="beta-limpiar"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Eraser size={16} color="#B91C1C" />
@@ -104,16 +99,6 @@ export default function BetaApp() {
         </View>
       </View>
 
-      {pidiendoNombre ? <View style={{ padding: 12, gap: 8, backgroundColor: "#FFFBEB", borderBottomWidth: 1, borderBottomColor: "#FDE68A" }}>
-        <Text style={{ color: "#92400E", fontWeight: "700" }}>¿Cómo te llamas? Tu nombre acompaña cada validación.</Text>
-        <TextInput value={nombre} onChangeText={cambiarNombre} maxLength={80} placeholder="Nombre y apellido" accessibilityLabel="Tu nombre" autoFocus
-          style={{ borderWidth: 1, borderColor: "#D1D5DB", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, backgroundColor: "#fff" }} />
-        <TouchableOpacity disabled={!nombre.trim()} onPress={() => setPidiendoNombre(false)}
-          style={{ minHeight: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#1D4ED8", opacity: nombre.trim() ? 1 : 0.5 }}>
-          <Text style={{ color: "#fff", fontWeight: "700" }}>Listo</Text>
-        </TouchableOpacity>
-      </View> : null}
-
       <View style={{ flex: 1, minHeight: 0, display: pestana === "lienzo" ? "flex" : "none" }}>
         {aviso ? <TouchableOpacity onPress={() => setAviso(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
           <Text style={{ color: "#1E3A8A" }}>{aviso}  Cerrar</Text>
@@ -127,11 +112,11 @@ export default function BetaApp() {
         </View>
       </View>
       <View style={{ flex: 1, minHeight: 0, display: pestana === "catalogo" ? "flex" : "none" }}>
-        <CatalogoBeta usuario={usuario} nombre={nombre} pedirNombre={() => setPidiendoNombre(true)} onDecision={actualizarUsuario}
+        <CatalogoBeta usuario={usuario} onDecision={actualizarUsuario}
           onComentar={slug => { setFichaComentada(slug); setPestana("feedback"); }} />
       </View>
       <View style={{ flex: 1, minHeight: 0, display: pestana === "feedback" ? "flex" : "none" }}>
-        <FeedbackBeta nombre={nombre} onNombre={cambiarNombre} ficha={fichaComentada} onQuitarFicha={() => setFichaComentada(null)} />
+        <FeedbackBeta usuario={usuario} ficha={fichaComentada} onQuitarFicha={() => setFichaComentada(null)} />
       </View>
     </View>
   );

@@ -7,9 +7,11 @@
  * que conocen la función de Cloudflare y la acción de GitHub. El navegador
  * de los técnicos nunca la ve.
  *
- * Pestañas que crea solas la primera vez: Feedback, Validadores, Validaciones.
- * En Validadores, Josue escribe un correo por fila en la columna A para dar el
- * permiso de validar; borrar la fila lo quita.
+ * Pestañas que crea solas la primera vez: Feedback, Tecnicos, Validaciones.
+ * En Tecnicos, Josue registra a cada técnico aprobado: correo, nombre y "sí" en
+ * Validador si puede validar fichas. El nombre que aparece en el feedback y en
+ * las validaciones sale de aquí según el correo de la sesión, nunca de lo que
+ * escriba el técnico, para que nadie pueda firmar como otra persona.
  */
 
 var LIMITE_FEEDBACK_DIA = 20;
@@ -17,7 +19,7 @@ var LIMITE_VALIDACIONES_DIA = 60;
 
 var PESTANAS = {
   Feedback: ['Fecha', 'Nombre', 'Correo', 'Tipo', 'Ficha', 'Comentario', 'Pantalla', 'Dispositivo', 'Versión', 'Topología', 'Estado'],
-  Validadores: ['Correo', 'Nota'],
+  Tecnicos: ['Correo', 'Nombre', 'Validador'],
   Validaciones: ['Fecha', 'Nombre', 'Correo', 'Ficha', 'Decisión', 'Motivo', 'Versión', 'Estado PR', 'PR'],
 };
 
@@ -77,10 +79,16 @@ function correo_(valor) {
   return String(valor || '').trim().toLowerCase();
 }
 
-function esValidador_(correo) {
-  var filas = pestana_('Validadores').getDataRange().getValues();
-  for (var i = 1; i < filas.length; i++) if (correo_(filas[i][0]) === correo) return true;
-  return false;
+/** Nombre y permiso registrados para el correo; sin registro, el nombre es el propio correo. */
+function tecnico_(correo) {
+  var filas = pestana_('Tecnicos').getDataRange().getValues();
+  for (var i = 1; i < filas.length; i++) {
+    if (correo_(filas[i][0]) !== correo) continue;
+    var nombre = String(filas[i][1] || '').trim();
+    var validador = /^(s[ií]|si|x|true|1)$/i.test(String(filas[i][2]).trim());
+    return { nombre: nombre || correo, registrado: true, validador: validador };
+  }
+  return { nombre: correo, registrado: false, validador: false };
 }
 
 /** Cuenta por correo y por día, para frenar abusos aunque alguien pase el resto. */
@@ -107,23 +115,25 @@ function estado_(datos) {
     var estadoPr = filas[i][7];
     if (estadoPr === 'pendiente' || estadoPr === 'en PR') pendientes.push({ ficha: String(filas[i][3]), decision: String(filas[i][4]), nombre: String(filas[i][1]) });
   }
-  return { ok: true, validador: esValidador_(correo), pendientes: pendientes };
+  var t = tecnico_(correo);
+  return { ok: true, nombre: t.nombre, validador: t.validador, pendientes: pendientes };
 }
 
 function feedback_(datos) {
   var correo = correo_(datos.correo);
   if (!limite_('feedback', correo, LIMITE_FEEDBACK_DIA)) return { ok: false, codigo: 'LIMITE', error: 'Llegaste al límite de ' + LIMITE_FEEDBACK_DIA + ' comentarios por día.' };
-  agregar_('Feedback', [new Date().toISOString(), datos.nombre, correo, datos.tipo, datos.ficha, datos.texto, datos.pantalla,
+  agregar_('Feedback', [new Date().toISOString(), tecnico_(correo).nombre, correo, datos.tipo, datos.ficha, datos.texto, datos.pantalla,
     datos.dispositivo, datos.version, datos.topologia, 'nuevo']);
   return { ok: true };
 }
 
 function validacion_(datos) {
   var correo = correo_(datos.correo);
-  if (!esValidador_(correo)) return { ok: false, codigo: 'SIN_PERMISO', error: 'Tu correo no está en la lista de validadores.' };
+  var t = tecnico_(correo);
+  if (!t.validador) return { ok: false, codigo: 'SIN_PERMISO', error: 'Tu correo no tiene permiso de validador.' };
   if (datos.decision !== 'VALIDAR' && datos.decision !== 'RECHAZAR') return { ok: false, error: 'decisión no válida' };
   if (!limite_('validacion', correo, LIMITE_VALIDACIONES_DIA)) return { ok: false, codigo: 'LIMITE', error: 'Llegaste al límite de validaciones de hoy.' };
-  agregar_('Validaciones', [new Date().toISOString(), datos.nombre, correo, datos.ficha, datos.decision, datos.motivo, datos.version, 'pendiente', '']);
+  agregar_('Validaciones', [new Date().toISOString(), t.nombre, correo, datos.ficha, datos.decision, datos.motivo, datos.version, 'pendiente', '']);
   return { ok: true };
 }
 

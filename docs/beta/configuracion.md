@@ -30,10 +30,14 @@ GitHub Action "Validaciones de la beta" (diario) ─── lee validaciones ─�
    - Ejecutar como: **Yo**
    - Quién tiene acceso: **Cualquier persona** (el script rechaza todo lo que no traiga la clave)
    - Copia la URL que termina en `/exec`. Es `HOJA_URL`.
-5. Las pestañas Feedback, Validadores y Validaciones se crean solas con el primer uso.
-6. **Validadores**: escribe en la columna A de la pestaña Validadores el correo
-   de cada técnico que puede validar fichas (un correo por fila). Para quitar el
-   permiso, borra su fila. No hace falta publicar nada.
+5. Las pestañas Feedback, Tecnicos y Validaciones se crean solas con el primer uso.
+6. **Tecnicos**: cuando apruebes a alguien en Access, regístralo aquí con su
+   correo (columna A), su nombre (B) y "sí" en Validador (C) si puede validar
+   fichas. Ese nombre es el que aparece en cada comentario y validación: la
+   beta no deja que el técnico lo escriba, así nadie puede firmar como otro.
+   Si un correo no está registrado, sus comentarios se guardan con el correo
+   como nombre y no puede validar. Para quitar el permiso de validar, borra el
+   "sí"; no hace falta publicar nada.
 
 Cuando cambies `Codigo.gs`, vuelve a pegarlo y usa **Implementar → Gestionar
 implementaciones → Editar → Nueva versión** para conservar la misma URL.
@@ -126,5 +130,6 @@ las pruebas antes de abrirlo, y el CI completo corre al integrarlo en `main`.
 En la vista previa de Pages (también detrás de Access):
 - Sin sesión, el sitio y `/api/estado` muestran el login de Access.
 - Mandar un comentario con `=HYPERLINK("http://x")` y `<script>`: en la hoja queda como texto.
-- Un correo que no está en Validadores no ve los botones; si los fuerza desde el navegador, recibe "Tu correo no está en la lista de validadores".
+- Un correo sin "sí" en Validador no ve los botones; si los fuerza desde el navegador, recibe "Tu correo no tiene permiso de validador".
+- El nombre que aparece en la hoja es el de la pestaña Tecnicos, aunque el navegador mande otro.
 - La consola del navegador no muestra errores de CSP (incluido el widget de Turnstile).

@@ -18,14 +18,12 @@ const clasificacion = new Map(catalogoBeta.classifications.map(c => [c.id, c.lab
 
 interface Props {
   usuario: Usuario | null;
-  nombre: string;
-  pedirNombre: () => void;
   onComentar: (slug: string) => void;
   onDecision: () => void;
 }
 
 /** Catálogo de la beta: todas las fichas con su estado, para revisarlas y comentarlas. */
-export default function CatalogoBeta({ usuario, nombre, pedirNombre, onComentar, onDecision }: Props) {
+export default function CatalogoBeta({ usuario, onComentar, onDecision }: Props) {
   const [buscar, setBuscar] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("TODAS");
   const [abierta, setAbierta] = useState<string | null>(null);
@@ -40,7 +38,7 @@ export default function CatalogoBeta({ usuario, nombre, pedirNombre, onComentar,
 
   const modelo = abierta ? catalogoBeta.deviceModels[abierta] : undefined;
   if (modelo) {
-    return <DetalleFicha modelo={modelo} pendiente={pendientes.get(modelo.id)} usuario={usuario} nombre={nombre} pedirNombre={pedirNombre}
+    return <DetalleFicha modelo={modelo} pendiente={pendientes.get(modelo.id)} usuario={usuario}
       onVolver={() => setAbierta(null)} onComentar={() => onComentar(modelo.id)} onDecision={onDecision} />;
   }
 
@@ -79,14 +77,12 @@ interface DetalleProps {
   modelo: ModeloBeta;
   pendiente?: Pendiente;
   usuario: Usuario | null;
-  nombre: string;
-  pedirNombre: () => void;
   onVolver: () => void;
   onComentar: () => void;
   onDecision: () => void;
 }
 
-function DetalleFicha({ modelo, pendiente, usuario, nombre, pedirNombre, onVolver, onComentar, onDecision }: DetalleProps) {
+function DetalleFicha({ modelo, pendiente, usuario, onVolver, onComentar, onDecision }: DetalleProps) {
   const ficha = catalogoBeta.fichas[modelo.id];
   const i = insignia(modelo, pendiente);
   const [rechazando, setRechazando] = useState(false);
@@ -96,10 +92,9 @@ function DetalleFicha({ modelo, pendiente, usuario, nombre, pedirNombre, onVolve
   const puedeDecidir = !!usuario?.validador && modelo.fichaEstado === "EN_REVISION" && !pendiente;
 
   const decidir = async (decision: "VALIDAR" | "RECHAZAR") => {
-    if (!nombre.trim()) { pedirNombre(); return; }
     if (decision === "VALIDAR" && !confirmar(`¿Validar la ficha de ${modelo.model}? Josue la revisa antes de publicarla.`)) return;
     setEnviando(true);
-    const r = await enviar("/api/validacion", { nombre, ficha: modelo.id, decision, motivo: decision === "RECHAZAR" ? motivo : undefined });
+    const r = await enviar("/api/validacion", { ficha: modelo.id, decision, motivo: decision === "RECHAZAR" ? motivo : undefined });
     setEnviando(false);
     if (r.ok) {
       setMensaje({ ok: true, texto: decision === "VALIDAR" ? "Validación registrada. Se publica cuando Josue la integre." : "Rechazo registrado. Se publica cuando Josue lo integre." });
@@ -133,7 +128,7 @@ function DetalleFicha({ modelo, pendiente, usuario, nombre, pedirNombre, onVolve
 
     {puedeDecidir ? <View style={styles.caja}>
       <Text style={styles.seccion}>Eres validador</Text>
-      <Text style={styles.sub}>Revisa los datos contra el equipo real. Tu decisión llega a Josue como un cambio que él aprueba.</Text>
+      <Text style={styles.sub}>Revisa los datos contra el equipo real. Tu decisión queda a nombre de {usuario?.nombre} y llega a Josue como un cambio que él aprueba.</Text>
       {rechazando ? <>
         <TextInput value={motivo} onChangeText={setMotivo} multiline maxLength={1000} placeholder="¿Qué está mal o qué falta?" placeholderTextColor="#9CA3AF"
           accessibilityLabel="Motivo del rechazo" style={[styles.buscar, { minHeight: 80, textAlignVertical: "top" }]} />

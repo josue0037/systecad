@@ -40,8 +40,8 @@ function ficha(o: Objeto, requerida: boolean): string | undefined {
   return slug;
 }
 
+// El nombre no se acepta del navegador: lo pone la hoja según el correo de la sesión.
 const comunes = (o: Objeto) => ({
-  nombre: texto(o, 'nombre', 80, true)!,
   version: texto(o, 'version', 40, false) ?? 'desconocida',
   turnstile: texto(o, 'turnstile', 4096, false),
 });

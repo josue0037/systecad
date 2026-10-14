@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { enviar } from "./api";
+import { enviar, type Usuario } from "./api";
 import { catalogoBeta } from "./catalogo";
 import { instantanea } from "./sesion";
 import Turnstile, { SITEKEY } from "./Turnstile";
@@ -16,8 +16,7 @@ const MAX_TEXTO = 2000;
 const MAX_TOPOLOGIA = 40000;
 
 interface Props {
-  nombre: string;
-  onNombre: (nombre: string) => void;
+  usuario: Usuario | null;
   ficha: string | null;
   onQuitarFicha: () => void;
 }
@@ -27,8 +26,11 @@ function dispositivo() {
   return `${window.innerWidth}x${window.innerHeight} · ${navigator.userAgent}`.slice(0, 300);
 }
 
-/** Comentarios de los técnicos: llegan a la hoja con su nombre y su correo verificado. */
-export default function FeedbackBeta({ nombre, onNombre, ficha, onQuitarFicha }: Props) {
+/**
+ * Comentarios de los técnicos. Quién los manda lo decide el servidor con la
+ * sesión de Access: aquí solo se muestra, no se puede escribir.
+ */
+export default function FeedbackBeta({ usuario, ficha, onQuitarFicha }: Props) {
   const [tipo, setTipo] = useState<Tipo>(ficha ? "ficha-incorrecta" : "error");
   const [texto, setTexto] = useState("");
   const [adjuntar, setAdjuntar] = useState(true);
@@ -39,7 +41,7 @@ export default function FeedbackBeta({ nombre, onNombre, ficha, onQuitarFicha }:
   const alToken = useCallback((t: string | null) => setToken(t), []);
   useEffect(() => { if (ficha) setTipo("ficha-incorrecta"); }, [ficha]);
   const modelo = ficha ? catalogoBeta.deviceModels[ficha] : undefined;
-  const falta = !nombre.trim() ? "Escribe tu nombre." : !texto.trim() ? "Escribe tu comentario." : SITEKEY && !token ? "Espera la verificación anti-bots." : null;
+  const falta = !texto.trim() ? "Escribe tu comentario." : SITEKEY && !token ? "Espera la verificación anti-bots." : null;
 
   const mandar = async () => {
     if (falta) return;
@@ -48,7 +50,7 @@ export default function FeedbackBeta({ nombre, onNombre, ficha, onQuitarFicha }:
     const topo = adjuntar ? instantanea() : undefined;
     const cabe = topo && JSON.stringify(topo).length <= MAX_TOPOLOGIA;
     const r = await enviar("/api/feedback", {
-      nombre: nombre.trim(), tipo, texto: texto.trim(), ficha: ficha ?? undefined, pantalla: "beta",
+      tipo, texto: texto.trim(), ficha: ficha ?? undefined, pantalla: "beta",
       dispositivo: dispositivo(), turnstile: token ?? undefined, topologia: cabe ? topo : undefined,
     });
     setEnviando(false);
@@ -57,18 +59,18 @@ export default function FeedbackBeta({ nombre, onNombre, ficha, onQuitarFicha }:
     setVuelta(v => v + 1);
     if (r.ok) {
       setTexto("");
-      setMensaje({ ok: true, texto: topo && !cabe ? "¡Gracias! Lo recibimos (la topología era muy grande para adjuntarla)." : "¡Gracias! Lo recibimos con tu nombre." });
+      setMensaje({ ok: true, texto: topo && !cabe ? "¡Gracias! Lo recibimos (la topología era muy grande para adjuntarla)." : "¡Gracias! Lo recibimos." });
     } else setMensaje({ ok: false, texto: r.mensaje });
   };
 
   return <ScrollView contentContainerStyle={{ padding: 12, gap: 12 }} keyboardShouldPersistTaps="handled">
     <Text style={styles.titulo}>Feedback</Text>
-    <Text style={styles.sub}>Cuéntanos qué falla, qué falta o qué ficha está mal. Cada comentario se guarda con tu nombre y tu correo.</Text>
+    <Text style={styles.sub}>Cuéntanos qué falla, qué falta o qué ficha está mal. Cada comentario se guarda con el nombre y el correo de tu sesión.</Text>
 
-    <View style={{ gap: 4 }}>
-      <Text style={styles.etiqueta}>Tu nombre</Text>
-      <TextInput value={nombre} onChangeText={onNombre} maxLength={80} placeholder="Nombre y apellido" placeholderTextColor="#9CA3AF"
-        accessibilityLabel="Tu nombre" autoComplete="name" style={styles.entrada} testID="feedback-nombre" />
+    <View style={styles.quien} testID="feedback-quien">
+      <Text style={styles.etiqueta}>Envías como</Text>
+      <Text style={{ color: "#111827", fontWeight: "700" }}>{usuario ? usuario.nombre : "Sin sesión"}</Text>
+      {usuario && usuario.nombre !== usuario.correo ? <Text style={styles.sub}>{usuario.correo}</Text> : null}
     </View>
 
     <View style={{ gap: 4 }}>
@@ -118,6 +120,7 @@ const styles = StyleSheet.create({
   chip: { minHeight: 40, paddingHorizontal: 12, justifyContent: "center", borderRadius: 999, borderWidth: 1, borderColor: "#D1D5DB", backgroundColor: "#fff" },
   chipActivo: { backgroundColor: "#1D4ED8", borderColor: "#1D4ED8" },
   chipTexto: { color: "#374151", fontWeight: "600" },
+  quien: { gap: 2, padding: 10, borderRadius: 8, backgroundColor: "#F3F4F6" },
   ficha: { flexDirection: "row", alignItems: "center", gap: 8, padding: 8, borderRadius: 8, backgroundColor: "#EFF6FF" },
   mensaje: { padding: 10, borderRadius: 8 },
   boton: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#1D4ED8" },
