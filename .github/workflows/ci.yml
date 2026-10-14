@@ -41,6 +41,8 @@ jobs:
         run: pnpm --filter @compuzells/core test
       - name: Importador del catálogo
         run: pnpm --filter @compuzells/db catalogo:test
+      - name: Catálogo de la beta al día con las fichas
+        run: pnpm --filter @compuzells/db catalogo:beta --check
       - name: API
         run: pnpm --filter @compuzells/api test
 

@@ -1,0 +1,110 @@
+{
+  "bateria-agm-12v-100ah-pl100d12v2": {
+    "estado": "EN_REVISION"
+  },
+  "bateria-agm-12v-120ah-pl120d12v2": {
+    "estado": "EN_REVISION"
+  },
+  "bateria-lifepo4-12v-100ah-li10012c": {
+    "estado": "EN_REVISION"
+  },
+  "bloque-distribucion-cd-6": {
+    "estado": "EN_REVISION"
+  },
+  "cambium-epmp-3000": {
+    "estado": "EN_REVISION"
+  },
+  "cambium-epmp-force-130": {
+    "estado": "EN_REVISION"
+  },
+  "cambium-epmp-force-4625": {
+    "estado": "EN_REVISION"
+  },
+  "cargador-npb-240-12tb-13-5a": {
+    "estado": "EN_REVISION"
+  },
+  "contacto-doble": {
+    "estado": "EN_REVISION"
+  },
+  "convertidor-cd-12-24": {
+    "estado": "EN_REVISION"
+  },
+  "convertidor-cd-12-9": {
+    "estado": "EN_REVISION"
+  },
+  "eliminador-cd-generico": {
+    "estado": "EN_REVISION"
+  },
+  "eliminador-hex-s-24v-1-2a": {
+    "estado": "EN_REVISION"
+  },
+  "eliminador-rb4011-24v-1-5a": {
+    "estado": "EN_REVISION"
+  },
+  "eliminador-tl-wr840n-9v-0-6a": {
+    "estado": "EN_REVISION"
+  },
+  "inversor-contactos-12v-300w": {
+    "estado": "EN_REVISION"
+  },
+  "inversor-ipower-280w-ip35011": {
+    "estado": "EN_REVISION"
+  },
+  "inversor-onda-pura-450w-nts450": {
+    "estado": "EN_REVISION"
+  },
+  "inyector-cambium-epmp3000-56v": {
+    "estado": "EN_REVISION"
+  },
+  "inyector-cambium-force130-24v": {
+    "estado": "EN_REVISION"
+  },
+  "inyector-cambium-force4625-56v": {
+    "estado": "EN_REVISION"
+  },
+  "inyector-litebeam-m5-24v-0-2a": {
+    "estado": "EN_REVISION"
+  },
+  "inyector-poe-fuente-generico": {
+    "estado": "EN_REVISION"
+  },
+  "inyector-powerbeam-m2-24v-0-5a": {
+    "estado": "EN_REVISION"
+  },
+  "linea-cd-bateria-solar": {
+    "estado": "EN_REVISION"
+  },
+  "linea-cfe": {
+    "estado": "EN_REVISION"
+  },
+  "mikrotik-hex-s-rb760igs": {
+    "estado": "EN_REVISION"
+  },
+  "mikrotik-rb4011igs-rm": {
+    "estado": "EN_REVISION"
+  },
+  "mikrotik-rbgpoe": {
+    "estado": "EN_REVISION"
+  },
+  "mppt-40a-voc100-xtra4210n": {
+    "estado": "EN_REVISION"
+  },
+  "mppt-80a-voc200-tracer8420an": {
+    "estado": "EN_REVISION"
+  },
+  "panel-longi-hi-mo-x10-540w": {
+    "estado": "EN_REVISION"
+  },
+  "regleta-6-tomas": {
+    "estado": "EN_REVISION"
+  },
+  "router-wisp-tl-wr840n": {
+    "estado": "EN_REVISION"
+  },
+  "ubiquiti-litebeam-m5-23": {
+    "estado": "EN_REVISION"
+  },
+  "ubiquiti-powerbeam-m2-400": {
+    "estado": "EN_REVISION"
+  }
+}

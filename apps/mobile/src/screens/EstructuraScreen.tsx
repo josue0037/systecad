@@ -8,35 +8,13 @@ import { useCatalogStore } from '../topology-app/store/catalogStore';
 import { useDataStore } from '../topology-app/store/dataStore';
 import { useHistorial } from '../topology-app/store/historial';
 import AvisosDiagrama, { type AvisoAgrupado } from '../topology-app/components/AvisosDiagrama';
-import { fuentesPoeCompatibles, validarDiagrama, type FichaModelo } from '@compuzells/core';
+import type { FichaModelo } from '@compuzells/core';
+import { calcularAvisos, textoGuiaPoe } from '../topology-app/utils/avisos';
 
 type Removed = Record<'buildings' | 'containers' | 'deviceModels' | 'devices' | 'connections' | 'catalogs', Set<string>>;
 const removedEmpty = (): Removed => ({ buildings: new Set(), containers: new Set(), deviceModels: new Set(), devices: new Set(), connections: new Set(), catalogs: new Set() });
 const ids = (value: Record<string, unknown>) => new Set(Object.keys(value));
 
-type Validaciones = Record<string, { nivel: 'OK' | 'AVISO' | 'BLOQUEO'; hallazgos: { nivel: 'AVISO' | 'BLOQUEO'; codigo?: string; mensaje: string; sugerencia?: string }[] }>;
-
-/** Un aviso por mensaje y par de equipos (QA-06): sin repetir el mismo texto
- *  y diciendo a qué equipos afecta. */
-function agruparAvisos(validaciones: Validaciones): AvisoAgrupado[] {
-  const { connections, devices, deviceModels } = useDataStore.getState();
-  const nombre = (deviceId: string) => {
-    const m = deviceModels[devices[deviceId]?.modelId];
-    return m?.model ? `${m.brand ?? ''} ${m.model}`.trim() : m?.name ?? 'Equipo';
-  };
-  const vistos = new Map<string, AvisoAgrupado>();
-  for (const [conexionId, resultado] of Object.entries(validaciones)) {
-    const c = connections[conexionId];
-    const equipos = c ? `${nombre(c.sourceDeviceId)} ↔ ${nombre(c.targetDeviceId)}` : 'Conexión';
-    for (const h of resultado.hallazgos) {
-      const pareja = c ? [c.sourceDeviceId, c.targetDeviceId].sort().join('|') : conexionId;
-      const clave = `${pareja}|${h.codigo ?? h.mensaje}`;
-      const mensaje = h.sugerencia ? `${h.mensaje} ${h.sugerencia}` : h.mensaje;
-      if (!vistos.has(clave)) vistos.set(clave, { equipos, nivel: h.nivel, mensaje, codigo: h.codigo });
-    }
-  }
-  return [...vistos.values()].sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === 'BLOQUEO' ? -1 : 1));
-}
 const diff = (before: Record<string, unknown>, after: Record<string, unknown>) => [...ids(before)].filter((id) => !ids(after).has(id));
 
 /**
@@ -62,15 +40,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
     let rerun = false;
     const fichasPedidas = new Set<string>();
     const actualizarAvisos = () => {
-      const data = useDataStore.getState();
-      const fichas = useCatalogStore.getState().fichas;
-      const devices = Object.values(data.devices).filter(d => fichas[d.modelId]);
-      const conexiones = Object.values(data.connections).filter(c =>
-        fichas[data.devices[c.sourceDeviceId]?.modelId] && fichas[data.devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort);
-      const resultados = validarDiagrama(Object.values(fichas), devices.map(d => ({ id: d.id, modeloId: fichas[d.modelId].id,
-        ajustes: d.ajustes })), conexiones.map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!,
-        hacia: c.targetDeviceId, puertoHacia: c.targetPort! })), {});
-      if (active) setAvisos(agruparAvisos(Object.fromEntries(resultados)));
+      if (active) setAvisos(calcularAvisos());
     };
     const cargarFichas = async (devices: Record<string, { modelId: string }>) => {
       const nuevos = [...new Set(Object.values(devices).map(d => d.modelId))].filter(id => !fichasPedidas.has(id));
@@ -197,11 +167,7 @@ export function EstructuraScreen({ onVolver, onIrCatalogo }: { onVolver: () => v
     const modelos = Object.values(useDataStore.getState().deviceModels).filter(m => m.mvp).map(m => m.id);
     try {
       const fichas = await apiFetch<Record<string, FichaModelo>>(`/catalogo-general/fichas?modelos=${modelos.map(encodeURIComponent).join(',')}`);
-      const disponibles48 = fuentesPoeCompatibles(Object.values(fichas), 48);
-      const disponibles56 = fuentesPoeCompatibles(Object.values(fichas), 56);
-      const fuente48 = disponibles48.length ? `Fuentes PoE de 48 V declaradas: ${disponibles48.map(f => `${f.marca ?? ''} ${f.modelo}`).join(', ')}.`
-        : 'El catálogo accesible no tiene una fuente PoE de 48 V declarada.';
-      setGuiaPoe(`Para llevar 12 V a PoE de 48–56 V necesitas una fuente o elevador compatible. ${fuente48} ${disponibles56.length ? 'Revisa el voltaje de las fuentes de 56 V.' : 'No hay una fuente de 56 V declarada.'} El RBGPoE es pasivo: entrega el voltaje de entrada y no eleva 12 V.`);
+      setGuiaPoe(textoGuiaPoe(Object.values(fichas)));
     } catch (cause) {
       setGuiaPoe((cause as { message?: string })?.message ?? 'No se pudo consultar el catálogo PoE.');
     }

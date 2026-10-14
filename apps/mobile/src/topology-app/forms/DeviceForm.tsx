@@ -14,7 +14,7 @@ import { TopologyIcon } from "../components/TopologyIcon";
 import { Plus } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import { calcularPresupuestos, describirAlimentacion, FichaModeloSchema, resolverEnergia, type FichaModelo } from "@compuzells/core";
-import { apiFetch } from "../../lib/api";
+import { obtenerFicha } from "../../lib/fichas";
 
 /** Nombre corto del modelo para el selector: marca y modelo si existen, no la descripción larga del proveedor. */
 const nombreCorto = (m: DeviceModel) => (m.model ? `${m.brand ?? ""} ${m.model}`.trim() : m.name);
@@ -195,8 +195,8 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     setAjustesDisponibles([]);
     setCargandoFicha(true);
     setFalloFicha(false);
-    void apiFetch<{ ficha: unknown }>(`/catalogo-general/modelos/${encodeURIComponent(modelId)}/ficha`)
-      .then(({ ficha }) => {
+    void obtenerFicha(modelId)
+      .then((ficha) => {
         if (!active) return;
         const parsed = FichaModeloSchema.safeParse(ficha);
         setAjustesDisponibles(parsed.success ? parsed.data.ajustes ?? [] : []);
