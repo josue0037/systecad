@@ -1,0 +1,7 @@
+/**
+ * Versión vigente de los Términos de uso y el Aviso de privacidad. Al entrar,
+ * el técnico debe marcar "Estoy de acuerdo" con esta versión; la hoja anota en
+ * Tecnicos la versión y la fecha. Si se cambian los textos, se sube aquí y en
+ * public/entrar.js (una prueba revisa que coincidan).
+ */
+export const TERMINOS_VERSION = '2026-10-14';

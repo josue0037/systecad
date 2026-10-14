@@ -11,6 +11,8 @@ import { onRequestGet as estado } from '../functions/api/estado.ts';
 import { onRequestPost as entrar } from '../functions/api/sesion.ts';
 import { onRequest as puerta } from '../functions/_middleware.ts';
 import { onRequestGet as config } from '../functions/api/config.ts';
+import { TERMINOS_VERSION } from '../functions/_lib/terminos.ts';
+import { readFileSync } from 'node:fs';
 
 const CLIENTE = 'cliente.apps.googleusercontent.com';
 const SECRETO = 's'.repeat(40);
@@ -116,22 +118,36 @@ describe('puerta (middleware)', () => {
 describe('entrar', () => {
   test('correo aprobado: deja cookie HttpOnly, Secure y SameSite=Strict', async () => {
     respuestaHoja = { ok: true, registrado: true };
-    const r = await entrar({ request: await peticion({ credencial: await firmar(google()) }), env });
+    const r = await entrar({ request: await peticion({ credencial: await firmar(google()), acepto: TERMINOS_VERSION }), env });
     assert.equal(r.status, 200);
     const galleta = r.headers.get('set-cookie') ?? '';
     assert.match(galleta, /^__Host-systecad=.+; Path=\/; Max-Age=43200; HttpOnly; Secure; SameSite=Strict$/);
     assert.equal(llamadas[0].cuerpo?.correo, 'tecnico@ejemplo.com');
+    assert.equal(llamadas[0].cuerpo?.acepto, TERMINOS_VERSION);
+  });
+  test('sin aceptar los términos (o con una versión vieja): 400 y no consulta la hoja', async () => {
+    respuestaHoja = { ok: true, registrado: true };
+    for (const acepto of [undefined, true, '2020-01-01']) {
+      const r = await entrar({ request: await peticion({ credencial: await firmar(google()), acepto }), env });
+      assert.equal(r.status, 400);
+      assert.equal(r.headers.get('set-cookie'), null);
+    }
+    assert.equal(llamadas.length, 0);
+  });
+  test('la página de entrada pide la misma versión de términos que el servidor', () => {
+    const js = readFileSync(new URL('../public/entrar.js', import.meta.url), 'utf8');
+    assert.match(js, new RegExp(`var TERMINOS = '${TERMINOS_VERSION}'`));
   });
   test('correo no aprobado: 403 y sin cookie', async () => {
     respuestaHoja = { ok: true, registrado: false };
-    const r = await entrar({ request: await peticion({ credencial: await firmar(google()) }), env });
+    const r = await entrar({ request: await peticion({ credencial: await firmar(google()), acepto: TERMINOS_VERSION }), env });
     assert.equal(r.status, 403);
     assert.equal(r.headers.get('set-cookie'), null);
   });
   test('variables pegadas con espacios o salto de línea siguen funcionando', async () => {
     respuestaHoja = { ok: true, registrado: true };
     const sucio = Object.fromEntries(Object.entries(env).map(([k, v]) => [k, ` ${v}\n`]));
-    const r = await entrar({ request: await peticion({ credencial: await firmar(google()) }), env: sucio });
+    const r = await entrar({ request: await peticion({ credencial: await firmar(google()), acepto: TERMINOS_VERSION }), env: sucio });
     assert.equal(r.status, 200);
     assert.equal(llamadas[0].url, env.HOJA_URL);
     assert.equal(llamadas[0].cuerpo?.clave, env.HOJA_CLAVE);
@@ -139,8 +155,8 @@ describe('entrar', () => {
     assert.equal((await config({ request: new Request(`${ORIGEN}/api/config`), env: { GOOGLE_CLIENT_ID: ' \n' } })).status, 500);
   });
   test('token falso 401, desde otro sitio 403', async () => {
-    assert.equal((await entrar({ request: await peticion({ credencial: await firmar(google(), otro.privateKey) }), env })).status, 401);
-    assert.equal((await entrar({ request: await peticion({ credencial: await firmar(google()) }, undefined, { origin: 'https://evil.example' }), env })).status, 403);
+    assert.equal((await entrar({ request: await peticion({ credencial: await firmar(google(), otro.privateKey), acepto: TERMINOS_VERSION }), env })).status, 401);
+    assert.equal((await entrar({ request: await peticion({ credencial: await firmar(google()), acepto: TERMINOS_VERSION }, undefined, { origin: 'https://evil.example' }), env })).status, 403);
   });
 });
 

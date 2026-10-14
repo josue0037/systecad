@@ -20,7 +20,7 @@ var LIMITE_VALIDACIONES_DIA = 60;
 
 var PESTANAS = {
   Feedback: ['Fecha', 'Nombre', 'Correo', 'Tipo', 'Ficha', 'Comentario', 'Pantalla', 'Dispositivo', 'Versión', 'Topología', 'Estado'],
-  Tecnicos: ['Correo', 'Nombre', 'Validador'],
+  Tecnicos: ['Correo', 'Nombre', 'Validador', 'Aceptó términos'],
   Validaciones: ['Fecha', 'Nombre', 'Correo', 'Ficha', 'Decisión', 'Motivo', 'Versión', 'Estado PR', 'PR'],
 };
 
@@ -87,9 +87,18 @@ function tecnico_(correo) {
     if (correo_(filas[i][0]) !== correo) continue;
     var nombre = String(filas[i][1] || '').trim();
     var validador = /^(s[ií]|si|x|true|1)$/i.test(String(filas[i][2]).trim());
-    return { nombre: nombre || correo, registrado: true, validador: validador };
+    return { nombre: nombre || correo, registrado: true, validador: validador, fila: i + 1, aceptado: String(filas[i][3] || '') };
   }
   return { nombre: correo, registrado: false, validador: false };
+}
+
+/** Constancia en Tecnicos (columna D) de la versión de los términos que aceptó al entrar. */
+function anotarAceptacion_(t, version) {
+  if (!t.registrado || typeof version !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(version)) return;
+  if (t.aceptado.indexOf(version + ' ') === 0) return;
+  var hoja = pestana_('Tecnicos');
+  if (!String(hoja.getRange(1, 4).getValue())) hoja.getRange(1, 4).setValue('Aceptó términos').setFontWeight('bold');
+  hoja.getRange(t.fila, 4).setValue(version + ' · aceptó el ' + new Date().toISOString());
 }
 
 /** Cuenta por correo y por día, para frenar abusos aunque alguien pase el resto. */
@@ -117,6 +126,7 @@ function estado_(datos) {
     if (estadoPr === 'pendiente' || estadoPr === 'en PR') pendientes.push({ ficha: String(filas[i][3]), decision: String(filas[i][4]), nombre: String(filas[i][1]) });
   }
   var t = tecnico_(correo);
+  anotarAceptacion_(t, datos.acepto);
   return { ok: true, registrado: t.registrado, nombre: t.nombre, validador: t.validador, pendientes: pendientes };
 }
 
