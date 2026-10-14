@@ -4,6 +4,7 @@ import { enviar, type Usuario } from "./api";
 import { catalogoBeta } from "./catalogo";
 import { instantanea } from "./sesion";
 import Turnstile, { SITEKEY } from "./Turnstile";
+import { abrir } from "./TutorialBeta";
 
 const TIPOS = [
   { id: "error", texto: "Algo falla" },
@@ -109,6 +110,10 @@ export default function FeedbackBeta({ usuario, ficha, onQuitarFicha }: Props) {
       <Text style={styles.botonTexto}>{enviando ? "Enviando…" : "Enviar"}</Text>
     </TouchableOpacity>
     {falta && !enviando ? <Text style={styles.sub}>{falta}</Text> : null}
+    <Text style={[styles.sub, { marginTop: 8 }]}>
+      Consulta los <Text style={styles.enlace} accessibilityRole="link" onPress={() => abrir("/terminos")}>Términos de uso</Text> y
+      el <Text style={styles.enlace} accessibilityRole="link" onPress={() => abrir("/privacidad")}>Aviso de privacidad</Text>.
+    </Text>
   </ScrollView>;
 }
 
@@ -125,4 +130,5 @@ const styles = StyleSheet.create({
   mensaje: { padding: 10, borderRadius: 8 },
   boton: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#1D4ED8" },
   botonTexto: { color: "#fff", fontWeight: "800", fontSize: 16 },
+  enlace: { color: "#1D4ED8", textDecorationLine: "underline" },
 });

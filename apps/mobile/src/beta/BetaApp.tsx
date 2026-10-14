@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
-import { BookOpen, Eraser, LogOut, MessageSquare, Share2 } from "lucide-react-native";
+import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { BookOpen, CircleHelp, Eraser, LogOut, MessageSquare, Share2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
 import { useDataStore } from "../topology-app/store/dataStore";
 import { useHistorial } from "../topology-app/store/historial";
+import { useUiStore } from "../topology-app/store/uiStore";
 import { calcularAvisos, textoGuiaPoe } from "../topology-app/utils/avisos";
 import { confirmar } from "../lib/confirm";
 import { VERSION, pedirUsuario, salir, type Usuario } from "./api";
@@ -13,6 +14,7 @@ import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
 import { escribirSesion, iniciarSesion, limpiarSesion } from "./sesion";
+import TutorialBeta from "./TutorialBeta";
 
 type Pestana = "lienzo" | "catalogo" | "feedback";
 const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
@@ -24,12 +26,20 @@ const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
 /** Beta web: lienzo, catálogo y feedback, con la topología guardada en la pestaña. */
 export default function BetaApp() {
   const [listo, setListo] = useState(false);
+  // en el teléfono, Limpiar va solo con ícono para que quepan la versión y el nombre
+  const angosta = useWindowDimensions().width < 480;
   const [pestana, setPestana] = useState<Pestana>("lienzo");
   const [aviso, setAviso] = useState<string | null>(null);
   const [avisos, setAvisos] = useState<AvisoAgrupado[]>([]);
   const [guiaPoe, setGuiaPoe] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
+  // el tutorial de la beta reemplaza a la guía del lienzo al entrar (la del lienzo sigue en su botón ?)
+  const [tutorial, setTutorial] = useState(() => {
+    const ui = useUiStore.getState();
+    if (!ui.guideSeen) ui.dismissGuide();
+    return !ui.tutorialBetaVisto;
+  });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const actualizarUsuario = useCallback(() => { pedirUsuario().then(setUsuario); }, []);
@@ -84,8 +94,12 @@ export default function BetaApp() {
           {pestana === "lienzo" ? <TouchableOpacity onPress={limpiar} accessibilityRole="button" accessibilityLabel="Limpiar topología" testID="beta-limpiar"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Eraser size={16} color="#B91C1C" />
-            <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Limpiar</Text>
+            {angosta ? null : <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Limpiar</Text>}
           </TouchableOpacity> : null}
+          <TouchableOpacity onPress={() => setTutorial(true)} accessibilityRole="button" accessibilityLabel="Ver el tutorial" testID="beta-tutorial"
+            style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <CircleHelp size={16} color="#374151" />
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => { if (confirmar("¿Cerrar sesión? Tu topología se queda en esta pestaña.")) salir(); }}
             accessibilityRole="button" accessibilityLabel="Cerrar sesión" testID="beta-salir"
             style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
@@ -123,6 +137,7 @@ export default function BetaApp() {
       <View style={{ flex: 1, minHeight: 0, display: pestana === "feedback" ? "flex" : "none" }}>
         <FeedbackBeta usuario={usuario} ficha={fichaComentada} onQuitarFicha={() => setFichaComentada(null)} />
       </View>
+      <TutorialBeta visible={tutorial} onCerrar={noMostrar => { if (noMostrar) useUiStore.getState().ocultarTutorialBeta(); setTutorial(false); }} />
     </View>
   );
 }

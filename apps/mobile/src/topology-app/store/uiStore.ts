@@ -6,6 +6,9 @@ interface UiState {
   /** false = la guía de bienvenida aún no se ha visto */
   guideSeen: boolean;
   dismissGuide: () => void;
+  /** true = en la beta marcaron "No volver a mostrar" en el tutorial de inicio */
+  tutorialBetaVisto: boolean;
+  ocultarTutorialBeta: () => void;
 }
 
 // localStorage solo existe en web; en native el persist queda en memoria.
@@ -18,11 +21,13 @@ export const useUiStore = create<UiState>()(
     (set) => ({
       guideSeen: false,
       dismissGuide: () => set({ guideSeen: true }),
+      tutorialBetaVisto: false,
+      ocultarTutorialBeta: () => set({ tutorialBetaVisto: true }),
     }),
     {
       name: "compuzells-ui",
       storage: persister,
-      partialize: (s) => ({ guideSeen: s.guideSeen }),
+      partialize: (s) => ({ guideSeen: s.guideSeen, tutorialBetaVisto: s.tutorialBetaVisto }),
     },
   ),
 );
