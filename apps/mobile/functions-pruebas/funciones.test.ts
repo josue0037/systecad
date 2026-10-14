@@ -10,6 +10,7 @@ import { onRequestPost as validacion } from '../functions/api/validacion.ts';
 import { onRequestGet as estado } from '../functions/api/estado.ts';
 import { onRequestPost as entrar } from '../functions/api/sesion.ts';
 import { onRequest as puerta } from '../functions/_middleware.ts';
+import { onRequestGet as config } from '../functions/api/config.ts';
 
 const CLIENTE = 'cliente.apps.googleusercontent.com';
 const SECRETO = 's'.repeat(40);
@@ -126,6 +127,16 @@ describe('entrar', () => {
     const r = await entrar({ request: await peticion({ credencial: await firmar(google()) }), env });
     assert.equal(r.status, 403);
     assert.equal(r.headers.get('set-cookie'), null);
+  });
+  test('variables pegadas con espacios o salto de línea siguen funcionando', async () => {
+    respuestaHoja = { ok: true, registrado: true };
+    const sucio = Object.fromEntries(Object.entries(env).map(([k, v]) => [k, ` ${v}\n`]));
+    const r = await entrar({ request: await peticion({ credencial: await firmar(google()) }), env: sucio });
+    assert.equal(r.status, 200);
+    assert.equal(llamadas[0].url, env.HOJA_URL);
+    assert.equal(llamadas[0].cuerpo?.clave, env.HOJA_CLAVE);
+    assert.deepEqual(await (await config({ request: new Request(`${ORIGEN}/api/config`), env: sucio })).json(), { googleClientId: CLIENTE });
+    assert.equal((await config({ request: new Request(`${ORIGEN}/api/config`), env: { GOOGLE_CLIENT_ID: ' \n' } })).status, 500);
   });
   test('token falso 401, desde otro sitio 403', async () => {
     assert.equal((await entrar({ request: await peticion({ credencial: await firmar(google(), otro.privateKey) }), env })).status, 401);

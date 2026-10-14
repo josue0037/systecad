@@ -1,5 +1,5 @@
 import { Limite, SinPermiso, requerir } from './http.ts';
-import type { Entorno } from './tipos.ts';
+import { variable, type Entorno } from './tipos.ts';
 
 /**
  * Habla con el Apps Script de la hoja. La clave vive solo en el servidor;
@@ -7,10 +7,10 @@ import type { Entorno } from './tipos.ts';
  */
 export async function hoja<T>(env: Entorno, accion: string, datos: Record<string, unknown>, buscar: typeof fetch = fetch): Promise<T> {
   requerir(env, 'HOJA_URL', 'HOJA_CLAVE');
-  const r = await buscar(env.HOJA_URL!, {
+  const r = await buscar(variable(env, 'HOJA_URL')!, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ clave: env.HOJA_CLAVE, accion, ...datos }),
+    body: JSON.stringify({ clave: variable(env, 'HOJA_CLAVE'), accion, ...datos }),
     redirect: 'follow',
   });
   if (!r.ok) throw new Error(`hoja: HTTP ${r.status}`);

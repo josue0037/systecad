@@ -12,6 +12,14 @@ export interface Entorno {
   TURNSTILE_SECRET?: string;
 }
 
+/**
+ * Valor de una variable sin espacios ni saltos de línea en los extremos (se
+ * cuelan al pegarlos en el panel de Cloudflare); vacío cuenta como faltante.
+ */
+export function variable(env: Entorno, clave: keyof Entorno): string | undefined {
+  return env[clave]?.trim() || undefined;
+}
+
 export interface Contexto {
   request: Request;
   env: Entorno;
