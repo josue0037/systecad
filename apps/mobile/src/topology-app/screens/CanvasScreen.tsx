@@ -46,6 +46,11 @@ type HoverTarget = { id: ID; kind: "building" | "container" } | null;
 const DEFAULT_HELP =
   "Tap en un equipo: seleccionar · Tap en un borne: empezar cable · Mantén presionado un borne: ver datos · Doble tap: editar o crear";
 
+/** Cuánto hay que dejar presionado el lienzo vacío para abrir el menú de agregar. */
+const PRESION_LARGA_MS = 500;
+/** Tras abrir el menú (o soltar el dedo), cuánto tiempo ignora toques. */
+const MENU_BLOQUEO_MS = 400;
+
 export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrCatalogo?: () => void; onVerCompatibles?: () => void }) {
   const { width: windowWidth } = useWindowDimensions();
   const compact = windowWidth <= 600;
@@ -77,10 +82,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   const guideSeen = useUiStore((s) => s.guideSeen);
   const dismissGuide = useUiStore((s) => s.dismissGuide);
 
-  // ---- menú de doble tap (crear algo suelto en el lienzo) ----
-  const [menu, setMenu] = useState<{ visible: boolean; x: number; y: number; canvasX: number; canvasY: number }>(
-    { visible: false, x: 0, y: 0, canvasX: 0, canvasY: 0 });
+  // ---- menú de doble tap o presión larga (crear algo suelto en el lienzo) ----
+  // bloqueadoHasta: el menú ignora toques hasta ese momento. En el teléfono, el
+  // navegador manda un "clic" al soltar el dedo y caería sobre la primera
+  // opción del menú, que se abre justo bajo el dedo.
+  const [menu, setMenu] = useState<{ visible: boolean; x: number; y: number; canvasX: number; canvasY: number; bloqueadoHasta: number }>(
+    { visible: false, x: 0, y: 0, canvasX: 0, canvasY: 0, bloqueadoHasta: 0 });
   const lastTap = useRef<{ time: number; x: number; y: number } | null>(null);
+  const presion = useRef<{ timer: ReturnType<typeof setTimeout> | null; pageX: number; pageY: number; abrio: boolean } | null>(null);
+  useEffect(() => () => { if (presion.current?.timer) clearTimeout(presion.current.timer); }, []);
 
   // ---- menú "+" de un edificio (contenedor o dispositivo dentro de él) ----
   const [buildingAddMenu, setBuildingAddMenu] = useState<{ visible: boolean; buildingId?: ID }>({ visible: false });
@@ -360,7 +370,49 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     });
   }, [recienCreada, resultados]);
 
+  const aLienzo = (pageX: number, pageY: number) => ({ x: (pageX - canvasOrigin.x) / zoomLevel, y: (pageY - canvasOrigin.y) / zoomLevel });
+
+  const soltarPresion = () => {
+    const p = presion.current;
+    presion.current = null;
+    if (p?.timer) clearTimeout(p.timer);
+    return p;
+  };
+
+  // dejar presionado el lienzo vacío abre el mismo menú que el doble tap
+  const inicioPresion = (evt: GestureResponderEvent) => {
+    soltarPresion();
+    if (navMode === "pan" || (evt.nativeEvent.touches?.length ?? 0) > 1) return;
+    const { pageX, pageY } = evt.nativeEvent;
+    const p: NonNullable<typeof presion.current> = { timer: null, pageX, pageY, abrio: false };
+    p.timer = setTimeout(() => {
+      p.timer = null;
+      p.abrio = true;
+      lastTap.current = null;
+      const { x, y } = aLienzo(pageX, pageY);
+      // el dedo sigue abajo: el menú no acepta toques hasta que lo suelte
+      setMenu({ visible: true, x: pageX, y: pageY, canvasX: x, canvasY: y, bloqueadoHasta: Date.now() + 10000 });
+    }, PRESION_LARGA_MS);
+    presion.current = p;
+  };
+
+  const moverPresion = (evt: GestureResponderEvent) => {
+    const p = presion.current;
+    if (!p?.timer) return;
+    const { pageX, pageY } = evt.nativeEvent;
+    if (Math.hypot(pageX - p.pageX, pageY - p.pageY) > 10 || (evt.nativeEvent.touches?.length ?? 0) > 1) soltarPresion();
+  };
+
+  /** El gesto terminó sin tap (scroll o pellizco): si ya abrió el menú, se desbloquea. */
+  const cortarPresion = () => {
+    if (soltarPresion()?.abrio) setMenu((m) => ({ ...m, bloqueadoHasta: Date.now() + MENU_BLOQUEO_MS }));
+  };
+
   const handleBackgroundPress = (evt: GestureResponderEvent) => {
+    if (soltarPresion()?.abrio) {
+      setMenu((m) => ({ ...m, bloqueadoHasta: Date.now() + MENU_BLOQUEO_MS }));
+      return;
+    }
     if (navMode === "pan") return;
     // tocar el lienzo vacío quita la selección y cancela un cable a medio hacer
     setObjectMenu(null);
@@ -375,7 +427,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
       now - lastTap.current.time < 300 &&
       Math.hypot(locationX - lastTap.current.x, locationY - lastTap.current.y) < 30
     ) {
-      setMenu({ visible: true, x: pageX, y: pageY, canvasX: locationX, canvasY: locationY });
+      setMenu({ visible: true, x: pageX, y: pageY, canvasX: locationX, canvasY: locationY, bloqueadoHasta: now + MENU_BLOQUEO_MS });
       lastTap.current = null;
     } else {
       lastTap.current = { time: now, x: locationX, y: locationY };
@@ -1030,6 +1082,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
             ref={canvasRef}
             style={[styles.canvas, { width: lienzo.w, height: lienzo.h, transform: [{ scale: zoomLevel }], transformOrigin: "0 0" }]}
             onStartShouldSetResponder={() => navMode !== "pan"}
+            onResponderGrant={inicioPresion}
+            onResponderMove={moverPresion}
+            onResponderTerminate={cortarPresion}
             onResponderRelease={handleBackgroundPress}
           >
 <ConnectionsLayer
@@ -1177,6 +1232,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         visible={menu.visible}
         x={menu.x}
         y={menu.y}
+        bloqueadoHasta={menu.bloqueadoHasta}
         onClose={() => setMenu((m) => ({ ...m, visible: false }))}
         onAddBuilding={() => {
           setMenu((m) => ({ ...m, visible: false }));
@@ -1413,7 +1469,8 @@ const styles = StyleSheet.create({
   helpBtnText: { color: "#6B7280", fontWeight: "800", fontSize: 15 },
   helpText: { flexShrink: 0, zIndex: 1, fontSize: 12, lineHeight: 18, color: "#475569", paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "#F8FAFC", borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   helpTextActive: { color: "#2563EB", fontWeight: "600" },
-  canvas: { width: CANVAS_W, height: CANVAS_H, backgroundColor: "#F3F4F6", userSelect: "none" } as any,
+  // sin menú del sistema ni lupa al dejar presionado (la presión larga abre el menú de agregar)
+  canvas: { width: CANVAS_W, height: CANVAS_H, backgroundColor: "#F3F4F6", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" } as any,
   bubbleShade: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.45)', padding: 20 },
   bubble: { backgroundColor: '#FFF', borderColor: '#CBD5E1', borderWidth: 2, borderRadius: 12, padding: 16, width: '100%', maxWidth: 390, gap: 9 },
   bubbleTitle: { color: '#0F172A', fontWeight: '800', fontSize: 16 },
