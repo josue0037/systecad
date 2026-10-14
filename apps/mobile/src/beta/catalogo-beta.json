@@ -3734,6 +3734,8 @@
             "familia": "RJ45"
           },
           "sentido": "salida",
+          "ajusteV": "voltaje",
+          "ajusteImax": "corriente",
           "poe": "pasivo"
         }
       ],

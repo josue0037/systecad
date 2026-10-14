@@ -31,7 +31,7 @@
     "web:build": "expo export --platform web && node copy-worker.mjs",
     "web:serve": "node serve-static.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p functions",
-    "test:funciones": "node --test functions-pruebas/funciones.test.ts",
+    "test:funciones": "node --test functions-pruebas/funciones.test.ts functions-pruebas/ejemplo.test.ts",
     "web:build:beta": "EXPO_PUBLIC_MODO=beta expo export --platform web --clear"
   },
   "private": true

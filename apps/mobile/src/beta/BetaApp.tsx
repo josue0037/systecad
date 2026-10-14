@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, CircleHelp, Eraser, LogOut, MessageSquare, Share2 } from "lucide-react-native";
+import { BookOpen, CircleHelp, Eraser, Lightbulb, LogOut, MessageSquare, Share2, Undo2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -13,7 +13,7 @@ import { VERSION, pedirUsuario, salir, type Usuario } from "./api";
 import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
-import { escribirSesion, iniciarSesion, limpiarSesion } from "./sesion";
+import { abrirEjemplo, cerrarEjemplo, escribirSesion, iniciarSesion, limpiarSesion, viendoEjemplo } from "./sesion";
 import TutorialBeta from "./TutorialBeta";
 
 type Pestana = "lienzo" | "catalogo" | "feedback";
@@ -34,6 +34,7 @@ export default function BetaApp() {
   const [guiaPoe, setGuiaPoe] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
+  const [ejemplo, setEjemplo] = useState(false);
   // un solo tutorial: el de la beta (el botón ? del lienzo también lo abre)
   const [tutorial, setTutorial] = useState(() => !useUiStore.getState().tutorialBetaVisto);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -43,6 +44,7 @@ export default function BetaApp() {
   useEffect(() => {
     const { restaurada, almacenamiento } = iniciarSesion();
     useHistorial.getState().reiniciar();
+    setEjemplo(viendoEjemplo());
     if (!almacenamiento) setAviso("Este navegador no permite guardar en la pestaña: si recargas, la topología se pierde.");
     else if (restaurada) {
       // reescribe ya depurado lo que se recuperó, sin las piezas que no pasaron la revisión
@@ -78,6 +80,20 @@ export default function BetaApp() {
     setAviso(null);
   };
 
+  const verEjemplo = () => {
+    if (!abrirEjemplo()) { setAviso("Este navegador no permite guardar en la pestaña: no se puede abrir el ejemplo sin perder tu topología."); return; }
+    useHistorial.getState().reiniciar();
+    setEjemplo(true);
+    setAviso(null);
+    setPestana("lienzo");
+  };
+
+  const salirEjemplo = () => {
+    cerrarEjemplo();
+    useHistorial.getState().reiniciar();
+    setEjemplo(false);
+  };
+
   if (!listo) return null;
 
   return (
@@ -87,7 +103,12 @@ export default function BetaApp() {
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
           <Text style={{ flex: 1, fontSize: 11, color: "#6B7280" }} numberOfLines={1}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}</Text>
-          {pestana === "lienzo" ? <TouchableOpacity onPress={limpiar} accessibilityRole="button" accessibilityLabel="Limpiar topología" testID="beta-limpiar"
+          {pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={verEjemplo} accessibilityRole="button" accessibilityLabel="Ver lienzo de ejemplo" testID="beta-ejemplo"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <Lightbulb size={16} color="#B45309" />
+            {angosta ? null : <Text style={{ color: "#B45309", fontWeight: "700" }}>Ver ejemplo</Text>}
+          </TouchableOpacity> : null}
+          {pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={limpiar} accessibilityRole="button" accessibilityLabel="Limpiar topología" testID="beta-limpiar"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Eraser size={16} color="#B91C1C" />
             {angosta ? null : <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Limpiar</Text>}
@@ -115,6 +136,15 @@ export default function BetaApp() {
       </View>
 
       <View style={{ flex: 1, minHeight: 0, display: pestana === "lienzo" ? "flex" : "none" }}>
+        {ejemplo ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#FEF3C7" }}>
+          <Lightbulb size={16} color="#92400E" />
+          <Text style={{ flex: 1, color: "#78350F", fontSize: 13 }}>{angosta ? "Ejemplo: explóralo libremente, no se guarda." : "Estás viendo el ejemplo: muévelo y revisa las conexiones. No se guarda; la próxima vez se abre como al principio."}</Text>
+          <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del ejemplo y volver a mi topología" testID="beta-ejemplo-salir"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#fff", borderWidth: 1, borderColor: "#FCD34D" }}>
+            <Undo2 size={16} color="#92400E" />
+            <Text style={{ color: "#92400E", fontWeight: "700" }}>{angosta ? "Salir" : "Volver a mi topología"}</Text>
+          </TouchableOpacity>
+        </View> : null}
         {aviso ? <TouchableOpacity onPress={() => setAviso(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
           <Text style={{ color: "#1E3A8A" }}>{aviso}  Cerrar</Text>
         </TouchableOpacity> : null}

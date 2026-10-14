@@ -265,8 +265,10 @@ export function reglaCorrienteCarga(a: ContextoPuerto, b: ContextoPuerto): Halla
 export function reglaCableInversor(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
   const inversor = [a, b].find(ctx => ctx.modelo.rol === 'inversor' && ctx.puerto.tipo === 'bateria');
   if (!inversor) return null;
-  const voltaje = inversor.puerto.v;
-  const corriente = typeof voltaje === 'number' && voltaje > 0 && inversor.modelo.potenciaW
+  const v = inversor.puerto.v;
+  // Con un rango se calcula con el voltaje más bajo: es cuando el inversor pide más corriente.
+  const voltaje = typeof v === 'number' ? v : Array.isArray(v) ? Math.min(...v) : undefined;
+  const corriente = voltaje !== undefined && voltaje > 0 && inversor.modelo.potenciaW
     ? inversor.modelo.potenciaW / (voltaje * 0.9) : undefined;
   const fusible = corriente === undefined ? undefined : [30, 40, 50, 60, 80, 100].find(a => a >= 1.25 * corriente);
   return hallazgo('AVISO', 'CABLE_INVERSOR',
@@ -418,7 +420,8 @@ export function validarDiagrama(
       const modelo = modelos.get(equipos.get(equipoId)?.modeloId ?? '');
       if (modelo?.puertos.find(p => p.id === puertoId)?.sentido !== 'salida') continue;
       const presupuesto = presupuestos.get(equipoId);
-      if (!presupuesto?.disponibleW || presupuesto.usadaW <= presupuesto.disponibleW) continue;
+      // 9 V × 0.6 A da 5.3999… W: sin la tolerancia, un equipo justo en el límite de su fuente salía como excedido.
+      if (!presupuesto?.disponibleW || presupuesto.usadaW <= presupuesto.disponibleW + 1e-6) continue;
       const aviso = hallazgo('AVISO', 'PRESUPUESTO_CORRIENTE',
         `Las cargas usan hasta ${presupuesto.usadaW.toFixed(1)} W y este distribuidor admite ${presupuesto.disponibleW.toFixed(1)} W en total.`,
         'Reduce las cargas o usa una distribución y protección de mayor capacidad.');

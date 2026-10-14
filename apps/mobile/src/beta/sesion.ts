@@ -2,10 +2,13 @@ import { useCatalogStore } from "../topology-app/store/catalogStore";
 import { useDataStore } from "../topology-app/store/dataStore";
 import type { CatalogEntry } from "../topology-app/types";
 import { catalogoBeta } from "./catalogo";
+import { armarEjemplo } from "./ejemplo";
 
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
 export const FORMATO_SESION = 1;
 const CLAVE = "systecad-beta-sesion";
+/** Marca que la pestaña está viendo el ejemplo; la topología del técnico se queda intacta en CLAVE. */
+const CLAVE_EJEMPLO = "systecad-beta-ejemplo";
 const LISTAS = ["containerTypes", "configFieldKeys", "cableTypes", "protocols", "portTypes"] as const;
 
 type Datos = ReturnType<typeof useDataStore.getState>;
@@ -90,6 +93,8 @@ export function instantanea() {
 export function escribirSesion(): boolean {
   const s = almacen();
   if (!s) return false;
+  // lo que se mueva en el ejemplo no se guarda: siempre vuelve a su estado original
+  if (viendoEjemplo()) return true;
   try {
     s.setItem(CLAVE, JSON.stringify(instantanea()));
     return true;
@@ -107,13 +112,49 @@ export function iniciarSesion(): { restaurada: boolean; almacenamiento: boolean 
   });
   useDataStore.setState({ deviceModels: catalogoBeta.deviceModels });
   const s = almacen();
-  let previa: ReturnType<typeof leerSesion> = null;
-  try { previa = leerSesion(s?.getItem(CLAVE) ?? null); } catch { previa = null; }
-  if (previa) {
-    useDataStore.setState(previa.datos);
-    useCatalogStore.setState(previa.listas);
+  if (viendoEjemplo()) {
+    cargarEjemplo();
+    return { restaurada: false, almacenamiento: !!s };
   }
-  return { restaurada: !!previa, almacenamiento: !!s };
+  return { restaurada: cargarGuardada(), almacenamiento: !!s };
+}
+
+/** Pone en el lienzo la topología guardada en la pestaña, o lo deja vacío si no hay. */
+function cargarGuardada(): boolean {
+  let previa: ReturnType<typeof leerSesion> = null;
+  try { previa = leerSesion(almacen()?.getItem(CLAVE) ?? null); } catch { previa = null; }
+  useDataStore.setState(previa?.datos ?? { buildings: {}, containers: {}, devices: {}, connections: {} });
+  if (previa) useCatalogStore.setState(previa.listas);
+  return !!previa;
+}
+
+function cargarEjemplo() {
+  const { datos, cableTypes } = armarEjemplo(catalogoBeta.fichas, useCatalogStore.getState().cableTypes);
+  useCatalogStore.setState({ cableTypes });
+  useDataStore.setState(datos);
+}
+
+export function viendoEjemplo(): boolean {
+  try { return almacen()?.getItem(CLAVE_EJEMPLO) === "1"; } catch { return false; }
+}
+
+/**
+ * Botón Ver ejemplo: guarda primero la topología del técnico y abre el ejemplo
+ * recién armado. Sin almacenamiento en la pestaña no se abre, porque al salir
+ * no habría de dónde recuperar su trabajo.
+ */
+export function abrirEjemplo(): boolean {
+  const s = almacen();
+  if (!s || !escribirSesion()) return false;
+  try { s.setItem(CLAVE_EJEMPLO, "1"); } catch { return false; }
+  cargarEjemplo();
+  return true;
+}
+
+/** Sale del ejemplo y regresa la topología del técnico tal como la dejó. */
+export function cerrarEjemplo() {
+  try { almacen()?.removeItem(CLAVE_EJEMPLO); } catch { /* sin almacenamiento: igual se recarga lo guardado */ }
+  cargarGuardada();
 }
 
 /** Botón Limpiar: vacía el lienzo y lo guardado en la pestaña. */
