@@ -4,7 +4,9 @@ import { error } from './_lib/http.ts';
 import { leerSesion } from './_lib/sesion.ts';
 import { variable, type Manejador } from './_lib/tipos.ts';
 
-const PUBLICAS = new Set(['/entrar', '/entrar.html', '/entrar.js', '/favicon.ico', '/api/sesion', '/api/config']);
+// los términos y el aviso de privacidad se pueden leer antes de entrar
+const PUBLICAS = new Set(['/entrar', '/entrar.html', '/entrar.js', '/favicon.ico', '/api/sesion', '/api/config',
+  '/terminos', '/terminos.html', '/privacidad', '/privacidad.html']);
 
 export const onRequest: Manejador = async ({ request, env, next }) => {
   const url = new URL(request.url);
