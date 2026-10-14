@@ -51,7 +51,8 @@ const PRESION_LARGA_MS = 500;
 /** Tras abrir el menú (o soltar el dedo), cuánto tiempo ignora toques. */
 const MENU_BLOQUEO_MS = 400;
 
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrCatalogo?: () => void; onVerCompatibles?: () => void }) {
+/** `onAyuda`: si se da, el botón ? lo llama en vez de abrir la guía propia del lienzo (la beta usa su tutorial). */
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda }: { onIrCatalogo?: () => void; onVerCompatibles?: () => void; onAyuda?: () => void }) {
   const { width: windowWidth } = useWindowDimensions();
   const compact = windowWidth <= 600;
   const [showHelp, setShowHelp] = useState(false);
@@ -116,7 +117,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   const nestedRefs = useRef<Record<ID, View | null>>({});
 
   // ---- guía de bienvenida ----
-  const [showGuide, setShowGuide] = useState(() => !guideSeen);
+  const [showGuide, setShowGuide] = useState(() => !onAyuda && !guideSeen);
 
   // ---- arrastre con contención: tamaños medidos + objetivo resaltado ----
   const boxSizes = useRef<Record<ID, { width: number; height: number }>>({});
@@ -1014,7 +1015,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
           }}
         >
           {navMode === "edit" ? <Hand size={16} color="#374151" /> : <MousePointer2 size={16} color="#fff" />}
-          <Text style={[styles.navModeBtnText, navMode === "pan" && { color: "#fff" }]}>{navMode === "edit" ? "Mover" : "Editar"}</Text>
+          <Text style={[styles.navModeBtnText, navMode === "pan" && { color: "#fff" }]}>{navMode === "edit" ? "Desplazar" : "Editar"}</Text>
         </TouchableOpacity>
         <View style={styles.zoomCluster}>
           <TouchableOpacity accessibilityLabel="Deshacer (Ctrl+Z)" accessibilityState={{ disabled: !puedeDeshacer }}
@@ -1047,7 +1048,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
         <TouchableOpacity style={[styles.listBtn, sidebarOpen && { backgroundColor: "#F3F4F6" }]} onPress={() => setSidebarOpen((v) => !v)}>
           <Text style={styles.listBtnText}>Lista</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.helpBtn} onPress={() => setShowGuide(true)}>
+        <TouchableOpacity style={styles.helpBtn} onPress={() => (onAyuda ? onAyuda() : setShowGuide(true))} accessibilityLabel="Ver la guía">
           <Text style={styles.helpBtnText}>?</Text>
         </TouchableOpacity>
         {compact && <TouchableOpacity style={styles.listBtn} onPress={() => setShowHelp(v => !v)} accessibilityLabel="Mostrar u ocultar ayuda">

@@ -8,7 +8,7 @@ const PASOS: Paso[] = [
   { Icono: Sparkles, titulo: "Bienvenido a la beta de Systecad",
     texto: "Aquí pruebas el lienzo y el catálogo y nos cuentas qué falla. Tu topología se guarda solo en esta pestaña del navegador: si la cierras o tocas Limpiar, se borra." },
   { Icono: Share2, titulo: "Arma tu topología",
-    texto: "En Lienzo, da doble tap o deja presionado el espacio en blanco para agregar un edificio, un contenedor o un dispositivo. Da doble tap sobre un objeto para editarlo y arrástralo encima de otro para meterlo dentro." },
+    texto: "En Lienzo, da doble tap o deja presionado el espacio en blanco para agregar un edificio, un contenedor o un dispositivo. Da doble tap sobre un objeto para editarlo y arrástralo encima de otro para meterlo dentro. Para recorrer el lienzo, arrastra desde un espacio vacío o usa Desplazar." },
   { Icono: Share2, titulo: "Conecta los equipos",
     texto: "Toca un borne del equipo de origen y luego uno del destino para crear el cable. Los avisos de arriba te dicen si falta alimentación o algo no es compatible." },
   { Icono: BookOpen, titulo: "Consulta el catálogo",
