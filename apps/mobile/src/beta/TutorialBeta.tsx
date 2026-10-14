@@ -16,7 +16,7 @@ const PASOS: Paso[] = [
   { Icono: MessageSquare, titulo: "Cuéntanos qué encontraste",
     texto: "En Feedback describe el problema o la idea. Se envía con tu nombre registrado y, si quieres, con tu topología para reproducir el caso." },
   { Icono: ShieldCheck, titulo: "Tu información",
-    texto: "Al usar la beta aceptas los Términos de uso y el Aviso de privacidad. Puedes volver a ver este tutorial con el botón ? de arriba." },
+    texto: "Systecad es un sistema experimental, sin relación con los fabricantes de los equipos: la información sale de fichas y manuales públicos y quien la usa se hace responsable de su uso. Puedes volver a ver este tutorial con el botón ? de arriba." },
 ];
 
 /** Abre una página propia de la beta (términos, privacidad) en otra pestaña. */
