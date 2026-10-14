@@ -48,13 +48,17 @@ jobs:
     name: Auditoría de dependencias
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Informativa por ahora: hay vulnerabilidades heredadas de herramientas de
-    # desarrollo (expo, jest) que se corrigen en un cambio aparte.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pnpm audit --audit-level high
+      # Informativa por ahora: hay vulnerabilidades heredadas de herramientas de
+      # desarrollo (expo, jest) que se corrigen en un cambio aparte. Deja un
+      # aviso en el PR en lugar de marcar el chequeo en rojo.
+      - name: pnpm audit
+        run: |
+          if ! pnpm audit --audit-level high; then
+            echo "::warning title=Dependencias::pnpm audit encontró vulnerabilidades altas o críticas; ver el log de este paso."
+          fi
