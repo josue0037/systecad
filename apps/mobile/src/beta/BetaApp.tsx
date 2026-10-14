@@ -34,12 +34,8 @@ export default function BetaApp() {
   const [guiaPoe, setGuiaPoe] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
-  // el tutorial de la beta reemplaza a la guía del lienzo al entrar (la del lienzo sigue en su botón ?)
-  const [tutorial, setTutorial] = useState(() => {
-    const ui = useUiStore.getState();
-    if (!ui.guideSeen) ui.dismissGuide();
-    return !ui.tutorialBetaVisto;
-  });
+  // un solo tutorial: el de la beta (el botón ? del lienzo también lo abre)
+  const [tutorial, setTutorial] = useState(() => !useUiStore.getState().tutorialBetaVisto);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const actualizarUsuario = useCallback(() => { pedirUsuario().then(setUsuario); }, []);
@@ -127,7 +123,7 @@ export default function BetaApp() {
           <Text style={{ color: "#1E3A8A" }}>{guiaPoe}  Cerrar</Text>
         </TouchableOpacity> : null}
         <View style={{ flex: 1 }}>
-          <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} />
+          <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} onAyuda={() => setTutorial(true)} />
         </View>
       </View>
       <View style={{ flex: 1, minHeight: 0, display: pestana === "catalogo" ? "flex" : "none" }}>

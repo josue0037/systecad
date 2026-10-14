@@ -147,5 +147,7 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
 const styles = StyleSheet.create({
   // userSelect evita que el navegador seleccione el texto/icono del hijo
   // al pulsarlo, cosa que "roba" el gesto e impide arrastrar el elemento.
-  wrap: { position: "absolute", userSelect: "none" } as any,
+  // touchAction none: en el teléfono el navegador no toma el gesto como
+  // desplazamiento del lienzo (eso cancelaba el arrastre y el objeto regresaba)
+  wrap: { position: "absolute", userSelect: "none", touchAction: "none" } as any,
 });
