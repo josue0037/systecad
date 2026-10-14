@@ -1,7 +1,7 @@
 import { TokenInvalido } from './jwt.ts';
 import { leerSesion } from './sesion.ts';
 import { EntradaInvalida, MAX_CUERPO } from './entrada.ts';
-import type { Contexto, Entorno } from './tipos.ts';
+import { variable, type Contexto, type Entorno } from './tipos.ts';
 
 export const json = (datos: unknown, status = 200) => new Response(JSON.stringify(datos), {
   status,
@@ -13,7 +13,7 @@ export const error = (status: number, mensaje: string) => json({ error: mensaje 
 export class FaltaConfiguracion extends Error {}
 
 export function requerir(env: Entorno, ...claves: (keyof Entorno)[]) {
-  const faltan = claves.filter(c => !env[c]);
+  const faltan = claves.filter(c => !variable(env, c));
   if (faltan.length) throw new FaltaConfiguracion(`faltan variables: ${faltan.join(', ')}`);
 }
 
@@ -22,7 +22,7 @@ export class AccesoDenegado extends Error {}
 /** Correo verificado de quien llama, sacado de la cookie de sesión firmada. */
 export async function quien({ request, env }: Contexto): Promise<string> {
   requerir(env, 'SESION_SECRETO');
-  const sesion = await leerSesion(request, env.SESION_SECRETO);
+  const sesion = await leerSesion(request, variable(env, 'SESION_SECRETO'));
   if (!sesion) throw new AccesoDenegado('sin sesión');
   return sesion.correo;
 }
