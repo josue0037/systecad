@@ -1,6 +1,6 @@
 import { celda, leerValidacion } from '../_lib/entrada.ts';
 import { hoja } from '../_lib/hoja.ts';
-import { atender, error, json, leerCuerpo, quien } from '../_lib/http.ts';
+import { atender, error, json, leerCuerpo, mismoOrigen, quien } from '../_lib/http.ts';
 import type { Manejador } from '../_lib/tipos.ts';
 
 /**
@@ -9,6 +9,7 @@ import type { Manejador } from '../_lib/tipos.ts';
  * botones desde el inspector del navegador no sirve de nada.
  */
 export const onRequestPost: Manejador = contexto => atender(async () => {
+  mismoOrigen(contexto.request);
   const correo = await quien(contexto);
   const datos = leerValidacion(await leerCuerpo(contexto.request));
   await hoja(contexto.env, 'validacion', {

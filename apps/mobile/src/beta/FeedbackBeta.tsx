@@ -28,7 +28,7 @@ function dispositivo() {
 
 /**
  * Comentarios de los técnicos. Quién los manda lo decide el servidor con la
- * sesión de Access: aquí solo se muestra, no se puede escribir.
+ * sesión (Google + pestaña Tecnicos): aquí solo se muestra, no se puede escribir.
  */
 export default function FeedbackBeta({ usuario, ficha, onQuitarFicha }: Props) {
   const [tipo, setTipo] = useState<Tipo>(ficha ? "ficha-incorrecta" : "error");

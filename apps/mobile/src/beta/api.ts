@@ -2,7 +2,7 @@
 // servidor decide; lo que se muestra aquí es solo comodidad.
 
 export interface Pendiente { ficha: string; decision: "VALIDAR" | "RECHAZAR"; nombre: string }
-/** Lo pone el servidor según la sesión de Access; el nombre es el registrado para ese correo. */
+/** Lo pone el servidor según la sesión (Google + pestaña Tecnicos); el nombre es el registrado para ese correo. */
 export interface Usuario { correo: string; nombre: string; validador: boolean; pendientes: Pendiente[] }
 export type Resultado = { ok: true } | { ok: false; mensaje: string };
 
@@ -11,6 +11,8 @@ export const VERSION = process.env.EXPO_PUBLIC_VERSION ?? "local";
 export async function pedirUsuario(): Promise<Usuario | null> {
   try {
     const r = await fetch("/api/estado", { credentials: "same-origin", headers: { accept: "application/json" } });
+    // sesión vencida o correo dado de baja: de vuelta a la página de entrada
+    if (r.status === 401) { irAEntrar(); return null; }
     if (!r.ok) return null;
     const datos = await r.json() as Partial<Usuario>;
     if (typeof datos.correo !== "string") return null;
@@ -29,10 +31,20 @@ export async function enviar(ruta: "/api/feedback" | "/api/validacion", cuerpo: 
       body: JSON.stringify({ ...cuerpo, version: VERSION }),
     });
     if (r.ok) return { ok: true };
+    if (r.status === 401) return { ok: false, mensaje: "Tu sesión venció. Copia tu texto y recarga la página para volver a entrar." };
     const datos = await r.json().catch(() => ({})) as { error?: unknown };
     return { ok: false, mensaje: typeof datos.error === "string" ? datos.error : `No se pudo enviar (HTTP ${r.status}).` };
   } catch {
-    // con la sesión de Access vencida la petición termina en la pantalla de login
-    return { ok: false, mensaje: "No hubo respuesta del servidor. Si tu sesión venció, recarga la página." };
+    return { ok: false, mensaje: "No hubo respuesta del servidor. Revisa tu conexión e intenta de nuevo." };
   }
+}
+
+function irAEntrar() {
+  if (typeof location !== "undefined") location.replace("/entrar");
+}
+
+/** Cierra la sesión (borra la cookie en el servidor) y vuelve a la página de entrada. */
+export async function salir() {
+  try { await fetch("/api/salir", { method: "POST", credentials: "same-origin" }); } catch { /* igual se sale */ }
+  irAEntrar();
 }
