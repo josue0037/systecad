@@ -134,7 +134,7 @@ export default function ObjectListPanel({
           <Text style={styles.hint}>Toca "Conectar" en la barra superior para crear cables.</Text>
         )}
         {buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0 && (
-          <Text style={styles.hint}>El lienzo está vacío. Da doble tap en el lienzo para empezar.</Text>
+          <Text style={styles.hint}>El lienzo está vacío. Da doble tap o deja presionado el lienzo para empezar.</Text>
         )}
       </ScrollView>
     </View>
