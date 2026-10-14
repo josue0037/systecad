@@ -139,6 +139,17 @@ validadas o rechazadas. Si no estás de acuerdo con alguna, cierra el PR.
 Los PR que abre una acción no disparan CI por sí solos; por eso la acción corre
 las pruebas antes de abrirlo, y el CI completo corre al integrarlo en `main`.
 
+## Si aparece "No se pudo completar (código …)"
+
+| Código | Qué falló | Qué revisar |
+|---|---|---|
+| C1 | Falta una variable de las funciones | Settings → Variables and Secrets (Production) y Retry deployment |
+| H1 | El Apps Script respondió con error HTTP | Que `HOJA_URL` sea la URL `/exec` de la implementación vigente |
+| H2 | El Apps Script no devolvió JSON | Implementación como Aplicación web, "Ejecutar como: Yo", acceso "Cualquier usuario" |
+| H3 | El Apps Script rechazó la clave | `HOJA_CLAVE` igual a la propiedad `CLAVE` del script (32+ caracteres) |
+| H4 | Error dentro del Apps Script | Ejecuciones del script en Apps Script → Ejecuciones |
+| X1 | Otro error (p. ej. no se pudieron bajar las llaves de Google) | Real-time logs de las funciones |
+
 ## Probar antes de abrirlo a los técnicos
 
 En `systecad.pages.dev` o en el dominio final:

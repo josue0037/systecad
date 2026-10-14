@@ -1,4 +1,4 @@
-import { Limite, SinPermiso, requerir } from './http.ts';
+import { FalloInterno, Limite, SinPermiso, requerir } from './http.ts';
 import { variable, type Entorno } from './tipos.ts';
 
 /**
@@ -13,12 +13,14 @@ export async function hoja<T>(env: Entorno, accion: string, datos: Record<string
     body: JSON.stringify({ clave: variable(env, 'HOJA_CLAVE'), accion, ...datos }),
     redirect: 'follow',
   });
-  if (!r.ok) throw new Error(`hoja: HTTP ${r.status}`);
-  const respuesta = await r.json() as { ok?: boolean; error?: string; codigo?: string } & T;
+  if (!r.ok) throw new FalloInterno('H1', `hoja: HTTP ${r.status}`);
+  // si el script no está publicado para "Cualquier usuario", Google responde con una página de inicio de sesión
+  const respuesta = await r.json().catch(() => { throw new FalloInterno('H2', 'hoja: la respuesta no es JSON'); }) as { ok?: boolean; error?: string; codigo?: string } & T;
   if (!respuesta.ok) {
     if (respuesta.codigo === 'LIMITE') throw new Limite(respuesta.error ?? 'Llegaste al límite de envíos de hoy.');
     if (respuesta.codigo === 'SIN_PERMISO') throw new SinPermiso(respuesta.error ?? 'No tienes permiso para validar fichas.');
-    throw new Error(`hoja: ${respuesta.error ?? 'respuesta sin ok'}`);
+    if (respuesta.error === 'clave') throw new FalloInterno('H3', 'hoja: rechazó la clave');
+    throw new FalloInterno('H4', `hoja: ${respuesta.error ?? 'respuesta sin ok'}`);
   }
   return respuesta;
 }

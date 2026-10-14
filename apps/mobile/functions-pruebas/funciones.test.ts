@@ -188,7 +188,16 @@ describe('/api/feedback', () => {
   test('sin configuración responde 500 sin detalles y no guarda', async () => {
     const r = await feedback({ request: await peticion(feedbackValido, await cookie()), env: { ...env, TURNSTILE_SECRET: undefined } });
     assert.equal(r.status, 500);
-    assert.doesNotMatch(await r.text(), /TURNSTILE/);
+    const texto = await r.text();
+    assert.doesNotMatch(texto, /TURNSTILE/);
+    assert.match(texto, /código C1/);
+  });
+  test('las fallas de la hoja dicen su código y nada más', async () => {
+    const codigo = async () => (await (await feedback({ request: await peticion(feedbackValido, await cookie()), env })).json() as { error: string }).error;
+    respuestaHoja = { ok: false, error: 'clave' };
+    assert.equal(await codigo(), 'No se pudo completar (código H3). Intenta más tarde.');
+    respuestaHoja = { ok: false, error: 'error interno' };
+    assert.match(await codigo(), /código H4/);
   });
   test('el límite diario de la hoja llega como 429', async () => {
     respuestaHoja = { ok: false, codigo: 'LIMITE', error: 'Llegaste al límite de 20 envíos por día.' };

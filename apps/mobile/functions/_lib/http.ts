@@ -12,6 +12,16 @@ export const error = (status: number, mensaje: string) => json({ error: mensaje 
 
 export class FaltaConfiguracion extends Error {}
 
+/**
+ * Falla de la configuración o de un servicio externo. El código sale en la
+ * respuesta (sin detalles) para poder diagnosticar sin los logs; la tabla
+ * está en docs/beta/configuracion.md.
+ */
+export class FalloInterno extends Error {
+  readonly codigo: string;
+  constructor(codigo: string, mensaje: string) { super(mensaje); this.codigo = codigo; }
+}
+
 export function requerir(env: Entorno, ...claves: (keyof Entorno)[]) {
   const faltan = claves.filter(c => !variable(env, c));
   if (faltan.length) throw new FaltaConfiguracion(`faltan variables: ${faltan.join(', ')}`);
@@ -59,9 +69,9 @@ export async function atender(fn: () => Promise<Response>): Promise<Response> {
     if (e instanceof BotDetectado) return error(403, 'No pudimos confirmar que eres una persona. Intenta de nuevo.');
     if (e instanceof SinPermiso) return error(403, e.message);
     if (e instanceof Limite) return error(429, e.message);
-    if (e instanceof FaltaConfiguracion) console.error(e.message);
-    else console.error(e);
-    return error(500, 'No se pudo completar. Intenta más tarde.');
+    const codigo = e instanceof FaltaConfiguracion ? 'C1' : e instanceof FalloInterno ? e.codigo : 'X1';
+    console.error(codigo, e instanceof Error ? e.message : e);
+    return error(500, `No se pudo completar (código ${codigo}). Intenta más tarde.`);
   }
 }
 
