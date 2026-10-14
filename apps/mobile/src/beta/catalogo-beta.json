@@ -1,0 +1,6728 @@
+{
+  "formato": 1,
+  "deviceModels": {
+    "bateria-agm-12v-100ah-pl100d12v2": {
+      "id": "bateria-agm-12v-100ah-pl100d12v2",
+      "slug": "bateria-agm-12v-100ah-pl100d12v2",
+      "name": "PL100D12V2 Batería AGM-VRLA Ciclo Profundo / 12 Vcc / 100 Ah / Carcasa UL94-HB / Terminales T4",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--bateria",
+      "brand": "EPCOM POWERLINE",
+      "model": "PL100D12V2",
+      "photo": "/catalogo-beta/fotos/bateria-agm-12v-100ah-pl100d12v2.webp",
+      "specifications": [
+        "Batería AGM-VRLA de ciclo profundo 12V 100Ah",
+        "Construcción sellada y a prueba de derrames",
+        "Certificación UL (MH62092)",
+        "Diseño para vida útil de 15 años a 25°C",
+        "Baja autodescarga para uso prolongado",
+        "Tipo de terminales T4"
+      ],
+      "source": "https://www.syscom.mx/products/230793",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "bateria-agm-12v-120ah-pl120d12v2": {
+      "id": "bateria-agm-12v-120ah-pl120d12v2",
+      "slug": "bateria-agm-12v-120ah-pl120d12v2",
+      "name": "PL120D12V2 Batería AGM-VRLA Ciclo Profundo / 12 Vcc / 120 Ah / Carcasa UL94-HB / Terminales M8 / Aplicaciones Fotovoltaicas y de Emergencia",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--bateria",
+      "brand": "EPCOM POWERLINE",
+      "model": "PL120D12V2",
+      "photo": "/catalogo-beta/fotos/bateria-agm-12v-120ah-pl120d12v2.webp",
+      "specifications": [
+        "Batería AGM-VRLA 12V con capacidad de 120 Ah",
+        "Construcción a prueba de derrames para alta seguridad",
+        "Certificación UL (MH62092) para calidad garantizada",
+        "Bajo mantenimiento, diseño sellado y estable",
+        "Diseño de ciclo profundo para larga vida útil",
+        "Temperatura operativa óptima a 25°C"
+      ],
+      "source": "https://www.syscom.mx/products/233338",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "bateria-lifepo4-12v-100ah-li10012c": {
+      "id": "bateria-lifepo4-12v-100ah-li10012c",
+      "slug": "bateria-lifepo4-12v-100ah-li10012c",
+      "name": "LI10012C Batería de Litio Ciclo Profundo 12.8 Vcc 100Ah (LiFePO4)",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--bateria",
+      "brand": "EPCOM POWERLINE",
+      "model": "LI-100-12C",
+      "photo": "/catalogo-beta/fotos/bateria-lifepo4-12v-100ah-li10012c.webp",
+      "specifications": [
+        "Voltaje nominal 12.8 Vcc",
+        "Capacidad 100 Ah, corriente de descarga 50 A",
+        "Temperatura de operación -20°C a +60°C",
+        "Peso aprox. 11 kg",
+        "Carga CC/CV a 14.4 Vcc"
+      ],
+      "source": "https://www.syscom.mx/products/175931",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "bloque-distribucion-cd-6": {
+      "id": "bloque-distribucion-cd-6",
+      "slug": "bloque-distribucion-cd-6",
+      "name": "Bloque de distribución CD de seis circuitos",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--tomas-y-contactos",
+      "brand": "Blue Sea Systems",
+      "model": "Bloque de distribución CD de seis circuitos",
+      "specifications": [],
+      "source": "https://www.bluesea.com/products/5025",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "cambium-epmp-3000": {
+      "id": "cambium-epmp-3000",
+      "slug": "cambium-epmp-3000",
+      "name": "EPMP3K Estación base ePMP 3000 MU-MIMO 4X4 802.11ac, 4910-5970 MHz, 120 suscriptores, hasta 1.2 Gbps (C050910A101A)",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--estacion-base",
+      "brand": "CAMBIUM NETWORKS",
+      "model": "EPMP-3K",
+      "photo": "/catalogo-beta/fotos/cambium-epmp-3000.webp",
+      "specifications": [
+        "MU-MIMO 4x4 con hasta 1.2 Gbps",
+        "Cifrado AES 128 bits y firewall L2/L3",
+        "Latencia baja con operación sincronizada GPS",
+        "Canal 20-80 MHz y modulación 256 QAM",
+        "Analizador de espectro en vivo sin interrupciones",
+        "Filtro inteligente dinámico para reducir interferencias"
+      ],
+      "source": "https://www.syscom.mx/products/165874",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "cambium-epmp-force-130": {
+      "id": "cambium-epmp-force-130",
+      "slug": "cambium-epmp-force-130",
+      "name": "FORCE130 Suscriptor ePMP Force 130 MIMO 2x2 / 28 dBm de potencia / 5150-5970 MHz / Distancia de 3 km en PTMP / Antena integrada de 14 dBi (C050900C505A)",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--cpe",
+      "brand": "CAMBIUM NETWORKS",
+      "model": "FORCE-130",
+      "photo": "/catalogo-beta/fotos/cambium-epmp-force-130.webp",
+      "specifications": [
+        "MIMO 2x2 en banda 5 GHz",
+        "Potencia de 28 dBm para ambientes ruidosos",
+        "Cifrado AES 128 bits para seguridad avanzada",
+        "Latencia de 2-3 ms en modo PTP",
+        "Alcance de 3 km en PTMP",
+        "Antena integrada de 14 dBi"
+      ],
+      "source": "https://www.syscom.mx/products/167000",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "cambium-epmp-force-4625": {
+      "id": "cambium-epmp-force-4625",
+      "slug": "cambium-epmp-force-4625",
+      "name": "C060940M141B Cambium Networks ePMP Force 4625 SM | Más Eficiente en Ambientes Ruidosos | Ideal para distancias de hasta 15 km | 1 Gbps | Banda 6 GHz (5.9 – 7.1 GHz) | Antena de Plato 25 dBi integrada",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--cpe",
+      "brand": "CAMBIUM NETWORKS",
+      "model": "C060940M141B",
+      "photo": "/catalogo-beta/fotos/cambium-epmp-force-4625.webp",
+      "specifications": [
+        "Capacidad de hasta 1 Gbps en banda 6 GHz",
+        "Tecnología Wi-Fi 6 (802.11ax) con canales de 160 MHz",
+        "Antena integrada de plato 25 dBi para largo alcance",
+        "Latencia menor a 5 ms para aplicaciones críticas",
+        "Gestión centralizada gratuita con cnMaestro en la nube",
+        "Diseño IP55 resistente a condiciones climáticas extremas"
+      ],
+      "source": "https://www.syscom.mx/products/226970",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "cargador-npb-240-12tb-13-5a": {
+      "id": "cargador-npb-240-12tb-13-5a",
+      "slug": "cargador-npb-240-12tb-13-5a",
+      "name": "NPB24012TB Cargador para Baterías de Plomo Ácido y Litio / 13.5A / 12V / Bancos de 55 a 180 Ah",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--cargador",
+      "brand": "MEANWELL",
+      "model": "NPB24012TB",
+      "photo": "/catalogo-beta/fotos/cargador-npb-240-12tb-13-5a.webp",
+      "specifications": [
+        "Entrada universal 90~264 VCA con PFC activo",
+        "Voltaje de carga ajustable 10.5~15.2 V",
+        "Diseño sin ventilador para operación silenciosa",
+        "Amplia temperatura de funcionamiento -30°C a +70°C",
+        "Corriente de carga ajustable 50~100% nominal",
+        "Protecciones múltiples: cortocircuito, sobretensión, sobrecalentamiento"
+      ],
+      "source": "https://www.syscom.mx/products/225884",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "contacto-doble": {
+      "id": "contacto-doble",
+      "slug": "contacto-doble",
+      "name": "Contacto doble CA 127 V",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--tomas-y-contactos",
+      "brand": "VOLTECK",
+      "model": "Contacto doble CA 127 V",
+      "specifications": [],
+      "source": "https://www.truper.com/ficha_tecnica/Contacto-duplex-2-polos-3-hilos-Standard-blanco-Volteck.html",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "convertidor-cd-12-24": {
+      "id": "convertidor-cd-12-24",
+      "slug": "convertidor-cd-12-24",
+      "name": "Convertidor CD 12 a 24 V",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--convertidor-cd",
+      "brand": "MEAN WELL",
+      "model": "Convertidor CD 12 a 24 V",
+      "specifications": [],
+      "source": "https://www.meanwell.com/Upload/PDF/sd-25/sd-25-spec.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "convertidor-cd-12-9": {
+      "id": "convertidor-cd-12-9",
+      "slug": "convertidor-cd-12-9",
+      "name": "Convertidor CD 12 a 9 V",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--convertidor-cd",
+      "brand": "Pololu",
+      "model": "Convertidor CD 12 a 9 V",
+      "specifications": [],
+      "source": "https://www.pololu.com/product/2861",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "eliminador-cd-generico": {
+      "id": "eliminador-cd-generico",
+      "slug": "eliminador-cd-generico",
+      "name": "Eliminador CA a CD ajustable",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "Genérico",
+      "model": "Eliminador CA a CD ajustable",
+      "specifications": [],
+      "source": "https://www.meanwell.com/productPdf.aspx?i=675",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": true
+    },
+    "eliminador-hex-s-24v-1-2a": {
+      "id": "eliminador-hex-s-24v-1-2a",
+      "slug": "eliminador-hex-s-24v-1-2a",
+      "name": "Eliminador hEX S (RB760iGS) 24 V 1.2 A",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "MikroTik",
+      "model": "Eliminador hEX S (RB760iGS) 24 V 1.2 A",
+      "specifications": [],
+      "source": "https://mikrotik.com/product/hex_s",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "eliminador-rb4011-24v-1-5a": {
+      "id": "eliminador-rb4011-24v-1-5a",
+      "slug": "eliminador-rb4011-24v-1-5a",
+      "name": "Eliminador RB4011iGS+RM 24 V 1.5 A",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "MikroTik",
+      "model": "Eliminador RB4011iGS+RM 24 V 1.5 A",
+      "specifications": [],
+      "source": "https://mikrotik.com/product/saw36_240_1500_power_supply",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "eliminador-tl-wr840n-9v-0-6a": {
+      "id": "eliminador-tl-wr840n-9v-0-6a",
+      "slug": "eliminador-tl-wr840n-9v-0-6a",
+      "name": "Eliminador TL-WR840N v6 9 V 0.6 A",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "TP-Link",
+      "model": "Eliminador TL-WR840N v6 9 V 0.6 A",
+      "specifications": [],
+      "source": "https://www.tp-link.com/br/service-provider/wifi-router/tl-wr840n-w/v6/",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "inversor-contactos-12v-300w": {
+      "id": "inversor-contactos-12v-300w",
+      "slug": "inversor-contactos-12v-300w",
+      "name": "Inversor solar 12 V con dos contactos CA 120 V (300 W)",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--inversor",
+      "brand": "Samlex",
+      "model": "Inversor solar 12 V con dos contactos CA 120 V (300 W)",
+      "specifications": [],
+      "source": "https://samlexamerica.com/products/300-watt-pure-sine-wave-inverter-pst-300-12/",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "inversor-ipower-280w-ip35011": {
+      "id": "inversor-ipower-280w-ip35011",
+      "slug": "inversor-ipower-280w-ip35011",
+      "name": "IP35011 Inversor Ipower 280 W, Ent: 12V, Salida: 120 Vca",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--inversor",
+      "brand": "EPEVER",
+      "model": "IP-350-11",
+      "photo": "/catalogo-beta/fotos/inversor-ipower-280w-ip35011.webp",
+      "specifications": [
+        "Eficiencia máxima del 95% para ahorro energético",
+        "Protección contra sobrecarga y cortocircuito en salida",
+        "Voltaje de entrada de 12 V DC estable",
+        "Potencia pico de 350 W durante 15 minutos",
+        "Indicadores LED para monitoreo de estado en tiempo real",
+        "Onda senoidal pura para compatibilidad con dispositivos sensibles"
+      ],
+      "source": "https://www.syscom.mx/products/177225",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "inversor-onda-pura-450w-nts450": {
+      "id": "inversor-onda-pura-450w-nts450",
+      "slug": "inversor-onda-pura-450w-nts450",
+      "name": "NTS450112US Inversor de Corriente de Onda Pura / Entrada 12 Vcd / Salida 450 W 110 Vca 60 Hz",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--inversor",
+      "brand": "MEANWELL",
+      "model": "NTS450112US",
+      "photo": "/catalogo-beta/fotos/inversor-onda-pura-450w-nts450.webp",
+      "specifications": [
+        "Tamaño compacto y peso ligero para portabilidad",
+        "Salida de onda sinusoidal verdadera 450W",
+        "Amplia temperatura operativa de -25°C a +70°C",
+        "Control remoto y panel indicador de estado",
+        "Protección completa contra sobretensión y sobrecarga",
+        "Ventilador controlado por temperatura para enfriamiento eficiente"
+      ],
+      "source": "https://www.syscom.mx/products/225835",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "inyector-cambium-epmp3000-56v": {
+      "id": "inyector-cambium-epmp3000-56v",
+      "slug": "inyector-cambium-epmp3000-56v",
+      "name": "Inyector ePMP 3000 56 V",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--inyector-poe",
+      "brand": "Cambium",
+      "model": "Inyector ePMP 3000 56 V",
+      "specifications": [],
+      "source": "https://www.cambiumnetworks.com/accessories/",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "inyector-cambium-force130-24v": {
+      "id": "inyector-cambium-force130-24v",
+      "slug": "inyector-cambium-force130-24v",
+      "name": "Inyector Force 130 24 V",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--inyector-poe",
+      "brand": "Cambium",
+      "model": "Inyector Force 130 24 V",
+      "specifications": [],
+      "source": "https://brandcentral.cambiumnetworks.com/asset/9079ec36-87c3-49b9-9a76-eeaf0f1884f7/Cambium_Networks_data_sheet_ePMP_Force_L-Series.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "inyector-cambium-force4625-56v": {
+      "id": "inyector-cambium-force4625-56v",
+      "slug": "inyector-cambium-force4625-56v",
+      "name": "Inyector Force 4625 56 V",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--inyector-poe",
+      "brand": "Cambium",
+      "model": "Inyector Force 4625 56 V",
+      "specifications": [],
+      "source": "https://www.cambiumnetworks.com/resource/force-4625-quick-start-guide/",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "inyector-litebeam-m5-24v-0-2a": {
+      "id": "inyector-litebeam-m5-24v-0-2a",
+      "slug": "inyector-litebeam-m5-24v-0-2a",
+      "name": "Inyector LiteBeam M5-23 24 V",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--inyector-poe",
+      "brand": "Ubiquiti",
+      "model": "Inyector LiteBeam M5-23 24 V",
+      "specifications": [],
+      "source": "https://store.ui.com/us/en/category/all-wireless/products/lbe-m5-23",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "inyector-poe-fuente-generico": {
+      "id": "inyector-poe-fuente-generico",
+      "slug": "inyector-poe-fuente-generico",
+      "name": "Inyector PoE con fuente CA",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--inyector-poe",
+      "brand": "Genérico",
+      "model": "Inyector PoE con fuente CA",
+      "specifications": [],
+      "source": "https://www.tp-link.com/us/business-networking/accessory/tl-poe4824g/",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": true
+    },
+    "inyector-powerbeam-m2-24v-0-5a": {
+      "id": "inyector-powerbeam-m2-24v-0-5a",
+      "slug": "inyector-powerbeam-m2-24v-0-5a",
+      "name": "Inyector PowerBeam M2-400 24 V",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--inyector-poe",
+      "brand": "Ubiquiti",
+      "model": "Inyector PowerBeam M2-400 24 V",
+      "specifications": [],
+      "source": "https://store.ui.com/us/en/products/pbe-m2-400",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "linea-cd-bateria-solar": {
+      "id": "linea-cd-bateria-solar",
+      "slug": "linea-cd-bateria-solar",
+      "name": "Línea CD: barra de distribución con fusibles",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--linea-cd",
+      "brand": "Phoenix Contact",
+      "model": "Línea CD: barra de distribución con fusibles",
+      "specifications": [],
+      "source": "https://www.phoenixcontact.com/en-pc/products/fuse-modular-terminal-block-pt-6-fsi-c-led-48-3212175",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "linea-cfe": {
+      "id": "linea-cfe",
+      "slug": "linea-cfe",
+      "name": "Línea de red CFE 127/220 Vca",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--linea-ca",
+      "brand": "CFE",
+      "model": "Línea de red CFE 127/220 Vca",
+      "specifications": [],
+      "source": "https://sisproter.cfe.mx/sisprotergob/documentos/proasol.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "mikrotik-hex-s-rb760igs": {
+      "id": "mikrotik-hex-s-rb760igs",
+      "slug": "mikrotik-hex-s-rb760igs",
+      "name": "RB760IGS (hEX S) Router Dual Core, 5 puertos Gigabit, 1 Puerto SFP, PoE in, PoE Out",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--router",
+      "brand": "MIKROTIK",
+      "model": "RB760IGS",
+      "photo": "/catalogo-beta/fotos/mikrotik-hex-s-rb760igs.webp",
+      "specifications": [
+        "Router Gigabit Ethernet de 5 puertos",
+        "Puerto SFP de 1,25 Gbit/s integrado",
+        "CPU Dual Core 880 MHz, 256 MB RAM",
+        "PoE In y PoE Out en puerto 5",
+        "Cifrado hardware IPsec a 470 Mbps",
+        "USB 2.0 y ranura microSD para almacenamiento"
+      ],
+      "source": "https://www.syscom.mx/products/159271",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "mikrotik-rb4011igs-rm": {
+      "id": "mikrotik-rb4011igs-rm",
+      "slug": "mikrotik-rb4011igs-rm",
+      "name": "RB4011IGS+RM (RB4011iGS+RM) RouterBoard, CPU 4 Núcleos, 10 Puertos Gigabit Ethernet, 1 puerto SFP+",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--router",
+      "brand": "MIKROTIK",
+      "model": "RB4011IGS+RM",
+      "photo": "/catalogo-beta/fotos/mikrotik-rb4011igs-rm.webp",
+      "specifications": [
+        "CPU ARM Quad-Core hasta 1900 MHz",
+        "10 puertos Gigabit Ethernet y 1 SFP+ 10G",
+        "1GB RAM para alto rendimiento",
+        "Aceleración hardware IPSec integrada",
+        "Montaje rack 1U profesional",
+        "Diseño compacto y eficiente"
+      ],
+      "source": "https://www.syscom.mx/products/196765",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "mikrotik-rbgpoe": {
+      "id": "mikrotik-rbgpoe",
+      "slug": "mikrotik-rbgpoe",
+      "name": "RBGPOE PoE Pasivo para Equipos Mikrotik 10/100/1000 Mbps",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--inyector-poe",
+      "brand": "MIKROTIK",
+      "model": "RBGPOE",
+      "photo": "/catalogo-beta/fotos/mikrotik-rbgpoe.webp",
+      "specifications": [
+        "PoE pasivo 18-57V para RouterBoard",
+        "Conectividad Gigabit Ethernet (10/100/1000 Mbps)",
+        "Conectores RJ45 blindados para protección EMI",
+        "Diseño compacto para fácil instalación",
+        "Pines 4,5 (+) y 7,8 (-) PoE",
+        "Reducción de cables en despliegues exteriores"
+      ],
+      "source": "https://www.syscom.mx/products/82002",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "mppt-40a-voc100-xtra4210n": {
+      "id": "mppt-40a-voc100-xtra4210n",
+      "slug": "mppt-40a-voc100-xtra4210n",
+      "name": "XTRA4210N Controlador Solar MPPT / 40A / 12/24V / Voc 100V / RS-485 / Baterías Litio / IP32",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--controlador-solar",
+      "brand": "EPEVER",
+      "model": "XTRA-4210-N",
+      "photo": "/catalogo-beta/fotos/mppt-40a-voc100-xtra4210n.webp",
+      "specifications": [
+        "Tecnología MPPT para eficiencia hasta 98%",
+        "Diseño IP32 resistente a polvo y agua",
+        "Rango MPP 12V/24V con Voc máximo 100V",
+        "Interfaz RS-485 para comunicación industrial",
+        "Configurable para baterías LiFePO4 de litio",
+        "Protección electrónica múltiple y operación segura"
+      ],
+      "source": "https://www.syscom.mx/products/144598",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "mppt-80a-voc200-tracer8420an": {
+      "id": "mppt-80a-voc200-tracer8420an",
+      "slug": "mppt-80a-voc200-tracer8420an",
+      "name": "TRACER8420AN Controlador Solar MPPT / 80A / 12/24/36/48V / Voc 200V / Baterías Litio / Paralelo hasta 8",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--controlador-solar",
+      "brand": "EPEVER",
+      "model": "TRACER8420AN",
+      "photo": "/catalogo-beta/fotos/mppt-80a-voc200-tracer8420an.webp",
+      "specifications": [
+        "Gestión de carga hasta 80A en sistemas múltiples",
+        "Potencia nominal hasta 4000W en 48V",
+        "Eficiencia máxima de conversión 98.10%",
+        "Tensión máxima circuito abierto 200V",
+        "Compatible baterías plomo, litio y gel",
+        "Doble puerto RJ45 para comunicación RS485"
+      ],
+      "source": "https://www.syscom.mx/products/223664",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "panel-longi-hi-mo-x10-540w": {
+      "id": "panel-longi-hi-mo-x10-540w",
+      "slug": "panel-longi-hi-mo-x10-540w",
+      "name": "LR760HVHL540M Módulo Solar HI-MO X10 LIGHT DESIGN, 540 W, 44.88 Vcc, HPBC 2.0",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--panel-solar",
+      "brand": "LONGI",
+      "model": "LR760HVHL540M",
+      "photo": "/catalogo-beta/fotos/panel-longi-hi-mo-x10-540w.webp",
+      "specifications": [
+        "Eficiencia máxima del módulo 23.9%",
+        "Tecnología BC con 120 celdas",
+        "Carga estática frontal 5400 Pa",
+        "Rango térmico -40℃ a +85℃",
+        "Tolerancia de potencia 0~+3%",
+        "Diseño optimizado para generación distribuida"
+      ],
+      "source": "https://www.syscom.mx/products/242558",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "regleta-6-tomas": {
+      "id": "regleta-6-tomas",
+      "slug": "regleta-6-tomas",
+      "name": "Regleta de seis tomas CA 127 V",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--tomas-y-contactos",
+      "brand": "VOLTECK",
+      "model": "Regleta de seis tomas CA 127 V",
+      "specifications": [],
+      "source": "https://www.truper.com/ficha_tecnica/Multicontacto-aterrizado-ovalado-6-entradas-Volteck-9048.html",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "router-wisp-tl-wr840n": {
+      "id": "router-wisp-tl-wr840n",
+      "slug": "router-wisp-tl-wr840n",
+      "name": "TLWR840N Router Inalámbrico WISP, 2.4 GHz, 300 Mbps, 2 antenas externas omnidireccional 5 dBi, 4 Puertos LAN 10/100 Mbps, 1 Puerto WAN 10/100 Mbps",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--router-wi-fi",
+      "brand": "TP-LINK",
+      "model": "TL-WR840N",
+      "photo": "/catalogo-beta/fotos/router-wisp-tl-wr840n.webp",
+      "specifications": [
+        "Transmisión inalámbrica hasta 300 Mbps",
+        "WiFi 802.11 b/g/n con amplia compatibilidad",
+        "4 SSID para segmentación de red eficiente",
+        "Modos: punto de acceso, enrutador, repetidor y WISP",
+        "2 antenas omnidireccionales de 5 dBi",
+        "Control de ancho de banda para priorización de tráfico"
+      ],
+      "source": "https://www.syscom.mx/products/96518",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "ubiquiti-litebeam-m5-23": {
+      "id": "ubiquiti-litebeam-m5-23",
+      "slug": "ubiquiti-litebeam-m5-23",
+      "name": "LBEM523 LiteBeam airMAX M5 CPE hasta 100 Mbps, 5 GHz (5150 - 5875 MHz) con antena integrada de 23 dBi",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--cpe",
+      "brand": "UBIQUITI",
+      "model": "LBE-M5-23",
+      "photo": "/catalogo-beta/fotos/ubiquiti-litebeam-m5-23.webp",
+      "specifications": [
+        "Antena direccional de 23 dBi para larga distancia",
+        "Puerto Ethernet 10/100 Mbps para conexión confiable",
+        "Tecnología AirMAX para rendimiento inalámbrico optimizado",
+        "Seguridad WPA2 AES para protección avanzada",
+        "Diseño compacto y liviano (750 g)",
+        "Fácil instalación con alineación de tres ejes"
+      ],
+      "source": "https://www.syscom.mx/products/77413",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "ubiquiti-powerbeam-m2-400": {
+      "id": "ubiquiti-powerbeam-m2-400",
+      "slug": "ubiquiti-powerbeam-m2-400",
+      "name": "PBEM2400 PowerBeam airMAX M2, hasta 150 Mbps, frecuencia 2 GHz (2405 - 2475 MHz) con antena tipo plato de 18 dBi",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--cpe",
+      "brand": "UBIQUITI",
+      "model": "PBE-M2-400",
+      "photo": "/catalogo-beta/fotos/ubiquiti-powerbeam-m2-400.webp",
+      "specifications": [
+        "Ancho de canal ajustable de 5 a 40 MHz",
+        "Doble polaridad simultánea 2x2 vertical y horizontal",
+        "Tecnología AirMAX (TDMA) para rendimiento optimizado",
+        "Rango temperatura -40°C a 70°C para exterior",
+        "Antena integrada de alta ganancia 18 dBi",
+        "Conexión PoE 24V 0.5A simplificada"
+      ],
+      "source": "https://www.syscom.mx/products/77036",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    }
+  },
+  "classifications": [
+    {
+      "id": "cat-alimentacion-electrica",
+      "label": "Alimentación eléctrica"
+    },
+    {
+      "id": "cat-energia-solar-y-respaldo",
+      "label": "Energía solar y respaldo"
+    },
+    {
+      "id": "cat-radios-y-enlaces",
+      "label": "Radios y enlaces"
+    },
+    {
+      "id": "cat-red-activa",
+      "label": "Red activa"
+    }
+  ],
+  "deviceTypesByClassification": {
+    "cat-energia-solar-y-respaldo": [
+      {
+        "id": "cat-energia-solar-y-respaldo--bateria",
+        "label": "Batería"
+      },
+      {
+        "id": "cat-energia-solar-y-respaldo--cargador",
+        "label": "Cargador"
+      },
+      {
+        "id": "cat-energia-solar-y-respaldo--controlador-solar",
+        "label": "Controlador solar"
+      },
+      {
+        "id": "cat-energia-solar-y-respaldo--inversor",
+        "label": "Inversor"
+      },
+      {
+        "id": "cat-energia-solar-y-respaldo--panel-solar",
+        "label": "Panel solar"
+      }
+    ],
+    "cat-alimentacion-electrica": [
+      {
+        "id": "cat-alimentacion-electrica--convertidor-cd",
+        "label": "Convertidor CD"
+      },
+      {
+        "id": "cat-alimentacion-electrica--eliminador",
+        "label": "Eliminador"
+      },
+      {
+        "id": "cat-alimentacion-electrica--inversor",
+        "label": "Inversor"
+      },
+      {
+        "id": "cat-alimentacion-electrica--inyector-poe",
+        "label": "Inyector PoE"
+      },
+      {
+        "id": "cat-alimentacion-electrica--linea-ca",
+        "label": "Línea CA"
+      },
+      {
+        "id": "cat-alimentacion-electrica--linea-cd",
+        "label": "Línea CD"
+      },
+      {
+        "id": "cat-alimentacion-electrica--tomas-y-contactos",
+        "label": "Tomas y contactos"
+      }
+    ],
+    "cat-radios-y-enlaces": [
+      {
+        "id": "cat-radios-y-enlaces--cpe",
+        "label": "CPE"
+      },
+      {
+        "id": "cat-radios-y-enlaces--estacion-base",
+        "label": "Estación base"
+      }
+    ],
+    "cat-red-activa": [
+      {
+        "id": "cat-red-activa--inyector-poe",
+        "label": "Inyector PoE"
+      },
+      {
+        "id": "cat-red-activa--router",
+        "label": "Router"
+      },
+      {
+        "id": "cat-red-activa--router-wi-fi",
+        "label": "Router Wi-Fi"
+      }
+    ]
+  },
+  "fichas": {
+    "bateria-agm-12v-100ah-pl100d12v2": {
+      "id": "bateria-agm-12v-100ah-pl100d12v2",
+      "modelo": "PL100D12V2",
+      "marca": "EPCOM POWERLINE",
+      "sigla": "AGM 100 Ah",
+      "vista": "bateria",
+      "rol": "bateria",
+      "quimica": "AGM",
+      "fidelidad": {
+        "fuente": "Ficha SYSCOM 230793 (PL100D12V2) y hoja técnica de la serie PL…D12V2 (PL120D12V2, wirelessshop.mx/download/PL120D12V2.pdf)"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "arriba",
+              "puertos": [
+                "t-p",
+                "t-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#F0F1F4",
+          "foto": "energia/bateria-agm-12v-100ah-pl100d12v2.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "t-p",
+          "nombre": "T +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "T4"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "+",
+          "v": 12,
+          "nota": "Terminal T4 (tornillo); 12 V / 100 Ah AGM-VRLA ciclo profundo. Carga en uso cíclico 14.4–15.0 V a 25 °C. Vida de diseño 15 años a 25 °C (5 años en flotación). No mezclar en paralelo con baterías de otra química, capacidad o antigüedad."
+        },
+        {
+          "id": "t-n",
+          "nombre": "T −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "T4"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "-",
+          "v": 12,
+          "nota": "Terminal T4 (tornillo); 12 V / 100 Ah AGM-VRLA ciclo profundo. Peso aprox. 29 kg"
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "t-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 15
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga: la batería AGM no debe pasar de 15.0 V (uso cíclico a 25 °C); revisa el perfil de carga del controlador o cargador"
+            }
+          }
+        }
+      ]
+    },
+    "bateria-agm-12v-120ah-pl120d12v2": {
+      "id": "bateria-agm-12v-120ah-pl120d12v2",
+      "modelo": "PL120D12V2",
+      "marca": "EPCOM POWERLINE",
+      "sigla": "AGM 120 Ah",
+      "vista": "bateria",
+      "rol": "bateria",
+      "quimica": "AGM",
+      "fidelidad": {
+        "fuente": "Hoja técnica PL120D12V2 (wirelessshop.mx/download/PL120D12V2.pdf) y ficha SYSCOM 233338 · terminal M8 confirmado por Yael con el catálogo SYSCOM (2026-10-05)"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "arriba",
+              "puertos": [
+                "t-p",
+                "t-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#E9E8DE",
+          "silueta": "manijas",
+          "foto": "energia/bateria-agm-12v-120ah-pl120d12v2.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "t-p",
+          "nombre": "T +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "M8"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "+",
+          "v": 12,
+          "nota": "Terminal tornillo M8 (catálogo SYSCOM vigente; distribuidores con descripción vieja dicen T4); 12 V / 120 Ah AGM-VRLA ciclo profundo. Carga en uso cíclico 14.4–15.0 V a 25 °C. Resistencia interna aprox. 3.73 mΩ; descarga máx. 1200 A por 5 s. No mezclar en paralelo con baterías de otra química, capacidad o antigüedad."
+        },
+        {
+          "id": "t-n",
+          "nombre": "T −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "M8"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "-",
+          "v": 12,
+          "nota": "Terminal tornillo M8 (catálogo SYSCOM vigente; distribuidores con descripción vieja dicen T4); 12 V / 120 Ah AGM-VRLA ciclo profundo. Peso aprox. 33.7 kg ± 3 %; 406 × 173 × 223 mm"
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "t-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 15
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga: la batería AGM no debe pasar de 15.0 V (uso cíclico a 25 °C); revisa el perfil de carga del controlador o cargador"
+            }
+          }
+        }
+      ]
+    },
+    "bateria-lifepo4-12v-100ah-li10012c": {
+      "id": "bateria-lifepo4-12v-100ah-li10012c",
+      "modelo": "LI10012C (LI-100-12C)",
+      "marca": "EPCOM POWERLINE",
+      "sigla": "LFP 100 Ah",
+      "vista": "bateria",
+      "rol": "bateria",
+      "quimica": "LiFePO4",
+      "fidelidad": {
+        "fuente": "Manual EPCOM 'Batería de Fosfato de Hierro y Litio (LiFePO4)' con tabla Technical Specifications, y ficha SYSCOM 175931 (imagenes/_datos/docs)"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "arriba",
+              "puertos": [
+                "t-n",
+                "t-p"
+              ]
+            }
+          ],
+          "colorCarcasa": "#E9EBEF",
+          "foto": "energia/bateria-lifepo4-12v-100ah-li10012c.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "t-p",
+          "nombre": "T +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "M8"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "+",
+          "v": 12.8,
+          "imax": 30,
+          "nota": "Instalación: programar el controlador o cargador en perfil LiFePO4 antes de conectar (de fábrica vienen en plomo-ácido \"Sealed\" y la ecualización pasa de 14.6 V: el BMS corta y el controlador se apaga); carga 14.4–14.6 V. Si el BMS se bloquea por descarga (0 V en terminales), el XTRA/Tracer la reactiva con sol en los paneles (lithium wake-up). Carga máx. continua 30 A por batería: con XTRA4210N (40 A) usar al menos 2 en paralelo y con Tracer8420AN (80 A) al menos 3 (estándar 20 A a 14.6 V); descarga máx. continua 50 A. BMS: sobrecarga, sobredescarga, sobretemperatura, cortocircuito y balanceo. Cargar solo entre 0 y 55 °C."
+        },
+        {
+          "id": "t-n",
+          "nombre": "T −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "M8"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "-",
+          "v": 12.8,
+          "imax": 30,
+          "nota": "12.8 V / 100 Ah LiFePO4 (4S1P). Corte de descarga 10.0 V, corte de carga 14.6 V. Hasta 8 baterías en 24 V (2 en serie × 4 en paralelo) con fusible por cada serie. 330 × 173 × 212 mm (220 con terminal), 11 kg; 2000 ciclos al 100 % DOD."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "t-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 14.6
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrevoltaje: el BMS de la batería corta la carga arriba de 14.6 V; programa el controlador en perfil LiFePO4"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "t-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<=",
+                "valor": 10
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Batería agotada: el BMS corta la descarga a 10.0 V; recárgala pronto para no dañarla"
+            }
+          }
+        }
+      ]
+    },
+    "bloque-distribucion-cd-6": {
+      "id": "bloque-distribucion-cd-6",
+      "modelo": "Bloque de distribución CD de seis circuitos",
+      "marca": "Blue Sea Systems",
+      "sigla": "6 CD",
+      "vista": "toma",
+      "rol": "toma",
+      "fidelidad": {
+        "fuente": "https://www.bluesea.com/products/5025",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "in-p",
+          "nombre": "IN +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 100
+        },
+        {
+          "id": "in-n",
+          "nombre": "IN −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 100
+        },
+        {
+          "id": "out-1-p",
+          "nombre": "OUT-1 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-1-n",
+          "nombre": "OUT-1 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-2-p",
+          "nombre": "OUT-2 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-2-n",
+          "nombre": "OUT-2 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-3-p",
+          "nombre": "OUT-3 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-3-n",
+          "nombre": "OUT-3 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-4-p",
+          "nombre": "OUT-4 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-4-n",
+          "nombre": "OUT-4 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-5-p",
+          "nombre": "OUT-5 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-5-n",
+          "nombre": "OUT-5 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-6-p",
+          "nombre": "OUT-6 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        },
+        {
+          "id": "out-6-n",
+          "nombre": "OUT-6 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30
+        }
+      ],
+      "estados": []
+    },
+    "cambium-epmp-3000": {
+      "id": "cambium-epmp-3000",
+      "modelo": "ePMP 3000 AP (5 GHz, 4x4 MU-MIMO)",
+      "marca": "Cambium Networks",
+      "sigla": "ePMP 3000",
+      "vista": "radio-base",
+      "rol": "radio",
+      "potenciaW": 25,
+      "rf": {
+        "protocolo": "ePMP",
+        "modo": "AP",
+        "frecuenciaMHz": [
+          4910,
+          5970
+        ],
+        "anchosMHz": [
+          20,
+          40,
+          80
+        ],
+        "antena": "conectorizada",
+        "potenciaMaxDbm": 32,
+        "maxSuscriptores": 120,
+        "compatibleCon": [
+          "Force 300 / 3000L (802.11ac)",
+          "Force 130, Force 180/200 (802.11n)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Cambium ePMP 3000 Series Data Sheet (imagenes/_datos/docs/Hoja de especificaciones series ePMP 3000.pdf) · LEDs sin documentación oficial: no se simulan (criterio del técnico, 2026-10-05) · posición física: https://www.cambiumnetworks.com/wp-content/uploads/2019/02/ePMP-3000-User-Guide_pmp-2461_000v010.pdf"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "arriba",
+              "puertos": [
+                "rf-a",
+                "rf-b",
+                "rf-c",
+                "rf-d"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0",
+                "sfp1",
+                "bf-a",
+                "bf-b",
+                "gps"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "columna-izq"
+          },
+          "colorCarcasa": "#F2F4F6",
+          "silueta": "panel",
+          "foto": "radios/cambium-epmp-3000.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Main (PoE)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": [
+            44,
+            59
+          ],
+          "vmax": 59,
+          "poe": [
+            "at",
+            "pasivo-48"
+          ],
+          "protocolo": "100/1000 Base-T",
+          "nota": "Fuente Cambium 56 V incluida, PoE 802.3at o CMM5; entrada 44–59 V; consumo 25 W máx."
+        },
+        {
+          "id": "sfp1",
+          "nombre": "Aux SFP",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP"
+          },
+          "sentido": "bidireccional",
+          "nota": "Puerto SFP auxiliar."
+        },
+        {
+          "id": "rf-a",
+          "nombre": "Sector 1",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "Antena sectorial 4x4 (50 Ω). Conectar los 4 puertos a la misma antena sectorial ePMP 3000."
+        },
+        {
+          "id": "rf-b",
+          "nombre": "Sector 2",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "Antena sectorial 4x4 (50 Ω). Conectar los 4 puertos a la misma antena sectorial ePMP 3000."
+        },
+        {
+          "id": "rf-c",
+          "nombre": "Sector 3",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "Antena sectorial 4x4 (50 Ω). Conectar los 4 puertos a la misma antena sectorial ePMP 3000."
+        },
+        {
+          "id": "rf-d",
+          "nombre": "Sector 4",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "Antena sectorial 4x4 (50 Ω). Conectar los 4 puertos a la misma antena sectorial ePMP 3000."
+        },
+        {
+          "id": "bf-a",
+          "nombre": "Beamforming 1",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA",
+            "tipo": "dc-acoplado"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "Solo para la antena Smart Beamforming de Cambium: lleva voltaje DC para alimentarla. No conectar aquí la antena sectorial ni el GPS."
+        },
+        {
+          "id": "bf-b",
+          "nombre": "Beamforming 2",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA",
+            "tipo": "dc-acoplado"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "Solo para la antena Smart Beamforming de Cambium: lleva voltaje DC para alimentarla. No conectar aquí la antena sectorial ni el GPS."
+        },
+        {
+          "id": "gps",
+          "nombre": "GPS",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA",
+            "tipo": "gps"
+          },
+          "sentido": "entrada",
+          "nota": "Antena GPS (50 Ω) para sincronización TDD."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": ">=",
+                    "valor": 44
+                  },
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": "<=",
+                    "valor": 59
+                  }
+                ]
+              },
+              {
+                "no": {
+                  "conectado": "gps"
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sin antena GPS externa conectada: confirma que el AP tenga sincronización (GPS o Cambium Sync). Sin sincronía TDD puede interferir con los otros APs de la torre."
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "El AP no enciende: necesita PoE 802.3at o pasivo de 48–56 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 0
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<",
+                "valor": 44
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "PoE menor a 44 V: el ePMP 3000 no enciende"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 59
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE mayor a 59 V: daña el AP"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 44
+              },
+              {
+                "no": {
+                  "todas": [
+                    {
+                      "conectado": "rf-a"
+                    },
+                    {
+                      "conectado": "rf-b"
+                    },
+                    {
+                      "conectado": "rf-c"
+                    },
+                    {
+                      "conectado": "rf-d"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Faltan antenas: conecta los 4 puertos de sector antes de transmitir"
+            }
+          }
+        }
+      ]
+    },
+    "cambium-epmp-force-130": {
+      "id": "cambium-epmp-force-130",
+      "modelo": "ePMP Force 130 (5 GHz)",
+      "marca": "Cambium Networks",
+      "sigla": "Force 130",
+      "vista": "radio-cpe",
+      "rol": "radio",
+      "potenciaW": 8,
+      "rf": {
+        "protocolo": "ePMP",
+        "modo": "SM",
+        "frecuenciaMHz": [
+          5150,
+          5970
+        ],
+        "anchosMHz": [
+          5,
+          10,
+          20,
+          40
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 14,
+        "potenciaMaxDbm": 28,
+        "compatibleCon": [
+          "ePMP 1000",
+          "ePMP 2000",
+          "ePMP 3000 (modo 802.11n)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Cambium ePMP Force 130 Specification Sheet 01222019; ePMP Series Quick Start Guide, página 62 específica de Force 130: https://www.cambiumnetworks.com/wp-content/uploads/2019/04/ePMP-QSG_pmp-2558_002v007.pdf"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "eth",
+            "nombre": "Ethernet",
+            "colores": [
+              "rojo",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F2F4F6",
+          "silueta": "panel",
+          "foto": "radios/cambium-epmp-force-130.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "ETH (PoE)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": 24,
+          "vmax": 30,
+          "poe": [
+            "pasivo-24"
+          ],
+          "protocolo": "10/100 Base-T",
+          "nota": "Solo PoE pasivo de 24 V (fuente Cambium incluida). Consumo 8 W máx., 5 W típico. Cable Cat5e para exterior."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "conectado": "eth0"
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 20
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 30
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "eth": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "eth": "rojo"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "El radio no enciende: necesita PoE pasivo de 24 V (un puerto sin PoE o PoE 802.3af/at no lo alimenta)"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 30
+          },
+          "entonces": {
+            "led": {
+              "eth": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE de más de 30 V: daña el Force 130, que solo acepta PoE pasivo de 24 V"
+            }
+          }
+        }
+      ]
+    },
+    "cambium-epmp-force-4625": {
+      "id": "cambium-epmp-force-4625",
+      "modelo": "ePMP Force 4625 SM (6 GHz) C060940M141B",
+      "marca": "Cambium Networks",
+      "sigla": "Force 4625",
+      "vista": "radio-cpe",
+      "rol": "radio",
+      "potenciaW": 15,
+      "rf": {
+        "protocolo": "ePMP-AX",
+        "modo": "SM",
+        "frecuenciaMHz": [
+          5925,
+          7125
+        ],
+        "anchosMHz": [
+          20,
+          40,
+          80,
+          160
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 25,
+        "potenciaMaxDbm": 30,
+        "compatibleCon": [
+          "ePMP 4600 (AP 6 GHz)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Cambium ePMP Force 4600 Series SM Data Sheet (2023) y Force 4625 Quick Start Guide (imagenes/_datos/docs) · LEDs: respuesta de personal de Cambium marcada como solución en community.cambiumnetworks.com/t/epmp-4625-signal-leds/103459 (2025-01-07): Ethernet rojo a 10/100 Mb y amarillo (rojo+verde) a 1000 Mb; RF amarillo > −60 dBm, verde −70 a −60, rojo −80 a −70, apagado < −80 · posición física: https://brandcentral.cambiumnetworks.com/m/3e15635b9d080da9/original/Force-4625_Quick-Start-Guide.pdf"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "eth",
+            "nombre": "Ethernet",
+            "colores": [
+              "rojo",
+              "amarillo",
+              "apagado"
+            ]
+          },
+          {
+            "id": "rf",
+            "nombre": "RF (señal)",
+            "colores": [
+              "amarillo",
+              "verde",
+              "rojo",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F2F4F6",
+          "silueta": "plato",
+          "foto": "radios/cambium-epmp-force-4625.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Eth (PoE)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": [
+            44,
+            59
+          ],
+          "vmax": 59,
+          "poe": [
+            "at",
+            "pasivo-48"
+          ],
+          "protocolo": "100/1000 Base-T",
+          "nota": "PoE 802.3at o fuente Cambium 56 V / 15 W (incluida); entrada 44–59 V. Consumo 13 W (15 W con calefactor en frío). Cable Cat5e de exterior, máx. 100 m. GPS opcional por USB externo."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "todas": [
+                    {
+                      "magnitud": "poeEntradaV",
+                      "op": ">=",
+                      "valor": 44
+                    },
+                    {
+                      "magnitud": "poeEntradaV",
+                      "op": "<=",
+                      "valor": 59
+                    }
+                  ]
+                },
+                {
+                  "conectado": "eth0"
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "eth": "apagado",
+              "rf": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": ">=",
+                    "valor": 44
+                  },
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": "<=",
+                    "valor": 59
+                  }
+                ]
+              },
+              {
+                "conectado": "eth0"
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "eth": "amarillo",
+              "rf": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": ">=",
+                    "valor": 44
+                  },
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": "<=",
+                    "valor": 59
+                  }
+                ]
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -80
+              },
+              {
+                "magnitud": "rssi",
+                "op": "<=",
+                "valor": -70
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "rf": "rojo"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": ">=",
+                    "valor": 44
+                  },
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": "<=",
+                    "valor": 59
+                  }
+                ]
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -70
+              },
+              {
+                "magnitud": "rssi",
+                "op": "<=",
+                "valor": -60
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "rf": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": ">=",
+                    "valor": 44
+                  },
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": "<=",
+                    "valor": 59
+                  }
+                ]
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -60
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "rf": "amarillo"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "El radio no enciende: necesita PoE 802.3at o pasivo de 48–56 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 0
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<",
+                "valor": 44
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "PoE menor a 44 V: el Force 4625 no enciende (un PoE de 24 V no basta)"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 59
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE mayor a 59 V: daña el radio"
+            }
+          }
+        }
+      ]
+    },
+    "cargador-npb-240-12tb-13-5a": {
+      "id": "cargador-npb-240-12tb-13-5a",
+      "modelo": "NPB-240-12TB",
+      "marca": "MEAN WELL",
+      "sigla": "Cargador 13.5 A",
+      "vista": "cargador",
+      "rol": "cargador",
+      "ajustes": [
+        {
+          "id": "curvaCarga",
+          "nombre": "Curva de carga (DIP)",
+          "defecto": "3-etapas",
+          "opciones": [
+            {
+              "valor": "3-etapas",
+              "etiqueta": "3 etapas (plomo-ácido)",
+              "quimicas": [
+                "AGM",
+                "GEL"
+              ]
+            },
+            {
+              "valor": "2-etapas",
+              "etiqueta": "2 etapas (litio)",
+              "quimicas": [
+                "LiFePO4"
+              ]
+            }
+          ],
+          "puertos": [
+            "out-p",
+            "out-n"
+          ]
+        }
+      ],
+      "fidelidad": {
+        "fuente": "Hoja de especificaciones MEAN WELL NPB-240 (2026-07-06) y manual serie NPP/NPB (imagenes/_datos/docs) · posición física: https://www.meanwell.com/Upload/PDF/NPB-240/NPB-240-spec.pdf"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "estado",
+            "nombre": "Status",
+            "colores": [
+              "rojo",
+              "verde",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Interruptor I/O",
+          "DIP 3 Stage / 2 Stage",
+          "Io Adj. (corriente 6.75–13.5 A)",
+          "Vo Adj. (voltaje 10.5–15.2 V)"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "izq",
+              "puertos": [
+                "ac"
+              ]
+            },
+            {
+              "id": "der",
+              "puertos": [
+                "out-p",
+                "out-n"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#34383D",
+          "foto": "energia/cargador-npb-240-12tb-13-5a.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "ac",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC",
+            "tipo": "toma-110"
+          },
+          "sentido": "entrada",
+          "v": [
+            90,
+            264
+          ],
+          "imax": 3,
+          "nota": "Entrada 90–264 Vca, 47–63 Hz (3 A a 115 Vca). Conectar a una toma con tierra física."
+        },
+        {
+          "id": "out-p",
+          "nombre": "OUT +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 12,
+          "imax": 13.5,
+          "quimicas": [
+            "AGM",
+            "GEL",
+            "LiFePO4"
+          ],
+          "nota": "Bornera V+ (40 A). 13.5 A. DIP en 3 etapas para plomo-ácido AGM/GEL (14.4 V carga, 13.8 V flotación); en 2 etapas para litio LiFePO4 (13.8 V, ajustable con Vo Adj.). Banco recomendado 55–180 Ah. Conectar a la batería, nunca a la entrada de un inversor."
+        },
+        {
+          "id": "out-n",
+          "nombre": "OUT −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 12,
+          "imax": 13.5,
+          "nota": "Bornera V−. Polaridad invertida abre el fusible interno. Protección por sobrevoltaje de salida 16–20 V (se apaga y requiere reiniciar)."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "conectado": "ac"
+            }
+          },
+          "entonces": {
+            "led": {
+              "estado": "apagado"
+            },
+            "salida": {
+              "out-p": false
+            }
+          }
+        },
+        {
+          "si": {
+            "conectado": "ac"
+          },
+          "entonces": {
+            "salida": {
+              "out-p": true
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "ac"
+              },
+              {
+                "conectado": "out-p"
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "estado": "rojo"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "ac"
+              },
+              {
+                "conectado": "out-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">=",
+                "valor": 13.8
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "estado": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "out-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">=",
+                "valor": 16
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "estado": "apagado"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrevoltaje en la salida (16–20 V): el cargador de 12 V se apaga; ¿está conectado a un banco de 24 V?"
+            },
+            "salida": {
+              "out-p": false
+            }
+          }
+        }
+      ]
+    },
+    "contacto-doble": {
+      "id": "contacto-doble",
+      "modelo": "Contacto doble CA 127 V",
+      "marca": "VOLTECK",
+      "sigla": "2 CA",
+      "vista": "toma",
+      "rol": "toma",
+      "fidelidad": {
+        "fuente": "https://www.truper.com/ficha_tecnica/Contacto-duplex-2-polos-3-hilos-Standard-blanco-Volteck.html",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        },
+        {
+          "id": "ac-out-1",
+          "nombre": "Toma CA 1",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        },
+        {
+          "id": "ac-out-2",
+          "nombre": "Toma CA 2",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        }
+      ],
+      "estados": []
+    },
+    "convertidor-cd-12-24": {
+      "id": "convertidor-cd-12-24",
+      "modelo": "Convertidor CD 12 a 24 V",
+      "marca": "MEAN WELL",
+      "sigla": "12→24",
+      "vista": "convertidor-cd",
+      "rol": "convertidor-cd",
+      "potenciaW": 25,
+      "fidelidad": {
+        "fuente": "https://www.meanwell.com/Upload/PDF/sd-25/sd-25-spec.pdf",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "in-p",
+          "nombre": "IN +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 12
+        },
+        {
+          "id": "in-n",
+          "nombre": "IN −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 12
+        },
+        {
+          "id": "out-p",
+          "nombre": "OUT +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 24,
+          "imax": 1.1
+        },
+        {
+          "id": "out-n",
+          "nombre": "OUT −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 24,
+          "imax": 1.1
+        }
+      ],
+      "estados": []
+    },
+    "convertidor-cd-12-9": {
+      "id": "convertidor-cd-12-9",
+      "modelo": "Convertidor CD 12 a 9 V",
+      "marca": "Pololu",
+      "sigla": "12→9",
+      "vista": "convertidor-cd",
+      "rol": "convertidor-cd",
+      "fidelidad": {
+        "fuente": "https://www.pololu.com/product/2861",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "in-p",
+          "nombre": "IN +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 12
+        },
+        {
+          "id": "in-n",
+          "nombre": "IN −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 12
+        },
+        {
+          "id": "out-p",
+          "nombre": "OUT +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 9,
+          "imax": 2.3
+        },
+        {
+          "id": "out-n",
+          "nombre": "OUT −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 9,
+          "imax": 2.3
+        }
+      ],
+      "estados": []
+    },
+    "eliminador-cd-generico": {
+      "id": "eliminador-cd-generico",
+      "modelo": "Eliminador CA a CD ajustable",
+      "marca": "Genérico",
+      "sigla": "AC→CD",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "ajustes": [
+        {
+          "id": "voltaje",
+          "nombre": "Voltaje de salida",
+          "defecto": "9",
+          "opciones": [
+            {
+              "valor": "9",
+              "etiqueta": "9 V"
+            },
+            {
+              "valor": "12",
+              "etiqueta": "12 V"
+            },
+            {
+              "valor": "24",
+              "etiqueta": "24 V"
+            },
+            {
+              "valor": "48",
+              "etiqueta": "48 V"
+            },
+            {
+              "valor": "56",
+              "etiqueta": "56 V"
+            }
+          ]
+        },
+        {
+          "id": "corriente",
+          "nombre": "Corriente máxima",
+          "defecto": "0.2",
+          "opciones": [
+            {
+              "valor": "0.2",
+              "etiqueta": "0.2 A"
+            },
+            {
+              "valor": "0.5",
+              "etiqueta": "0.5 A"
+            },
+            {
+              "valor": "0.6",
+              "etiqueta": "0.6 A"
+            },
+            {
+              "valor": "1.2",
+              "etiqueta": "1.2 A"
+            },
+            {
+              "valor": "1.5",
+              "etiqueta": "1.5 A"
+            },
+            {
+              "valor": "2",
+              "etiqueta": "2 A"
+            },
+            {
+              "valor": "3",
+              "etiqueta": "3 A"
+            }
+          ]
+        },
+        {
+          "id": "medida",
+          "nombre": "Conector de salida",
+          "defecto": "5.5×2.1 mm",
+          "opciones": [
+            {
+              "valor": "5.5×2.1 mm",
+              "etiqueta": "5.5×2.1 mm"
+            },
+            {
+              "valor": "5.5×2.5 mm",
+              "etiqueta": "5.5×2.5 mm"
+            },
+            {
+              "valor": "otro",
+              "etiqueta": "otro"
+            }
+          ]
+        }
+      ],
+      "fidelidad": {
+        "fuente": "https://www.meanwell.com/productPdf.aspx?i=675",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "ajusteV": "voltaje",
+          "ajusteImax": "corriente"
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "ajusteV": "voltaje",
+          "ajusteImax": "corriente"
+        }
+      ],
+      "estados": []
+    },
+    "eliminador-hex-s-24v-1-2a": {
+      "id": "eliminador-hex-s-24v-1-2a",
+      "modelo": "Eliminador hEX S (RB760iGS) 24 V 1.2 A",
+      "marca": "MikroTik",
+      "sigla": "24 V",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "potenciaW": 28.799999999999997,
+      "fidelidad": {
+        "fuente": "https://mikrotik.com/product/hex_s",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 24,
+          "imax": 1.2
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 24,
+          "imax": 1.2
+        }
+      ],
+      "estados": []
+    },
+    "eliminador-rb4011-24v-1-5a": {
+      "id": "eliminador-rb4011-24v-1-5a",
+      "modelo": "Eliminador RB4011iGS+RM 24 V 1.5 A",
+      "marca": "MikroTik",
+      "sigla": "24 V",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "potenciaW": 36,
+      "fidelidad": {
+        "fuente": "https://mikrotik.com/product/saw36_240_1500_power_supply",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 24,
+          "imax": 1.5
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 24,
+          "imax": 1.5
+        }
+      ],
+      "estados": []
+    },
+    "eliminador-tl-wr840n-9v-0-6a": {
+      "id": "eliminador-tl-wr840n-9v-0-6a",
+      "modelo": "Eliminador TL-WR840N v6 9 V 0.6 A",
+      "marca": "TP-Link",
+      "sigla": "9 V",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "potenciaW": 5.3999999999999995,
+      "fidelidad": {
+        "fuente": "https://www.tp-link.com/br/service-provider/wifi-router/tl-wr840n-w/v6/",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 9,
+          "imax": 0.6
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 9,
+          "imax": 0.6
+        }
+      ],
+      "estados": []
+    },
+    "inversor-contactos-12v-300w": {
+      "id": "inversor-contactos-12v-300w",
+      "modelo": "Inversor solar 12 V con dos contactos CA 120 V (300 W)",
+      "marca": "Samlex",
+      "sigla": "CD→CA",
+      "vista": "toma",
+      "rol": "inversor",
+      "potenciaW": 300,
+      "fidelidad": {
+        "fuente": "https://samlexamerica.com/products/300-watt-pure-sine-wave-inverter-pst-300-12/",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "Entrada CD +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": [
+            10.5,
+            16.5
+          ],
+          "vmax": 16.5,
+          "imax": 40,
+          "nota": "Entrada de 12 V CD; máximo 16.5 V según el manual de Samlex. El mínimo de 10.5 V viene de la hoja de un distribuidor: confirmar en el manual."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "Entrada CD −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": [
+            10.5,
+            16.5
+          ],
+          "vmax": 16.5,
+          "imax": 40,
+          "nota": "Entrada de 12 V CD; máximo 16.5 V según el manual de Samlex. El mínimo de 10.5 V viene de la hoja de un distribuidor: confirmar en el manual."
+        },
+        {
+          "id": "ac-out-1",
+          "nombre": "Contacto CA 1",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": 120,
+          "imax": 2.5,
+          "nota": "120 V CA, 60 Hz, onda senoidal pura; 300 W continuos entre los dos contactos (Samlex PST-300-12)."
+        },
+        {
+          "id": "ac-out-2",
+          "nombre": "Contacto CA 2",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": 120,
+          "imax": 2.5,
+          "nota": "120 V CA, 60 Hz, onda senoidal pura; 300 W continuos entre los dos contactos (Samlex PST-300-12)."
+        }
+      ],
+      "estados": []
+    },
+    "inversor-ipower-280w-ip35011": {
+      "id": "inversor-ipower-280w-ip35011",
+      "modelo": "IP350-11",
+      "marca": "EPEVER",
+      "sigla": "Inv 280 W",
+      "vista": "inversor",
+      "rol": "inversor",
+      "potenciaW": 280,
+      "fidelidad": {
+        "fuente": "Manual de usuario EPEVER IPower (IP350-11) y hoja de especificaciones IPower (imagenes/_datos/docs) · posición física: https://www.epever.com/upload/file/2105/IPower-Manual-EN-V2.1.pdf"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "trabajo",
+            "nombre": "Trabajo (verde)",
+            "colores": [
+              "verde",
+              "verde-parpadeo-lento",
+              "verde-parpadeo-rapido",
+              "apagado"
+            ]
+          },
+          {
+            "id": "averia",
+            "nombre": "Avería (rojo)",
+            "colores": [
+              "rojo",
+              "rojo-parpadeo-lento",
+              "rojo-parpadeo-rapido",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Interruptor ON/OFF",
+          "Interruptor de modo (50/60 Hz y 110/120 V)"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "izq",
+              "puertos": [
+                "dc-p",
+                "dc-n"
+              ]
+            },
+            {
+              "id": "der",
+              "puertos": [
+                "ac"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#D9DEE4",
+          "foto": "energia/inversor-ipower-280w-ip35011.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 12,
+          "imax": 32,
+          "nota": "Entrada 12 V (10.8–16 V; pico < 32 V). ~26 A a 280 W. Poste Φ6 mm, cable rojo. Fusible o interruptor entre batería e inversor del doble de la corriente nominal; cable < 3 m. Conectar con el inversor en OFF."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 12,
+          "imax": 32,
+          "nota": "Poste Φ6 mm, cable negro. Polaridad invertida funde los fusibles internos y puede dañar el equipo. Tierra física con cable de 4 mm²."
+        },
+        {
+          "id": "ac",
+          "nombre": "Salida 110 Vca",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC",
+            "tipo": "toma-110"
+          },
+          "sentido": "salida",
+          "v": 110,
+          "imax": 2.5,
+          "nota": "Onda senoidal pura 110 o 120 Vca y 50/60 Hz por interruptor de modo (cambiar solo apagado). 280 W continuos, 350 W por 15 min, 750 W de arranque. Inversor aislado: no conectar a la red ni en paralelo con otro inversor. Incluye USB 5 V / 1 A."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "conectado": "dc-p"
+            }
+          },
+          "entonces": {
+            "led": {
+              "trabajo": "apagado",
+              "averia": "apagado"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "conectado": "dc-p"
+          },
+          "entonces": {
+            "led": {
+              "trabajo": "verde",
+              "averia": "apagado"
+            },
+            "salida": {
+              "ac": true
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "potenciaCarga",
+            "op": ">",
+            "valor": 280
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Arriba de 280 W continuos: el inversor solo aguanta hasta 350 W por 15 min"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "potenciaCarga",
+            "op": ">",
+            "valor": 350
+          },
+          "entonces": {
+            "led": {
+              "averia": "rojo-parpadeo-lento"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga: con más de 350 W el inversor suena y apaga la salida; reduce la carga"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<",
+                "valor": 10.8
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "trabajo": "verde-parpadeo-lento"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Bajo voltaje de entrada (< 10.8 V): el inversor suena y apaga la salida; regresa a 12.5 V"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 16
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "trabajo": "verde-parpadeo-rapido"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrevoltaje de entrada (> 16 V): el inversor suena y apaga la salida; regresa a 14.5 V"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">=",
+                "valor": 32
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Entrada de 32 V o más daña el inversor de 12 V (¿banco de 24 V?)"
+            }
+          }
+        }
+      ]
+    },
+    "inversor-onda-pura-450w-nts450": {
+      "id": "inversor-onda-pura-450w-nts450",
+      "modelo": "NTS-450-112US",
+      "marca": "MEAN WELL",
+      "sigla": "Inv 450 W",
+      "vista": "inversor",
+      "rol": "inversor",
+      "potenciaW": 450,
+      "fidelidad": {
+        "fuente": "Hoja de especificaciones MEAN WELL NTS-450 (2023-12-11) y manual serie NTS (imagenes/_datos/docs) · posición física: https://www.meanwell.com/Upload/PDF/NTS-450/NTS-450-spec.pdf"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "status",
+            "nombre": "Status",
+            "colores": [
+              "verde",
+              "verde-parpadeo",
+              "naranja",
+              "naranja-parpadeo",
+              "rojo",
+              "rojo-parpadeo",
+              "apagado"
+            ]
+          },
+          {
+            "id": "dc",
+            "nombre": "DC input",
+            "colores": [
+              "verde",
+              "naranja",
+              "rojo",
+              "rojo-parpadeo",
+              "apagado"
+            ]
+          },
+          {
+            "id": "carga",
+            "nombre": "Load",
+            "colores": [
+              "verde",
+              "naranja",
+              "rojo",
+              "rojo-parpadeo",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Interruptor ON/OFF",
+          "DIP SW1–SW2 voltaje (100/110/115/120 Vca)",
+          "DIP SW3 frecuencia (50/60 Hz)",
+          "DIP SW4 modo ahorro"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "izq",
+              "puertos": [
+                "dc-p",
+                "dc-n",
+                "rc"
+              ]
+            },
+            {
+              "id": "der",
+              "puertos": [
+                "ac"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#365D6D",
+          "contactosCa": 2,
+          "foto": "energia/inversor-onda-pura-450w-nts450.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 12,
+          "imax": 50,
+          "nota": "Entrada 12 V (10–16.5 V), corriente típica 50 A: cable 10 mm² (6 AWG), lo más corto posible (< 1.5 m). Banco recomendado: 170 Ah o más a 12 V. Plomo-ácido o litio. Conectar con el interruptor en OFF."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 12,
+          "imax": 50,
+          "nota": "Polaridad invertida abre los fusibles internos (40 A × 2) y daña la unidad. Tierra al tornillo de chasis (FG)."
+        },
+        {
+          "id": "ac",
+          "nombre": "Salida 110 Vca",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC",
+            "tipo": "toma-110"
+          },
+          "sentido": "salida",
+          "v": 110,
+          "imax": 4.1,
+          "nota": "2 tomas tipo US. Senoidal pura, 110 Vca / 60 Hz de fábrica (DIP: 100/110/115/120 V, 50/60 Hz). 450 W continuos, 517.5 W por 3 min, 675 W por 10 s, 900 W de arranque."
+        },
+        {
+          "id": "rc",
+          "nombre": "Control remoto (R.C)",
+          "tipo": "datos",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "contacto-seco"
+          },
+          "nota": "Conector JST B-XH, pines 1–2: abierto = encendido, en corto = apagado remoto. Puede accionarse con un contacto seco (p. ej. relé del controlador)."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "conectado": "dc-p"
+            }
+          },
+          "entonces": {
+            "led": {
+              "status": "apagado",
+              "dc": "apagado",
+              "carga": "apagado"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "conectado": "dc-p"
+          },
+          "entonces": {
+            "led": {
+              "status": "verde",
+              "dc": "verde",
+              "carga": "verde"
+            },
+            "salida": {
+              "ac": true
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "potenciaCarga",
+            "op": ">=",
+            "valor": 180
+          },
+          "entonces": {
+            "led": {
+              "carga": "naranja"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "potenciaCarga",
+            "op": ">",
+            "valor": 360
+          },
+          "entonces": {
+            "led": {
+              "carga": "rojo"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "potenciaCarga",
+            "op": ">",
+            "valor": 450
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Arriba de 450 W: solo aguanta 105–115 % por 3 min y 115–150 % por 10 s"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "potenciaCarga",
+            "op": ">",
+            "valor": 517.5
+          },
+          "entonces": {
+            "led": {
+              "status": "rojo",
+              "carga": "rojo-parpadeo"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga: el inversor apaga la salida; reduce la carga y reinícialo con el interruptor"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<",
+                "valor": 12.5
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "dc": "naranja"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<",
+                "valor": 11
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "dc": "rojo"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Alarma de bajo voltaje (11 V): la batería está casi agotada"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<=",
+                "valor": 10
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "status": "rojo",
+              "dc": "rojo-parpadeo"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Corte por bajo voltaje (10 V): la salida se apaga y regresa a 12.5 V"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 15.5
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "dc": "rojo"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Alarma de alto voltaje de entrada (15.5 V)"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">=",
+                "valor": 16.5
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "status": "rojo",
+              "dc": "rojo-parpadeo"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Corte por sobrevoltaje (16.5 V): la salida se apaga y regresa a 15 V"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        }
+      ]
+    },
+    "inyector-cambium-epmp3000-56v": {
+      "id": "inyector-cambium-epmp3000-56v",
+      "modelo": "Inyector ePMP 3000 56 V",
+      "marca": "Cambium",
+      "sigla": "56 PoE",
+      "vista": "inyector-fuente",
+      "rol": "inyector-fuente",
+      "potenciaW": 30,
+      "fidelidad": {
+        "fuente": "https://www.cambiumnetworks.com/accessories/",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "lan-in",
+          "nombre": "Entrada LAN",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada"
+        },
+        {
+          "id": "poe-out",
+          "nombre": "Salida PoE",
+          "tipo": "poe-out",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "salida",
+          "v": 56,
+          "poe": "pasivo-56"
+        }
+      ],
+      "estados": []
+    },
+    "inyector-cambium-force130-24v": {
+      "id": "inyector-cambium-force130-24v",
+      "modelo": "Inyector Force 130 24 V",
+      "marca": "Cambium",
+      "sigla": "24 PoE",
+      "vista": "inyector-fuente",
+      "rol": "inyector-fuente",
+      "potenciaW": 8,
+      "fidelidad": {
+        "fuente": "https://brandcentral.cambiumnetworks.com/asset/9079ec36-87c3-49b9-9a76-eeaf0f1884f7/Cambium_Networks_data_sheet_ePMP_Force_L-Series.pdf",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "lan-in",
+          "nombre": "Entrada LAN",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada"
+        },
+        {
+          "id": "poe-out",
+          "nombre": "Salida PoE",
+          "tipo": "poe-out",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "salida",
+          "v": 24,
+          "poe": "pasivo-24"
+        }
+      ],
+      "estados": []
+    },
+    "inyector-cambium-force4625-56v": {
+      "id": "inyector-cambium-force4625-56v",
+      "modelo": "Inyector Force 4625 56 V",
+      "marca": "Cambium",
+      "sigla": "56 PoE",
+      "vista": "inyector-fuente",
+      "rol": "inyector-fuente",
+      "potenciaW": 15,
+      "fidelidad": {
+        "fuente": "https://www.cambiumnetworks.com/resource/force-4625-quick-start-guide/",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "lan-in",
+          "nombre": "Entrada LAN",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada"
+        },
+        {
+          "id": "poe-out",
+          "nombre": "Salida PoE",
+          "tipo": "poe-out",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "salida",
+          "v": 56,
+          "poe": "pasivo-56"
+        }
+      ],
+      "estados": []
+    },
+    "inyector-litebeam-m5-24v-0-2a": {
+      "id": "inyector-litebeam-m5-24v-0-2a",
+      "modelo": "Inyector LiteBeam M5-23 24 V",
+      "marca": "Ubiquiti",
+      "sigla": "24 PoE",
+      "vista": "inyector-fuente",
+      "rol": "inyector-fuente",
+      "potenciaW": 4.800000000000001,
+      "fidelidad": {
+        "fuente": "https://store.ui.com/us/en/category/all-wireless/products/lbe-m5-23",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "lan-in",
+          "nombre": "Entrada LAN",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada"
+        },
+        {
+          "id": "poe-out",
+          "nombre": "Salida PoE",
+          "tipo": "poe-out",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "salida",
+          "v": 24,
+          "imax": 0.2,
+          "poe": "pasivo-24"
+        }
+      ],
+      "estados": []
+    },
+    "inyector-poe-fuente-generico": {
+      "id": "inyector-poe-fuente-generico",
+      "modelo": "Inyector PoE con fuente CA",
+      "marca": "Genérico",
+      "sigla": "AC→PoE",
+      "vista": "inyector-fuente",
+      "rol": "inyector-fuente",
+      "ajustes": [
+        {
+          "id": "voltaje",
+          "nombre": "Voltaje PoE",
+          "defecto": "24",
+          "opciones": [
+            {
+              "valor": "24",
+              "etiqueta": "24 V"
+            },
+            {
+              "valor": "48",
+              "etiqueta": "48 V"
+            },
+            {
+              "valor": "56",
+              "etiqueta": "56 V"
+            }
+          ]
+        },
+        {
+          "id": "corriente",
+          "nombre": "Corriente máxima",
+          "defecto": "0.2",
+          "opciones": [
+            {
+              "valor": "0.2",
+              "etiqueta": "0.2 A"
+            },
+            {
+              "valor": "0.5",
+              "etiqueta": "0.5 A"
+            },
+            {
+              "valor": "1",
+              "etiqueta": "1 A"
+            },
+            {
+              "valor": "1.5",
+              "etiqueta": "1.5 A"
+            }
+          ]
+        }
+      ],
+      "fidelidad": {
+        "fuente": "https://www.tp-link.com/us/business-networking/accessory/tl-poe4824g/",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "lan-in",
+          "nombre": "Entrada LAN",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada"
+        },
+        {
+          "id": "poe-out",
+          "nombre": "Salida PoE",
+          "tipo": "poe-out",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "salida",
+          "poe": "pasivo"
+        }
+      ],
+      "estados": []
+    },
+    "inyector-powerbeam-m2-24v-0-5a": {
+      "id": "inyector-powerbeam-m2-24v-0-5a",
+      "modelo": "Inyector PowerBeam M2-400 24 V",
+      "marca": "Ubiquiti",
+      "sigla": "24 PoE",
+      "vista": "inyector-fuente",
+      "rol": "inyector-fuente",
+      "potenciaW": 12,
+      "fidelidad": {
+        "fuente": "https://store.ui.com/us/en/products/pbe-m2-400",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "lan-in",
+          "nombre": "Entrada LAN",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada"
+        },
+        {
+          "id": "poe-out",
+          "nombre": "Salida PoE",
+          "tipo": "poe-out",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "salida",
+          "v": 24,
+          "imax": 0.5,
+          "poe": "pasivo-24"
+        }
+      ],
+      "estados": []
+    },
+    "linea-cd-bateria-solar": {
+      "id": "linea-cd-bateria-solar",
+      "modelo": "Línea CD: barra de distribución con fusibles",
+      "marca": "Phoenix Contact",
+      "sigla": "CD",
+      "vista": "linea-cd",
+      "rol": "linea-cd",
+      "fidelidad": {
+        "fuente": "https://www.phoenixcontact.com/en-pc/products/fuse-modular-terminal-block-pt-6-fsi-c-led-48-3212175",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "in-p",
+          "nombre": "IN +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": [
+            12,
+            48
+          ]
+        },
+        {
+          "id": "in-n",
+          "nombre": "IN −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": [
+            12,
+            48
+          ]
+        },
+        {
+          "id": "out-1-p",
+          "nombre": "OUT-1 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+"
+        },
+        {
+          "id": "out-1-n",
+          "nombre": "OUT-1 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-"
+        },
+        {
+          "id": "out-2-p",
+          "nombre": "OUT-2 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+"
+        },
+        {
+          "id": "out-2-n",
+          "nombre": "OUT-2 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-"
+        },
+        {
+          "id": "out-3-p",
+          "nombre": "OUT-3 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+"
+        },
+        {
+          "id": "out-3-n",
+          "nombre": "OUT-3 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-"
+        },
+        {
+          "id": "out-4-p",
+          "nombre": "OUT-4 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+"
+        },
+        {
+          "id": "out-4-n",
+          "nombre": "OUT-4 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-"
+        },
+        {
+          "id": "out-5-p",
+          "nombre": "OUT-5 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+"
+        },
+        {
+          "id": "out-5-n",
+          "nombre": "OUT-5 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-"
+        },
+        {
+          "id": "out-6-p",
+          "nombre": "OUT-6 +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "+"
+        },
+        {
+          "id": "out-6-n",
+          "nombre": "OUT-6 −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL"
+          },
+          "sentido": "salida",
+          "polaridad": "-"
+        }
+      ],
+      "estados": []
+    },
+    "linea-cfe": {
+      "id": "linea-cfe",
+      "modelo": "Línea de red CFE 127/220 Vca",
+      "marca": "CFE",
+      "sigla": "CFE",
+      "vista": "linea-ca",
+      "rol": "linea-ca",
+      "ajustes": [
+        {
+          "id": "voltaje",
+          "nombre": "Voltaje de línea",
+          "defecto": "127",
+          "opciones": [
+            {
+              "valor": "127",
+              "etiqueta": "127 V"
+            },
+            {
+              "valor": "220",
+              "etiqueta": "220 V"
+            }
+          ]
+        }
+      ],
+      "fidelidad": {
+        "fuente": "https://sisproter.cfe.mx/sisprotergob/documentos/proasol.pdf",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-out-1",
+          "nombre": "Salida CA 1",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "ajusteV": "voltaje"
+        },
+        {
+          "id": "ac-out-2",
+          "nombre": "Salida CA 2",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "ajusteV": "voltaje"
+        },
+        {
+          "id": "ac-out-3",
+          "nombre": "Salida CA 3",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "ajusteV": "voltaje"
+        },
+        {
+          "id": "ac-out-4",
+          "nombre": "Salida CA 4",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "ajusteV": "voltaje"
+        },
+        {
+          "id": "ac-out-5",
+          "nombre": "Salida CA 5",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "ajusteV": "voltaje"
+        },
+        {
+          "id": "ac-out-6",
+          "nombre": "Salida CA 6",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "ajusteV": "voltaje"
+        }
+      ],
+      "estados": []
+    },
+    "mikrotik-hex-s-rb760igs": {
+      "id": "mikrotik-hex-s-rb760igs",
+      "modelo": "hEX S RB760iGS",
+      "marca": "MikroTik",
+      "sigla": "hEX S",
+      "vista": "router",
+      "rol": "router",
+      "potenciaW": 24,
+      "fidelidad": {
+        "fuente": "MikroTik hEX S Quick Guide (doc. 50619, 2019) y mikrotik.com/product/hex_s; LED de encendido y LED SFP existen según la tabla de LED dark mode de manual.mikrotik.com (color no documentado) · posición física: https://help.mikrotik.com/docs/spaces/UM/pages/18350173/hEX%2BS"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "encendido",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset",
+          "Mode"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "dc-p|dc-n",
+                "sfp1",
+                "eth1",
+                "eth2",
+                "eth3",
+                "eth4",
+                "eth5"
+              ]
+            },
+            {
+              "id": "der",
+              "puertos": [
+                "usb"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#4A4E54",
+          "silueta": "caja",
+          "foto": "red-activa/mikrotik-hex-s-rb760igs.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "DC + (jack)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.0 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": [
+            12,
+            57
+          ],
+          "vmax": 57,
+          "nota": "Jack 5.5 mm / 2 mm, centro positivo, 12–57 V (fuente 24 V 1.2 A incluida). Consumo 6 W sin accesorios, 24 W máx."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC − (jack)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.0 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": [
+            12,
+            57
+          ],
+          "vmax": 57,
+          "nota": "Polo negativo del mismo jack (exterior del plug)."
+        },
+        {
+          "id": "eth1",
+          "nombre": "ether1 (Internet, PoE in)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": [
+            12,
+            57
+          ],
+          "vmax": 57,
+          "poe": [
+            "pasivo-24",
+            "pasivo-48",
+            "af",
+            "at"
+          ],
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "Acepta PoE pasivo o 802.3af/at de 12–57 V. Con 802.3af/at se recomienda no aterrizar."
+        },
+        {
+          "id": "eth2",
+          "nombre": "ether2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth3",
+          "nombre": "ether3",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth4",
+          "nombre": "ether4",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth5",
+          "nombre": "ether5 (PoE out)",
+          "tipo": "poe-out",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "salida",
+          "imax": 0.5,
+          "poe": "pasivo",
+          "poeDe": [
+            "dc-p",
+            "eth1"
+          ],
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "PoE pasivo con el MISMO voltaje que alimenta al hEX S (12–57 V), máx. 500 mA. Si el hEX S está a 48 V, un radio de 24 V conectado aquí se quema."
+        },
+        {
+          "id": "sfp1",
+          "nombre": "SFP (Internet)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP 1.25G"
+          },
+          "sentido": "bidireccional",
+          "nota": "Módulo SFP 1.25 Gbps."
+        },
+        {
+          "id": "usb",
+          "nombre": "USB 2.0 tipo A",
+          "tipo": "datos",
+          "conector": {
+            "familia": "USB",
+            "tipo": "USB 2.0 tipo A"
+          },
+          "sentido": "bidireccional",
+          "nota": "Puerto lateral USB 2.0 del hEX S RB760iGS."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "alguna": [
+                {
+                  "todas": [
+                    {
+                      "magnitud": "voltajeEntrada",
+                      "op": ">=",
+                      "valor": 12
+                    },
+                    {
+                      "magnitud": "voltajeEntrada",
+                      "op": "<=",
+                      "valor": 57
+                    }
+                  ]
+                },
+                {
+                  "todas": [
+                    {
+                      "magnitud": "poeEntradaV",
+                      "op": ">=",
+                      "valor": 12
+                    },
+                    {
+                      "magnitud": "poeEntradaV",
+                      "op": "<=",
+                      "valor": 57
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            },
+            "salida": {
+              "eth5": false
+            }
+          }
+        },
+        {
+          "si": {
+            "alguna": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "voltajeEntrada",
+                    "op": ">=",
+                    "valor": 12
+                  },
+                  {
+                    "magnitud": "voltajeEntrada",
+                    "op": "<=",
+                    "valor": 57
+                  }
+                ]
+              },
+              {
+                "todas": [
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": ">=",
+                    "valor": 12
+                  },
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": "<=",
+                    "valor": 57
+                  }
+                ]
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "encendido"
+            },
+            "salida": {
+              "eth5": true
+            }
+          }
+        },
+        {
+          "si": {
+            "alguna": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">",
+                "valor": 57
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 57
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 57 V en la entrada: daña el hEX S"
+            }
+          }
+        }
+      ]
+    },
+    "mikrotik-rb4011igs-rm": {
+      "id": "mikrotik-rb4011igs-rm",
+      "modelo": "RB4011iGS+RM",
+      "marca": "MikroTik",
+      "sigla": "RB4011",
+      "vista": "router",
+      "rol": "router",
+      "potenciaW": 33,
+      "fidelidad": {
+        "fuente": "MikroTik RB4011iGS+RM brochure (imagenes/_datos/docs/RB4011-RM_250459.pdf) y https://mikrotik.com/product/rb4011igs_rm; manual oficial RB4011iGS+RM (2025-06-02): un solo LED verde de RouterBOOT (parpadeo = reset de configuración, fijo = borrar todo, apagado ≈20 s = Netinstall); no hay LEDs de puerto documentados · puertos confirmados: https://manual.mikrotik.com/hardware/rb4011igs-plus-rm/ · foto trasera oficial del mismo SKU, DC y consola: https://cdn.mikrotik.com/web-assets/rb_images/1641_lg.webp"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "usr",
+            "nombre": "LED de estado (RouterBOOT)",
+            "colores": [
+              "verde",
+              "verde-parpadeo",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset (RouterBOOT): soltar al parpadear el LED = reset de configuración; con LED fijo = borrar todo; con LED apagado (~20 s) = Netinstall"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "sfp1",
+                "eth1",
+                "eth2",
+                "eth3",
+                "eth4",
+                "eth5",
+                "eth6",
+                "eth7",
+                "eth8",
+                "eth9",
+                "eth10"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "dc-p|dc-n",
+                "serial"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#4A4E54",
+          "silueta": "rack",
+          "foto": "red-activa/mikrotik-rb4011igs-rm.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "DC + (jack)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": [
+            12,
+            57
+          ],
+          "vmax": 57,
+          "nota": "Jack 5.5 mm / 2.1 mm, centro positivo, 12–57 V (adaptador 24 V 1.5 A incluido). Consumo 18 W sin PoE out, 33 W con PoE out."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC − (jack)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": [
+            12,
+            57
+          ],
+          "vmax": 57,
+          "nota": "Polo negativo del mismo jack (exterior del plug)."
+        },
+        {
+          "id": "eth1",
+          "nombre": "ether1 (PoE in)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": [
+            18,
+            57
+          ],
+          "vmax": 57,
+          "poe": [
+            "pasivo-24",
+            "pasivo-48"
+          ],
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "Acepta PoE pasivo 18–57 V (no 802.3af/at)."
+        },
+        {
+          "id": "eth2",
+          "nombre": "ether2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth3",
+          "nombre": "ether3",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth4",
+          "nombre": "ether4",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth5",
+          "nombre": "ether5",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth6",
+          "nombre": "ether6",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth7",
+          "nombre": "ether7",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth8",
+          "nombre": "ether8",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth9",
+          "nombre": "ether9",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth10",
+          "nombre": "ether10 (PoE out)",
+          "tipo": "poe-out",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "salida",
+          "imax": 0.6,
+          "poe": "pasivo",
+          "poeDe": [
+            "dc-p",
+            "eth1"
+          ],
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "PoE pasivo con el MISMO voltaje que alimenta al router (hasta 57 V). 600 mA a bajo voltaje, 420 mA a alto voltaje. Si el router está a 48 V, un radio de 24 V conectado aquí se quema."
+        },
+        {
+          "id": "sfp1",
+          "nombre": "SFP+",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP+ 10G"
+          },
+          "sentido": "bidireccional",
+          "nota": "Módulo SFP+ 10 Gbps no incluido."
+        },
+        {
+          "id": "serial",
+          "nombre": "Serial (consola)",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45",
+            "tipo": "consola"
+          },
+          "sentido": "bidireccional",
+          "nota": "Puerto de consola serial RS232 (115200 bit/s, 8N1), no es Ethernet: no conectar aquí cables de red ni PoE."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "alguna": [
+                {
+                  "todas": [
+                    {
+                      "magnitud": "voltajeEntrada",
+                      "op": ">=",
+                      "valor": 12
+                    },
+                    {
+                      "magnitud": "voltajeEntrada",
+                      "op": "<=",
+                      "valor": 57
+                    }
+                  ]
+                },
+                {
+                  "todas": [
+                    {
+                      "magnitud": "poeEntradaV",
+                      "op": ">=",
+                      "valor": 18
+                    },
+                    {
+                      "magnitud": "poeEntradaV",
+                      "op": "<=",
+                      "valor": 57
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "salida": {
+              "eth10": false
+            }
+          }
+        },
+        {
+          "si": {
+            "alguna": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "voltajeEntrada",
+                    "op": ">=",
+                    "valor": 12
+                  },
+                  {
+                    "magnitud": "voltajeEntrada",
+                    "op": "<=",
+                    "valor": 57
+                  }
+                ]
+              },
+              {
+                "todas": [
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": ">=",
+                    "valor": 18
+                  },
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": "<=",
+                    "valor": 57
+                  }
+                ]
+              }
+            ]
+          },
+          "entonces": {
+            "salida": {
+              "eth10": true
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth1"
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 0
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<",
+                "valor": 18
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "PoE menor a 18 V: el RB4011 no enciende por ether1"
+            }
+          }
+        },
+        {
+          "si": {
+            "alguna": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">",
+                "valor": 57
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 57
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 57 V en la entrada: daña el RB4011"
+            }
+          }
+        }
+      ]
+    },
+    "mikrotik-rbgpoe": {
+      "id": "mikrotik-rbgpoe",
+      "modelo": "RBGPOE (Gigabit PoE)",
+      "marca": "MikroTik",
+      "sigla": "Inyector PoE",
+      "vista": "inyector-poe",
+      "rol": "inyector-poe",
+      "fidelidad": {
+        "fuente": "MikroTik Gigabit PoE (imagenes/_datos/docs/2964873.pdf y Especificacion-MikroTik RBGPOE.pdf) · posición física: https://mikrotik.com/product/RBGPOE"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "izq",
+              "puertos": [
+                "data",
+                "dc-p|dc-n"
+              ]
+            },
+            {
+              "id": "der",
+              "puertos": [
+                "poe"
+              ]
+            }
+          ],
+          "colorCarcasa": "#F5F5F5",
+          "silueta": "cable",
+          "foto": "red-activa/mikrotik-rbgpoe.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "DC + (jack)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.0 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": [
+            9,
+            56
+          ],
+          "vmax": 56,
+          "nota": "Entrada 9–48 V (acepta hasta 56 V). No incluye fuente: el voltaje que entra es el que sale por PoE."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC − (jack)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.0 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": [
+            9,
+            56
+          ],
+          "vmax": 56,
+          "nota": "Polo negativo del mismo jack (exterior del plug)."
+        },
+        {
+          "id": "data",
+          "nombre": "Data in",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45",
+            "genero": "macho"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "Hacia el router o switch (sin voltaje)."
+        },
+        {
+          "id": "poe",
+          "nombre": "PoE out",
+          "tipo": "poe-out",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "salida",
+          "imax": 2,
+          "poe": "pasivo",
+          "poeDe": [
+            "dc-p"
+          ],
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "PoE pasivo (no 802.3af): pines 4,5 + y 7,8 −, mismo voltaje que la entrada. No eleva 12 V a 48–56 V. Máx. 2 A, cable hasta 60 m. Con fuente de 48 V, un radio de 24 V se quema."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 56
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 56 V en la entrada del inyector: lo daña a él y al equipo conectado"
+            }
+          }
+        },
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 9
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 56
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "salida": {
+              "poe": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 9
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 56
+              }
+            ]
+          },
+          "entonces": {
+            "salida": {
+              "poe": true
+            }
+          }
+        }
+      ]
+    },
+    "mppt-40a-voc100-xtra4210n": {
+      "id": "mppt-40a-voc100-xtra4210n",
+      "modelo": "XTRA4210N",
+      "marca": "EPEVER",
+      "sigla": "40A",
+      "vista": "controlador-mppt",
+      "rol": "controlador-mppt",
+      "ajustes": [
+        {
+          "id": "perfilBateria",
+          "nombre": "Tipo de batería",
+          "defecto": "sealed",
+          "opciones": [
+            {
+              "valor": "sealed",
+              "etiqueta": "Sealed (fábrica)",
+              "quimicas": [
+                "AGM"
+              ]
+            },
+            {
+              "valor": "gel",
+              "etiqueta": "Gel",
+              "quimicas": [
+                "GEL"
+              ]
+            },
+            {
+              "valor": "flooded",
+              "etiqueta": "Inundada",
+              "quimicas": []
+            },
+            {
+              "valor": "lifepo4",
+              "etiqueta": "LiFePO4",
+              "quimicas": [
+                "LiFePO4"
+              ]
+            }
+          ],
+          "puertos": [
+            "bat-p",
+            "bat-n"
+          ]
+        }
+      ],
+      "fidelidad": {
+        "fuente": "Manual EPEVER XTRA-N v4.5 — https://www.epever.com/wp-content/uploads/2021/04/XTRA-N-Manual-EN-V4.5ETL.pdf · LEDs y pantalla confirmados por Yael (2026-10-04) con documentación del fabricante",
+        "versionHw": "XTRA4210N con pantalla XDS2"
+      },
+      "frente": {
+        "pantalla": true,
+        "leds": [
+          {
+            "id": "pv",
+            "nombre": "PV",
+            "colores": [
+              "verde",
+              "verde-parpadeo-lento",
+              "verde-parpadeo-rapido",
+              "apagado"
+            ]
+          },
+          {
+            "id": "bat",
+            "nombre": "BATT",
+            "colores": [
+              "verde",
+              "verde-parpadeo-lento",
+              "verde-parpadeo-rapido",
+              "naranja",
+              "rojo",
+              "rojo-parpadeo-lento",
+              "apagado"
+            ]
+          },
+          {
+            "id": "load",
+            "nombre": "LOAD",
+            "colores": [
+              "amarillo",
+              "rojo",
+              "rojo-parpadeo-rapido",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "PV/+",
+          "BATT/→",
+          "LOAD/−",
+          "SET",
+          "ESC"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "pv-p",
+                "pv-n",
+                "bat-p",
+                "bat-n",
+                "out-p",
+                "out-n",
+                "rs485",
+                "temp"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "columna-izq"
+          },
+          "colorCarcasa": "#F2F4F6",
+          "foto": "energia/mppt-40a-voc100-xtra4210n.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV +",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "vmax": 100,
+          "imax": 40,
+          "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Voc máx. 100 V a temperatura mínima y 92 V a 25 °C; FV máx. 520 W a 12 V / 1040 W a 24 V; cable máx. 16 mm² (6 AWG)"
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV −",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "vmax": 100,
+          "imax": 40,
+          "nota": "Cable máx. 16 mm² (6 AWG)"
+        },
+        {
+          "id": "bat-p",
+          "nombre": "BAT +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 40,
+          "quimicas": [
+            "AGM",
+            "GEL",
+            "LiFePO4"
+          ],
+          "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Sistema 12/24 V automático; también admite plomo-ácido inundada y litio NCM; cable máx. 16 mm² (6 AWG) Tipo de batería de fábrica: Sealed (plomo-ácido, ecualiza a 14.6 V). Para LiFePO4 elegir el tipo de litio; con litio el voltaje del sistema no se detecta solo y hay que fijarlo (manual XTRA-N)."
+        },
+        {
+          "id": "bat-n",
+          "nombre": "BAT −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 40,
+          "quimicas": [
+            "AGM",
+            "GEL",
+            "LiFePO4"
+          ],
+          "nota": "Cable máx. 16 mm² (6 AWG)"
+        },
+        {
+          "id": "out-p",
+          "nombre": "LOAD +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 40,
+          "nota": "Salida de carga CD, 40 A; cable máx. 16 mm² (6 AWG)"
+        },
+        {
+          "id": "out-n",
+          "nombre": "LOAD −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 40,
+          "nota": "Cable máx. 16 mm² (6 AWG)"
+        },
+        {
+          "id": "rs485",
+          "nombre": "RS485",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "nota": "Comunicación RS485, 5 V / 200 mA"
+        },
+        {
+          "id": "temp",
+          "nombre": "RTS",
+          "tipo": "datos",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "RTS"
+          },
+          "nota": "Sensor remoto de temperatura (RTS)"
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "conectado": "pv-p"
+            }
+          },
+          "entonces": {
+            "led": {
+              "pv": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "conectado": "pv-p"
+          },
+          "entonces": {
+            "led": {
+              "pv": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "pv-p"
+              },
+              {
+                "conectado": "bat-p"
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pv": "verde-parpadeo-lento"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "vocEntrada",
+                "op": ">",
+                "valor": 92
+              },
+              {
+                "magnitud": "vocEntrada",
+                "op": "<=",
+                "valor": 100
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Voc cerca del límite: a 25 °C el máximo es 92 V; en frío no debe pasar de 100 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "vocEntrada",
+            "op": ">",
+            "valor": 100
+          },
+          "entonces": {
+            "led": {
+              "pv": "verde-parpadeo-rapido"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Sobrevoltaje FV: el arreglo supera 100 V Voc y daña el controlador"
+            }
+          }
+        },
+        {
+          "si": {
+            "no": {
+              "conectado": "bat-p"
+            }
+          },
+          "entonces": {
+            "led": {
+              "bat": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "conectado": "bat-p"
+          },
+          "entonces": {
+            "led": {
+              "bat": "verde"
+            },
+            "pantalla": "{voltajeBateria} V"
+          }
+        },
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "conectado": "bat-p"
+                },
+                {
+                  "conectado": "out-p"
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "load": "apagado"
+            },
+            "salida": {
+              "out-p": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "bat-p"
+              },
+              {
+                "conectado": "out-p"
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "load": "amarillo"
+            },
+            "salida": {
+              "out-p": true
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "conectado": "bat-p"
+                  },
+                  {
+                    "conectado": "out-p"
+                  }
+                ]
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<=",
+                "valor": 16
+              },
+              {
+                "magnitud": "potenciaCarga",
+                "op": ">",
+                "valor": 480
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "load": "rojo"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga en LOAD: más de 40 A (480 W en sistema de 12 V); la salida se corta"
+            },
+            "salida": {
+              "out-p": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "conectado": "bat-p"
+                  },
+                  {
+                    "conectado": "out-p"
+                  }
+                ]
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 16
+              },
+              {
+                "magnitud": "potenciaCarga",
+                "op": ">",
+                "valor": 960
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "load": "rojo"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga en LOAD: más de 40 A (960 W en sistema de 24 V); la salida se corta"
+            },
+            "salida": {
+              "out-p": false
+            }
+          }
+        }
+      ]
+    },
+    "mppt-80a-voc200-tracer8420an": {
+      "id": "mppt-80a-voc200-tracer8420an",
+      "modelo": "Tracer8420AN",
+      "marca": "EPEVER",
+      "sigla": "80A",
+      "vista": "controlador-mppt",
+      "rol": "controlador-mppt",
+      "ajustes": [
+        {
+          "id": "perfilBateria",
+          "nombre": "Tipo de batería",
+          "defecto": "sealed",
+          "opciones": [
+            {
+              "valor": "sealed",
+              "etiqueta": "Sealed (fábrica)",
+              "quimicas": [
+                "AGM"
+              ]
+            },
+            {
+              "valor": "gel",
+              "etiqueta": "Gel",
+              "quimicas": [
+                "GEL"
+              ]
+            },
+            {
+              "valor": "flooded",
+              "etiqueta": "Inundada",
+              "quimicas": []
+            },
+            {
+              "valor": "lifepo4",
+              "etiqueta": "LiFePO4",
+              "quimicas": [
+                "LiFePO4"
+              ]
+            }
+          ],
+          "puertos": [
+            "bat-p",
+            "bat-n"
+          ]
+        }
+      ],
+      "fidelidad": {
+        "fuente": "Manual EPEVER Tracer AN 50–100A v4.0 — https://www.epever.com/wp-content/uploads/2021/05/Tracer-AN50-100A-Manual-EN-V4.0.pdf · LCD y LED de falla confirmados por Yael (manual y reportes de usuarios, 2026-10-04)"
+      },
+      "frente": {
+        "pantalla": true,
+        "leds": [
+          {
+            "id": "carga",
+            "nombre": "Carga (verde)",
+            "colores": [
+              "verde",
+              "verde-parpadeo-lento",
+              "verde-parpadeo-rapido",
+              "apagado"
+            ]
+          },
+          {
+            "id": "falla",
+            "nombre": "Falla (rojo)",
+            "colores": [
+              "rojo",
+              "rojo-parpadeo-lento",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "SELECT",
+          "ENTER"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "bat-p",
+                "bat-n",
+                "pv-n",
+                "pv-p",
+                "rele",
+                "rs485",
+                "rs485-2",
+                "temp",
+                "bvs"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "fila"
+          },
+          "colorCarcasa": "#59585E",
+          "foto": "energia/mppt-80a-voc200-tracer8420an.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV +",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "vmax": 200,
+          "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Voc máx. 200 V a temperatura mínima y 180 V a 25 °C; cable máx. 35 mm² (2 AWG)"
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV −",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "vmax": 200,
+          "nota": "Cable máx. 35 mm² (2 AWG)"
+        },
+        {
+          "id": "bat-p",
+          "nombre": "BAT +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "+",
+          "v": [
+            12,
+            24,
+            36,
+            48
+          ],
+          "imax": 80,
+          "quimicas": [
+            "AGM",
+            "GEL",
+            "LiFePO4"
+          ],
+          "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Sistema 12/24/36/48 V o automático; carga 80 A (1000 W a 12 V, 2000 W a 24 V, 3000 W a 36 V, 4000 W a 48 V); también plomo-ácido inundada y litio NCM; cable máx. 35 mm² (2 AWG) Tipo de batería de fábrica: Sealed (ecualiza a 14.6 V). Con botones solo se eligen tipos de plomo-ácido; el tipo LiFePO4 se configura con PC, app o MT50 (manual Tracer AN)."
+        },
+        {
+          "id": "bat-n",
+          "nombre": "BAT −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "-",
+          "v": [
+            12,
+            24,
+            36,
+            48
+          ],
+          "imax": 80,
+          "quimicas": [
+            "AGM",
+            "GEL",
+            "LiFePO4"
+          ],
+          "nota": "Cable máx. 35 mm² (2 AWG)"
+        },
+        {
+          "id": "rele",
+          "nombre": "Contacto seco LOAD",
+          "tipo": "datos",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "contacto-seco"
+          },
+          "nota": "No es salida de potencia: relé que conecta/desconecta una carga externa por voltaje de batería. 5 A / 30 VCC nominal, 0.5 A / 60 VCC máx."
+        },
+        {
+          "id": "rs485",
+          "nombre": "RS485 (1)",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "nota": "Dos RJ45 en paralelo, 5 VCC / 200 mA"
+        },
+        {
+          "id": "rs485-2",
+          "nombre": "RS485 (2)",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "nota": "En paralelo con RS485 (1)"
+        },
+        {
+          "id": "temp",
+          "nombre": "RTS",
+          "tipo": "datos",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "RTS-4p"
+          },
+          "nota": "Sensor remoto de temperatura"
+        },
+        {
+          "id": "bvs",
+          "nombre": "RBVS",
+          "tipo": "datos",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "RBVS-4p"
+          },
+          "nota": "Sensor remoto de voltaje de batería"
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "conectado": "pv-p"
+                },
+                {
+                  "conectado": "bat-p"
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "carga": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "conectado": "bat-p"
+          },
+          "entonces": {
+            "pantalla": "{voltajeBateria} V"
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "pv-p"
+              },
+              {
+                "conectado": "bat-p"
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "carga": "verde-parpadeo-lento"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "vocEntrada",
+                "op": ">",
+                "valor": 180
+              },
+              {
+                "magnitud": "vocEntrada",
+                "op": "<=",
+                "valor": 200
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Voc cerca del límite: a 25 °C el máximo es 180 V; en frío no debe pasar de 200 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "vocEntrada",
+            "op": ">",
+            "valor": 200
+          },
+          "entonces": {
+            "led": {
+              "carga": "verde-parpadeo-rapido"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Sobrevoltaje FV: el arreglo supera 200 V Voc y daña el controlador"
+            }
+          }
+        }
+      ]
+    },
+    "panel-longi-hi-mo-x10-540w": {
+      "id": "panel-longi-hi-mo-x10-540w",
+      "modelo": "LR7-60HVHL-540M (Hi-MO X10 Guardian Light)",
+      "marca": "LONGi",
+      "sigla": "Panel 540 W",
+      "vista": "panel-fv",
+      "rol": "panel-fv",
+      "potenciaW": 540,
+      "fidelidad": {
+        "fuente": "Hoja técnica LONGi LR7-60HVHL 535~560M (eu.longi.com) y ficha SYSCOM 242558 (imagenes/_datos/docs/LR7-60HVH-540M-Ficha.pdf) · posición física: https://eu.longi.com/longi-solar-panels-datasheets/lr7-60hvhl-535-560-light-design"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "pv-p",
+                "pv-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#1B222A",
+          "foto": "energia/panel-longi-hi-mo-x10-540w.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV + (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "macho"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 37.11,
+          "voc": 44.88,
+          "imax": 15.25,
+          "nota": "STC: Voc 44.88 V, Vmp 37.11 V, Isc 15.25 A, Imp 14.55 A. Cable 4 mm². En serie: máx. 2 paneles con XTRA4210N (Voc ≈ 90 V a 25 °C, ≈ 98 V a −10 °C) y máx. 4 con Tracer8420AN (≈ 180 V a 25 °C, ≈ 196 V a −10 °C). Nunca conectar directo a la batería."
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV − (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "hembra"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 37.11,
+          "voc": 44.88,
+          "imax": 15.25,
+          "nota": "Fusible máx. en serie 25 A; voltaje máx. del sistema 1500 V. 1990 × 1134 × 30 mm, 16.3 kg; −40 a 85 °C. La ficha SYSCOM llama \"tensión a potencia máxima\" a 44.88 V: es el Voc."
+        }
+      ],
+      "estados": []
+    },
+    "regleta-6-tomas": {
+      "id": "regleta-6-tomas",
+      "modelo": "Regleta de seis tomas CA 127 V",
+      "marca": "VOLTECK",
+      "sigla": "6 CA",
+      "vista": "toma",
+      "rol": "toma",
+      "fidelidad": {
+        "fuente": "https://www.truper.com/ficha_tecnica/Multicontacto-aterrizado-ovalado-6-entradas-Volteck-9048.html",
+        "fecha": "2026-10-08"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        },
+        {
+          "id": "ac-out-1",
+          "nombre": "Toma CA 1",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        },
+        {
+          "id": "ac-out-2",
+          "nombre": "Toma CA 2",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        },
+        {
+          "id": "ac-out-3",
+          "nombre": "Toma CA 3",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        },
+        {
+          "id": "ac-out-4",
+          "nombre": "Toma CA 4",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        },
+        {
+          "id": "ac-out-5",
+          "nombre": "Toma CA 5",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        },
+        {
+          "id": "ac-out-6",
+          "nombre": "Toma CA 6",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "salida",
+          "v": [
+            100,
+            127
+          ],
+          "imax": 15
+        }
+      ],
+      "estados": []
+    },
+    "router-wisp-tl-wr840n": {
+      "id": "router-wisp-tl-wr840n",
+      "modelo": "TL-WR840N v6 (6.0 / 6.20)",
+      "marca": "TP-Link",
+      "sigla": "TL-WR840N",
+      "vista": "router",
+      "rol": "router",
+      "potenciaW": 5.4,
+      "rf": {
+        "protocolo": "Wi-Fi 802.11n",
+        "modo": "AP/SM",
+        "frecuenciaMHz": [
+          2412,
+          2472
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 5,
+        "compatibleCon": [
+          "Clientes Wi-Fi 2.4 GHz (b/g/n)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "TP-Link TL-WR840N(EU) 6.0 datasheet y Guía de instalación rápida TL-WR841N/840N (imagenes/_datos/docs) · comportamiento a 12 V: investigación video-research/foros 2026-10-05 (MyBroadband, comunidad TP-Link), evidencia [afirmado] contradictoria; pendiente medición en banco · posición física: https://www.tp-link.com/us/user-guides/TL-WR840N_V6.2/chapter-1-get-to-know-about-your-router",
+        "versionHw": "V6 (Ver: 6.0 / 6.20), MediaTek MT7628 — según el técnico del cliente (2026-10-05)"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          },
+          {
+            "id": "wifi",
+            "nombre": "Wi-Fi",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          },
+          {
+            "id": "lan",
+            "nombre": "LAN",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          },
+          {
+            "id": "internet",
+            "nombre": "Internet",
+            "colores": [
+              "verde",
+              "naranja",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "WPS/Reset"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "dc-p|dc-n",
+                "wan",
+                "lan1",
+                "lan2",
+                "lan3",
+                "lan4"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F5F5F3",
+          "silueta": "antenas",
+          "foto": "red-activa/router-wisp-tl-wr840n.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "DC + (9 V)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 9,
+          "nota": "Fuente externa 9 V CC / 0.6 A (especificación oficial). A 12 V: evidencia de foros contradictoria (funciona en muchos casos; algunos reportan calentamiento). El regulador interno de la v6.0 (RT8284N) acepta 4.5–23 V según un análisis de reparación; no es dato oficial."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 9
+        },
+        {
+          "id": "wan",
+          "nombre": "WAN (Internet)",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T",
+          "nota": "No acepta PoE."
+        },
+        {
+          "id": "lan1",
+          "nombre": "LAN 1",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T"
+        },
+        {
+          "id": "lan2",
+          "nombre": "LAN 2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T"
+        },
+        {
+          "id": "lan3",
+          "nombre": "LAN 3",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T"
+        },
+        {
+          "id": "lan4",
+          "nombre": "LAN 4",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T"
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 8.5
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 14.6
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado",
+              "wifi": "apagado",
+              "lan": "apagado",
+              "internet": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 8.5
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 14.6
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "verde",
+              "wifi": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "voltajeEntrada",
+                    "op": ">=",
+                    "valor": 8.5
+                  },
+                  {
+                    "magnitud": "voltajeEntrada",
+                    "op": "<=",
+                    "valor": 14.6
+                  }
+                ]
+              },
+              {
+                "alguna": [
+                  {
+                    "conectado": "lan1"
+                  },
+                  {
+                    "conectado": "lan2"
+                  },
+                  {
+                    "conectado": "lan3"
+                  },
+                  {
+                    "conectado": "lan4"
+                  }
+                ]
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "lan": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "voltajeEntrada",
+                    "op": ">=",
+                    "valor": 8.5
+                  },
+                  {
+                    "magnitud": "voltajeEntrada",
+                    "op": "<=",
+                    "valor": 14.6
+                  }
+                ]
+              },
+              {
+                "conectado": "wan"
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "internet": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">",
+                "valor": 9.5
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 14.6
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Fuera de especificación: el TL-WR840N es de 9 V. En foros reportan que funciona a 12 V, pero algunos ven calentamiento y menor vida útil; no está comprobado que falle. Recomendado: su fuente de 9 V o un convertidor 12→9 V."
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 14.6
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado",
+              "wifi": "apagado",
+              "lan": "apagado",
+              "internet": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 14.6 V (fuera de un sistema de 12 V) en un router de 9 V: no hay evidencia de que lo soporte. Usa su fuente de 9 V o un convertidor."
+            }
+          }
+        }
+      ]
+    },
+    "ubiquiti-litebeam-m5-23": {
+      "id": "ubiquiti-litebeam-m5-23",
+      "modelo": "LiteBeam M5 LBE-M5-23",
+      "marca": "Ubiquiti",
+      "sigla": "LiteBeam M5",
+      "vista": "radio-cpe",
+      "rol": "radio",
+      "potenciaW": 4,
+      "rf": {
+        "protocolo": "airMAX",
+        "modo": "AP/SM",
+        "frecuenciaMHz": [
+          5150,
+          5875
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 23,
+        "potenciaMaxDbm": 25,
+        "compatibleCon": [
+          "airMAX M (5 GHz)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Ubiquiti LiteBeam Datasheet y Quick Start Guide LBE-M5-23 (imagenes/_datos/docs) · posición física: https://dl.ubnt.com/guides/litebeam/LiteBeam_LBE-M5-23_QSG.pdf"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          },
+          {
+            "id": "lan",
+            "nombre": "Ethernet",
+            "colores": [
+              "verde",
+              "verde-parpadeo",
+              "apagado"
+            ]
+          },
+          {
+            "id": "wlan",
+            "nombre": "Enlace inalámbrico",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F3F4F5",
+          "silueta": "rejilla",
+          "foto": "radios/ubiquiti-litebeam-m5-23.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Ethernet (PoE)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": 24,
+          "vmax": 30,
+          "poe": [
+            "pasivo-24"
+          ],
+          "protocolo": "10/100 Base-T",
+          "nota": "PoE pasivo 24 V (pares 4,5 + / 7,8 −), adaptador 24 V 0.2 A incluido. Consumo 4 W. Usar cable blindado y tierra por el PoE."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 20
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 30
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "El radio no enciende: necesita PoE pasivo de 24 V (802.3af/at no lo alimenta)"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 30
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE de más de 30 V: daña el LiteBeam, que solo acepta PoE pasivo de 24 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "lan": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -94
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "wlan": "verde"
+            }
+          }
+        }
+      ]
+    },
+    "ubiquiti-powerbeam-m2-400": {
+      "id": "ubiquiti-powerbeam-m2-400",
+      "modelo": "PowerBeam M2 PBE-M2-400",
+      "marca": "Ubiquiti",
+      "sigla": "PowerBeam M2",
+      "vista": "radio-cpe",
+      "rol": "radio",
+      "potenciaW": 6,
+      "rf": {
+        "protocolo": "airMAX",
+        "modo": "AP/SM",
+        "frecuenciaMHz": [
+          2405,
+          2475
+        ],
+        "anchosMHz": [
+          5,
+          8,
+          10,
+          20,
+          30,
+          40
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 18,
+        "potenciaMaxDbm": 28,
+        "compatibleCon": [
+          "airMAX M (2.4 GHz)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Ubiquiti PowerBeam Datasheet (PBE-M2-400) y Quick Start Guide (imagenes/_datos/docs) · posición física: https://dl.ubnt.com/guides/powerbeam/PowerBeam_PBE-M2-400_QSG.pdf"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          },
+          {
+            "id": "lan",
+            "nombre": "Ethernet",
+            "colores": [
+              "verde",
+              "verde-parpadeo",
+              "apagado"
+            ]
+          },
+          {
+            "id": "sig1",
+            "nombre": "Señal 1",
+            "colores": [
+              "rojo",
+              "apagado"
+            ]
+          },
+          {
+            "id": "sig2",
+            "nombre": "Señal 2",
+            "colores": [
+              "ambar",
+              "apagado"
+            ]
+          },
+          {
+            "id": "sig3",
+            "nombre": "Señal 3",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          },
+          {
+            "id": "sig4",
+            "nombre": "Señal 4",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F3F4F5",
+          "silueta": "plato",
+          "foto": "radios/ubiquiti-powerbeam-m2-400.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Ethernet (PoE)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": 24,
+          "vmax": 30,
+          "poe": [
+            "pasivo-24"
+          ],
+          "protocolo": "10/100 Base-T",
+          "nota": "PoE pasivo 24 V, adaptador 24 V 0.5 A incluido. Consumo 6 W. Usar cable blindado y tierra por el PoE."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 20
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 30
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "El radio no enciende: necesita PoE pasivo de 24 V (802.3af/at no lo alimenta)"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 30
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE de más de 30 V: daña el PowerBeam, que solo acepta PoE pasivo de 24 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "lan": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -94
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "sig1": "rojo"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -80
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "sig2": "ambar"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -73
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "sig3": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -65
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "sig4": "verde"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
