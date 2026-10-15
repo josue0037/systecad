@@ -2,6 +2,7 @@ import type { FichaModelo } from '../ficha';
 import type { Conector, ContextoPuerto, Hallazgo, Resultado } from './tipos';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama, type EntradasDiagrama } from './magnitudes';
 import { puertosSobreocupados } from './ocupacion';
+import { cablesEnCorto } from './cortocircuito';
 import { calcularPresupuestos } from './presupuesto';
 
 const ok = (): Resultado => ({ nivel: 'OK', hallazgos: [] });
@@ -412,6 +413,11 @@ export function validarDiagrama(
   for (const [id, ocupado] of sobreocupadas) {
     const actual = resultados.get(id);
     resultados.set(id, resultado([ocupado, ...(actual?.hallazgos.filter(h => h.codigo !== 'PUERTO_OCUPADO') ?? [])]));
+  }
+  // Cables que, juntos, cierran un lazo directo entre baterías: ninguno se ve mal por separado.
+  for (const [id, corto] of cablesEnCorto(catalogo, dispositivos, conexiones)) {
+    const actual = resultados.get(id);
+    resultados.set(id, resultado([corto, ...(actual?.hallazgos.filter(h => h.codigo !== 'CORTOCIRCUITO') ?? [])]));
   }
   const presupuestos = calcularPresupuestos(catalogo, dispositivos, conexiones);
   for (const conexion of conexiones) {
