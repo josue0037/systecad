@@ -15,6 +15,7 @@ import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
 import { abrirEjemplo, cerrarEjemplo, escribirSesion, iniciarSesion, limpiarSesion, viendoEjemplo } from "./sesion";
 import TutorialBeta from "./TutorialBeta";
+import AvisoResponsabilidad from "./AvisoResponsabilidad";
 
 type Pestana = "lienzo" | "catalogo" | "feedback";
 const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
@@ -35,6 +36,7 @@ export default function BetaApp() {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
   const [ejemplo, setEjemplo] = useState(false);
+  const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   // un solo tutorial: el de la beta (el botón ? del lienzo también lo abre)
   const [tutorial, setTutorial] = useState(() => !useUiStore.getState().tutorialBetaVisto);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -61,7 +63,15 @@ export default function BetaApp() {
         if (!escribirSesion()) setAviso("No se pudo guardar en la pestaña: si recargas, la topología se pierde.");
       }, 300);
     };
-    const quitarDatos = useDataStore.subscribe(() => { guardar(); setAvisos(calcularAvisos()); });
+    // Al poner el primer elemento de un diagrama vacío se pide "Enterado" (también tras Limpiar).
+    // Abrir o cerrar el ejemplo no cuenta: el ejemplo ya se marcó antes de cargarse.
+    const elementos = (s: ReturnType<typeof useDataStore.getState>) =>
+      Object.keys(s.buildings).length + Object.keys(s.containers).length + Object.keys(s.devices).length;
+    const quitarDatos = useDataStore.subscribe((sig, prev) => {
+      guardar();
+      setAvisos(calcularAvisos());
+      if (elementos(prev) === 0 && elementos(sig) > 0 && !viendoEjemplo()) setAvisoResponsabilidad(true);
+    });
     const quitarCatalogo = useCatalogStore.subscribe((sig, prev) => {
       if (sig.cableTypes !== prev.cableTypes || sig.protocols !== prev.protocols || sig.portTypes !== prev.portTypes ||
           sig.configFieldKeys !== prev.configFieldKeys || sig.containerTypes !== prev.containerTypes) guardar();
@@ -138,7 +148,7 @@ export default function BetaApp() {
       <View style={{ flex: 1, minHeight: 0, display: pestana === "lienzo" ? "flex" : "none" }}>
         {ejemplo ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#FEF3C7" }}>
           <Lightbulb size={16} color="#92400E" />
-          <Text style={{ flex: 1, color: "#78350F", fontSize: 13 }}>{angosta ? "Ejemplo: explóralo libremente, no se guarda." : "Estás viendo el ejemplo: muévelo y revisa las conexiones. No se guarda; la próxima vez se abre como al principio."}</Text>
+          <Text style={{ flex: 1, color: "#78350F", fontSize: 13 }}>{angosta ? "Ejemplo solo para ver: toca bornes y cables." : "Ejemplo solo para ver: desplázate, haz zoom y toca bornes y cables para ver sus datos."}</Text>
           <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del ejemplo y volver a mi topología" testID="beta-ejemplo-salir"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#fff", borderWidth: 1, borderColor: "#FCD34D" }}>
             <Undo2 size={16} color="#92400E" />
@@ -153,7 +163,7 @@ export default function BetaApp() {
           <Text style={{ color: "#1E3A8A" }}>{guiaPoe}  Cerrar</Text>
         </TouchableOpacity> : null}
         <View style={{ flex: 1 }}>
-          <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} onAyuda={() => setTutorial(true)} />
+          <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} onAyuda={() => setTutorial(true)} soloLectura={ejemplo} />
         </View>
       </View>
       <View style={{ flex: 1, minHeight: 0, display: pestana === "catalogo" ? "flex" : "none" }}>
@@ -163,6 +173,7 @@ export default function BetaApp() {
       <View style={{ flex: 1, minHeight: 0, display: pestana === "feedback" ? "flex" : "none" }}>
         <FeedbackBeta usuario={usuario} ficha={fichaComentada} onQuitarFicha={() => setFichaComentada(null)} />
       </View>
+      <AvisoResponsabilidad visible={avisoResponsabilidad} onEnterado={() => setAvisoResponsabilidad(false)} />
       <TutorialBeta visible={tutorial} onCerrar={noMostrar => { if (noMostrar) useUiStore.getState().ocultarTutorialBeta(); setTutorial(false); }} />
     </View>
   );

@@ -3,29 +3,33 @@ import type { Building, CatalogEntry, Connection, Container, DeviceInstance, Top
 
 /**
  * Lienzo de ejemplo de la beta: un nodo solar que reparte internet a dos casas,
- * con todos los equipos del catálogo conectados y sin avisos. Se arma siempre
- * desde cero, así que el técnico puede moverlo o romperlo y vuelve a su estado
- * original la siguiente vez que lo abre.
+ * con todos los equipos del catálogo conectados y sin avisos. Se abre solo para
+ * ver (no se arrastra ni se edita) y se arma siempre desde cero, así que vuelve
+ * a su estado original cada vez que se abre.
  */
 
 type Lugar = { edificio: string; contenedor?: string };
 type Equipo = { id: string; modelo: string; en: Lugar; nota?: string; ajustes?: Record<string, string> };
 
-const NODO = "nodo", CASA_A = "casa-a", CASA_B = "casa-b";
-const TORRE: Lugar = { edificio: NODO, contenedor: "torre" };
-const ENERGIA: Lugar = { edificio: NODO, contenedor: "energia" };
-const RED: Lugar = { edificio: NODO, contenedor: "red" };
+// El nodo va en tres edificios lado a lado: apilados en uno solo medía más de 7000 px de alto
+// y en teléfonos esa superficie agotaba la memoria de video.
+const NODO_TORRE = "nodo-torre", NODO_ENERGIA = "nodo-energia", NODO_RED = "nodo-red", CASA_A = "casa-a", CASA_B = "casa-b";
+const TORRE: Lugar = { edificio: NODO_TORRE, contenedor: "torre" };
+const ENERGIA: Lugar = { edificio: NODO_ENERGIA, contenedor: "energia" };
+const RED: Lugar = { edificio: NODO_RED, contenedor: "red" };
 
 const EDIFICIOS: { id: string; nombre: string; indicaciones: string; x: number; y: number }[] = [
-  { id: NODO, nombre: "Ejemplo · Nodo solar", indicaciones: "Torre con radios alimentada por paneles, baterías e inversores.", x: 40, y: 40 },
-  { id: CASA_A, nombre: "Ejemplo · Casa A (CFE con respaldo)", indicaciones: "Cliente con Force 130 y respaldo de batería para el WiFi.", x: 500, y: 40 },
-  { id: CASA_B, nombre: "Ejemplo · Casa B (CFE)", indicaciones: "Cliente con LiteBeam, hEX S y fuentes genéricas.", x: 960, y: 40 },
+  { id: NODO_TORRE, nombre: "Ejemplo · Nodo solar: torre", indicaciones: "Paneles y radios del nodo.", x: 40, y: 40 },
+  { id: NODO_ENERGIA, nombre: "Ejemplo · Nodo solar: energía", indicaciones: "Controladores, baterías, inversores y distribución de CD.", x: 580, y: 40 },
+  { id: NODO_RED, nombre: "Ejemplo · Nodo solar: red", indicaciones: "Regleta, inyectores PoE y routers.", x: 1120, y: 40 },
+  { id: CASA_A, nombre: "Ejemplo · Casa A (CFE con respaldo)", indicaciones: "Cliente con Force 130 y respaldo de batería para el WiFi.", x: 1700, y: 40 },
+  { id: CASA_B, nombre: "Ejemplo · Casa B (CFE)", indicaciones: "Cliente con LiteBeam, hEX S y fuentes genéricas.", x: 2240, y: 40 },
 ];
 
 const CONTENEDORES: { id: string; edificio: string; nombre: string; tipo: string }[] = [
-  { id: "torre", edificio: NODO, nombre: "Torre", tipo: "ct_torre" },
-  { id: "energia", edificio: NODO, nombre: "Gabinete de energía", tipo: "ct_gabinete" },
-  { id: "red", edificio: NODO, nombre: "Gabinete de red", tipo: "ct_gabinete" },
+  { id: "torre", edificio: NODO_TORRE, nombre: "Torre", tipo: "ct_torre" },
+  { id: "energia", edificio: NODO_ENERGIA, nombre: "Gabinete de energía", tipo: "ct_gabinete" },
+  { id: "red", edificio: NODO_RED, nombre: "Gabinete de red", tipo: "ct_gabinete" },
 ];
 
 const EQUIPOS: Equipo[] = [
