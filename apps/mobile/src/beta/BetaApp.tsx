@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, CircleHelp, Eraser, Lightbulb, LogOut, MessageSquare, Share2, Undo2 } from "lucide-react-native";
+import { BookOpen, CircleHelp, Eraser, FolderOpen, Lightbulb, LogOut, MessageSquare, Share2, Undo2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -13,7 +13,8 @@ import { VERSION, pedirUsuario, salir, type Usuario } from "./api";
 import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
-import { abrirEjemplo, cerrarEjemplo, escribirSesion, iniciarSesion, limpiarSesion, viendoEjemplo } from "./sesion";
+import { MAXIMO_ARCHIVO, abrirEjemplo, cerrarEjemplo, escribirSesion, exportarLienzo, importarLienzo, iniciarSesion, limpiarSesion, viendoEjemplo } from "./sesion";
+import ArchivoLienzo from "./ArchivoLienzo";
 import TutorialBeta from "./TutorialBeta";
 import AvisoResponsabilidad from "./AvisoResponsabilidad";
 
@@ -27,7 +28,7 @@ const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
 /** Beta web: lienzo, catálogo y feedback, con la topología guardada en la pestaña. */
 export default function BetaApp() {
   const [listo, setListo] = useState(false);
-  // en el teléfono, Limpiar va solo con ícono para que quepan la versión y el nombre
+  // en el teléfono los botones van solo con ícono y más juntos para que quepan en una fila
   const angosta = useWindowDimensions().width < 480;
   const [pestana, setPestana] = useState<Pestana>("lienzo");
   const [aviso, setAviso] = useState<string | null>(null);
@@ -37,6 +38,7 @@ export default function BetaApp() {
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
   const [ejemplo, setEjemplo] = useState(false);
   const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
+  const [archivo, setArchivo] = useState(false);
   // un solo tutorial: el de la beta (el botón ? del lienzo también lo abre)
   const [tutorial, setTutorial] = useState(() => !useUiStore.getState().tutorialBetaVisto);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -90,6 +92,41 @@ export default function BetaApp() {
     setAviso(null);
   };
 
+  const exportar = () => {
+    setArchivo(false);
+    const { nombre, texto } = exportarLienzo();
+    try {
+      const url = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = nombre;
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setAviso(`Se descargó ${nombre}.`);
+    } catch {
+      setAviso("Este navegador no permitió descargar el archivo.");
+    }
+  };
+
+  const importar = () => {
+    setArchivo(false);
+    const entrada = document.createElement("input");
+    entrada.type = "file";
+    entrada.accept = ".json,application/json";
+    entrada.onchange = async () => {
+      const elegido = entrada.files?.[0];
+      if (!elegido) return;
+      if (elegido.size > MAXIMO_ARCHIVO) { setAviso("Ese archivo es demasiado grande para ser un lienzo exportado."); return; }
+      const d = useDataStore.getState();
+      const hayAlgo = Object.keys(d.buildings).length + Object.keys(d.containers).length + Object.keys(d.devices).length > 0;
+      if (hayAlgo && !confirmar("¿Reemplazar la topología actual con la del archivo? Si no la exportaste, se pierde.")) return;
+      if (!importarLienzo(await elegido.text())) { setAviso("Ese archivo no es un lienzo exportado de Systecad."); return; }
+      useHistorial.getState().reiniciar();
+      setAviso("Se importó el lienzo.");
+    };
+    entrada.click();
+  };
+
   const verEjemplo = () => {
     if (!abrirEjemplo()) { setAviso("Este navegador no permite guardar en la pestaña: no se puede abrir el ejemplo sin perder tu topología."); return; }
     useHistorial.getState().reiniciar();
@@ -109,7 +146,7 @@ export default function BetaApp() {
   return (
     <View style={{ flex: 1, minHeight: 0, backgroundColor: "#F8FAFC" }}>
       <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingTop: 8 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
           <Text style={{ flex: 1, fontSize: 11, color: "#6B7280" }} numberOfLines={1}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}</Text>
@@ -117,6 +154,11 @@ export default function BetaApp() {
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Lightbulb size={16} color="#B45309" />
             {angosta ? null : <Text style={{ color: "#B45309", fontWeight: "700" }}>Ver ejemplo</Text>}
+          </TouchableOpacity> : null}
+          {pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={() => setArchivo(true)} accessibilityRole="button" accessibilityLabel="Exportar o importar el lienzo" testID="beta-archivo"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <FolderOpen size={16} color="#1D4ED8" />
+            {angosta ? null : <Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Archivo</Text>}
           </TouchableOpacity> : null}
           {pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={limpiar} accessibilityRole="button" accessibilityLabel="Limpiar topología" testID="beta-limpiar"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
@@ -173,6 +215,7 @@ export default function BetaApp() {
       <View style={{ flex: 1, minHeight: 0, display: pestana === "feedback" ? "flex" : "none" }}>
         <FeedbackBeta usuario={usuario} ficha={fichaComentada} onQuitarFicha={() => setFichaComentada(null)} />
       </View>
+      <ArchivoLienzo visible={archivo} onExportar={exportar} onImportar={importar} onCerrar={() => setArchivo(false)} />
       <AvisoResponsabilidad visible={avisoResponsabilidad} onEnterado={() => setAvisoResponsabilidad(false)} />
       <TutorialBeta visible={tutorial} onCerrar={noMostrar => { if (noMostrar) useUiStore.getState().ocultarTutorialBeta(); setTutorial(false); }} />
     </View>
