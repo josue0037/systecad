@@ -112,7 +112,9 @@ export function reglaConector(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | 
     return hallazgo('BLOQUEO', 'MC4_GENERO', `Dos MC4 ${c1.genero}: no conectan entre sí.`,
       'Necesitas MC4 macho ↔ MC4 hembra. Invierte uno de los extremos (cable cruzado).');
   }
-  if (c1.familia === 'TERMINAL') {
+  // Entre bornes de batería cada cable lleva su zapata: T4 con M8 se conecta igual.
+  const entreBaterias = a.modelo.rol === 'bateria' && b.modelo.rol === 'bateria';
+  if (c1.familia === 'TERMINAL' && !entreBaterias) {
     const tipoA = c1.tipo || 'borne', tipoB = c2.tipo || 'borne';
     if (tipoA !== tipoB && tipoA !== 'borne' && tipoB !== 'borne') {
       return hallazgo('BLOQUEO', 'TERMINAL',
@@ -277,9 +279,18 @@ export function reglaCableInversor(a: ContextoPuerto, b: ContextoPuerto): Hallaz
     `Cable mínimo 10 mm² (8 AWG) y fusible de ${fusible === undefined ? 'capacidad calculada' : `${fusible} A`} en el positivo; lazo lo más corto posible.`);
 }
 
+export function reglaBateriaEnCarga(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
+  const bateria = [a, b].find(ctx => ctx.modelo.rol === 'bateria');
+  const salida = [a, b].find(ctx => ctx.modelo.rol === 'controlador-mppt' && ctx.puerto.tipo === 'carga-cd' && ctx.puerto.sentido === 'salida');
+  if (!bateria || !salida) return null;
+  return hallazgo('BLOQUEO', 'BATERIA_EN_CARGA',
+    'La batería no va en la salida de carga (LOAD) del controlador: esa salida es para equipos de CD y el controlador no la carga por ahí.',
+    'Conecta la batería a los bornes BAT del controlador y los equipos de CD a la salida LOAD.');
+}
+
 export function reglaBancoMppt(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
   const bateria = [a, b].find(ctx => ctx.modelo.rol === 'bateria');
-  const controlador = [a, b].find(ctx => ctx.modelo.rol === 'controlador-mppt');
+  const controlador = [a, b].find(ctx => ctx.modelo.rol === 'controlador-mppt' && ctx.puerto.tipo === 'bateria');
   if (!bateria || !controlador) return null;
   const v = bateria.puerto.v;
   const voltaje = typeof v === 'number' ? v : Array.isArray(v) ? v.join('/') : '?';
@@ -288,7 +299,7 @@ export function reglaBancoMppt(a: ContextoPuerto, b: ContextoPuerto): Hallazgo |
 }
 
 export function validarConexion(a: ContextoPuerto, b: ContextoPuerto): Resultado {
-  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaFvABateria, reglaFuenteAInversor, reglaPoeDirecto, reglaFuentesDirectas, reglaTipoEnergia]) {
+  for (const regla of [reglaMismoEquipo, reglaQuimicaBanco, reglaFvABateria, reglaBateriaEnCarga, reglaFuenteAInversor, reglaPoeDirecto, reglaFuentesDirectas, reglaTipoEnergia]) {
     const encontrado = regla(a, b);
     if (encontrado) return resultado([encontrado]);
   }
@@ -413,6 +424,20 @@ export function validarDiagrama(
   for (const [id, ocupado] of sobreocupadas) {
     const actual = resultados.get(id);
     resultados.set(id, resultado([ocupado, ...(actual?.hallazgos.filter(h => h.codigo !== 'PUERTO_OCUPADO') ?? [])]));
+  }
+  // Paneles en serie: cada uno pasa solo, pero la suma del Voc puede rebasar la entrada FV del controlador.
+  if (magnitudes) for (const conexion of conexiones) {
+    for (const [equipoId, puertoId] of [[conexion.desde, conexion.puertoDesde], [conexion.hacia, conexion.puertoHacia]] as const) {
+      const modelo = modelos.get(equipos.get(equipoId)?.modeloId ?? '');
+      const puerto = modelo?.puertos.find(p => p.id === puertoId);
+      const voc = magnitudes.get(equipoId)?.vocEntrada;
+      if (puerto?.tipo !== 'FV' || puerto.sentido !== 'entrada' || puerto.vmax === undefined || voc === undefined || voc <= puerto.vmax) continue;
+      const exceso = hallazgo('BLOQUEO', 'VOC_EXCEDIDO',
+        `Los paneles en serie suman ${voc} V de Voc y la entrada FV de ${modelo!.modelo} admite máximo ${puerto.vmax} V: se daña el controlador.`,
+        'Quita paneles de la serie o ponlos en paralelo, o usa un controlador de mayor voltaje FV.');
+      const actual = resultados.get(conexion.id);
+      resultados.set(conexion.id, resultado([exceso, ...(actual?.hallazgos.filter(h => h.codigo !== exceso.codigo) ?? [])]));
+    }
   }
   // Cables que, juntos, cierran un lazo directo entre baterías: ninguno se ve mal por separado.
   for (const [id, corto] of cablesEnCorto(catalogo, dispositivos, conexiones)) {

@@ -85,7 +85,8 @@ describe('plano y reglas', () => {
     expect(reglaQuimicaBanco(ctx('m-agm', 't-p'), ctx('m-lfp', 't-p'))?.codigo).toBe('QUIMICA_BANCO');
     expect(reglaConector(ctx('m-inv', 'dc-p'), ctx('m-router', 'ac'))?.codigo).toBe('CONECTOR');
     expect(reglaConector(ctx('m-panel', 'pv-p'), ctx('m-mppt', 'pv-n'))?.codigo).toBe('MC4_GENERO');
-    expect(reglaConector(ctx('m-agm', 't-p'), ctx('m-lfp', 't-p'))?.codigo).toBe('TERMINAL');
+    // Entre bornes de batería cada cable lleva su zapata: T4 con M8 no es incompatible.
+    expect(reglaConector(ctx('m-agm', 't-p'), ctx('m-lfp', 't-p'))).toBeNull();
     expect(reglaPolaridad(ctx('m-agm', 't-p'), ctx('m-inv', 'dc-n'))?.codigo).toBe('POLARIDAD');
     expect(reglaBancoMppt(ctx('m-mppt', 'bat-p'), ctx('m-agm', 't-p'))?.codigo).toBe('BANCO_MPPT');
     expect(reglaConector(ctx('m-carg', 'ac'), ctx('m-router', 'ac'))).toBeNull();

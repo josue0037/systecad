@@ -111,7 +111,7 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
         valor.voltajeBateria = magnitudes.get(destinoId)?.voltajeBateria;
       }
       if (destino.rol === 'panel-fv' && origenPuerto.startsWith('pv-')) {
-        valor.vocEntrada = destino.puertos.find(p => p.id === destinoPuerto)?.voc;
+        valor.vocEntrada ??= destino.puertos.find(p => p.id === destinoPuerto)?.voc;
       }
     }
   }
