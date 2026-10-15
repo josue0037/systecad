@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, type MutableRefObject } from "react";
 import { View, StyleSheet, PanResponder, GestureResponderEvent, Animated } from "react-native";
 import Svg, { Path, Defs, Marker, Circle } from "react-native-svg";
 import { useLocatePulse } from "../utils/useLocatePulse";
@@ -28,6 +28,8 @@ interface Props {
   highlight?: string | null;
   highlightNonce?: number;
   zoom?: number;
+  /** El lienzo pregunta aquí qué cable hay bajo un punto (en el ejemplo los edificios quedan encima de los cables). */
+  buscarCable?: MutableRefObject<((p: NodePos) => string | null) | null>;
 }
 
 
@@ -130,6 +132,7 @@ export default function ConnectionsLayer({
   highlight,
   highlightNonce,
   zoom = 1,
+  buscarCable,
 }: Props) {
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
@@ -166,6 +169,7 @@ export default function ConnectionsLayer({
   }
   const linesRef = useRef(lines);
   linesRef.current = lines;
+  if (buscarCable) buscarCable.current = p => nearestLineId(p, linesRef.current);
 
   const gesture = useRef<{ connectionId: string; start: NodePos; active: boolean } | null>(null);
 

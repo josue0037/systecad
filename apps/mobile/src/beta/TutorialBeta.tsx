@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { Linking, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { BookOpen, MessageSquare, Share2, ShieldCheck, Sparkles, Square, SquareCheck } from "lucide-react-native";
+import { BookOpen, FolderOpen, MessageSquare, Share2, ShieldCheck, Sparkles, Square, SquareCheck } from "lucide-react-native";
 
 interface Paso { Icono: typeof Share2; titulo: string; texto: string }
 
 const PASOS: Paso[] = [
   { Icono: Sparkles, titulo: "Bienvenido a la beta de Systecad",
-    texto: "Aquí pruebas el lienzo y el catálogo y nos cuentas qué falla. Tu topología se guarda solo en esta pestaña del navegador: si la cierras o tocas Limpiar, se borra." },
+    texto: "Aquí pruebas el lienzo y el catálogo y nos cuentas qué falla. Tu topología se guarda solo en esta pestaña del navegador: si la cierras o tocas Limpiar, se borra. Para conservarla, expórtala con Archivo." },
   { Icono: Share2, titulo: "Arma tu topología",
     texto: "En Lienzo, da doble tap o deja presionado el espacio en blanco para agregar un edificio, un contenedor o un dispositivo. Da doble tap sobre un objeto para editarlo y arrástralo encima de otro para meterlo dentro. Para recorrer el lienzo, arrastra desde un espacio vacío o usa Desplazar." },
   { Icono: Share2, titulo: "Conecta los equipos",
-    texto: "Toca un borne del equipo de origen y luego uno del destino para crear el cable. Los avisos de arriba te dicen si falta alimentación o algo no es compatible. Con Ver ejemplo (el foco de arriba) abres una instalación completa para explorarla." },
+    texto: "Toca un borne del equipo de origen y luego uno del destino para crear el cable. Toca un cable para verlo al frente con sus dos equipos. Los avisos de arriba te dicen si falta alimentación o algo no es compatible. Con Ver ejemplo (el foco de arriba) abres una instalación completa para explorarla." },
+  { Icono: FolderOpen, titulo: "Guarda una copia",
+    texto: "Con Archivo (la carpeta de arriba) exportas tu topología como archivo para respaldarla o abrirla en otro teléfono o computadora. Con Importar abres un archivo que hayas exportado; reemplaza lo que hay en el lienzo. Las fotos no se incluyen." },
   { Icono: BookOpen, titulo: "Consulta el catálogo",
     texto: "En Catálogo están las fichas de los equipos. Las que dicen \"en revisión\" pueden tener errores: confirma con el fabricante antes de instalar. Si eres validador, ahí mismo puedes validarlas o rechazarlas." },
   { Icono: MessageSquare, titulo: "Cuéntanos qué encontraste",

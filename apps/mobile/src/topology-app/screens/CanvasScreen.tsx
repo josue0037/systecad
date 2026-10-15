@@ -432,20 +432,23 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     if (soltarPresion()?.abrio) setMenu((m) => ({ ...m, bloqueadoHasta: Date.now() + MENU_BLOQUEO_MS }));
   };
 
+  const buscarCable = useRef<((p: { x: number; y: number }) => string | null) | null>(null);
   const handleBackgroundPress = (evt: GestureResponderEvent) => {
     if (soltarPresion()?.abrio) {
       setMenu((m) => ({ ...m, bloqueadoHasta: Date.now() + MENU_BLOQUEO_MS }));
       return;
     }
     if (navMode === "pan") return;
-    // tocar el lienzo vacío quita la selección y cancela un cable a medio hacer
-    setObjectMenu(null);
-    setPendingPort(null);
-    setCableSel(null);
-    if (soloLectura) return;
     const { pageX, pageY } = evt.nativeEvent;
     const locationX = (pageX - canvasOrigin.x) / zoomLevel;
     const locationY = (pageY - canvasOrigin.y) / zoomLevel;
+    // En el ejemplo el toque cruza los edificios: si cae sobre un cable, se abre ese cable.
+    const cable = soloLectura ? buscarCable.current?.({ x: locationX, y: locationY }) : null;
+    // tocar el lienzo vacío quita la selección y cancela un cable a medio hacer
+    setObjectMenu(null);
+    setPendingPort(null);
+    setCableSel(cable ?? null);
+    if (soloLectura) return;
     const now = Date.now();
     if (
       lastTap.current &&
@@ -1057,7 +1060,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
             {connectMode ? (pendingSource ? "Elige destino…" : "Elige origen…") : "Conectar"}
           </Text>
         </TouchableOpacity>}
-        <TouchableOpacity
+        {soloLectura ? null : <TouchableOpacity
           style={[styles.navModeBtn, navMode === "pan" && styles.navModeBtnActive]}
           onPress={() => {
             setNavMode((v) => (v === "edit" ? "pan" : "edit"));
@@ -1071,7 +1074,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
         >
           {navMode === "edit" ? <Hand size={16} color="#374151" /> : <MousePointer2 size={16} color="#fff" />}
           <Text style={[styles.navModeBtnText, navMode === "pan" && { color: "#fff" }]}>{navMode === "edit" ? "Desplazar" : "Editar"}</Text>
-        </TouchableOpacity>
+        </TouchableOpacity>}
         {soloLectura ? null : <View style={styles.zoomCluster}>
           <TouchableOpacity accessibilityLabel="Deshacer (Ctrl+Z)" accessibilityState={{ disabled: !puedeDeshacer }}
             disabled={!puedeDeshacer} style={[styles.zoomBtn, !puedeDeshacer && styles.botonApagado]} onPress={deshacer}>
@@ -1161,6 +1164,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
               zoom={zoomLevel}
               highlightNonce={focusHighlight?.nonce}
               onPressConnection={handlePressConnection}
+              buscarCable={buscarCable}
               highlight={cableSel ?? (focusHighlight?.kind === "connection" ? focusHighlight.id : null)}
             />
 
@@ -1211,6 +1215,37 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
               const d = devices[objectMenu.id];
               const pos = d?.containerId || d?.buildingId ? nestedOrigins[objectMenu.id] : d && { x: d.x, y: d.y };
               return pos ? <BarraSeleccion x={pos.x} y={pos.y} acciones={objectMenuActions} onClose={() => setObjectMenu(null)} /> : null;
+            })()}
+
+            {cableSel && (() => {
+              // Al tocar un cable, lo demás se atenúa y el cable, sus dos equipos y sus bornes quedan al frente.
+              const c = cablesVisibles.find(x => x.id === cableSel);
+              if (!c) return null;
+              const alFrente = (deviceId: ID) => {
+                const d = devices[deviceId];
+                const ficha = d && fichas[d.modelId];
+                if (!d || !ficha || zoomLevel < 0.6) return null;
+                const pos = d.containerId || d.buildingId ? nestedOrigins[deviceId] : { x: d.x, y: d.y };
+                if (!pos) return null;
+                return <View key={deviceId} pointerEvents="box-none" style={{ position: "absolute", left: pos.x, top: pos.y }}>
+                  <FichaDispositivo ficha={ficha} estado={estados.get(deviceId)}
+                    onPortPress={puerto => tocarPuerto(deviceId, puerto)}
+                    onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId, puerto: poloPrincipalDeJack(ficha, puerto) }); }} />
+                </View>;
+              };
+              return <>
+                {/* un toque fuera del cable llega al fondo del lienzo, que lo cierra */}
+                <View testID="velo-cable" pointerEvents="none" style={[styles.velo, { width: lienzo.w, height: lienzo.h }]} />
+                <View testID="cable-al-frente" pointerEvents="box-none" style={[styles.alFrente, { width: lienzo.w, height: lienzo.h }]}>
+                  <ConnectionsLayer connections={[c]} getDevicePos={getAnchorPos} getPortAnchor={anclaPuerto} getPort={getPuerto}
+                    resultados={resultados} width={lienzo.w} height={lienzo.h} canvasOrigin={canvasOrigin} zoom={zoomLevel}
+                    onPressConnection={handlePressConnection} highlight={cableSel} highlightNonce={focusHighlight?.nonce} />
+                  {alFrente(c.sourceDeviceId)}
+                  {c.targetDeviceId !== c.sourceDeviceId && alFrente(c.targetDeviceId)}
+                  <ConnectionTerminalsLayer connections={[c]} getPortAnchor={anclaPuerto} getPort={getPuerto} resultados={resultados}
+                    width={lienzo.w} height={lienzo.h} selectedConnectionId={cableSel} pending={null} />
+                </View>
+              </>;
             })()}
 
             {cableSel && connections[cableSel] && (() => {
@@ -1501,6 +1536,9 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
 }
 
 const styles = StyleSheet.create({
+  // cable tocado: el velo atenúa todo (encima de edificios y equipos, debajo de la tarjeta del cable)
+  velo: { position: "absolute", left: 0, top: 0, zIndex: 20, elevation: 20, backgroundColor: "rgba(241,245,249,0.82)" },
+  alFrente: { position: "absolute", left: 0, top: 0, zIndex: 21, elevation: 21 },
   viewport: { flex: 1, minHeight: 0, position: "relative", overflow: "hidden", zIndex: 0 },
   topBar: {
     flexShrink: 0,

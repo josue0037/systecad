@@ -162,3 +162,28 @@ export function limpiarSesion() {
   try { almacen()?.removeItem(CLAVE); } catch { /* sin almacenamiento: basta con vaciar el lienzo */ }
   useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {} });
 }
+
+/** Un archivo exportado no debería pasar de esto; más grande, se rechaza sin leerlo. */
+export const MAXIMO_ARCHIVO = 2 * 1024 * 1024;
+
+/** Botón Exportar: la topología del lienzo como texto .json (sin fotos), con un nombre de archivo legible. */
+export function exportarLienzo(hoy = new Date()): { nombre: string; texto: string } {
+  const base = (useDataStore.getState().diagram?.name ?? "topologia").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "topologia";
+  const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+  return { nombre: `systecad-${base}-${fecha}.json`, texto: JSON.stringify(instantanea(), null, 1) };
+}
+
+/**
+ * Botón Importar: reemplaza el lienzo con un archivo exportado. Pasa por la
+ * misma revisión que lo guardado en la pestaña; si no es un diagrama válido, no toca nada.
+ */
+export function importarLienzo(texto: string): boolean {
+  if (texto.length > MAXIMO_ARCHIVO) return false;
+  const archivo = leerSesion(texto);
+  if (!archivo) return false;
+  useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {}, ...archivo.datos });
+  useCatalogStore.setState(archivo.listas);
+  escribirSesion();
+  return true;
+}
