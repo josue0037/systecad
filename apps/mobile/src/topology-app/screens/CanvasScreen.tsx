@@ -351,7 +351,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
       setObjectMenu(null);
       const extremo = { deviceId, portId: puerto.id };
       const ocupado = hallazgoOcupacion(connections, devices, fichas, extremo, extremo);
-      if (ocupado) { setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] }); return; }
+      if (ocupado) {
+        // un borne que ya no admite otro cable resalta el que tiene, como en el ejemplo
+        const ids = new Set([tocado.id, puerto.id]);
+        const cable = cablesVisibles.find(c => (c.sourceDeviceId === deviceId && ids.has(c.sourcePort ?? "")) ||
+          (c.targetDeviceId === deviceId && ids.has(c.targetPort ?? "")));
+        if (cable) { setBurbuja(cable.id === cableSel); setCableSel(cable.id); return; }
+        setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] });
+        return;
+      }
       setPendingPort({ deviceId, puerto });
       return;
     }
