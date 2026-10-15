@@ -400,12 +400,12 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     setRecienCreada(nuevas[0].id);
   };
 
-  // Al terminar un cable, anticipar si el equipo queda sin alimentación PoE (QA-06):
+  // Al terminar un cable, anticipar si el equipo queda sin alimentación PoE (QA-06) o si la serie de paneles rebasa el Voc:
   // la regla necesita el diagrama completo, así que se mira en el siguiente cálculo.
   const [recienCreada, setRecienCreada] = useState<ID | null>(null);
   useEffect(() => {
     if (!recienCreada) return;
-    const poe = resultados.get(recienCreada)?.hallazgos.filter(h => h.codigo.startsWith('POE_')) ?? [];
+    const poe = resultados.get(recienCreada)?.hallazgos.filter(h => h.codigo.startsWith('POE_') || h.codigo === 'VOC_EXCEDIDO') ?? [];
     setRecienCreada(null);
     if (!poe.length) return;
     setValidationBubble(prev => {

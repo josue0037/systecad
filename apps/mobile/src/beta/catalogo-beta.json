@@ -1614,7 +1614,7 @@
           },
           "sentido": "entrada",
           "v": 24,
-          "vmax": 30,
+          "vmax": 28,
           "poe": [
             "pasivo-24"
           ],
@@ -2912,7 +2912,10 @@
           },
           "sentido": "entrada",
           "polaridad": "+",
-          "v": 12,
+          "v": [
+            10.8,
+            16
+          ],
           "imax": 32,
           "nota": "Entrada 12 V (10.8–16 V; pico < 32 V). ~26 A a 280 W. Poste Φ6 mm, cable rojo. Fusible o interruptor entre batería e inversor del doble de la corriente nominal; cable < 3 m. Conectar con el inversor en OFF."
         },
@@ -2926,7 +2929,10 @@
           },
           "sentido": "entrada",
           "polaridad": "-",
-          "v": 12,
+          "v": [
+            10.8,
+            16
+          ],
           "imax": 32,
           "nota": "Poste Φ6 mm, cable negro. Polaridad invertida funde los fusibles internos y puede dañar el equipo. Tierra física con cable de 4 mm²."
         },
@@ -6246,7 +6252,7 @@
           },
           "sentido": "entrada",
           "v": 24,
-          "vmax": 30,
+          "vmax": 27,
           "poe": [
             "pasivo-24"
           ],
@@ -6505,7 +6511,7 @@
           },
           "sentido": "entrada",
           "v": 24,
-          "vmax": 30,
+          "vmax": 27,
           "poe": [
             "pasivo-24"
           ],

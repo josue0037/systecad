@@ -39,7 +39,7 @@ const casos: Caso[] = [
   [8, 'LI100 + → PL120 −', 'li100', 't-p', 'pl120', 't-n', 'BLOQUEO', 'SERIE_MEZCLA'],
   [9, 'PL100 + → misma PL100 −', 'pl100', 't-p', 'pl100', 't-n', 'BLOQUEO', 'MISMO_EQUIPO'],
   [10, 'PL120 + → otra PL120 +', 'pl120', 't-p', 'pl120', 't-p', 'OK', null],
-  [11, 'PL100 + → PL120 +', 'pl100', 't-p', 'pl120', 't-p', 'BLOQUEO', 'TERMINAL'],
+  [11, 'PL100 + → PL120 +', 'pl100', 't-p', 'pl120', 't-p', 'AVISO', 'MEZCLA_BANCO'],
   [12, 'LI100 + → PL120 +', 'li100', 't-p', 'pl120', 't-p', 'BLOQUEO', 'QUIMICA_BANCO'],
   [13, 'IP350 AC → NTS-450 AC', 'ip350', 'ac', 'nts450', 'ac', 'BLOQUEO', 'SALIDA_CON_SALIDA'],
   [14, 'NTS-450 AC → NPB-240 AC', 'nts450', 'ac', 'npb240', 'ac', 'OK', null],

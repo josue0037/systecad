@@ -96,10 +96,32 @@ export function calcularMagnitudes(
     return valor;
   }
 
+  /** Voc del arreglo en la entrada FV: suma los paneles encadenados en serie (− de uno al + del siguiente). */
+  function vocArreglo(equipoId: string): number | undefined {
+    let mayor: number | undefined;
+    for (const inicio of vecinos.get(`${equipoId}:pv-p`) ?? []) {
+      const vistos = new Set<string>();
+      let actual: { equipoId: string; puertoId: string } | undefined = inicio;
+      let suma = 0;
+      while (actual && actual.puertoId === 'pv-p' && equipos.get(actual.equipoId)?.rol === 'panel-fv' && !vistos.has(actual.equipoId)) {
+        vistos.add(actual.equipoId);
+        const panel: string = actual.equipoId;
+        suma += equipos.get(panel)?.puertos.find(p => p.id === 'pv-p')?.voc ?? 0;
+        actual = (vecinos.get(`${panel}:pv-n`) ?? []).find(v => v.puertoId === 'pv-p' && equipos.get(v.equipoId)?.rol === 'panel-fv');
+      }
+      if (suma > 0) mayor = Math.max(mayor ?? 0, suma);
+    }
+    return mayor;
+  }
+
   const resultados = new Map<string, MagnitudesDiagrama>();
   for (const equipo of dispositivos) {
     const modelo = equipos.get(equipo.id);
     const magnitudes: MagnitudesDiagrama = { ...entradas[equipo.id] };
+    if (modelo?.puertos.some(p => p.id === 'pv-p' && p.tipo === 'FV' && p.sentido === 'entrada')) {
+      const voc = vocArreglo(equipo.id);
+      if (voc !== undefined) magnitudes.vocEntrada ??= Number(voc.toFixed(2));
+    }
     const v = voltaje(equipo.id);
     if (v !== undefined && modelo?.rol !== 'bateria') magnitudes.voltajeEntrada = v;
     if (modelo?.rol === 'bateria' && v !== undefined) magnitudes.voltajeBateria = v;

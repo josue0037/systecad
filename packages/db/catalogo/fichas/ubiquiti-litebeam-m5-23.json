@@ -85,7 +85,7 @@
         "pasivo-24"
       ],
       "v": 24,
-      "vmax": 30,
+      "vmax": 27,
       "protocolo": "10/100 Base-T",
       "nota": "PoE pasivo 24 V (pares 4,5 + / 7,8 −), adaptador 24 V 0.2 A incluido. Consumo 4 W. Usar cable blindado y tierra por el PoE."
     }
