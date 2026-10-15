@@ -5,6 +5,7 @@ export * from './reglas/tipos';
 export * from './reglas/motor';
 export * from './reglas/magnitudes';
 export * from './reglas/ocupacion';
+export * from './reglas/cortocircuito';
 export * from './reglas/presupuesto';
 export * from './reglas/energia';
 export * from './reglas/cable-par';

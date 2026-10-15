@@ -29,7 +29,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
 import { Building, Container, ID } from "../types";
-import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
+import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
@@ -376,6 +376,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
         { deviceId: origenId, portId: pa.id }, { deviceId, portId: pb.id });
       if (ocupado) { terminar(); setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] }); return; }
     }
+    // Cada cable entre baterías puede verse bien solo; juntos pueden cerrar un lazo en corto.
+    const corto = validarCortocircuito(modelosCore, equiposCore, conexionesCore, ...conductores.map(([pa, pb], i) =>
+      ({ id: `nuevo-${i}`, desde: origenId, puertoDesde: pa.id, hacia: deviceId, puertoHacia: pb.id })));
+    if (corto) { terminar(); setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [corto] }); return; }
     const revisados = conductores.map(([pa, pb]) => validarConexion(
       { modelo: a, puerto: pa, equipoId: origenId, ajustes: devices[origenId]?.ajustes },
       { modelo: b, puerto: pb, equipoId: deviceId, ajustes: devices[deviceId]?.ajustes }));
