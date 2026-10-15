@@ -25,6 +25,8 @@ interface Props {
   zIndex?: number;
   /** Las cajas tienen hijos pulsables; ellos deben recibir el tap inicial. */
   captureTap?: boolean;
+  /** Solo para ver (lienzo de ejemplo): no se arrastra, pero los taps siguen funcionando. */
+  bloqueado?: boolean;
 }
 
 /** Da posicionamiento absoluto + arrastre + tap/doble tap a cualquier
@@ -37,7 +39,7 @@ interface Props {
  *  que arrastrar un elemento que tiene un hijo pulsable (p. ej. el
  *  encabezado de una caja con su propio TouchableOpacity) no se confunda
  *  con un tap y abra menús sin querer. */
-export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStart, onDragMove, onDrop, onDragCancel, children, zIndex, captureTap = true }: Props) {
+export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStart, onDragMove, onDrop, onDragCancel, children, zIndex, captureTap = true, bloqueado = false }: Props) {
   const pan = useRef(new Animated.ValueXY({ x, y })).current;
   const dragging = useRef(false);
   const startPos = useRef({ x, y });
@@ -63,6 +65,8 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
   onDragMoveRef.current = onDragMove;
   onDropRef.current = onDrop;
   onDragCancelRef.current = onDragCancel;
+  const bloqueadoRef = useRef(bloqueado);
+  bloqueadoRef.current = bloqueado;
 
   // Si la posición cambia desde el store (ej. se contiene dentro de una caja)
   // sin arrastre activo, sincronizamos el valor animado.
@@ -78,8 +82,8 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
 
   const panResponder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => captureTap,
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4,
+      onStartShouldSetPanResponder: () => captureTap && !bloqueadoRef.current,
+      onMoveShouldSetPanResponder: (_, g) => !bloqueadoRef.current && (Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4),
       onPanResponderGrant: (_, g) => {
         dragging.current = false;
         startPos.current = { x: (pan.x as any)._value, y: (pan.y as any)._value };
@@ -136,7 +140,7 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
 
   return (
     <Animated.View
-      style={[styles.wrap, { transform: pan.getTranslateTransform(), zIndex }]}
+      style={[styles.wrap, bloqueado && styles.fijo, { transform: pan.getTranslateTransform(), zIndex }]}
       {...panResponder.panHandlers}
     >
       {children}
@@ -150,4 +154,6 @@ const styles = StyleSheet.create({
   // touchAction none: en el teléfono el navegador no toma el gesto como
   // desplazamiento del lienzo (eso cancelaba el arrastre y el objeto regresaba)
   wrap: { position: "absolute", userSelect: "none", touchAction: "none" } as any,
+  // Bloqueado no se arrastra: el dedo desplaza el lienzo como en cualquier página.
+  fijo: { touchAction: "pan-x pan-y" } as any,
 });

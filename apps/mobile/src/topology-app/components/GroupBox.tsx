@@ -16,7 +16,7 @@ interface Props {
   onMove?: (x: number, y: number) => void;
   onDragMove?: (x: number, y: number) => void;
   onDrop?: (x: number, y: number) => void;
-  onEdit: () => void;
+  onEdit?: () => void;
   /** tap sencillo en el encabezado (p. ej. abrir el menú de acciones del
    *  objeto: sacar al lienzo / editar). Solo si se provee. */
   onHeaderSingleTap?: () => void;
@@ -31,6 +31,8 @@ interface Props {
   highlightHint?: string;
   onMeasure?: (width: number, height: number) => void;
   onDragCancel?: () => void;
+  /** solo para ver: la caja no se arrastra */
+  bloqueado?: boolean;
 }
 
 function Content({ icon, title, subtitle, accentColor, onHeaderPress, onAdd, addLabel, children, emptyLabel, highlighted, highlightHint, onMeasure }: Omit<Props, "x" | "y" | "onMove" | "onDragMove" | "onDrop" | "onHeaderSingleTap" | "onEdit" | "onDragStart" | "onDragCancel"> & { onHeaderPress?: (x: number, y: number) => void }) {
@@ -94,7 +96,7 @@ function Content({ icon, title, subtitle, accentColor, onHeaderPress, onAdd, add
 export default function GroupBox(props: Props) {
   const [triggerHeaderTap, cancelHeaderTap] = useDoubleTap({
     onSingleTap: props.onHeaderSingleTap,
-    onDoubleTap: props.onEdit,
+    onDoubleTap: () => props.onEdit?.(),
   });
 
   // Ventana de "cierre de un arrastre": si el usuario suelta el ratón/táctil
@@ -132,6 +134,7 @@ export default function GroupBox(props: Props) {
         }}
         zIndex={1}
         captureTap={false}
+        bloqueado={props.bloqueado}
       >
         <Content
           {...props}
