@@ -121,6 +121,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   const [pendingPort, setPendingPort] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
   const [borrarEquipo, setBorrarEquipo] = useState<ID | null>(null);
   const [cableSel, setCableSel] = useState<ID | null>(null);
+  // el primer toque resalta el cable; el segundo, sobre el mismo cable, abre su tarjeta
+  const [burbuja, setBurbuja] = useState(false);
   const [portInfo, setPortInfo] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
   const [validationBubble, setValidationBubble] = useState<Resultado | null>(null);
   const [portAnchors, setPortAnchors] = useState<Record<string, { x: number; y: number }>>({});
@@ -328,8 +330,14 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   const tocarPuerto = (deviceId: ID, tocado: FichaModelo['puertos'][number]) => {
     if (navMode === 'pan') return;
     if (soloLectura) {
+      // en el ejemplo, tocar un borne resalta su cable; si no tiene cable (o ya está resaltado) muestra sus datos
       const f = fichas[devices[deviceId]?.modelId];
-      setPortInfo({ deviceId, puerto: f ? poloPrincipalDeJack(f, tocado) : tocado });
+      const principal = f ? poloPrincipalDeJack(f, tocado) : tocado;
+      const ids = new Set([tocado.id, principal.id]);
+      const cable = cablesVisibles.find(c => (c.sourceDeviceId === deviceId && ids.has(c.sourcePort ?? "")) ||
+        (c.targetDeviceId === deviceId && ids.has(c.targetPort ?? "")));
+      if (cable && cable.id !== cableSel) { setObjectMenu(null); setBurbuja(false); setCableSel(cable.id); return; }
+      setPortInfo({ deviceId, puerto: principal });
       return;
     }
     // El jack es un solo punto: da igual cuál de sus polos recibió el toque.
@@ -343,7 +351,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
       setObjectMenu(null);
       const extremo = { deviceId, portId: puerto.id };
       const ocupado = hallazgoOcupacion(connections, devices, fichas, extremo, extremo);
-      if (ocupado) { setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] }); return; }
+      if (ocupado) {
+        // un borne que ya no admite otro cable resalta el que tiene, como en el ejemplo
+        const ids = new Set([tocado.id, puerto.id]);
+        const cable = cablesVisibles.find(c => (c.sourceDeviceId === deviceId && ids.has(c.sourcePort ?? "")) ||
+          (c.targetDeviceId === deviceId && ids.has(c.targetPort ?? "")));
+        if (cable) { setBurbuja(cable.id === cableSel); setCableSel(cable.id); return; }
+        setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] });
+        return;
+      }
       setPendingPort({ deviceId, puerto });
       return;
     }
@@ -432,7 +448,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     if (soltarPresion()?.abrio) setMenu((m) => ({ ...m, bloqueadoHasta: Date.now() + MENU_BLOQUEO_MS }));
   };
 
-  const buscarCable = useRef<((p: { x: number; y: number }) => string | null) | null>(null);
+  const buscarCable = useRef<((p: { x: number; y: number }, preferido?: string | null) => string | null) | null>(null);
   const handleBackgroundPress = (evt: GestureResponderEvent) => {
     if (soltarPresion()?.abrio) {
       setMenu((m) => ({ ...m, bloqueadoHasta: Date.now() + MENU_BLOQUEO_MS }));
@@ -442,12 +458,13 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     const { pageX, pageY } = evt.nativeEvent;
     const locationX = (pageX - canvasOrigin.x) / zoomLevel;
     const locationY = (pageY - canvasOrigin.y) / zoomLevel;
-    // En el ejemplo el toque cruza los edificios: si cae sobre un cable, se abre ese cable.
-    const cable = soloLectura ? buscarCable.current?.({ x: locationX, y: locationY }) : null;
+    // En el ejemplo el toque cruza los edificios, y con un cable resaltado cruza el velo: si cae sobre un cable, es ese cable.
+    const cable = buscarCable.current?.({ x: locationX, y: locationY }, cableSel);
+    if (cable) { handlePressConnection(cable); return; }
     // tocar el lienzo vacío quita la selección y cancela un cable a medio hacer
     setObjectMenu(null);
     setPendingPort(null);
-    setCableSel(cable ?? null);
+    setCableSel(null);
     if (soloLectura) return;
     const now = Date.now();
     if (
@@ -518,10 +535,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     );
   };
 
-  // tocar un cable lo selecciona: se resalta y muestra de dónde a dónde va (QA-03)
+  // tocar un cable lo resalta con sus dos equipos; tocarlo otra vez muestra de dónde a dónde va (QA-03)
   const handlePressConnection = (id: ID) => {
     setObjectMenu(null);
     setPendingPort(null);
+    setBurbuja(cableSel === id);
     setCableSel(id);
   };
 
@@ -1237,9 +1255,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
                 {/* un toque fuera del cable llega al fondo del lienzo, que lo cierra */}
                 <View testID="velo-cable" pointerEvents="none" style={[styles.velo, { width: lienzo.w, height: lienzo.h }]} />
                 <View testID="cable-al-frente" pointerEvents="box-none" style={[styles.alFrente, { width: lienzo.w, height: lienzo.h }]}>
+                  <View pointerEvents="none" style={StyleSheet.absoluteFill}>
                   <ConnectionsLayer connections={[c]} getDevicePos={getAnchorPos} getPortAnchor={anclaPuerto} getPort={getPuerto}
                     resultados={resultados} width={lienzo.w} height={lienzo.h} canvasOrigin={canvasOrigin} zoom={zoomLevel}
-                    onPressConnection={handlePressConnection} highlight={cableSel} highlightNonce={focusHighlight?.nonce} />
+                    highlight={cableSel} highlightNonce={focusHighlight?.nonce} />
+                  </View>
                   {alFrente(c.sourceDeviceId)}
                   {c.targetDeviceId !== c.sourceDeviceId && alFrente(c.targetDeviceId)}
                   <ConnectionTerminalsLayer connections={[c]} getPortAnchor={anclaPuerto} getPort={getPuerto} resultados={resultados}
@@ -1248,7 +1268,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
               </>;
             })()}
 
-            {cableSel && connections[cableSel] && (() => {
+            {cableSel && burbuja && connections[cableSel] && (() => {
               const c = connections[cableSel];
               const extremo = (deviceId: ID, puerto?: string) => (puerto ? anclaPuerto(deviceId, puerto) : null)
                 ?? (() => { const p = getAnchorPos(deviceId); return p ? { x: p.x + 40, y: p.y + 30 } : null; })();
@@ -1275,7 +1295,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
                 hallazgos={resultados.get(c.id)?.hallazgos ?? []}
                 onEditar={soloLectura ? undefined : () => { setConnectionForm({ visible: true, id: c.id }); setCableSel(null); }}
                 onEliminar={soloLectura ? undefined : () => { idsDelCable(connections, devices, fichas, c.id).forEach(deleteConnection); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
-                onCerrar={() => setCableSel(null)}
+                onCerrar={() => setBurbuja(false)}
               />;
             })()}
 
@@ -1489,6 +1509,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
           setObjectMenu(null);
           focusOnCanvas("connection", connId);
           setCableSel(connId);
+          setBurbuja(true);
         }}
       />
       <DiagramSettingsForm visible={diagramSettings} onClose={() => setDiagramSettings(false)} />

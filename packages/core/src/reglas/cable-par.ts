@@ -92,3 +92,23 @@ export function esConductorOculto<C extends ConexionDiagrama>(conexion: C, conex
   if (!lados || !lados.every(esPoloDeJack) || lados[0].puerto.polaridad !== '-') return false;
   return conductorHermano(conexion, conexiones, fichaDe) !== undefined;
 }
+
+const normalizar = (texto: string) => texto.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * El eliminador de fábrica de un equipo que se alimenta por un solo jack (hEX S,
+ * RB4011, TL-WR840N…): mismo fabricante, su nombre menciona el código del equipo
+ * y su voltaje cabe en la entrada. Sin uno así en el catálogo, no se adivina.
+ */
+export function eliminadorDe(ficha: FichaModelo, catalogo: FichaModelo[]): FichaModelo | undefined {
+  const entrada = entradaJackUnica(ficha);
+  if (!entrada || ficha.rol === 'eliminador') return undefined;
+  const codigos = ficha.modelo.split(/[\s()]+/).map(normalizar).filter(t => t.length >= 4 && /\d/.test(t));
+  const [vMin, vMax] = Array.isArray(entrada.v) ? entrada.v : [entrada.v, entrada.v];
+  return catalogo.find(e => {
+    const plug = e.rol === 'eliminador' ? plugUnico(e) : undefined;
+    const v = typeof plug?.v === 'number' ? plug.v : undefined;
+    return !!plug && v !== undefined && vMin !== undefined && vMax !== undefined && v >= vMin && v <= vMax &&
+      !!e.marca && !!ficha.marca && normalizar(e.marca) === normalizar(ficha.marca) && codigos.some(c => normalizar(e.modelo).includes(c));
+  });
+}

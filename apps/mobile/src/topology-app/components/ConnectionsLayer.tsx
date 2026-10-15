@@ -29,7 +29,7 @@ interface Props {
   highlightNonce?: number;
   zoom?: number;
   /** El lienzo pregunta aquí qué cable hay bajo un punto (en el ejemplo los edificios quedan encima de los cables). */
-  buscarCable?: MutableRefObject<((p: NodePos) => string | null) | null>;
+  buscarCable?: MutableRefObject<((p: NodePos, preferido?: string | null) => string | null) | null>;
 }
 
 
@@ -97,10 +97,12 @@ function PulsePath({ d, width, height }: { d: string; width: number; height: num
 }
 
 /** Detecta si el punto p está a menos de HIT px de la curva muestreada. */
-function nearestLineId(p: NodePos, lines: { connectionId: string; pts: NodePos[] }[]): string | null {
+function nearestLineId(p: NodePos, lines: { connectionId: string; pts: NodePos[] }[], preferido?: string | null): string | null {
   let best: string | null = null;
   let bestD = HIT;
   for (const line of lines) {
+    // dos cables paralelos (+ y −) quedan a pocos px: el que ya está resaltado gana
+    if (line.connectionId === preferido && line.pts.some(q => Math.hypot(p.x - q.x, p.y - q.y) <= HIT)) return preferido;
     for (const q of line.pts) {
       const d = Math.hypot(p.x - q.x, p.y - q.y);
       if (d <= bestD) {
@@ -169,7 +171,9 @@ export default function ConnectionsLayer({
   }
   const linesRef = useRef(lines);
   linesRef.current = lines;
-  if (buscarCable) buscarCable.current = p => nearestLineId(p, linesRef.current);
+  const resaltadoRef = useRef(highlight);
+  resaltadoRef.current = highlight;
+  if (buscarCable) buscarCable.current = (p, preferido) => nearestLineId(p, linesRef.current, preferido);
 
   const gesture = useRef<{ connectionId: string; start: NodePos; active: boolean } | null>(null);
 
@@ -178,7 +182,7 @@ export default function ConnectionsLayer({
       onStartShouldSetPanResponder: (evt) => nearestLineId(toCanvas(evt), linesRef.current) !== null,
       onPanResponderGrant: (evt) => {
         const p = toCanvas(evt);
-        const id = nearestLineId(p, linesRef.current);
+        const id = nearestLineId(p, linesRef.current, resaltadoRef.current);
         gesture.current = id ? { connectionId: id, start: p, active: false } : null;
       },
       onPanResponderMove: (evt) => {

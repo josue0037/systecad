@@ -9,6 +9,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { DeviceConfigField, DeviceInstance, DeviceModel, DevicePort, DeviceStatus, ID } from "../types";
 import { genId } from "../utils/id";
+import { agregarEliminador } from "../utils/eliminador";
 import { comprimirSiNecesario } from "../utils/image";
 import { TopologyIcon } from "../components/TopologyIcon";
 import { Plus } from "lucide-react-native";
@@ -253,6 +254,8 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     } else {
       const created = addDevice(data);
       updateDevice(created.id, { photos, config, ports });
+      // un router de un solo jack llega con su eliminador de fábrica ya conectado
+      agregarEliminador(created.id);
       onCreated?.(created.id);
     }
     onClose();
