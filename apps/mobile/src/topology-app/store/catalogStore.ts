@@ -24,6 +24,7 @@ const seedContainerTypes: CatalogEntry[] = [
   { id: "ct_torre", label: "Torre", icon: "tower" },
   { id: "ct_gabinete", label: "Gabinete", icon: "server" },
   { id: "ct_rack", label: "Rack", icon: "database" },
+  { id: "ct_soporte", label: "Soporte de paneles", icon: "energy" },
 ];
 
 /** Tipos de contenedor que siempre existen, aunque una sesión vieja traiga su propia lista. */

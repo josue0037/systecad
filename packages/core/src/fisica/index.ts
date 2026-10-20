@@ -37,7 +37,9 @@ export const MEDIDAS_EQUIPO: Record<string, MedidasEquipo> = {
     fuente: 'EPEVER Datasheet IPower, IP350-11: 214 × 105.5 × 57.7 mm' },
 };
 
-export type TipoEstructura = 'torre' | 'rack' | 'gabinete';
+export type TipoEstructura = 'torre' | 'rack' | 'gabinete' | 'soporte';
+/** Estructuras donde el equipo va en x/y sobre una placa o un bastidor. */
+const enPlaca = (tipo: TipoEstructura) => tipo === 'gabinete' || tipo === 'soporte';
 
 export interface Estructura extends Medidas {
   id: string;
@@ -48,7 +50,7 @@ export interface Estructura extends Medidas {
   rotulo: string;
   /** Rack: unidades útiles. */
   unidades?: number;
-  /** Gabinete: margen de la placa interior respecto al borde. */
+  /** Gabinete o soporte: margen de la placa interior respecto al borde. */
   margenMm?: number;
 }
 
@@ -63,6 +65,9 @@ export const ESTRUCTURAS: Record<string, Estructura> = {
   'pst-5030-30a': { id: 'pst-5030-30a', tipo: 'gabinete', modelo: 'PRECISION PST-5030-30A', nombre: 'Gabinete acero IP66, 500 × 300 × 300 mm', rotulo: 'Gabinete IP66',
     anchoMm: 500, altoMm: 300, fondoMm: 300, margenMm: 20,
     fuente: 'PST-5030-30A: 500 × 300 × 300 mm, con placa trasera (orientación como en la imagen del encargado)' },
+  'soporte-2p': { id: 'soporte-2p', tipo: 'soporte', modelo: 'Soporte a piso para 2 paneles', nombre: 'Soporte a piso para 2 paneles en vertical', rotulo: 'Soporte 2 paneles',
+    anchoMm: 2400, altoMm: 2800, fondoMm: 1500, margenMm: 20,
+    fuente: 'aprox.: dos módulos de 1134 × 2278 mm lado a lado, a ~0.5 m del piso' },
 };
 
 /** Dónde va un equipo dentro de su estructura. */
@@ -110,7 +115,7 @@ export function cajaMontaje(escena: Escena, montaje: Montaje): CajaMm {
   }
   if (est.tipo === 'torre' && 'alturaMm' in p)
     return { x: lugar.xMm + est.anchoMm / 2 - med.anchoMm / 2, y: p.alturaMm - med.altoMm / 2, ancho: med.anchoMm, alto: med.altoMm };
-  if (est.tipo === 'gabinete' && 'xMm' in p) {
+  if (enPlaca(est.tipo) && 'xMm' in p) {
     const m = est.margenMm ?? 0;
     return { x: lugar.xMm + m + p.xMm, y: m + p.yMm, ancho: med.anchoMm, alto: med.altoMm };
   }
@@ -130,7 +135,7 @@ export function validarMontajes(escena: Escena): HallazgoMontaje[] {
     const lugar = escena.estructuras.find(e => e.id === m.estructuraId)!;
     const est = ESTRUCTURAS[lugar.estructura];
     const margen = est.margenMm ?? 0;
-    const interior: CajaMm = est.tipo === 'gabinete'
+    const interior: CajaMm = enPlaca(est.tipo)
       ? { x: lugar.xMm + margen, y: margen, ancho: est.anchoMm - 2 * margen, alto: est.altoMm - 2 * margen }
       : est.tipo === 'rack'
         ? { x: lugar.xMm, y: (est.altoMm - (est.unidades ?? 0) * MM_POR_U) / 2, ancho: est.anchoMm, alto: (est.unidades ?? 0) * MM_POR_U }
@@ -235,7 +240,7 @@ export function medidasEquipo(modeloId: string, ficha?: FichaModelo): MedidasEqu
 }
 
 /** Estructura con que se dibuja cada tipo de contenedor del lienzo. Un tipo nuevo ("Otro") va como gabinete. */
-export const ESTRUCTURA_POR_TIPO: Record<string, string> = { ct_torre: 'stz-45', ct_rack: 'eirl-5524', ct_gabinete: 'pst-5030-30a' };
+export const ESTRUCTURA_POR_TIPO: Record<string, string> = { ct_torre: 'stz-45', ct_rack: 'eirl-5524', ct_gabinete: 'pst-5030-30a', ct_soporte: 'soporte-2p' };
 export const estructuraPorTipo = (tipoContenedor: string) => ESTRUCTURA_POR_TIPO[tipoContenedor] ?? 'pst-5030-30a';
 
 /** Primer lugar libre para un equipo: en el rack la U más alta, en la torre lo más arriba, en el gabinete

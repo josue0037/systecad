@@ -15,6 +15,7 @@ type Equipo = { id: string; modelo: string; en: Lugar; nota?: string; ajustes?: 
 // y en teléfonos esa superficie agotaba la memoria de video.
 const NODO_TORRE = "nodo-torre", NODO_ENERGIA = "nodo-energia", NODO_RED = "nodo-red", CASA_A = "casa-a", CASA_B = "casa-b";
 const TORRE: Lugar = { edificio: NODO_TORRE, contenedor: "torre" };
+const PANELES: Lugar = { edificio: NODO_TORRE, contenedor: "paneles" };
 const ENERGIA: Lugar = { edificio: NODO_ENERGIA, contenedor: "energia" };
 const RED: Lugar = { edificio: NODO_RED, contenedor: "red" };
 
@@ -28,14 +29,15 @@ const EDIFICIOS: { id: string; nombre: string; indicaciones: string; x: number; 
 
 const CONTENEDORES: { id: string; edificio: string; nombre: string; tipo: string }[] = [
   { id: "torre", edificio: NODO_TORRE, nombre: "Torre", tipo: "ct_torre" },
+  { id: "paneles", edificio: NODO_TORRE, nombre: "Soporte de paneles", tipo: "ct_soporte" },
   { id: "energia", edificio: NODO_ENERGIA, nombre: "Rack de energía", tipo: "ct_rack" },
   { id: "red", edificio: NODO_RED, nombre: "Gabinete de red", tipo: "ct_gabinete" },
 ];
 
 const EQUIPOS: Equipo[] = [
-  // Paneles en su propio soporte, fuera de la torre; en la torre solo van los radios
-  { id: "panel-1", modelo: "panel-longi-hi-mo-x10-540w", en: { edificio: NODO_TORRE } },
-  { id: "panel-2", modelo: "panel-longi-hi-mo-x10-540w", en: { edificio: NODO_TORRE } },
+  // Paneles en su propio soporte a piso, fuera de la torre; en la torre solo van los radios
+  { id: "panel-1", modelo: "panel-longi-hi-mo-x10-540w", en: PANELES },
+  { id: "panel-2", modelo: "panel-longi-hi-mo-x10-540w", en: PANELES },
   { id: "epmp3000", modelo: "cambium-epmp-3000", en: TORRE, nota: "AP sectorial para los clientes" },
   { id: "force4625", modelo: "cambium-epmp-force-4625", en: TORRE, nota: "Enlace de 6 GHz hacia el proveedor" },
   { id: "powerbeam", modelo: "ubiquiti-powerbeam-m2-400", en: TORRE },

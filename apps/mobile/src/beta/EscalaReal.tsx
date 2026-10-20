@@ -280,6 +280,7 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
                 return <G key={lugar.id} onPress={() => { setPanel(lugar.id); setCableElegido(null); }}>
                   {est.tipo === "torre" ? <Torre x={x} y={y} w={w} h={h} paso={500 * k} />
                     : est.tipo === "rack" ? <Rack x={x} y={y} w={w} h={h} k={k} unidades={est.unidades ?? 0} altoMm={est.altoMm} />
+                    : est.tipo === "soporte" ? <Soporte x={x} y={y} w={w} h={h} k={k} />
                     : <Gabinete x={x} y={y} w={w} h={h} m={(est.margenMm ?? 0) * k} />}
                   {contenedorResaltado === lugar.id || panel === lugar.id
                     ? <Rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} fill="none" stroke={RESALTE} strokeWidth={2} strokeDasharray="6 4" /> : null}
@@ -390,6 +391,18 @@ function Rack({ x, y, w, h, k, unidades, altoMm }: { x: number; y: number; w: nu
     {marcas.map((my, i) => <Line key={i} x1={x + (w - hueco) / 2 - 3} y1={my} x2={x + (w - hueco) / 2} y2={my} stroke="#9CA3AF" strokeWidth={1} />)}
     {k * MM_POR_U >= 9 ? Array.from({ length: unidades }, (_, i) =>
       <SvgText key={i} x={x + 3} y={y + h - base - i * MM_POR_U * k - 2} fontSize={Math.min(9, MM_POR_U * k - 1)} fill="#9CA3AF" fontFamily={LETRA}>{i + 1}</SvgText>) : null}
+  </G>;
+}
+
+/** Soporte a piso para paneles: dos patas, travesaños y riel de montaje detrás de los módulos. */
+function Soporte({ x, y, w, h, k }: { x: number; y: number; w: number; h: number; k: number }) {
+  const pata = Math.max(2, 50 * k);
+  return <G>
+    <Rect x={x} y={y} width={w} height={h} fill="transparent" />
+    <Rect x={x + w * 0.15} y={y + h * 0.1} width={pata} height={h * 0.9} fill="#94A3B8" />
+    <Rect x={x + w * 0.85 - pata} y={y + h * 0.1} width={pata} height={h * 0.9} fill="#94A3B8" />
+    <Line x1={x} y1={y + h * 0.15} x2={x + w} y2={y + h * 0.15} stroke="#64748B" strokeWidth={2} />
+    <Line x1={x} y1={y + h * 0.75} x2={x + w} y2={y + h * 0.75} stroke="#64748B" strokeWidth={2} />
   </G>;
 }
 
