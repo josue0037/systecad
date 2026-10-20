@@ -28,24 +28,25 @@ const EDIFICIOS: { id: string; nombre: string; indicaciones: string; x: number; 
 
 const CONTENEDORES: { id: string; edificio: string; nombre: string; tipo: string }[] = [
   { id: "torre", edificio: NODO_TORRE, nombre: "Torre", tipo: "ct_torre" },
-  { id: "energia", edificio: NODO_ENERGIA, nombre: "Gabinete de energía", tipo: "ct_gabinete" },
+  { id: "energia", edificio: NODO_ENERGIA, nombre: "Rack de energía", tipo: "ct_rack" },
   { id: "red", edificio: NODO_RED, nombre: "Gabinete de red", tipo: "ct_gabinete" },
 ];
 
 const EQUIPOS: Equipo[] = [
-  // Torre: paneles y radios
-  { id: "panel-1", modelo: "panel-longi-hi-mo-x10-540w", en: TORRE },
-  { id: "panel-2", modelo: "panel-longi-hi-mo-x10-540w", en: TORRE },
+  // Paneles en su propio soporte, fuera de la torre; en la torre solo van los radios
+  { id: "panel-1", modelo: "panel-longi-hi-mo-x10-540w", en: { edificio: NODO_TORRE } },
+  { id: "panel-2", modelo: "panel-longi-hi-mo-x10-540w", en: { edificio: NODO_TORRE } },
   { id: "epmp3000", modelo: "cambium-epmp-3000", en: TORRE, nota: "AP sectorial para los clientes" },
   { id: "force4625", modelo: "cambium-epmp-force-4625", en: TORRE, nota: "Enlace de 6 GHz hacia el proveedor" },
   { id: "powerbeam", modelo: "ubiquiti-powerbeam-m2-400", en: TORRE },
   { id: "litebeam-1", modelo: "ubiquiti-litebeam-m5-23", en: TORRE },
-  // Energía: dos sistemas solares independientes
+  // Energía: dos sistemas solares independientes. Controladores, inversores y distribución van en un rack
+  // de 24U (justo caben); las baterías, en el piso junto al rack.
   { id: "tracer", modelo: "mppt-80a-voc200-tracer8420an", en: ENERGIA },
-  { id: "agm-120", modelo: "bateria-agm-12v-120ah-pl120d12v2", en: ENERGIA },
+  { id: "agm-120", modelo: "bateria-agm-12v-120ah-pl120d12v2", en: { edificio: NODO_ENERGIA } },
   { id: "inv-450", modelo: "inversor-onda-pura-450w-nts450", en: ENERGIA },
   { id: "xtra", modelo: "mppt-40a-voc100-xtra4210n", en: ENERGIA },
-  { id: "agm-100", modelo: "bateria-agm-12v-100ah-pl100d12v2", en: ENERGIA },
+  { id: "agm-100", modelo: "bateria-agm-12v-100ah-pl100d12v2", en: { edificio: NODO_ENERGIA } },
   { id: "ipower", modelo: "inversor-ipower-280w-ip35011", en: ENERGIA },
   { id: "linea-cd", modelo: "linea-cd-bateria-solar", en: ENERGIA },
   { id: "bloque", modelo: "bloque-distribucion-cd-6", en: ENERGIA },
