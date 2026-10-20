@@ -193,3 +193,4 @@ export function fuentesPoeCompatibles(catalogo: FichaModelo[], minimoV: number):
 }
 export * from './plantillas';
 export * from './posicion-menu';
+export * from './rutas';

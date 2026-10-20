@@ -1,3 +1,5 @@
+import type { Posicion } from "@compuzells/core";
+
 export type ID = string;
 
 /** Entrada genérica de una tabla catálogo (para evitar redundancia cuando el
@@ -39,6 +41,8 @@ export interface Container {
   name: string;
   inventoryNumber?: string;
   typeId: ID; // referencia a catálogo containerTypes
+  /** Estructura con que se dibuja a escala (id de ESTRUCTURAS); si falta, la de su tipo. */
+  estructura?: string;
   observations?: string;
   photos: Photo[];
   x: number;
@@ -100,6 +104,8 @@ export interface DeviceInstance {
   status: DeviceStatus;
   config: DeviceConfigField[];
   ports?: DevicePort[];
+  /** Lugar dentro de su contenedor a escala real (U, altura o x/y en la placa). Se acomoda solo al entrar. */
+  montaje?: Posicion;
   x: number;
   y: number;
 }

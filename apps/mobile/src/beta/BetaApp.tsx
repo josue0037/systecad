@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, CircleHelp, Eraser, FolderOpen, Lightbulb, LogOut, MessageSquare, Share2, Undo2 } from "lucide-react-native";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LogOut, MessageSquare, Ruler, Share2, Undo2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
 import { useDataStore } from "../topology-app/store/dataStore";
 import { useHistorial } from "../topology-app/store/historial";
 import { useUiStore } from "../topology-app/store/uiStore";
+import type { ID } from "../topology-app/types";
 import { calcularAvisos, textoGuiaPoe } from "../topology-app/utils/avisos";
 import { confirmar } from "../lib/confirm";
 import { VERSION, pedirUsuario, salir, type Usuario } from "./api";
@@ -17,10 +18,14 @@ import { MAXIMO_ARCHIVO, abrirEjemplo, cerrarEjemplo, escribirSesion, exportarLi
 import ArchivoLienzo from "./ArchivoLienzo";
 import TutorialBeta from "./TutorialBeta";
 import AvisoResponsabilidad from "./AvisoResponsabilidad";
+import EscalaReal from "./EscalaReal";
 
-type Pestana = "lienzo" | "catalogo" | "feedback";
+type Pestana = "lienzo" | "escala" | "catalogo" | "feedback";
+/** Dónde está el técnico: la pestaña y, en Lienzo, el contenedor abierto; en Escala real, lo resaltado. */
+interface Lugar { pestana: Pestana; contenedor?: ID | null; cable?: ID | null }
 const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
   { id: "lienzo", texto: "Lienzo", Icono: Share2 },
+  { id: "escala", texto: "Escala real", Icono: Ruler },
   { id: "catalogo", texto: "Catálogo", Icono: BookOpen },
   { id: "feedback", texto: "Feedback", Icono: MessageSquare },
 ];
@@ -30,7 +35,21 @@ export default function BetaApp() {
   const [listo, setListo] = useState(false);
   // en el teléfono los botones van solo con ícono y más juntos para que quepan en una fila
   const angosta = useWindowDimensions().width < 480;
-  const [pestana, setPestana] = useState<Pestana>("lienzo");
+  const [lugar, setLugar] = useState<Lugar>({ pestana: "lienzo" });
+  // cada salto entre vistas (abrir contenedor, ir a escala real) se apila para el botón Volver
+  const [pila, setPila] = useState<Lugar[]>([]);
+  const pestana = lugar.pestana;
+  const setPestana = (p: Pestana) => { setPila([]); setLugar({ pestana: p }); };
+  const ir = (nuevo: Lugar) => { setPila(previos => [...previos, lugar]); setLugar(nuevo); };
+  const volver = () => {
+    const previo = pila[pila.length - 1];
+    if (!previo) { setLugar({ pestana }); return; }
+    setPila(pila.slice(0, -1));
+    setLugar(previo);
+  };
+  const containers = useDataStore(s => s.containers);
+  const nombreLugar = (l: Lugar) => l.pestana === "escala" ? "Escala real"
+    : l.contenedor && containers[l.contenedor] ? containers[l.contenedor].name : "Lienzo";
   const [aviso, setAviso] = useState<string | null>(null);
   const [avisos, setAvisos] = useState<AvisoAgrupado[]>([]);
   const [guiaPoe, setGuiaPoe] = useState<string | null>(null);
@@ -187,6 +206,24 @@ export default function BetaApp() {
         </View>
       </View>
 
+      {pila.length > 0 || (pestana === "lienzo" && lugar.contenedor) ? <View testID="beta-navegacion"
+        style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: angosta ? 8 : 12, paddingVertical: 4, backgroundColor: "#EEF2FF", borderBottomWidth: 1, borderBottomColor: "#C7D2FE" }}>
+        <TouchableOpacity onPress={volver} accessibilityRole="button" accessibilityLabel={`Volver a ${nombreLugar(pila[pila.length - 1] ?? { pestana })}`} testID="beta-volver"
+          style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, paddingHorizontal: 10, borderRadius: 8, backgroundColor: "#fff", borderWidth: 1, borderColor: "#C7D2FE" }}>
+          <ChevronLeft size={16} color="#3730A3" />
+          <Text style={{ color: "#3730A3", fontWeight: "700" }} numberOfLines={1}>{angosta ? "Volver" : `Volver a ${nombreLugar(pila[pila.length - 1] ?? { pestana })}`}</Text>
+        </TouchableOpacity>
+        <Text style={{ flex: 1, color: "#3730A3", fontSize: 13 }} numberOfLines={1}>
+          {pestana === "lienzo" && lugar.contenedor ? `Dentro de ${containers[lugar.contenedor]?.name ?? "el contenedor"}`
+            : lugar.cable ? "Cable resaltado" : lugar.contenedor ? `${containers[lugar.contenedor]?.name ?? ""} a escala` : ""}
+        </Text>
+        {pestana === "lienzo" && lugar.contenedor ? <TouchableOpacity onPress={() => ir({ pestana: "escala", contenedor: lugar.contenedor })}
+          accessibilityRole="button" testID="beta-ver-escala"
+          style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, paddingHorizontal: 10, borderRadius: 8, backgroundColor: "#fff", borderWidth: 1, borderColor: "#C7D2FE" }}>
+          <Ruler size={16} color="#3730A3" />
+          {angosta ? null : <Text style={{ color: "#3730A3", fontWeight: "700" }}>Ver a escala</Text>}
+        </TouchableOpacity> : null}
+      </View> : null}
       <View style={{ flex: 1, minHeight: 0, display: pestana === "lienzo" ? "flex" : "none" }}>
         {ejemplo ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#FEF3C7" }}>
           <Lightbulb size={16} color="#92400E" />
@@ -205,9 +242,16 @@ export default function BetaApp() {
           <Text style={{ color: "#1E3A8A" }}>{guiaPoe}  Cerrar</Text>
         </TouchableOpacity> : null}
         <View style={{ flex: 1 }}>
-          <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} onAyuda={() => setTutorial(true)} soloLectura={ejemplo} />
+          <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} onAyuda={() => setTutorial(true)} soloLectura={ejemplo}
+            contenedorId={pestana === "lienzo" ? lugar.contenedor : null} cableInicial={lugar.cable}
+            onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id })}
+            onSalida={id => ir({ pestana: "escala", cable: id })} />
         </View>
       </View>
+      {pestana === "escala" ? <View style={{ flex: 1, minHeight: 0 }}>
+        <EscalaReal key={`${lugar.cable ?? ""}|${lugar.contenedor ?? ""}`} cableResaltado={lugar.cable} contenedorResaltado={lugar.contenedor}
+          soloLectura={ejemplo} onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id, cable: lugar.cable })} />
+      </View> : null}
       <View style={{ flex: 1, minHeight: 0, display: pestana === "catalogo" ? "flex" : "none" }}>
         <CatalogoBeta usuario={usuario} onDecision={actualizarUsuario}
           onComentar={slug => { setFichaComentada(slug); setPestana("feedback"); }} />

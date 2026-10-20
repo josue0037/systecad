@@ -3,7 +3,7 @@ import { View, StyleSheet, PanResponder, GestureResponderEvent, Animated } from 
 import Svg, { Path, Defs, Marker, Circle } from "react-native-svg";
 import { useLocatePulse } from "../utils/useLocatePulse";
 import { Connection } from "../types";
-import { colorMedio, medioCable, type FichaModelo, type Resultado } from '@compuzells/core';
+import { colorMedio, medioCable, muestrearRuta, rutasOrtogonales, trazoRuta, type FichaModelo, type Resultado } from '@compuzells/core';
 
 interface NodePos {
   x: number;
@@ -37,50 +37,6 @@ interface Props {
 const ANCHOR = { x: 40, y: 30 };
 const HIT = 14; // grosor del área táctil alrededor del trazo
 const TAP_MOVE = 8; // si el dedo se mueve menos que esto, es un tap
-const SAMPLES = 24; // puntos usados para detectar el toque sobre la curva
-
-function clamp(v: number, lo: number, hi: number) {
-  return Math.max(lo, Math.min(hi, v));
-}
-
-/** Curvas suaves automáticas (cúbica de Bézier) entre dos nodos, como en
- *  Miro / Node-RED / Blender: cada trazo usa el punto inicial, el final y
- *  dos puntos de control *intermedios* calculados en automático. Los
- *  controles se alinean con la dirección dominante (horizontal o vertical)
- *  y su "tensión" K crece con la distancia entre los extremos, así el
- *  recorrido queda natural: unos cuantos puntos lejos → curva amplia;
- *  nodos cercanos → curva suave y discreta. */
-function bezierControls(a: NodePos, b: NodePos): { c1: NodePos; c2: NodePos } {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  if (Math.abs(dx) >= Math.abs(dy)) {
-    const k = clamp(Math.abs(dx) * 0.45, 36, 220) * (dx > 0 ? 1 : -1);
-    return {
-      c1: { x: a.x + k, y: a.y },
-      c2: { x: b.x - k, y: b.y },
-    };
-  }
-  const k = clamp(Math.abs(dy) * 0.45, 36, 220) * (dy > 0 ? 1 : -1);
-  return {
-    c1: { x: a.x, y: a.y + k },
-    c2: { x: b.x, y: b.y - k },
-  };
-}
-
-function cubicAt(t: number, p0: NodePos, p1: NodePos, p2: NodePos, p3: NodePos): NodePos {
-  const u = 1 - t;
-  return {
-    x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
-    y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
-  };
-}
-
-function sampleCurve(a: NodePos, c1: NodePos, c2: NodePos, b: NodePos): NodePos[] {
-  const pts: NodePos[] = [];
-  for (let i = 0; i <= SAMPLES; i++) pts.push(cubicAt(i / SAMPLES, a, c1, c2, b));
-  return pts;
-}
-
 /** Trazo de resaltado de una conexión: pinta de nuevo el recorrido en azul,
  *  con una animación de trazo en bucle mientras el padre mantenga el destello. */
 function PulsePath({ d, width, height }: { d: string; width: number; height: number }) {
@@ -96,7 +52,7 @@ function PulsePath({ d, width, height }: { d: string; width: number; height: num
   );
 }
 
-/** Detecta si el punto p está a menos de HIT px de la curva muestreada. */
+/** Detecta si el punto p está a menos de HIT px del recorrido muestreado. */
 function nearestLineId(p: NodePos, lines: { connectionId: string; pts: NodePos[] }[], preferido?: string | null): string | null {
   let best: string | null = null;
   let bestD = HIT;
@@ -115,10 +71,10 @@ function nearestLineId(p: NodePos, lines: { connectionId: string; pts: NodePos[]
   return best;
 }
 
-/** Dibuja las conexiones como curvas suaves automáticas (Bézier cúbica).
- *
- *  El recorrido se genera SOLO con los extremos y dos puntos de control:
- *  no hay vértices manuales que mover. Tocar un trazo abre su formulario
+/** Dibuja las conexiones ordenadas: tramos rectos en ángulo recto, con los
+ *  cables que irían encimados separados en carriles (como en la vista a
+ *  escala real). El recorrido sale solo de los extremos: no hay vértices
+ *  manuales que mover. Tocar un trazo abre su formulario
  *  para editar atributos. El arte va en un <Svg> sin eventos, con una capa
  *  transparente encima que solo reacciona al tacto cerca de un trazo. */
 export default function ConnectionsLayer({
@@ -148,9 +104,10 @@ export default function ConnectionsLayer({
     y: (e.nativeEvent.pageY - canvasOriginRef.current.y) / zoomRef.current,
   });
 
-  // --- geometría derivada: path + curva muestreada por conexión ---
+  // --- geometría derivada: extremos, ruta en ángulo recto y puntos para el toque ---
   const lines: { connectionId: string; pts: NodePos[] }[] = [];
   const art: { c: Connection; d: string; color: string; aviso: boolean; bloqueo: boolean }[] = [];
+  const trazos: { c: Connection; A: NodePos; B: NodePos; color: string; aviso: boolean; bloqueo: boolean }[] = [];
   for (const c of connections) {
     const aRaw = getDevicePos(c.sourceDeviceId);
     const bRaw = getDevicePos(c.targetDeviceId);
@@ -164,11 +121,13 @@ export default function ConnectionsLayer({
     const nivel = resultados?.get(c.id)?.nivel;
     const base = pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || '#374151';
     const color = nivel === 'BLOQUEO' ? '#DC2626' : base;
-    const { c1, c2 } = bezierControls(A, B);
-    const d = `M ${A.x},${A.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${B.x},${B.y}`;
-    art.push({ c, d, color, aviso: nivel === 'AVISO', bloqueo: nivel === 'BLOQUEO' });
-    lines.push({ connectionId: c.id, pts: sampleCurve(A, c1, c2, B) });
+    trazos.push({ c, A, B, color, aviso: nivel === 'AVISO', bloqueo: nivel === 'BLOQUEO' });
   }
+  const rutas = rutasOrtogonales(trazos.map(t => ({ id: t.c.id, a: t.A, b: t.B })));
+  trazos.forEach(({ c, color, aviso, bloqueo }, i) => {
+    art.push({ c, d: trazoRuta(rutas[i].puntos), color, aviso, bloqueo });
+    lines.push({ connectionId: c.id, pts: muestrearRuta(rutas[i].puntos) });
+  });
   const linesRef = useRef(lines);
   linesRef.current = lines;
   const resaltadoRef = useRef(highlight);
@@ -232,6 +191,7 @@ export default function ConnectionsLayer({
             strokeWidth={bloqueo ? 4 : 3}
             strokeDasharray={bloqueo ? '7 6' : undefined}
             strokeLinecap="round"
+            strokeLinejoin="round"
             markerEnd={`url(#arrow-${c.id})`}
           />
           {aviso && <Path d={d} fill="none" stroke="#D97706" strokeWidth={1.5} strokeDasharray="7 5" />}

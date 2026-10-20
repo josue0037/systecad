@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { estadoTopologia, validarDiagrama } from '@compuzells/core';
+import { armarEscena, estadoTopologia, estructuraPorTipo, medidasEquipo, validarDiagrama, validarMontajes } from '@compuzells/core';
 import { armarEjemplo } from '../src/beta/ejemplo.ts';
 
 const catalogo = JSON.parse(readFileSync(new URL('../src/beta/catalogo-beta.json', import.meta.url), 'utf8'));
@@ -35,4 +35,13 @@ test('sin bloqueos ni equipos apagados: solo quedan las recomendaciones de insta
 
 test('se arma igual cada vez', () => {
   assert.deepEqual(armarEjemplo(catalogo.fichas, [{ id: 'cable_utp', label: 'UTP' }]).datos, datos);
+});
+
+test('a escala real cada equipo de un contenedor tiene lugar y ninguno se encima', () => {
+  const lugares = Object.values(datos.containers).map(c => ({ id: c.id, estructura: estructuraPorTipo(c.typeId), nombre: c.name }));
+  const equipos = Object.values(datos.devices).filter(d => d.containerId).map(d => ({
+    id: d.id, modeloId: d.modelId, lugarId: d.containerId!, nombre: d.modelId, medidas: medidasEquipo(d.modelId, catalogo.fichas[d.modelId]) }));
+  const { escena, sinLugar } = armarEscena(lugares, equipos);
+  assert.deepEqual(sinLugar.map(e => e.nombre), []);
+  assert.deepEqual(validarMontajes(escena), []);
 });
