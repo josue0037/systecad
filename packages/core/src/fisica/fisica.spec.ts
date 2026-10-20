@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { FichaModeloSchema } from '../ficha';
 import {
-  ESCENA_IMAGEN_ENCARGADO, MEDIDAS_EQUIPO, MM_POR_U, cajaMontaje, escalaPantalla, limitesEscena, textoMedida, validarMontajes, type Escena,
+  ESCENA_IMAGEN_ENCARGADO, MEDIDAS_EQUIPO, MM_POR_U, cajaMontaje, cuerpoMontaje, puertosFisicos, rutaCable, escalaPantalla, limitesEscena, textoMedida, validarMontajes, type Escena,
 } from './index';
 
 const dir = resolve(__dirname, '../../../db/catalogo/fichas');
@@ -49,4 +49,35 @@ test('barra de escala redonda y razón 1:N con px de 96 ppp', () => {
   expect(e.razon).toBeCloseTo(18.9, 1);
   expect(textoMedida(3000)).toBe('3 m');
   expect(textoMedida(445)).toBe('44.5 cm');
+});
+
+const fichaDe = (id: string) => FichaModeloSchema.parse(JSON.parse(readFileSync(resolve(dir, `${id}.json`), 'utf8')));
+const extremo = (montajeId: string, puertoId: string) => {
+  const m = ESCENA_IMAGEN_ENCARGADO.montajes.find(x => x.id === montajeId)!;
+  const puerto = puertosFisicos(fichaDe(m.modeloId), cuerpoMontaje(ESCENA_IMAGEN_ENCARGADO, m)).find(p => p.id === puertoId)!;
+  return { estructuraId: m.estructuraId, puerto };
+};
+
+test('los puertos del RB4011 caben en su frente y el de la PowerBeam sale por abajo', () => {
+  const rb = ESCENA_IMAGEN_ENCARGADO.montajes.find(x => x.id === 'RB4011 1')!;
+  const cuerpo = cuerpoMontaje(ESCENA_IMAGEN_ENCARGADO, rb);
+  expect(cuerpo.ancho).toBe(228);
+  const frente = puertosFisicos(fichaDe(rb.modeloId), cuerpo).filter(p => p.cara === 'frente');
+  expect(frente.map(p => p.id)).toEqual(['sfp1', 'eth1', 'eth2', 'eth3', 'eth4', 'eth5', 'eth6', 'eth7', 'eth8', 'eth9', 'eth10']);
+  for (const p of frente) expect(p.x).toBeGreaterThanOrEqual(cuerpo.x);
+  const pb = extremo('PowerBeam M2', 'eth0');
+  expect(pb.puerto.cara).toBe('abajo');
+  expect(pb.puerto.conectable).toBe(true);
+});
+
+test('un cable de la PowerBeam al hEX S baja por la torre y mide más de 3 m', () => {
+  const ruta = rutaCable(ESCENA_IMAGEN_ENCARGADO, extremo('PowerBeam M2', 'eth0'), extremo('hEX S', 'eth5'), 0);
+  expect(ruta.puntos[1][1]).toBe(60);
+  expect(ruta.largoMm).toBeGreaterThan(3000);
+  expect(ruta.largoMm % 100).toBe(0);
+});
+
+test('entre dos RB4011 del mismo rack el cable va por el costado y es corto', () => {
+  const ruta = rutaCable(ESCENA_IMAGEN_ENCARGADO, extremo('RB4011 1', 'eth2'), extremo('RB4011 2', 'eth2'), 0);
+  expect(ruta.largoMm).toBeLessThan(1000);
 });

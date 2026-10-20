@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { LayoutChangeEvent, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, G, Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
-import { Maximize, Minus, Plus } from "lucide-react-native";
+import { Maximize, Minus, Plus, Trash2 } from "lucide-react-native";
 import {
   ANCHO_RIEL_19_MM, ESCENA_IMAGEN_ENCARGADO, ESTRUCTURAS, MEDIDAS_EQUIPO, MM_POR_U,
-  cajaMontaje, escalaPantalla, limitesEscena, textoMedida, validarMontajes, type Montaje,
+  cajaMontaje, colorMedio, cuerpoMontaje, describirCable, escalaPantalla, limitesEscena, medioCable, puertosFisicos,
+  rutaCable, textoMedida, validarDiagrama, validarMontajes, type ConexionDiagrama, type Montaje, type PuertoFisico, type Resultado,
 } from "@compuzells/core";
 import { catalogoBeta } from "./catalogo";
 
@@ -16,6 +17,30 @@ const TORRE = "#1F5E7A";
 const LETRA = "Inter, system-ui, sans-serif";
 // por debajo de esta escala los rótulos se enciman: mejor desplazarse a los lados
 const ESCALA_MINIMA = 0.11;
+// un RJ45 mide 16 mm: con menos de 6 px en pantalla no se puede atinar al puerto correcto
+const PUERTO_MINIMO_PX = 6;
+
+type Extremo = { montaje: string; puerto: string };
+interface Cable { id: string; a: Extremo; b: Extremo; carril: number }
+
+const MONTAJES = new Map(ESCENA.montajes.map(m => [m.id, m]));
+// puertos de cada equipo en su lugar físico, en mm
+const PUERTOS = new Map(ESCENA.montajes.map(m => {
+  const ficha = catalogoBeta.fichas[m.modeloId];
+  return [m.id, ficha ? puertosFisicos(ficha, cuerpoMontaje(ESCENA, m)) : []];
+}));
+const FICHAS = ESCENA.montajes.map(m => catalogoBeta.fichas[m.modeloId]).filter(f => f !== undefined);
+const DISPOSITIVOS = ESCENA.montajes.map(m => ({ id: m.id, modeloId: m.modeloId }));
+const puertoFicha = (e: Extremo) => catalogoBeta.fichas[MONTAJES.get(e.montaje)!.modeloId]?.puertos.find(p => p.id === e.puerto);
+const fisico = (e: Extremo) => PUERTOS.get(e.montaje)?.find(p => p.id === e.puerto);
+const mismo = (x: Extremo, y: Extremo) => x.montaje === y.montaje && x.puerto === y.puerto;
+const comoConexion = (c: Cable): ConexionDiagrama => ({ id: c.id, desde: c.a.montaje, puertoDesde: c.a.puerto, hacia: c.b.montaje, puertoHacia: c.b.puerto });
+const validar = (cables: Cable[]) => validarDiagrama(FICHAS, DISPOSITIVOS, cables.map(comoConexion), {});
+
+function ruta(c: Cable) {
+  const extremo = (e: Extremo) => ({ estructuraId: MONTAJES.get(e.montaje)!.estructuraId, puerto: fisico(e)! });
+  return rutaCable(ESCENA, extremo(c.a), extremo(c.b), c.carril);
+}
 
 /** Prueba de vista física: las estructuras y equipos de la imagen del encargado
  *  dibujados a una sola escala con sus medidas del fabricante. Solo para ver. */
@@ -25,6 +50,29 @@ export default function EscalaReal() {
   const [area, setArea] = useState({ ancho: 0, alto: 0 });
   const [zoom, setZoom] = useState<number | null>(null);
   const [elegido, setElegido] = useState<Montaje | null>(null);
+  const [cables, setCables] = useState<Cable[]>([]);
+  const [seleccion, setSeleccion] = useState<Extremo | null>(null);
+  const [cableElegido, setCableElegido] = useState<string | null>(null);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+  const resultados = useMemo(() => validar(cables), [cables]);
+  const rutas = useMemo(() => new Map(cables.map(c => [c.id, ruta(c)])), [cables]);
+  const largoTotal = [...rutas.values()].reduce((s, r) => s + r.largoMm, 0);
+
+  // primer toque elige el puerto; el segundo tiende el cable si las reglas no lo bloquean
+  const tocarPuerto = useCallback((e: Extremo) => {
+    setElegido(null); setCableElegido(null);
+    if (cables.some(c => mismo(c.a, e) || mismo(c.b, e))) { setSeleccion(null); setMensaje("Ese puerto ya tiene un cable: un conector recibe un solo cable."); return; }
+    if (!seleccion) { setSeleccion(e); setMensaje(null); return; }
+    if (mismo(seleccion, e)) { setSeleccion(null); return; }
+    const misma = MONTAJES.get(seleccion.montaje)!.estructuraId === MONTAJES.get(e.montaje)!.estructuraId;
+    const carril = cables.filter(c => (MONTAJES.get(c.a.montaje)!.estructuraId === MONTAJES.get(c.b.montaje)!.estructuraId) === misma).length;
+    const nuevo: Cable = { id: `cable-${Date.now()}`, a: seleccion, b: e, carril };
+    const resultado = validar([...cables, nuevo]).get(nuevo.id);
+    setSeleccion(null);
+    if (resultado?.nivel === "BLOQUEO") { setMensaje(`Conexión bloqueada: ${resultado.hallazgos[0]?.mensaje ?? ""}`); return; }
+    setCables([...cables, nuevo]);
+    setMensaje(null);
+  }, [cables, seleccion]);
   const angosta = useWindowDimensions().width < 480;
 
   const ajuste = area.ancho > 0
@@ -32,6 +80,7 @@ export default function EscalaReal() {
     : 0.1;
   const k = zoom ?? Math.max(ESCALA_MINIMA, ajuste);
   const escala = escalaPantalla(k);
+  const puertosTocables = 15.9 * k >= PUERTO_MINIMO_PX;
   const ancho = limites.ancho * k + 2 * MARGEN_PX + DERECHA_PX;
   const alto = limites.alto * k + ARRIBA_PX + ABAJO_PX + 2 * MARGEN_PX;
   const suelo = alto - ABAJO_PX - MARGEN_PX;
@@ -45,12 +94,21 @@ export default function EscalaReal() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: "#E5E7EB", flexWrap: "wrap" }}>
         <Text style={{ fontWeight: "800", color: "#111827" }}>Escala real</Text>
         <Text style={{ color: "#6B7280", fontSize: 12, flex: 1 }} numberOfLines={angosta ? 1 : 2}>
-          {angosta ? "Prueba: sitio de la imagen" : "Prueba con el sitio de la imagen de ejemplo. Medidas del fabricante; solo para ver."}
+          {!puertosTocables ? (angosta ? "Acerca (+) para tocar puertos" : "Acerca (+) para poder tocar los puertos y tender cables. Medidas del fabricante.")
+            : angosta ? "Toca un puerto y luego otro" : "Toca un puerto RJ45 o SFP y luego otro para tender un cable. Medidas del fabricante."}
         </Text>
+        {cables.length > 0 ? <Text style={{ color: "#1E3A8A", fontSize: 12, fontWeight: "700" }} testID="escala-total">
+          {`${cables.length} ${cables.length === 1 ? "cable" : "cables"} · ${textoMedida(largoTotal)}`}
+        </Text> : null}
         <Boton etiqueta="Alejar" onPress={() => setZoom(Math.max(0.02, k / 1.5))}><Minus size={16} color="#1D4ED8" /></Boton>
         <Boton etiqueta="Acercar" onPress={() => setZoom(Math.min(5, k * 1.5))}><Plus size={16} color="#1D4ED8" /></Boton>
         <Boton etiqueta="Ver todo" onPress={() => setZoom(null)}><Maximize size={16} color="#1D4ED8" /></Boton>
       </View>
+      {mensaje ? <TouchableOpacity onPress={() => setMensaje(null)} style={{ padding: 8, backgroundColor: "#FEF3C7" }}>
+        <Text style={{ color: "#78350F" }}>{mensaje}  Cerrar</Text>
+      </TouchableOpacity> : seleccion ? <Text style={{ padding: 8, backgroundColor: "#EFF6FF", color: "#1E3A8A" }}>
+        {`${seleccion.montaje} · ${puertoFicha(seleccion)?.nombre ?? seleccion.puerto}: ahora toca el otro extremo.`}
+      </Text> : null}
       {hallazgos.length > 0 ? <Text style={{ padding: 8, backgroundColor: "#FEE2E2", color: "#7F1D1D" }}>{hallazgos.map(h => h.mensaje).join(" · ")}</Text> : null}
       <View style={{ flex: 1 }} onLayout={medir} testID="escala-real">
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ minHeight: "100%" }}>
@@ -80,12 +138,37 @@ export default function EscalaReal() {
                   <Equipo montaje={m} x={X(c.x)} y={Y(c.y + c.alto)} w={c.ancho * k} h={c.alto * k} k={k} derecha={derecha} />
                 </G>;
               })}
+              {cables.map(c => {
+                const r = rutas.get(c.id)!;
+                const pa = puertoFicha(c.a), pb = puertoFicha(c.b);
+                const color = pa && pb ? colorMedio(medioCable(pa, pb), pa.polaridad ?? pb.polaridad) : "#374151";
+                const puntos = r.puntos.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
+                const aviso = resultados.get(c.id)?.nivel === "AVISO";
+                const activo = cableElegido === c.id;
+                return <G key={c.id} onPress={() => { setCableElegido(c.id); setElegido(null); }}>
+                  <Polyline points={puntos} fill="none" stroke="transparent" strokeWidth={14} />
+                  {activo ? <Polyline points={puntos} fill="none" stroke="#93C5FD" strokeWidth={9} strokeOpacity={0.6} /> : null}
+                  <Polyline points={puntos} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" />
+                  {aviso ? <Polyline points={puntos} fill="none" stroke="#D97706" strokeWidth={1.2} strokeDasharray="7 5" /> : null}
+                </G>;
+              })}
+              {ESCENA.montajes.map(m => (PUERTOS.get(m.id) ?? []).map(p => {
+                const e = { montaje: m.id, puerto: p.id };
+                const ocupado = cables.some(c => mismo(c.a, e) || mismo(c.b, e));
+                const elegidoAhora = seleccion !== null && mismo(seleccion, e);
+                return <PuertoDibujo key={`${m.id}:${p.id}`} p={p} X={X} Y={Y} k={k} ocupado={ocupado} elegido={elegidoAhora}
+                  onPress={p.conectable && puertosTocables ? () => tocarPuerto(e) : undefined} etiqueta={`${m.id}, puerto ${p.nombre}`} />;
+              }))}
               <BarraEscala x={MARGEN_PX} y={ARRIBA_PX - 10} px={escala.barraPx} mm={escala.barraMm} razon={escala.razon} />
             </Svg>
           </ScrollView>
         </ScrollView>
       </View>
       {elegido ? <Detalle montaje={elegido} onCerrar={() => setElegido(null)} /> : null}
+      {cableElegido && cables.some(c => c.id === cableElegido) ? <DetalleCable cable={cables.find(c => c.id === cableElegido)!}
+        largoMm={rutas.get(cableElegido)!.largoMm} resultado={resultados.get(cableElegido)}
+        onQuitar={() => { setCables(cables.filter(c => c.id !== cableElegido)); setCableElegido(null); }}
+        onCerrar={() => setCableElegido(null)} /> : null}
     </View>
   );
 }
@@ -151,7 +234,6 @@ function Equipo({ montaje, x, y, w, h, k, derecha }: { montaje: Montaje; x: numb
         : <Rect x={x} y={y} width={w} height={h} rx={w * 0.12} fill={carcasa} stroke="#CBD5E1" strokeWidth={1.5} />}
       <Rect x={x + w / 2 - 25 * k} y={y + h * 0.35} width={50 * k} height={h * 0.45} rx={10 * k} fill="#FFFFFF" stroke="#E5E7EB" />
       {[0, 1, 2, 3].map(i => <Circle key={i} cx={x + w / 2 + (i - 1.5) * 22 * k} cy={y + h * 0.18} r={Math.max(1, 5 * k)} fill="#6B7280" />)}
-      <Rect x={x + w / 2 - 9 * k} y={y + h * 0.82} width={18 * k} height={14 * k} fill="#111827" />
       <Rotulo x={x + w + 8} y={y + h / 2 + 4} texto={montaje.id} />
     </G>;
   }
@@ -161,13 +243,12 @@ function Equipo({ montaje, x, y, w, h, k, derecha }: { montaje: Montaje; x: numb
     return <G>
       <Rect x={x} y={cy} width={w} height={ch} fill="#9CA3AF" />
       <Rect x={cx} y={cy} width={cw} height={ch} fill={carcasa} />
-      <Puertos ficha={ficha} x={cx} y={cy} w={cw} h={ch} k={k} />
       <Rotulo x={x + w + 8} y={cy + ch / 2 + 4} texto={montaje.id} />
     </G>;
   }
   return <G>
     <Rect x={x} y={y} width={w} height={h} fill={carcasa} stroke="#374151" strokeWidth={1} rx={2} />
-    {med.cara === "frente" ? <Puertos ficha={ficha} x={x} y={y} w={w} h={h} k={k} />
+    {med.cara === "frente" ? null
       : <Rect x={x + w * 0.35} y={y + h * 0.3} width={w * 0.3} height={h * 0.25} fill="#2563EB" />}
     {derecha !== undefined ? <G>
       <Line x1={x + w} y1={y + h / 2} x2={derecha + 4} y2={y + h / 2} stroke="#6B7280" strokeWidth={0.75} strokeDasharray="3 2" />
@@ -180,22 +261,19 @@ function Rotulo({ x, y, texto }: { x: number; y: number; texto: string }) {
   return <SvgText x={x} y={y} fontSize={12} fill="#111827" fontFamily={LETRA}>{texto}</SvgText>;
 }
 
-const ANCHO_PUERTO_MM: Record<string, number> = { RJ45: 15.9, SFP: 14, "DC-JACK": 9, USB: 13 };
-
-function Puertos({ ficha, x, y, w, h, k }: { ficha: (typeof catalogoBeta.fichas)[string] | undefined; x: number; y: number; w: number; h: number; k: number }) {
-  if (!ficha || k * 15 < 3) return null;
-  const frente = ficha.frente.disposicion?.caras.find(c => c.id === "frente")?.puertos ?? [];
-  const puertos = frente.map(id => ficha.puertos.find(p => p.id === id.split("|")[0])).filter(p => p !== undefined);
-  const anchos = puertos.map(p => (ANCHO_PUERTO_MM[p.conector.familia] ?? 10) * k);
-  const total = anchos.reduce((a, b) => a + b, 0) + Math.max(0, puertos.length - 1) * 1.5 * k;
-  let px = x + w - total - 4 * k;
-  const alto = Math.min(h * 0.6, 13.5 * k);
-  return <G>{puertos.map((p, i) => {
-    const r = <Rect key={p.id} x={px} y={y + (h - alto) / 2} width={anchos[i]} height={alto}
-      fill={p.conector.familia === "DC-JACK" ? "#111827" : "#1F2937"} stroke="#9CA3AF" strokeWidth={0.5} />;
-    px += anchos[i] + 1.5 * k;
-    return r;
-  })}</G>;
+/** Conector en su lugar y tamaño real; los que admiten cable se pueden tocar. */
+function PuertoDibujo({ p, X, Y, k, ocupado, elegido, onPress, etiqueta }: {
+  p: PuertoFisico; X: (mm: number) => number; Y: (mm: number) => number; k: number;
+  ocupado: boolean; elegido: boolean; onPress?: () => void; etiqueta: string;
+}) {
+  const x = X(p.x), y = Y(p.y + p.alto), w = Math.max(2, p.ancho * k), h = Math.max(2, p.alto * k);
+  // área de toque mínima de ~12 px aunque el conector se vea diminuto
+  const toque = Math.max(0, 12 - Math.min(w, h)) / 2;
+  return <G onPress={onPress} accessibilityLabel={etiqueta}>
+    {onPress ? <Rect x={x - toque} y={y - toque} width={w + 2 * toque} height={h + 2 * toque} fill="transparent" /> : null}
+    <Rect x={x} y={y} width={w} height={h} fill={p.familia === "DC-JACK" || p.familia === "TERMINAL" ? "#111827" : "#1F2937"}
+      stroke={elegido ? "#2563EB" : ocupado ? "#16A34A" : onPress ? "#CBD5E1" : "#6B7280"} strokeWidth={elegido ? 2.5 : ocupado ? 1.5 : 0.75} />
+  </G>;
 }
 
 function Detalle({ montaje, onCerrar }: { montaje: Montaje; onCerrar: () => void }) {
@@ -207,4 +285,27 @@ function Detalle({ montaje, onCerrar }: { montaje: Montaje; onCerrar: () => void
     <Text style={{ color: "#334155", fontSize: 12 }}>{`${textoMedida(med.anchoMm)} × ${textoMedida(med.altoMm)} × ${textoMedida(med.fondoMm)}${med.unidadesRack ? ` · ${med.unidadesRack}U` : ""}`}</Text>
     <Text style={{ color: "#6B7280", fontSize: 11 }}>{`Fuente: ${med.fuente}`}</Text>
   </TouchableOpacity>;
+}
+
+function DetalleCable({ cable, largoMm, resultado, onQuitar, onCerrar }: {
+  cable: Cable; largoMm: number; resultado?: Resultado; onQuitar: () => void; onCerrar: () => void;
+}) {
+  const pa = puertoFicha(cable.a), pb = puertoFicha(cable.b);
+  return <View style={{ position: "absolute", left: 12, right: 12, bottom: 12, padding: 12, gap: 4, borderRadius: 8, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1" }}
+    testID="escala-detalle-cable">
+    <Text style={{ fontWeight: "800", color: "#111827" }}>{pa && pb ? describirCable(pa, pb) : "Cable"}</Text>
+    <Text style={{ color: "#334155", fontSize: 12, fontFamily: "monospace" }}>
+      {`${cable.a.montaje} ${pa?.nombre ?? cable.a.puerto} → ${cable.b.montaje} ${pb?.nombre ?? cable.b.puerto}`}
+    </Text>
+    <Text style={{ color: "#334155", fontSize: 12 }}>{`Largo aproximado: ${textoMedida(largoMm)} (recorrido + 10 % de holgura)`}</Text>
+    {resultado?.hallazgos.map(h => <Text key={h.codigo} style={{ color: "#92400E", fontSize: 11 }}>{h.mensaje}</Text>)}
+    <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
+      <TouchableOpacity onPress={onQuitar} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#FCA5A5" }}>
+        <Trash2 size={13} color="#B91C1C" /><Text style={{ color: "#B91C1C", fontWeight: "700", fontSize: 12 }}>Quitar cable</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={onCerrar} accessibilityRole="button" style={{ minHeight: 36, paddingHorizontal: 10, justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+        <Text style={{ color: "#1E3A5F", fontWeight: "700", fontSize: 12 }}>Cerrar</Text>
+      </TouchableOpacity>
+    </View>
+  </View>;
 }

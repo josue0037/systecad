@@ -1,6 +1,8 @@
 // Vista física a escala real (prueba): medidas en mm de estructuras y equipos,
 // dónde va montado cada equipo y la escala con que se dibuja en pantalla.
 
+import type { FichaModelo } from '../ficha';
+
 export const MM_POR_U = 44.45;
 export const ANCHO_RIEL_19_MM = 482.6;
 /** Un px CSS mide 1/96 de pulgada: la razón 1:N en pantalla supone ese tamaño. */
@@ -177,3 +179,88 @@ export const ESCENA_IMAGEN_ENCARGADO: Escena = {
     { id: 'Inversor IP350-11', modeloId: 'inversor-ipower-280w-ip35011', estructuraId: 'gabinete', posicion: { xMm: 200, yMm: 30 } },
   ],
 };
+
+// --- Puertos y cables en la vista física ---
+
+export type CaraFisica = 'frente' | 'abajo' | 'arriba' | 'izq' | 'der';
+
+/** Puerto dibujado en su lugar físico, en mm (x, y = esquina inferior izquierda). */
+export interface PuertoFisico extends CajaMm {
+  id: string;
+  nombre: string;
+  familia: FichaModelo['puertos'][number]['conector']['familia'];
+  cara: CaraFisica;
+  /** Solo RJ45 y SFP admiten cable en esta prueba: el sitio no trae fuentes ni baterías. */
+  conectable: boolean;
+}
+
+/** Ancho × alto aproximado de cada conector visto de frente, en mm. */
+const CONECTOR_MM: Partial<Record<PuertoFisico['familia'], [number, number]>> = {
+  RJ45: [15.9, 13.5], SFP: [14, 9], 'DC-JACK': [9, 9], USB: [13, 6], TERMINAL: [10, 10], AC: [20, 14],
+};
+const SEPARACION_MM = 1.5;
+
+/** Cuerpo del equipo sin orejas de rack, en mm. */
+export function cuerpoMontaje(escena: Escena, montaje: Montaje): CajaMm {
+  const caja = cajaMontaje(escena, montaje);
+  const med = MEDIDAS_EQUIPO[montaje.modeloId];
+  if (!med.unidadesRack) return caja;
+  return { x: caja.x + (caja.ancho - med.anchoMm) / 2, y: caja.y + (caja.alto - med.altoMm) / 2, ancho: med.anchoMm, alto: med.altoMm };
+}
+
+/** Los puertos del frente van sobre la cara, alineados a la derecha como en el equipo;
+ *  los de otras caras se muestran pegados al borde de ese lado. */
+export function puertosFisicos(ficha: FichaModelo, cuerpo: CajaMm): PuertoFisico[] {
+  const caras = ficha.frente.disposicion?.caras ?? [{ id: 'frente' as const, puertos: ficha.puertos.map(p => p.id) }];
+  const resultado: PuertoFisico[] = [];
+  for (const cara of caras) {
+    const puertos = cara.puertos.map(id => ficha.puertos.find(p => p.id === id.split('|')[0])).filter(p => p !== undefined);
+    const medidas = puertos.map(p => CONECTOR_MM[p.conector.familia] ?? [10, 10]);
+    const largo = (i: number) => (cara.id === 'izq' || cara.id === 'der' ? medidas[i][1] : medidas[i][0]);
+    const total = medidas.reduce((s, _, i) => s + largo(i), 0) + Math.max(0, puertos.length - 1) * SEPARACION_MM;
+    let avance = cara.id === 'frente' ? cuerpo.x + cuerpo.ancho - total - 4
+      : cara.id === 'izq' || cara.id === 'der' ? cuerpo.y + (cuerpo.alto - total) / 2 : cuerpo.x + (cuerpo.ancho - total) / 2;
+    puertos.forEach((p, i) => {
+      const [w, h] = medidas[i];
+      const base = { id: p.id, nombre: p.nombre, familia: p.conector.familia, cara: cara.id,
+        conectable: p.conector.familia === 'RJ45' || p.conector.familia === 'SFP' };
+      if (cara.id === 'frente') resultado.push({ ...base, x: avance, y: cuerpo.y + (cuerpo.alto - Math.min(h, cuerpo.alto * 0.8)) / 2, ancho: w, alto: Math.min(h, cuerpo.alto * 0.8) });
+      else if (cara.id === 'abajo') resultado.push({ ...base, x: avance, y: cuerpo.y - h, ancho: w, alto: h });
+      else if (cara.id === 'arriba') resultado.push({ ...base, x: avance, y: cuerpo.y + cuerpo.alto, ancho: w, alto: h });
+      else if (cara.id === 'izq') resultado.push({ ...base, x: cuerpo.x - w, y: avance, ancho: w, alto: h });
+      else resultado.push({ ...base, x: cuerpo.x + cuerpo.ancho, y: avance, ancho: w, alto: h });
+      avance += largo(i) + SEPARACION_MM;
+    });
+  }
+  return resultado;
+}
+
+export interface ExtremoFisico { estructuraId: string; puerto: PuertoFisico }
+
+/** Altura del primer carril de cables sobre el suelo y separación entre carriles. */
+const CARRIL_SUELO_MM = 60, PASO_CARRIL_MM = 25, HOLGURA = 0.1;
+
+const salida = (p: PuertoFisico): [number, number] => {
+  const cx = p.x + p.ancho / 2, cy = p.y + p.alto / 2;
+  return p.cara === 'abajo' ? [cx, p.y] : p.cara === 'arriba' ? [cx, p.y + p.alto]
+    : p.cara === 'izq' ? [p.x, cy] : p.cara === 'der' ? [p.x + p.ancho, cy] : [cx, cy];
+};
+
+/** Recorrido del cable en mm: dentro de una misma estructura por el costado izquierdo; entre estructuras
+ *  baja por la torre o el rack, corre a ras de suelo y sube. El largo lleva 10 % de holgura. */
+export function rutaCable(escena: Escena, a: ExtremoFisico, b: ExtremoFisico, carril: number): { puntos: [number, number][]; largoMm: number } {
+  const [ax, ay] = salida(a.puerto), [bx, by] = salida(b.puerto);
+  let puntos: [number, number][];
+  if (a.estructuraId === b.estructuraId) {
+    const lugar = escena.estructuras.find(e => e.id === a.estructuraId)!;
+    // por el costado izquierdo: el derecho lleva los rótulos de los equipos
+    const lado = lugar.xMm - 30 - carril * 15;
+    puntos = [[ax, ay], [lado, ay], [lado, by], [bx, by]];
+  } else {
+    const piso = CARRIL_SUELO_MM + carril * PASO_CARRIL_MM;
+    puntos = [[ax, ay], [ax, piso], [bx, piso], [bx, by]];
+  }
+  let largo = 0;
+  for (let i = 1; i < puntos.length; i++) largo += Math.abs(puntos[i][0] - puntos[i - 1][0]) + Math.abs(puntos[i][1] - puntos[i - 1][1]);
+  return { puntos, largoMm: Math.ceil(largo * (1 + HOLGURA) / 100) * 100 };
+}
