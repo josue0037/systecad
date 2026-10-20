@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, CircleHelp, Eraser, FolderOpen, Lightbulb, LogOut, MessageSquare, Share2, Undo2 } from "lucide-react-native";
+import { BookOpen, CircleHelp, Eraser, FolderOpen, Lightbulb, LogOut, MessageSquare, Ruler, Share2, Undo2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -17,10 +17,12 @@ import { MAXIMO_ARCHIVO, abrirEjemplo, cerrarEjemplo, escribirSesion, exportarLi
 import ArchivoLienzo from "./ArchivoLienzo";
 import TutorialBeta from "./TutorialBeta";
 import AvisoResponsabilidad from "./AvisoResponsabilidad";
+import EscalaReal from "./EscalaReal";
 
-type Pestana = "lienzo" | "catalogo" | "feedback";
+type Pestana = "lienzo" | "escala" | "catalogo" | "feedback";
 const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
   { id: "lienzo", texto: "Lienzo", Icono: Share2 },
+  { id: "escala", texto: "Escala real", Icono: Ruler },
   { id: "catalogo", texto: "Catálogo", Icono: BookOpen },
   { id: "feedback", texto: "Feedback", Icono: MessageSquare },
 ];
@@ -208,6 +210,7 @@ export default function BetaApp() {
           <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} onAyuda={() => setTutorial(true)} soloLectura={ejemplo} />
         </View>
       </View>
+      {pestana === "escala" ? <View style={{ flex: 1, minHeight: 0 }}><EscalaReal /></View> : null}
       <View style={{ flex: 1, minHeight: 0, display: pestana === "catalogo" ? "flex" : "none" }}>
         <CatalogoBeta usuario={usuario} onDecision={actualizarUsuario}
           onComentar={slug => { setFichaComentada(slug); setPestana("feedback"); }} />
