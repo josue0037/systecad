@@ -20,6 +20,7 @@ import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/Connec
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
 import RightCatalogOverlay from "../components/RightCatalogOverlay";
 import FocusRing from "../components/FocusRing";
+import SalidasContenedor from "../components/SalidasContenedor";
 import BuildingForm from "../forms/BuildingForm";
 import ContainerForm from "../forms/ContainerForm";
 import DeviceForm from "../forms/DeviceForm";
@@ -57,13 +58,22 @@ const DEFAULT_HELP =
 const PRESION_LARGA_MS = 500;
 /** Tras abrir el menú (o soltar el dedo), cuánto tiempo ignora toques. */
 const MENU_BLOQUEO_MS = 400;
+/** Dentro de un contenedor, su caja va en esta esquina y deja a la derecha sitio para los cables que salen. */
+const ORIGEN_CONTENEDOR = 40;
+const ANCHO_SALIDAS = 360;
 
 /**
  * `onAyuda`: si se da, el botón ? lo llama en vez de abrir la guía propia del lienzo (la beta usa su tutorial).
  * `soloLectura`: lienzo de ejemplo. Se desplaza, se hace zoom y se tocan bornes y cables para ver sus datos,
  * pero nada se arrastra, conecta, agrega ni edita.
+ * `contenedorId`: vista "dentro del contenedor". Solo se dibujan ese contenedor, sus equipos y los cables
+ * entre ellos; los que van hacia afuera terminan en una etiqueta que llama a `onSalida`.
+ * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, soloLectura = false }: { onIrCatalogo?: () => void; onVerCompatibles?: () => void; onAyuda?: () => void; soloLectura?: boolean }) {
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, soloLectura = false, contenedorId, cableInicial, onAbrirContenedor, onSalida }: {
+  onIrCatalogo?: () => void; onVerCompatibles?: () => void; onAyuda?: () => void; soloLectura?: boolean;
+  contenedorId?: ID | null; cableInicial?: ID | null; onAbrirContenedor?: (id: ID) => void; onSalida?: (connectionId: ID) => void;
+}) {
   const { width: windowWidth } = useWindowDimensions();
   const compact = windowWidth <= 600;
   const [showHelp, setShowHelp] = useState(false);
@@ -306,6 +316,38 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   const magnitudesEnergia = useMemo(() => calcularMagnitudes(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topologia = useMemo(() => estadoTopologia(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
+  const enContenedor = contenedorId ? containers[contenedorId] ?? null : null;
+  const dentro = (deviceId: ID) => !!enContenedor && devices[deviceId]?.containerId === enContenedor.id;
+  // dentro de un contenedor se dibujan solo los cables entre sus equipos; los que salen van aparte
+  const cablesDibujados = useMemo(() => enContenedor
+    ? cablesVisibles.filter(c => dentro(c.sourceDeviceId) && dentro(c.targetDeviceId)) : cablesVisibles,
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [cablesVisibles, enContenedor, devices]);
+  const salidas = useMemo(() => enContenedor
+    ? cablesVisibles.filter(c => dentro(c.sourceDeviceId) !== dentro(c.targetDeviceId)) : [],
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [cablesVisibles, enContenedor, devices]);
+  const [cajaContenedor, setCajaContenedor] = useState({ w: 350, h: 240 });
+  // al entrar a un contenedor se ve desde su esquina; al volver, el lienzo queda donde estaba
+  const desplazamientoPrevio = useRef<{ x: number; y: number; zoom: number } | null>(null);
+  useEffect(() => {
+    setObjectMenu(null);
+    setPendingPort(null);
+    setBurbuja(false);
+    setCableSel(contenedorId ? cableInicial ?? null : null);
+    if (contenedorId) {
+      // a zoom completo se ven puertos y cables, que es a lo que se entra
+      if (!desplazamientoPrevio.current) desplazamientoPrevio.current = { ...scrollOffset.current, zoom: zoomLevel };
+      setZoomLevel(1);
+      setTimeout(() => desplazarA(0, 0, false), 0);
+    } else if (desplazamientoPrevio.current) {
+      const previo = desplazamientoPrevio.current;
+      desplazamientoPrevio.current = null;
+      setZoomLevel(previo.zoom);
+      setTimeout(() => desplazarA(previo.x, previo.y, false), 50);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contenedorId, cableInicial]);
   const topLevelContainers = containersList.filter((c) => !c.buildingId);
   const topLevelDevices = devicesList.filter((d) => !d.containerId && !d.buildingId);
   const isEmptyCanvas = buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0;
@@ -426,7 +468,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   // dejar presionado el lienzo vacío abre el mismo menú que el doble tap
   const inicioPresion = (evt: GestureResponderEvent) => {
     soltarPresion();
-    if (soloLectura || navMode === "pan" || (evt.nativeEvent.touches?.length ?? 0) > 1) return;
+    if (soloLectura || enContenedor || navMode === "pan" || (evt.nativeEvent.touches?.length ?? 0) > 1) return;
     const { pageX, pageY } = evt.nativeEvent;
     const p: NonNullable<typeof presion.current> = { timer: null, pageX, pageY, abrio: false };
     p.timer = setTimeout(() => {
@@ -469,7 +511,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     setObjectMenu(null);
     setPendingPort(null);
     setCableSel(null);
-    if (soloLectura) return;
+    // dentro de un contenedor se agrega con su botón +: lo creado afuera no se vería
+    if (soloLectura || enContenedor) return;
     const now = Date.now();
     if (
       lastTap.current &&
@@ -765,7 +808,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   // Crece si hay objetos lejos; si no, no se podría desplazar hasta ellos (QA-04).
   const lienzo = useMemo(() => {
     const margen = soloLectura ? 40 : 600; // solo para ver: no hace falta espacio para agregar
-    const cajas = [
+    const cajas = enContenedor ? [{ x: ORIGEN_CONTENEDOR, y: ORIGEN_CONTENEDOR, w: cajaContenedor.w + ANCHO_SALIDAS, h: cajaContenedor.h + 40 * salidas.length }] : [
       ...Object.values(buildings).map(b => ({ x: b.x, y: b.y, w: boxSizes.current[b.id]?.width ?? 400, h: boxSizes.current[b.id]?.height ?? 300 })),
       ...Object.values(containers).filter(c => !c.buildingId).map(c => ({ x: c.x, y: c.y, w: boxSizes.current[c.id]?.width ?? 350, h: boxSizes.current[c.id]?.height ?? 240 })),
       ...Object.values(devices).filter(d => !d.buildingId && !d.containerId).map(d => {
@@ -778,11 +821,12 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
       h: Math.ceil(Math.max(vista.h / zoomLevel, CANVAS_H / 2, ...cajas.map(o => o.y + o.h + margen))),
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [devices, containers, buildings, fichas, vista, zoomLevel, medidas, soloLectura]);
+  }, [devices, containers, buildings, fichas, vista, zoomLevel, medidas, soloLectura, enContenedor, cajaContenedor, salidas.length]);
 
   const getAnchorPos = (deviceId: ID) => {
     const d = devices[deviceId];
     if (!d) return null;
+    if (enContenedor) return dentro(deviceId) ? nestedOrigins[deviceId] ?? { x: ORIGEN_CONTENEDOR, y: ORIGEN_CONTENEDOR } : null;
     if (!d.containerId && !d.buildingId) return { x: d.x, y: d.y };
     if (d.containerId) {
       const c = containers[d.containerId];
@@ -849,7 +893,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   };
 
   const ajustarTodaTopologia = () => {
-    const puntos = [
+    const puntos = enContenedor ? [{ x: ORIGEN_CONTENEDOR, y: ORIGEN_CONTENEDOR, w: cajaContenedor.w + ANCHO_SALIDAS, h: cajaContenedor.h }] : [
       ...buildingsList.map(b => ({ x: b.x, y: b.y, w: boxSizes.current[b.id]?.width ?? 400, h: boxSizes.current[b.id]?.height ?? 300 })),
       ...topLevelContainers.map(c => ({ x: c.x, y: c.y, w: boxSizes.current[c.id]?.width ?? 350, h: boxSizes.current[c.id]?.height ?? 240 })),
       ...topLevelDevices.map(d => {
@@ -969,6 +1013,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
         onEdit={soloLectura ? undefined : () => setContainerForm({ visible: true, id: c.id })}
         onHeaderSingleTap={soloLectura ? undefined : () => setObjectMenu({ type: "container", id: c.id })}
         onAdd={soloLectura ? undefined : () => setDeviceForm({ visible: true, at: { x: c.x, y: c.y, buildingId: c.buildingId, containerId: c.id } })}
+        onAbrir={onAbrirContenedor && !enContenedor ? () => onAbrirContenedor(c.id) : undefined}
         bloqueado={soloLectura}
         addLabel="dispositivo"
         emptyLabel="Sin dispositivos — toca + para agregar"
@@ -1175,7 +1220,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
             onResponderRelease={handleBackgroundPress}
           >
 <ConnectionsLayer
-              connections={cablesVisibles}
+              connections={cablesDibujados}
               getDevicePos={getAnchorPos}
               getPortAnchor={anclaPuerto}
               getPort={getPuerto}
@@ -1190,10 +1235,25 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
               highlight={cableSel ?? (focusHighlight?.kind === "connection" ? focusHighlight.id : null)}
             />
 
-            {buildingsList.map((b) => buildingBox(b))}
-            {topLevelContainers.map((c) => containerBox(c, true))}
+            {enContenedor ? <View style={{ position: "absolute", left: ORIGEN_CONTENEDOR, top: ORIGEN_CONTENEDOR }} testID="vista-contenedor"
+              onLayout={e => { const { width, height } = e.nativeEvent.layout; setCajaContenedor(v => v.w === width && v.h === height ? v : { w: width, h: height }); }}>
+              {containerBox(enContenedor, false)}
+            </View> : null}
+            {enContenedor ? <SalidasContenedor salidas={salidas} dentro={dentro} anclaPuerto={anclaPuerto} getAnchorPos={getAnchorPos}
+              borde={ORIGEN_CONTENEDOR + cajaContenedor.w} ancho={lienzo.w} alto={lienzo.h} resaltada={cableSel}
+              color={c => { const pA = c.sourcePort ? getPuerto(c.sourceDeviceId, c.sourcePort) : undefined, pB = c.targetPort ? getPuerto(c.targetDeviceId, c.targetPort) : undefined;
+                return pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151"; }}
+              etiqueta={id => {
+                const d = devices[id];
+                const lugar = d?.containerId ? containers[d.containerId]?.name : d?.buildingId ? buildings[d.buildingId]?.name : undefined;
+                return `${(d && fichas[d.modelId]?.modelo) ?? deviceLabel(id)}${lugar ? ` · ${lugar}` : ""}`;
+              }}
+              onSalida={id => onSalida?.(id)} /> : null}
 
-            {topLevelDevices.map((d) => {
+            {enContenedor ? null : buildingsList.map((b) => buildingBox(b))}
+            {enContenedor ? null : topLevelContainers.map((c) => containerBox(c, true))}
+
+            {enContenedor ? null : topLevelDevices.map((d) => {
               const model = deviceModels[d.modelId];
               const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
               const ficha = fichas[d.modelId];
@@ -1241,7 +1301,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
 
             {cableSel && (() => {
               // Al tocar un cable, lo demás se atenúa y el cable, sus dos equipos y sus bornes quedan al frente.
-              const c = cablesVisibles.find(x => x.id === cableSel);
+              const c = cablesDibujados.find(x => x.id === cableSel);
               if (!c) return null;
               const alFrente = (deviceId: ID) => {
                 const d = devices[deviceId];
@@ -1304,7 +1364,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
             })()}
 
             <ConnectionTerminalsLayer
-              connections={cablesVisibles}
+              connections={cablesDibujados}
               getPortAnchor={anclaPuerto}
               getPort={getPuerto}
               resultados={resultados}

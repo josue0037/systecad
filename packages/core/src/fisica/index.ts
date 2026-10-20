@@ -71,25 +71,42 @@ export type Posicion =
   | { alturaMm: number }             // torre: altura del centro del equipo sobre la base
   | { xMm: number; yMm: number };    // gabinete: esquina inferior izquierda sobre la placa
 
-export interface Montaje { id: string; modeloId: string; estructuraId: string; posicion: Posicion }
-export interface EstructuraEnSitio { id: string; estructura: string; xMm: number }
+export interface Montaje {
+  id: string; modeloId: string; estructuraId: string; posicion: Posicion;
+  /** Nombre para el rótulo; si falta, el id. */
+  nombre?: string;
+  /** Medidas propias; si faltan, las de MEDIDAS_EQUIPO. */
+  medidas?: MedidasEquipo;
+}
+export interface EstructuraEnSitio { id: string; estructura: string; xMm: number; nombre?: string }
 export interface Escena { estructuras: EstructuraEnSitio[]; montajes: Montaje[] }
 
 export interface CajaMm { x: number; y: number; ancho: number; alto: number }
+
+export function medidasDe(montaje: Montaje): MedidasEquipo {
+  const med = montaje.medidas ?? MEDIDAS_EQUIPO[montaje.modeloId];
+  if (!med) throw new Error(`Sin medidas: ${montaje.modeloId}`);
+  return med;
+}
+
+/** U que ocupa un equipo en el rack: las de sus orejas, o las que cubre su alto si va en charola. */
+export const unidadesDe = (med: MedidasEquipo) => med.unidadesRack ?? Math.max(1, Math.ceil(med.altoMm / MM_POR_U));
 
 /** CajaMm que ocupa el equipo, en mm, con y hacia arriba desde el suelo. */
 export function cajaMontaje(escena: Escena, montaje: Montaje): CajaMm {
   const lugar = escena.estructuras.find(e => e.id === montaje.estructuraId);
   if (!lugar) throw new Error(`Estructura desconocida: ${montaje.estructuraId}`);
   const est = ESTRUCTURAS[lugar.estructura];
-  const med = MEDIDAS_EQUIPO[montaje.modeloId];
-  if (!est || !med) throw new Error(`Sin medidas: ${lugar.estructura} / ${montaje.modeloId}`);
+  if (!est) throw new Error(`Sin medidas: ${lugar.estructura}`);
+  const med = medidasDe(montaje);
   const p = montaje.posicion;
   if (est.tipo === 'rack' && 'u' in p) {
-    const u = med.unidadesRack ?? Math.ceil(med.altoMm / MM_POR_U);
     const base = (est.altoMm - (est.unidades ?? 0) * MM_POR_U) / 2;
-    return { x: lugar.xMm + (est.anchoMm - ANCHO_RIEL_19_MM) / 2, y: base + (p.u - 1) * MM_POR_U,
-      ancho: ANCHO_RIEL_19_MM, alto: u * MM_POR_U };
+    const riel = lugar.xMm + (est.anchoMm - ANCHO_RIEL_19_MM) / 2;
+    const y = base + (p.u - 1) * MM_POR_U;
+    if (med.unidadesRack) return { x: riel, y, ancho: ANCHO_RIEL_19_MM, alto: med.unidadesRack * MM_POR_U };
+    // sin orejas va sobre una charola: ocupa sus U completas, pegado a la izquierda del riel
+    return { x: riel + 15, y, ancho: Math.min(med.anchoMm, ANCHO_RIEL_19_MM - 30), alto: unidadesDe(med) * MM_POR_U };
   }
   if (est.tipo === 'torre' && 'alturaMm' in p)
     return { x: lugar.xMm + est.anchoMm / 2 - med.anchoMm / 2, y: p.alturaMm - med.altoMm / 2, ancho: med.anchoMm, alto: med.altoMm };
@@ -117,17 +134,17 @@ export function validarMontajes(escena: Escena): HallazgoMontaje[] {
       ? { x: lugar.xMm + margen, y: margen, ancho: est.anchoMm - 2 * margen, alto: est.altoMm - 2 * margen }
       : est.tipo === 'rack'
         ? { x: lugar.xMm, y: (est.altoMm - (est.unidades ?? 0) * MM_POR_U) / 2, ancho: est.anchoMm, alto: (est.unidades ?? 0) * MM_POR_U }
-        : { x: -Infinity, y: 0, ancho: Infinity, alto: est.altoMm + MEDIDAS_EQUIPO[m.modeloId].altoMm / 2 };
+        : { x: -Infinity, y: 0, ancho: Infinity, alto: est.altoMm + medidasDe(m).altoMm / 2 };
     const fuera = c.x < interior.x - 0.01 || c.y < interior.y - 0.01
       || c.x + c.ancho > interior.x + interior.ancho + 0.01 || c.y + c.alto > interior.y + interior.alto + 0.01;
     if (fuera) hallazgos.push({ nivel: 'BLOQUEO', codigo: 'NO_CABE', montajes: [m.id],
-      mensaje: `${m.id} no cabe en ${est.nombre}` });
+      mensaje: `${m.nombre ?? m.id} no cabe en ${lugar.nombre ?? est.nombre}` });
   }
   for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
     const a = cajas[i], b = cajas[j];
     if (a.m.estructuraId === b.m.estructuraId && encima(a.c, b.c))
       hallazgos.push({ nivel: 'BLOQUEO', codigo: 'ENCIMADOS', montajes: [a.m.id, b.m.id],
-        mensaje: `${a.m.id} y ${b.m.id} ocupan el mismo lugar` });
+        mensaje: `${a.m.nombre ?? a.m.id} y ${b.m.nombre ?? b.m.id} ocupan el mismo lugar` });
   }
   return hallazgos;
 }
@@ -180,6 +197,114 @@ export const ESCENA_IMAGEN_ENCARGADO: Escena = {
   ],
 };
 
+// --- Escena armada desde el lienzo ---
+
+/** Medidas aproximadas por tipo de equipo, para los que aún no tienen la de su hoja de datos.
+ *  [ancho, alto, fondo] de la cara que se ve. */
+const APROXIMADAS: Partial<Record<FichaModelo['vista'], [number, number, number, MedidasEquipo['cara']]>> = {
+  'panel-fv': [1134, 2278, 35, 'frente'],
+  'controlador-mppt': [240, 180, 70, 'superior'],
+  bateria: [330, 220, 173, 'frente'],
+  inversor: [250, 110, 60, 'superior'],
+  cargador: [200, 100, 60, 'superior'],
+  'radio-cpe': [300, 300, 150, 'plato'],
+  'radio-base': [250, 420, 100, 'plato'],
+  antena: [400, 700, 120, 'plato'],
+  router: [200, 35, 120, 'frente'],
+  switch: [250, 40, 150, 'frente'],
+  'inyector-poe': [120, 30, 80, 'frente'],
+  olt: [440, 44, 300, 'frente'],
+  onu: [150, 35, 110, 'frente'],
+  splitter: [120, 30, 100, 'frente'],
+  cierre: [300, 120, 100, 'frente'],
+  toma: [300, 50, 45, 'frente'],
+  eliminador: [100, 45, 70, 'frente'],
+  'inyector-fuente': [120, 50, 35, 'frente'],
+  'convertidor-cd': [80, 60, 40, 'frente'],
+  'linea-ca': [80, 80, 50, 'frente'],
+  'linea-cd': [80, 80, 50, 'frente'],
+  carga: [150, 60, 80, 'frente'],
+};
+
+/** Medidas del fabricante si las hay; si no, las aproximadas de su tipo, marcadas como "aprox.". */
+export function medidasEquipo(modeloId: string, ficha?: FichaModelo): MedidasEquipo {
+  const exactas = MEDIDAS_EQUIPO[modeloId];
+  if (exactas) return exactas;
+  const [anchoMm, altoMm, fondoMm, cara] = (ficha && APROXIMADAS[ficha.vista]) ?? [150, 60, 80, 'frente'];
+  return { anchoMm, altoMm, fondoMm, cara, fuente: `aprox. para ${ficha?.vista ?? 'equipo'}: falta la hoja de datos` };
+}
+
+/** Estructura con que se dibuja cada tipo de contenedor del lienzo. Un tipo nuevo ("Otro") va como gabinete. */
+export const ESTRUCTURA_POR_TIPO: Record<string, string> = { ct_torre: 'stz-45', ct_rack: 'eirl-5524', ct_gabinete: 'pst-5030-30a' };
+export const estructuraPorTipo = (tipoContenedor: string) => ESTRUCTURA_POR_TIPO[tipoContenedor] ?? 'pst-5030-30a';
+
+/** Primer lugar libre para un equipo: en el rack la U más alta, en la torre lo más arriba, en el gabinete
+ *  de arriba a la izquierda. Devuelve null si ya no cabe. */
+export function acomodar(estructura: string, ocupados: Omit<Montaje, 'estructuraId'>[], nuevo: { modeloId: string; medidas: MedidasEquipo }): Posicion | null {
+  const est = ESTRUCTURAS[estructura];
+  if (!est) return null;
+  const base: Escena = { estructuras: [{ id: 'e', estructura, xMm: 0 }], montajes: ocupados.map(m => ({ ...m, estructuraId: 'e' })) };
+  const med = nuevo.medidas;
+  const cabe = (posicion: Posicion) => {
+    const prueba: Montaje = { id: '\u0000nuevo', modeloId: nuevo.modeloId, medidas: med, estructuraId: 'e', posicion };
+    return !validarMontajes({ ...base, montajes: [...base.montajes, prueba] }).some(h => h.montajes.includes(prueba.id));
+  };
+  const candidatos: Posicion[] = [];
+  if (est.tipo === 'rack') {
+    for (let u = (est.unidades ?? 0) - unidadesDe(med) + 1; u >= 1; u--) candidatos.push({ u });
+  } else if (est.tipo === 'torre') {
+    for (let centro = est.altoMm - 220; centro - med.altoMm / 2 >= 0; centro -= 20) candidatos.push({ alturaMm: centro });
+  } else {
+    const m = est.margenMm ?? 0, anchoPlaca = est.anchoMm - 2 * m, altoPlaca = est.altoMm - 2 * m;
+    for (let y = altoPlaca - med.altoMm - 10; y >= 0; y -= 10)
+      for (let x = 10; x + med.anchoMm <= anchoPlaca; x += 10) candidatos.push({ xMm: x, yMm: y });
+  }
+  return candidatos.find(cabe) ?? null;
+}
+
+export interface LugarLienzo { id: string; estructura: string; nombre: string }
+export interface EquipoLienzo { id: string; modeloId: string; lugarId: string; nombre: string; medidas: MedidasEquipo; posicion?: Posicion }
+
+/** Separación entre estructuras: deja sitio a los rótulos que van a la derecha de cada una. */
+const SEPARACION_ESTRUCTURAS_MM = 1300;
+
+/**
+ * El sitio a escala a partir del lienzo: cada contenedor es una estructura, lado a lado en el orden dado,
+ * y cada equipo va donde se acomodó. Los que no tienen lugar guardado se acomodan solos; los que ya no
+ * caben quedan en `sinLugar`.
+ */
+export function armarEscena(lugares: LugarLienzo[], equipos: EquipoLienzo[]): { escena: Escena; sinLugar: EquipoLienzo[]; acomodados: Map<string, Posicion> } {
+  const estructuras: EstructuraEnSitio[] = [];
+  let x = 0;
+  for (const l of lugares) {
+    const est = ESTRUCTURAS[l.estructura];
+    if (!est) continue;
+    estructuras.push({ id: l.id, estructura: l.estructura, xMm: x, nombre: l.nombre });
+    x += est.anchoMm + SEPARACION_ESTRUCTURAS_MM;
+  }
+  const montajes: Montaje[] = [];
+  const sinLugar: EquipoLienzo[] = [];
+  const acomodados = new Map<string, Posicion>();
+  const como = (e: EquipoLienzo, posicion: Posicion): Montaje =>
+    ({ id: e.id, modeloId: e.modeloId, estructuraId: e.lugarId, posicion, nombre: e.nombre, medidas: e.medidas });
+  const valida = (tipo: TipoEstructura, p: Posicion) => tipo === 'rack' ? 'u' in p : tipo === 'torre' ? 'alturaMm' in p : 'xMm' in p;
+  const pendientes: EquipoLienzo[] = [];
+  for (const e of equipos) {
+    const lugar = estructuras.find(s => s.id === e.lugarId);
+    if (!lugar) continue;
+    if (e.posicion && valida(ESTRUCTURAS[lugar.estructura].tipo, e.posicion)) montajes.push(como(e, e.posicion));
+    else pendientes.push(e);
+  }
+  for (const e of pendientes) {
+    const lugar = estructuras.find(s => s.id === e.lugarId)!;
+    const posicion = acomodar(lugar.estructura, montajes.filter(m => m.estructuraId === e.lugarId), e);
+    if (!posicion) { sinLugar.push(e); continue; }
+    acomodados.set(e.id, posicion);
+    montajes.push(como(e, posicion));
+  }
+  return { escena: { estructuras, montajes }, sinLugar, acomodados };
+}
+
 // --- Puertos y cables en la vista física ---
 
 export type CaraFisica = 'frente' | 'abajo' | 'arriba' | 'izq' | 'der';
@@ -203,8 +328,11 @@ const SEPARACION_MM = 1.5;
 /** Cuerpo del equipo sin orejas de rack, en mm. */
 export function cuerpoMontaje(escena: Escena, montaje: Montaje): CajaMm {
   const caja = cajaMontaje(escena, montaje);
-  const med = MEDIDAS_EQUIPO[montaje.modeloId];
-  if (!med.unidadesRack) return caja;
+  const med = medidasDe(montaje);
+  if (!med.unidadesRack) {
+    // en charola de rack la caja abarca U completas: el cuerpo se asienta abajo
+    return { ...caja, alto: Math.min(caja.alto, med.altoMm) };
+  }
   return { x: caja.x + (caja.ancho - med.anchoMm) / 2, y: caja.y + (caja.alto - med.altoMm) / 2, ancho: med.anchoMm, alto: med.altoMm };
 }
 

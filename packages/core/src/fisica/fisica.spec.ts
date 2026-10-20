@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { FichaModeloSchema } from '../ficha';
 import {
-  ESCENA_IMAGEN_ENCARGADO, MEDIDAS_EQUIPO, MM_POR_U, cajaMontaje, cuerpoMontaje, puertosFisicos, rutaCable, escalaPantalla, limitesEscena, textoMedida, validarMontajes, type Escena,
+  ESCENA_IMAGEN_ENCARGADO, MEDIDAS_EQUIPO, MM_POR_U, acomodar, armarEscena, cajaMontaje, medidasEquipo, cuerpoMontaje, puertosFisicos, rutaCable, escalaPantalla, limitesEscena, textoMedida, validarMontajes, type Escena,
 } from './index';
 
 const dir = resolve(__dirname, '../../../db/catalogo/fichas');
@@ -80,4 +80,46 @@ test('un cable de la PowerBeam al hEX S baja por la torre y mide más de 3 m', (
 test('entre dos RB4011 del mismo rack el cable va por el costado y es corto', () => {
   const ruta = rutaCable(ESCENA_IMAGEN_ENCARGADO, extremo('RB4011 1', 'eth2'), extremo('RB4011 2', 'eth2'), 0);
   expect(ruta.largoMm).toBeLessThan(1000);
+});
+
+describe('escena armada desde el lienzo', () => {
+  const rb = medidasEquipo('mikrotik-rb4011igs-rm');
+  const hex = medidasEquipo('mikrotik-hex-s-rb760igs');
+
+  test('sin hoja de datos se usan medidas aproximadas de su tipo', () => {
+    const bateria = FichaModeloSchema.parse(JSON.parse(readFileSync(resolve(dir, 'bateria-agm-12v-100ah-pl100d12v2.json'), 'utf8')));
+    const med = medidasEquipo(bateria.id, bateria);
+    expect(med.anchoMm).toBeGreaterThan(200);
+    expect(med.fuente).toMatch(/^aprox\./);
+  });
+
+  test('en el rack se acomoda de arriba hacia abajo', () => {
+    expect(acomodar('eirl-5524', [], { modeloId: 'mikrotik-rb4011igs-rm', medidas: rb })).toEqual({ u: 24 });
+    const ocupado = [{ id: 'a', modeloId: 'mikrotik-rb4011igs-rm', medidas: rb, posicion: { u: 24 } }];
+    expect(acomodar('eirl-5524', ocupado, { modeloId: 'mikrotik-rb4011igs-rm', medidas: rb })).toEqual({ u: 23 });
+  });
+
+  test('en el gabinete ya lleno no hay lugar', () => {
+    const bateria = { anchoMm: 330, altoMm: 220, fondoMm: 173, cara: 'frente' as const, fuente: 'aprox.' };
+    const primera = acomodar('pst-5030-30a', [], { modeloId: 'b', medidas: bateria });
+    expect(primera).not.toBeNull();
+    expect(acomodar('pst-5030-30a', [{ id: 'b1', modeloId: 'b', medidas: bateria, posicion: primera! }], { modeloId: 'b', medidas: bateria })).toBeNull();
+  });
+
+  test('respeta el lugar guardado y acomoda solo a los demás', () => {
+    const { escena, sinLugar, acomodados } = armarEscena(
+      [{ id: 'torre', estructura: 'stz-45', nombre: 'Torre' }, { id: 'rack', estructura: 'eirl-5524', nombre: 'Rack' }],
+      [
+        { id: 'r1', modeloId: 'mikrotik-rb4011igs-rm', lugarId: 'rack', nombre: 'RB 1', medidas: rb, posicion: { u: 10 } },
+        { id: 'r2', modeloId: 'mikrotik-rb4011igs-rm', lugarId: 'rack', nombre: 'RB 2', medidas: rb },
+        { id: 'h', modeloId: 'mikrotik-hex-s-rb760igs', lugarId: 'rack', nombre: 'hEX', medidas: hex, posicion: { alturaMm: 100 } },
+      ]);
+    expect(escena.estructuras[1].xMm).toBeGreaterThan(450);
+    expect(escena.montajes.find(m => m.id === 'r1')!.posicion).toEqual({ u: 10 });
+    expect(acomodados.get('r2')).toEqual({ u: 24 });
+    // una posición de torre no sirve en el rack: se acomoda de nuevo
+    expect(acomodados.get('h')).toEqual({ u: 23 });
+    expect(sinLugar).toEqual([]);
+    expect(validarMontajes(escena)).toEqual([]);
+  });
 });

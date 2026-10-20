@@ -23,6 +23,8 @@ interface Props {
   /** comienza un arrastre real de la caja (p. ej. para cerrar el menú) */
   onDragStart?: () => void;
   onAdd?: () => void; // botón "+" para agregar un hijo directamente aquí
+  /** botón "Abrir": ver solo lo que hay dentro de la caja */
+  onAbrir?: () => void;
   addLabel?: string;
   children?: React.ReactNode;
   emptyLabel?: string;
@@ -35,7 +37,7 @@ interface Props {
   bloqueado?: boolean;
 }
 
-function Content({ icon, title, subtitle, accentColor, onHeaderPress, onAdd, addLabel, children, emptyLabel, highlighted, highlightHint, onMeasure }: Omit<Props, "x" | "y" | "onMove" | "onDragMove" | "onDrop" | "onHeaderSingleTap" | "onEdit" | "onDragStart" | "onDragCancel"> & { onHeaderPress?: (x: number, y: number) => void }) {
+function Content({ icon, title, subtitle, accentColor, onHeaderPress, onAdd, onAbrir, addLabel, children, emptyLabel, highlighted, highlightHint, onMeasure }: Omit<Props, "x" | "y" | "onMove" | "onDragMove" | "onDrop" | "onHeaderSingleTap" | "onEdit" | "onDragStart" | "onDragCancel"> & { onHeaderPress?: (x: number, y: number) => void }) {
   const hasChildren = !!children && React.Children.count(children) > 0;
 
   const handleLayout = (e: LayoutChangeEvent) => {
@@ -74,6 +76,12 @@ function Content({ icon, title, subtitle, accentColor, onHeaderPress, onAdd, add
             )}
           </View>
         </TouchableOpacity>
+        {onAbrir && (
+          <TouchableOpacity style={[styles.addBtn, styles.abrirBtn, { borderColor: accentColor }]} onPress={onAbrir}
+            accessibilityRole="button" accessibilityLabel={`Abrir ${title}`} testID={`abrir-${title}`}>
+            <Text style={[styles.addBtnText, { color: accentColor }]}>Abrir</Text>
+          </TouchableOpacity>
+        )}
         {onAdd && (
           <TouchableOpacity style={[styles.addBtn, { backgroundColor: accentColor }]} onPress={onAdd}>
             <Text style={styles.addBtnText}>+ {addLabel}</Text>
@@ -180,6 +188,7 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 10, color: "#6B7280" },
   addBtn: { borderRadius: 12, paddingHorizontal: 8, paddingVertical: 4, marginLeft: 6 },
   addBtnText: { color: "#fff", fontSize: 10, fontWeight: "700" },
+  abrirBtn: { backgroundColor: "#fff", borderWidth: 1 },
   childrenWrap: { flexDirection: "row", flexWrap: "wrap", minHeight: 8 },
   empty: { fontSize: 11, color: "#9CA3AF", fontStyle: "italic", padding: 6 },
 });

@@ -23,7 +23,12 @@ interface CatalogState extends CatalogTables {
 const seedContainerTypes: CatalogEntry[] = [
   { id: "ct_torre", label: "Torre", icon: "tower" },
   { id: "ct_gabinete", label: "Gabinete", icon: "server" },
+  { id: "ct_rack", label: "Rack", icon: "database" },
 ];
+
+/** Tipos de contenedor que siempre existen, aunque una sesión vieja traiga su propia lista. */
+export const conTiposBase = (lista: CatalogEntry[]) =>
+  [...seedContainerTypes.filter(t => !lista.some(o => o.id === t.id)), ...lista];
 
 const seedConfigFieldKeys: CatalogEntry[] = [
   { id: "cfg_ip", label: "IP" },

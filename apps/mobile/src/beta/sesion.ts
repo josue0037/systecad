@@ -1,4 +1,5 @@
-import { useCatalogStore } from "../topology-app/store/catalogStore";
+import { ESTRUCTURAS } from "@compuzells/core";
+import { conTiposBase, useCatalogStore } from "../topology-app/store/catalogStore";
 import { useDataStore } from "../topology-app/store/dataStore";
 import type { CatalogEntry } from "../topology-app/types";
 import { catalogoBeta } from "./catalogo";
@@ -35,6 +36,20 @@ function listaValida(valor: unknown): CatalogEntry[] | undefined {
   return lista.length ? lista : undefined;
 }
 
+/** Lugar a escala: { u }, { alturaMm } o { xMm, yMm }, todos números. */
+const montajeValido = (m: unknown) => esObjeto(m) && (
+  (Object.keys(m).length === 1 && (esNumero(m.u) || esNumero(m.alturaMm))) ||
+  (Object.keys(m).length === 2 && esNumero(m.xMm) && esNumero(m.yMm)));
+
+/** Un campo opcional que no pasa la revisión se quita sin descartar la pieza entera. */
+const sinCampoInvalido = (registro: Registro, campo: string, valido: (v: unknown) => boolean): Registro =>
+  Object.fromEntries(Object.entries(registro).map(([id, item]) => {
+    if (item[campo] === undefined || valido(item[campo])) return [id, item];
+    const copia = { ...item };
+    delete copia[campo];
+    return [id, copia];
+  }));
+
 /**
  * Lo guardado es del navegador del técnico y cualquiera puede editarlo: se
  * revisa pieza por pieza y lo que no encaja se descarta en lugar de romper el lienzo.
@@ -57,13 +72,17 @@ export function leerSesion(texto: string | null): { datos: Partial<Datos>; lista
   const connections = filtrar(d.connections, c => esTexto(c.sourceDeviceId) && esTexto(c.targetDeviceId) &&
     !!devices[c.sourceDeviceId as string] && !!devices[c.targetDeviceId as string] && esTexto(c.cableTypeId) &&
     opcional(c.sourcePort) && opcional(c.targetPort));
+  const containersRevisados = sinCampoInvalido(containers, "estructura", v => esTexto(v) && Object.prototype.hasOwnProperty.call(ESTRUCTURAS, v));
+  const devicesRevisados = sinCampoInvalido(devices, "montaje", montajeValido);
   const diagram = esObjeto(d.diagram) && esTexto(d.diagram.id) && esTexto(d.diagram.name) ? d.diagram : undefined;
   const listasCrudas = esObjeto(crudo.listas) ? crudo.listas : {};
-  const listas = Object.fromEntries(LISTAS.map(k => [k, listaValida(listasCrudas[k])]).filter(([, v]) => v));
+  const listas: Partial<Record<typeof LISTAS[number], CatalogEntry[]>> =
+    Object.fromEntries(LISTAS.map(k => [k, listaValida(listasCrudas[k])]).filter(([, v]) => v));
+  if (listas.containerTypes) listas.containerTypes = conTiposBase(listas.containerTypes);
   return {
     datos: { ...(diagram ? { diagram: diagram as unknown as Datos["diagram"] } : {}),
-      buildings: buildings as unknown as Datos["buildings"], containers: conFotos(containers) as unknown as Datos["containers"],
-      devices: conFotos(devices) as unknown as Datos["devices"], connections: connections as unknown as Datos["connections"] },
+      buildings: buildings as unknown as Datos["buildings"], containers: conFotos(containersRevisados) as unknown as Datos["containers"],
+      devices: conFotos(devicesRevisados) as unknown as Datos["devices"], connections: connections as unknown as Datos["connections"] },
     listas,
   };
 }

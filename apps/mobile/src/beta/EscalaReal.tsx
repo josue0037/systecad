@@ -1,101 +1,252 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { LayoutChangeEvent, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, G, Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
-import { Maximize, Minus, Plus, Trash2 } from "lucide-react-native";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Maximize, Minus, Plus, Trash2 } from "lucide-react-native";
 import {
-  ANCHO_RIEL_19_MM, ESCENA_IMAGEN_ENCARGADO, ESTRUCTURAS, MEDIDAS_EQUIPO, MM_POR_U,
-  cajaMontaje, colorMedio, cuerpoMontaje, describirCable, escalaPantalla, limitesEscena, medioCable, puertosFisicos,
-  rutaCable, textoMedida, validarDiagrama, validarMontajes, type ConexionDiagrama, type Montaje, type PuertoFisico, type Resultado,
+  ANCHO_RIEL_19_MM, ESTRUCTURAS, MM_POR_U, armarEscena, cajaMontaje, colorMedio, cuerpoMontaje, describirCable, escalaPantalla,
+  limitesEscena, medioCable, medidasDe, puertosFisicos, rutaCable, textoMedida, validarDiagrama, validarMontajes,
+  type ConexionDiagrama, type Montaje, type Posicion, type PuertoFisico,
 } from "@compuzells/core";
-import { catalogoBeta } from "./catalogo";
+import { useCatalogStore } from "../topology-app/store/catalogStore";
+import { useDataStore } from "../topology-app/store/dataStore";
+import type { Connection, Container, ID } from "../topology-app/types";
+import { conductoresOcultos, idsDelCable } from "../topology-app/utils/cablePar";
+import { estructuraDe, medidasDeModelo } from "../topology-app/utils/montaje";
 
-const ESCENA = ESCENA_IMAGEN_ENCARGADO;
 const MARGEN_PX = 40;
-// espacio para rótulos: arriba (título de torre) y abajo (nombre de cada estructura)
-const ARRIBA_PX = 30, ABAJO_PX = 70, DERECHA_PX = 140;
+// espacio para rótulos: arriba (barra de escala) y abajo (nombre de cada estructura)
+const ARRIBA_PX = 30, ABAJO_PX = 70, DERECHA_PX = 160;
 const TORRE = "#1F5E7A";
+const RESALTE = "#2563EB";
 const LETRA = "Inter, system-ui, sans-serif";
 // por debajo de esta escala los rótulos se enciman: mejor desplazarse a los lados
 const ESCALA_MINIMA = 0.11;
 // un RJ45 mide 16 mm: con menos de 6 px en pantalla no se puede atinar al puerto correcto
 const PUERTO_MINIMO_PX = 6;
+// separación mínima entre rótulos de equipos de una misma estructura
+const RENGLON_PX = 15;
 
-type Extremo = { montaje: string; puerto: string };
-interface Cable { id: string; a: Extremo; b: Extremo; carril: number }
+type Extremo = { equipo: ID; puerto: string };
 
-const MONTAJES = new Map(ESCENA.montajes.map(m => [m.id, m]));
-// puertos de cada equipo en su lugar físico, en mm
-const PUERTOS = new Map(ESCENA.montajes.map(m => {
-  const ficha = catalogoBeta.fichas[m.modeloId];
-  return [m.id, ficha ? puertosFisicos(ficha, cuerpoMontaje(ESCENA, m)) : []];
-}));
-const FICHAS = ESCENA.montajes.map(m => catalogoBeta.fichas[m.modeloId]).filter(f => f !== undefined);
-const DISPOSITIVOS = ESCENA.montajes.map(m => ({ id: m.id, modeloId: m.modeloId }));
-const puertoFicha = (e: Extremo) => catalogoBeta.fichas[MONTAJES.get(e.montaje)!.modeloId]?.puertos.find(p => p.id === e.puerto);
-const fisico = (e: Extremo) => PUERTOS.get(e.montaje)?.find(p => p.id === e.puerto);
-const mismo = (x: Extremo, y: Extremo) => x.montaje === y.montaje && x.puerto === y.puerto;
-const comoConexion = (c: Cable): ConexionDiagrama => ({ id: c.id, desde: c.a.montaje, puertoDesde: c.a.puerto, hacia: c.b.montaje, puertoHacia: c.b.puerto });
-const validar = (cables: Cable[]) => validarDiagrama(FICHAS, DISPOSITIVOS, cables.map(comoConexion), {});
+const comoConexion = (c: Connection): ConexionDiagrama =>
+  ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort ?? "", hacia: c.targetDeviceId, puertoHacia: c.targetPort ?? "" });
 
-function ruta(c: Cable) {
-  const extremo = (e: Extremo) => ({ estructuraId: MONTAJES.get(e.montaje)!.estructuraId, puerto: fisico(e)! });
-  return rutaCable(ESCENA, extremo(c.a), extremo(c.b), c.carril);
+const textoPosicion = (p: Posicion) =>
+  "u" in p ? `U ${p.u}` : "alturaMm" in p ? `a ${textoMedida(p.alturaMm)} de la base` : `placa: ${Math.round(p.xMm)} × ${Math.round(p.yMm)} mm`;
+
+interface Props {
+  /** Cable que llegó desde un contenedor: se resalta con sus dos extremos. */
+  cableResaltado?: ID | null;
+  /** Contenedor que se pidió ver a escala: se resalta su estructura. */
+  contenedorResaltado?: ID | null;
+  /** Tocar un equipo abre su contenedor. */
+  onAbrirContenedor: (id: ID) => void;
+  soloLectura?: boolean;
 }
 
-/** Prueba de vista física: las estructuras y equipos de la imagen del encargado
- *  dibujados a una sola escala con sus medidas del fabricante. Solo para ver. */
-export default function EscalaReal() {
-  const limites = useMemo(() => limitesEscena(ESCENA), []);
-  const hallazgos = useMemo(() => validarMontajes(ESCENA), []);
+/** Vista física: cada contenedor del lienzo es una torre, rack o gabinete con sus medidas, y cada
+ *  equipo va en su lugar, todo a una sola escala. Los cables son los mismos del lienzo. */
+export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbrirContenedor, soloLectura = false }: Props) {
+  const containers = useDataStore(s => s.containers);
+  const buildings = useDataStore(s => s.buildings);
+  const devices = useDataStore(s => s.devices);
+  const connections = useDataStore(s => s.connections);
+  const deviceModels = useDataStore(s => s.deviceModels);
+  const addConnection = useDataStore(s => s.addConnection);
+  const deleteConnection = useDataStore(s => s.deleteConnection);
+  const fichas = useCatalogStore(s => s.fichas);
+
   const [area, setArea] = useState({ ancho: 0, alto: 0 });
   const [zoom, setZoom] = useState<number | null>(null);
-  const [elegido, setElegido] = useState<Montaje | null>(null);
-  const [cables, setCables] = useState<Cable[]>([]);
   const [seleccion, setSeleccion] = useState<Extremo | null>(null);
-  const [cableElegido, setCableElegido] = useState<string | null>(null);
+  const [cableElegido, setCableElegido] = useState<ID | null>(null);
+  const [panel, setPanel] = useState<ID | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
-  const resultados = useMemo(() => validar(cables), [cables]);
-  const rutas = useMemo(() => new Map(cables.map(c => [c.id, ruta(c)])), [cables]);
-  const largoTotal = [...rutas.values()].reduce((s, r) => s + r.largoMm, 0);
-
-  // primer toque elige el puerto; el segundo tiende el cable si las reglas no lo bloquean
-  const tocarPuerto = useCallback((e: Extremo) => {
-    setElegido(null); setCableElegido(null);
-    if (cables.some(c => mismo(c.a, e) || mismo(c.b, e))) { setSeleccion(null); setMensaje("Ese puerto ya tiene un cable: un conector recibe un solo cable."); return; }
-    if (!seleccion) { setSeleccion(e); setMensaje(null); return; }
-    if (mismo(seleccion, e)) { setSeleccion(null); return; }
-    const misma = MONTAJES.get(seleccion.montaje)!.estructuraId === MONTAJES.get(e.montaje)!.estructuraId;
-    const carril = cables.filter(c => (MONTAJES.get(c.a.montaje)!.estructuraId === MONTAJES.get(c.b.montaje)!.estructuraId) === misma).length;
-    const nuevo: Cable = { id: `cable-${Date.now()}`, a: seleccion, b: e, carril };
-    const resultado = validar([...cables, nuevo]).get(nuevo.id);
-    setSeleccion(null);
-    if (resultado?.nivel === "BLOQUEO") { setMensaje(`Conexión bloqueada: ${resultado.hallazgos[0]?.mensaje ?? ""}`); return; }
-    setCables([...cables, nuevo]);
-    setMensaje(null);
-  }, [cables, seleccion]);
+  const vRef = useRef<ScrollView>(null), hRef = useRef<ScrollView>(null);
   const angosta = useWindowDimensions().width < 480;
 
-  const ajuste = area.ancho > 0
-    ? Math.min((area.ancho - 2 * MARGEN_PX - DERECHA_PX) / limites.ancho, (area.alto - ARRIBA_PX - ABAJO_PX - 2 * MARGEN_PX) / limites.alto)
+  // nombre corto del modelo; dos equipos del mismo modelo se numeran para distinguirlos
+  const nombres = useMemo(() => {
+    const vistos = new Map<string, number>();
+    const total = new Map<string, number>();
+    const base = (modelId: ID) => fichas[modelId]?.modelo ?? deviceModels[modelId]?.name ?? "Equipo";
+    Object.values(devices).forEach(d => total.set(base(d.modelId), (total.get(base(d.modelId)) ?? 0) + 1));
+    return new Map(Object.values(devices).map(d => {
+      const b = base(d.modelId);
+      const n = (vistos.get(b) ?? 0) + 1;
+      vistos.set(b, n);
+      return [d.id, (total.get(b) ?? 0) > 1 ? `${b} ${n}` : b];
+    }));
+  }, [devices, deviceModels, fichas]);
+
+  const { escena, sinLugar } = useMemo(() => {
+    // las estructuras van en el orden en que están en el lienzo, de izquierda a derecha
+    const lugar = (c: Container) => {
+      const b = c.buildingId ? buildings[c.buildingId] : undefined;
+      return [b?.x ?? c.x, b?.y ?? c.y, c.x, c.y];
+    };
+    const orden = (a: Container, b: Container) => {
+      const la = lugar(a), lb = lugar(b);
+      for (let i = 0; i < la.length; i++) if (la[i] !== lb[i]) return la[i] - lb[i];
+      return 0;
+    };
+    const lugares = Object.values(containers).sort(orden).map(c => ({ id: c.id, estructura: estructuraDe(c), nombre: c.name }));
+    const equipos = Object.values(devices).filter(d => d.containerId && containers[d.containerId]).map(d => ({
+      id: d.id, modeloId: d.modelId, lugarId: d.containerId!, nombre: nombres.get(d.id) ?? "Equipo",
+      medidas: medidasDeModelo(d.modelId), posicion: d.montaje,
+    }));
+    return armarEscena(lugares, equipos);
+  // fichas: las medidas aproximadas dependen del tipo de equipo
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [containers, buildings, devices, nombres, fichas]);
+
+  const montajes = useMemo(() => new Map(escena.montajes.map(m => [m.id, m])), [escena]);
+  const cajas = useMemo(() => new Map(escena.montajes.map(m => [m.id, cajaMontaje(escena, m)])), [escena]);
+  // puertos de cada equipo en su lugar físico, en mm
+  const puertos = useMemo(() => new Map(escena.montajes.map(m => {
+    const ficha = fichas[m.modeloId];
+    return [m.id, ficha ? puertosFisicos(ficha, cuerpoMontaje(escena, m)) : []];
+  })), [escena, fichas]);
+  const hallazgos = useMemo(() => validarMontajes(escena), [escena]);
+  const limites = useMemo(() => limitesEscena(escena), [escena]);
+
+  const puertoFicha = (e: Extremo) => fichas[devices[e.equipo]?.modelId]?.puertos.find(p => p.id === e.puerto);
+  const conexionesCore = useMemo(() => Object.values(connections)
+    .filter(c => fichas[devices[c.sourceDeviceId]?.modelId] && fichas[devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort)
+    .map(comoConexion), [connections, devices, fichas]);
+  const validar = (extra: ConexionDiagrama[] = []) => validarDiagrama(Object.values(fichas),
+    Object.values(devices).filter(d => fichas[d.modelId]).map(d => ({ id: d.id, modeloId: fichas[d.modelId].id, ajustes: d.ajustes })),
+    [...conexionesCore, ...extra], {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const resultados = useMemo(() => validar(), [conexionesCore, devices, fichas]);
+
+  // Cables del lienzo cuyos dos extremos están montados; entre dos jacks se dibuja uno solo, como en el lienzo.
+  const cables = useMemo(() => {
+    const ocultos = conductoresOcultos(connections, devices, fichas);
+    let mismos = 0, entre = 0;
+    const lista: { c: Connection; puntos: [number, number][]; largoMm: number }[] = [];
+    for (const c of Object.values(connections)) {
+      if (ocultos.has(c.id)) continue;
+      const ma = montajes.get(c.sourceDeviceId), mb = montajes.get(c.targetDeviceId);
+      const pa = ma && puertos.get(ma.id)?.find(p => p.id === c.sourcePort);
+      const pb = mb && puertos.get(mb.id)?.find(p => p.id === c.targetPort);
+      if (!ma || !mb || !pa || !pb) continue;
+      const carril = ma.estructuraId === mb.estructuraId ? mismos++ : entre++;
+      lista.push({ c, ...rutaCable(escena, { estructuraId: ma.estructuraId, puerto: pa }, { estructuraId: mb.estructuraId, puerto: pb }, carril) });
+    }
+    return lista;
+  }, [connections, devices, fichas, montajes, puertos, escena]);
+  const largoTotal = cables.reduce((s, c) => s + c.largoMm, 0);
+  const ocupado = (e: Extremo) => Object.values(connections).some(c =>
+    (c.sourceDeviceId === e.equipo && c.sourcePort === e.puerto) || (c.targetDeviceId === e.equipo && c.targetPort === e.puerto));
+
+  const resaltado = cableResaltado ? connections[cableResaltado] : undefined;
+  const extremosResaltados = resaltado ? [resaltado.sourceDeviceId, resaltado.targetDeviceId] : [];
+  const fueraDeEscala = extremosResaltados.filter(id => !montajes.has(id));
+
+  // primer toque elige el puerto; el segundo tiende el cable si las reglas no lo bloquean
+  const tocarPuerto = (e: Extremo) => {
+    setCableElegido(null); setPanel(null);
+    if (ocupado(e)) { setSeleccion(null); setMensaje("Ese puerto ya tiene un cable: un conector recibe un solo cable."); return; }
+    if (!seleccion) { setSeleccion(e); setMensaje(null); return; }
+    if (seleccion.equipo === e.equipo && seleccion.puerto === e.puerto) { setSeleccion(null); return; }
+    const pa = puertoFicha(seleccion), pb = puertoFicha(e);
+    setSeleccion(null);
+    if (!pa || !pb) return;
+    const nueva: ConexionDiagrama = { id: "\u0000nueva", desde: seleccion.equipo, puertoDesde: pa.id, hacia: e.equipo, puertoHacia: pb.id };
+    const resultado = validar([nueva]).get(nueva.id);
+    if (resultado?.nivel === "BLOQUEO") { setMensaje(`Conexión bloqueada: ${resultado.hallazgos[0]?.mensaje ?? ""}`); return; }
+    const medio = medioCable(pa, pb);
+    const etiqueta = { cd: "CD", ca: "CA", utp: "UTP", fibra: "Fibra", rf: "RF" }[medio];
+    const catalogo = useCatalogStore.getState();
+    const cableTypeId = catalogo.cableTypes.find(t => t.label.toLowerCase() === etiqueta.toLowerCase())?.id ?? catalogo.addCableType(etiqueta).id;
+    const creada = addConnection({ sourceDeviceId: seleccion.equipo, sourcePort: pa.id, targetDeviceId: e.equipo, targetPort: pb.id,
+      cableTypeId, color: colorMedio(medio, pa.polaridad ?? pb.polaridad) });
+    setCableElegido(creada.id);
+    setMensaje(null);
+  };
+
+  // un equipo más ancho que su torre (un panel) puede salirse a la izquierda del origen
+  const izquierda = Math.min(0, ...[...cajas.values()].map(c => c.x));
+  const anchoMm = limites.ancho - izquierda;
+  const ajuste = area.ancho > 0 && anchoMm > 0
+    ? Math.min((area.ancho - 2 * MARGEN_PX - DERECHA_PX) / anchoMm, (area.alto - ARRIBA_PX - ABAJO_PX - 2 * MARGEN_PX) / limites.alto)
     : 0.1;
   const k = zoom ?? Math.max(ESCALA_MINIMA, ajuste);
   const escala = escalaPantalla(k);
-  const puertosTocables = 15.9 * k >= PUERTO_MINIMO_PX;
-  const ancho = limites.ancho * k + 2 * MARGEN_PX + DERECHA_PX;
+  const puertosTocables = !soloLectura && 15.9 * k >= PUERTO_MINIMO_PX;
+  const ancho = anchoMm * k + 2 * MARGEN_PX + DERECHA_PX;
   const alto = limites.alto * k + ARRIBA_PX + ABAJO_PX + 2 * MARGEN_PX;
   const suelo = alto - ABAJO_PX - MARGEN_PX;
-  const X = (mm: number) => MARGEN_PX + mm * k;
+  const X = (mm: number) => MARGEN_PX + (mm - izquierda) * k;
   const Y = (mm: number) => suelo - mm * k; // y en mm crece hacia arriba desde el suelo
 
+  // al llegar con algo resaltado, se desplaza hasta dejarlo al centro
+  const centrado = useRef<string | null>(null);
+  useEffect(() => {
+    const clave = `${cableResaltado ?? ""}|${contenedorResaltado ?? ""}`;
+    if (!area.ancho || centrado.current === clave || clave === "|") return;
+    let caja: { x0: number; y0: number; x1: number; y1: number } | null = null;
+    const sumar = (x0: number, y0: number, x1: number, y1: number) => {
+      caja = caja ? { x0: Math.min(caja.x0, x0), y0: Math.min(caja.y0, y0), x1: Math.max(caja.x1, x1), y1: Math.max(caja.y1, y1) } : { x0, y0, x1, y1 };
+    };
+    const cable = cables.find(c => c.c.id === cableResaltado);
+    cable?.puntos.forEach(([x, y]) => sumar(X(x), Y(y), X(x), Y(y)));
+    for (const id of extremosResaltados) {
+      const c = cajas.get(id);
+      if (c) sumar(X(c.x), Y(c.y + c.alto), X(c.x + c.ancho), Y(c.y));
+    }
+    const lugar = escena.estructuras.find(e => e.id === contenedorResaltado);
+    if (lugar) {
+      const est = ESTRUCTURAS[lugar.estructura];
+      sumar(X(lugar.xMm), Y(est.altoMm), X(lugar.xMm + est.anchoMm), suelo);
+    }
+    centrado.current = clave;
+    if (!caja) return;
+    const { x0, y0, x1, y1 } = caja as { x0: number; y0: number; x1: number; y1: number };
+    setTimeout(() => {
+      hRef.current?.scrollTo({ x: Math.max(0, (x0 + x1) / 2 - area.ancho / 2), animated: true });
+      vRef.current?.scrollTo({ y: Math.max(0, (y0 + y1) / 2 - area.alto / 2), animated: true });
+    }, 60);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [area.ancho, cableResaltado, contenedorResaltado, cables, cajas]);
+
   const medir = (e: LayoutChangeEvent) => setArea({ ancho: e.nativeEvent.layout.width, alto: e.nativeEvent.layout.height });
+
+  if (escena.estructuras.length === 0) return <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, backgroundColor: "#FFFFFF" }} testID="escala-real">
+    <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16, marginBottom: 6 }}>Aún no hay contenedores</Text>
+    <Text style={{ color: "#4B5563", textAlign: "center", maxWidth: 420 }}>
+      En el lienzo, crea una torre, un rack o un gabinete y mete equipos en él. Aquí se dibujan a escala real, cada uno en su lugar.
+    </Text>
+  </View>;
+
+  // rótulos de los equipos a la derecha de su estructura, sin encimarse, con una guía hasta el equipo
+  const rotulos = escena.estructuras.flatMap(lugar => {
+    const est = ESTRUCTURAS[lugar.estructura];
+    const dentro = escena.montajes.filter(m => m.estructuraId === lugar.id);
+    const borde = Math.max(X(lugar.xMm + est.anchoMm), ...dentro.map(m => { const c = cajas.get(m.id)!; return X(c.x + c.ancho); })) + 12;
+    const lista = dentro.map(m => {
+      const c = cajas.get(m.id)!;
+      return { m, desde: X(c.x + c.ancho), yEquipo: Y(c.y + c.alto / 2), x: borde, y: 0 };
+    }).sort((a, b) => a.yEquipo - b.yEquipo);
+    let previo = -Infinity;
+    for (const r of lista) previo = r.y = Math.max(r.yEquipo, previo + RENGLON_PX);
+    // si la pila de rótulos baja del suelo, se recorre hacia arriba para no tapar el nombre de la estructura
+    let tope = suelo - 8;
+    for (const r of [...lista].reverse()) { r.y = Math.min(r.y, tope); tope = r.y - RENGLON_PX; }
+    return lista;
+  });
+
+  const elegido = cableElegido ? cables.find(c => c.c.id === cableElegido) : undefined;
+  const lugarPanel = panel ? escena.estructuras.find(e => e.id === panel) : undefined;
 
   return (
     <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: "#E5E7EB", flexWrap: "wrap" }}>
         <Text style={{ fontWeight: "800", color: "#111827" }}>Escala real</Text>
         <Text style={{ color: "#6B7280", fontSize: 12, flex: 1 }} numberOfLines={angosta ? 1 : 2}>
-          {!puertosTocables ? (angosta ? "Acerca (+) para tocar puertos" : "Acerca (+) para poder tocar los puertos y tender cables. Medidas del fabricante.")
-            : angosta ? "Toca un puerto y luego otro" : "Toca un puerto RJ45 o SFP y luego otro para tender un cable. Medidas del fabricante."}
+          {angosta ? "Toca un equipo para abrir su contenedor"
+            : `Toca un equipo para abrir su contenedor, o el nombre de la estructura para acomodar.${puertosTocables ? " Toca dos puertos RJ45 o SFP para tender un cable." : soloLectura ? "" : " Acerca (+) para tender cables."}`}
         </Text>
         {cables.length > 0 ? <Text style={{ color: "#1E3A8A", fontSize: 12, fontWeight: "700" }} testID="escala-total">
           {`${cables.length} ${cables.length === 1 ? "cable" : "cables"} · ${textoMedida(largoTotal)}`}
@@ -107,67 +258,93 @@ export default function EscalaReal() {
       {mensaje ? <TouchableOpacity onPress={() => setMensaje(null)} style={{ padding: 8, backgroundColor: "#FEF3C7" }}>
         <Text style={{ color: "#78350F" }}>{mensaje}  Cerrar</Text>
       </TouchableOpacity> : seleccion ? <Text style={{ padding: 8, backgroundColor: "#EFF6FF", color: "#1E3A8A" }}>
-        {`${seleccion.montaje} · ${puertoFicha(seleccion)?.nombre ?? seleccion.puerto}: ahora toca el otro extremo.`}
+        {`${nombres.get(seleccion.equipo)} · ${puertoFicha(seleccion)?.nombre ?? seleccion.puerto}: ahora toca el otro extremo.`}
       </Text> : null}
-      {hallazgos.length > 0 ? <Text style={{ padding: 8, backgroundColor: "#FEE2E2", color: "#7F1D1D" }}>{hallazgos.map(h => h.mensaje).join(" · ")}</Text> : null}
+      {resaltado ? <Text style={{ padding: 8, backgroundColor: "#DBEAFE", color: "#1E3A8A" }} testID="escala-resaltado">
+        {fueraDeEscala.length
+          ? `Cable de ${nombres.get(resaltado.sourceDeviceId)} a ${nombres.get(resaltado.targetDeviceId)}: ${fueraDeEscala.map(id => nombres.get(id)).join(" y ")} no está en un contenedor, así que aquí no se dibuja.`
+          : `Cable de ${nombres.get(resaltado.sourceDeviceId)} a ${nombres.get(resaltado.targetDeviceId)}. Toca un extremo para ver su contenedor.`}
+      </Text> : null}
+      {hallazgos.length > 0 || sinLugar.length > 0 ? <Text style={{ padding: 8, backgroundColor: "#FEE2E2", color: "#7F1D1D", fontSize: 12 }} numberOfLines={3}>
+        {[...hallazgos.map(h => h.mensaje), ...sinLugar.map(e => `${e.nombre} no cabe en ${escena.estructuras.find(l => l.id === e.lugarId)?.nombre}`)].join(" · ")}
+      </Text> : null}
       <View style={{ flex: 1 }} onLayout={medir} testID="escala-real">
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ minHeight: "100%" }}>
-          <ScrollView horizontal contentContainerStyle={{ minWidth: "100%" }}>
+        <ScrollView ref={vRef} style={{ flex: 1 }} contentContainerStyle={{ minHeight: "100%" }}>
+          <ScrollView ref={hRef} horizontal contentContainerStyle={{ minWidth: "100%" }}>
             <Svg width={ancho} height={alto}>
               <Line x1={0} y1={suelo} x2={ancho} y2={suelo} stroke="#CBD5E1" strokeWidth={1} />
-              {ESCENA.estructuras.map(lugar => {
+              {escena.estructuras.map(lugar => {
                 const est = ESTRUCTURAS[lugar.estructura];
                 const x = X(lugar.xMm), w = est.anchoMm * k, h = est.altoMm * k, y = Y(est.altoMm);
-                return <G key={lugar.id}>
+                const faltan = sinLugar.filter(e => e.lugarId === lugar.id).length;
+                return <G key={lugar.id} onPress={() => { setPanel(lugar.id); setCableElegido(null); }}>
                   {est.tipo === "torre" ? <Torre x={x} y={y} w={w} h={h} paso={500 * k} />
                     : est.tipo === "rack" ? <Rack x={x} y={y} w={w} h={h} k={k} unidades={est.unidades ?? 0} altoMm={est.altoMm} />
                     : <Gabinete x={x} y={y} w={w} h={h} m={(est.margenMm ?? 0) * k} />}
-                  <SvgText x={x + w / 2} y={suelo + 20} textAnchor="middle" fontSize={12} fontWeight="700" fill="#111827" fontFamily={LETRA}>{est.rotulo}</SvgText>
-                  <SvgText x={x + w / 2} y={suelo + 36} textAnchor="middle" fontSize={11} fill="#6B7280" fontFamily={LETRA}>
-                    {`${textoMedida(est.anchoMm)} × ${textoMedida(est.altoMm)}`}
+                  {contenedorResaltado === lugar.id || panel === lugar.id
+                    ? <Rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} fill="none" stroke={RESALTE} strokeWidth={2} strokeDasharray="6 4" /> : null}
+                  <SvgText x={x + w / 2} y={suelo + 20} textAnchor="middle" fontSize={12} fontWeight="700" fill="#1D4ED8" fontFamily={LETRA} textDecoration="underline">
+                    {lugar.nombre ?? est.rotulo}
                   </SvgText>
+                  <SvgText x={x + w / 2} y={suelo + 36} textAnchor="middle" fontSize={11} fill="#6B7280" fontFamily={LETRA}>
+                    {`${est.rotulo} · ${textoMedida(est.anchoMm)} × ${textoMedida(est.altoMm)}`}
+                  </SvgText>
+                  {faltan ? <SvgText x={x + w / 2} y={suelo + 52} textAnchor="middle" fontSize={11} fontWeight="700" fill="#B91C1C" fontFamily={LETRA}>
+                    {`${faltan} sin lugar`}
+                  </SvgText> : null}
                 </G>;
               })}
-              {ESCENA.montajes.map(m => {
-                const c = cajaMontaje(ESCENA, m);
-                // dentro del gabinete no caben los rótulos: van a su derecha con una guía
-                const lugar = ESCENA.estructuras.find(e => e.id === m.estructuraId)!;
-                const est = ESTRUCTURAS[lugar.estructura];
-                const derecha = est.tipo === "gabinete" ? X(lugar.xMm + est.anchoMm) : undefined;
-                return <G key={m.id} onPress={() => setElegido(m)}>
-                  <Equipo montaje={m} x={X(c.x)} y={Y(c.y + c.alto)} w={c.ancho * k} h={c.alto * k} k={k} derecha={derecha} />
+              {escena.montajes.map(m => {
+                const c = cajas.get(m.id)!;
+                return <G key={m.id} onPress={() => onAbrirContenedor(m.estructuraId)} accessibilityLabel={`${m.nombre}: abrir su contenedor`}>
+                  <Equipo montaje={m} vista={fichas[m.modeloId]?.vista} carcasa={fichas[m.modeloId]?.frente.disposicion?.colorCarcasa}
+                    x={X(c.x)} y={Y(c.y + c.alto)} w={c.ancho * k} h={c.alto * k} k={k} />
+                  {extremosResaltados.includes(m.id)
+                    ? <Rect x={X(c.x) - 5} y={Y(c.y + c.alto) - 5} width={c.ancho * k + 10} height={c.alto * k + 10} fill="none" stroke={RESALTE} strokeWidth={3} rx={4} /> : null}
                 </G>;
               })}
-              {cables.map(c => {
-                const r = rutas.get(c.id)!;
-                const pa = puertoFicha(c.a), pb = puertoFicha(c.b);
-                const color = pa && pb ? colorMedio(medioCable(pa, pb), pa.polaridad ?? pb.polaridad) : "#374151";
-                const puntos = r.puntos.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
+              {rotulos.map(r => <G key={`r:${r.m.id}`} onPress={() => onAbrirContenedor(r.m.estructuraId)}>
+                <Polyline points={`${r.desde},${r.yEquipo} ${r.x - 6},${r.y} ${r.x - 2},${r.y}`} fill="none" stroke="#9CA3AF" strokeWidth={0.75} strokeDasharray="3 2" />
+                <SvgText x={r.x} y={r.y + 4} fontSize={12} fill={extremosResaltados.includes(r.m.id) ? RESALTE : "#111827"}
+                  fontWeight={extremosResaltados.includes(r.m.id) ? "700" : "400"} fontFamily={LETRA}>
+                  {(r.m.nombre ?? r.m.id).length > 19 ? `${(r.m.nombre ?? r.m.id).slice(0, 18)}…` : r.m.nombre ?? r.m.id}
+                </SvgText>
+              </G>)}
+              {cables.map(({ c, puntos }) => {
+                const pa = puertoFicha({ equipo: c.sourceDeviceId, puerto: c.sourcePort ?? "" });
+                const pb = puertoFicha({ equipo: c.targetDeviceId, puerto: c.targetPort ?? "" });
+                const color = pa && pb ? colorMedio(medioCable(pa, pb), pa.polaridad ?? pb.polaridad) : c.color ?? "#374151";
+                const linea = puntos.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
                 const aviso = resultados.get(c.id)?.nivel === "AVISO";
-                const activo = cableElegido === c.id;
-                return <G key={c.id} onPress={() => { setCableElegido(c.id); setElegido(null); }}>
-                  <Polyline points={puntos} fill="none" stroke="transparent" strokeWidth={14} />
-                  {activo ? <Polyline points={puntos} fill="none" stroke="#93C5FD" strokeWidth={9} strokeOpacity={0.6} /> : null}
-                  <Polyline points={puntos} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" />
-                  {aviso ? <Polyline points={puntos} fill="none" stroke="#D97706" strokeWidth={1.2} strokeDasharray="7 5" /> : null}
+                const activo = cableElegido === c.id || cableResaltado === c.id;
+                return <G key={c.id} onPress={() => { setCableElegido(c.id); setPanel(null); }}>
+                  <Polyline points={linea} fill="none" stroke="transparent" strokeWidth={14} />
+                  {activo ? <Polyline points={linea} fill="none" stroke="#93C5FD" strokeWidth={10} strokeOpacity={0.7} strokeLinejoin="round" /> : null}
+                  <Polyline points={linea} fill="none" stroke={color} strokeWidth={activo ? 3.5 : 2.5} strokeLinejoin="round" />
+                  {aviso ? <Polyline points={linea} fill="none" stroke="#D97706" strokeWidth={1.2} strokeDasharray="7 5" /> : null}
                 </G>;
               })}
-              {ESCENA.montajes.map(m => (PUERTOS.get(m.id) ?? []).map(p => {
-                const e = { montaje: m.id, puerto: p.id };
-                const ocupado = cables.some(c => mismo(c.a, e) || mismo(c.b, e));
-                const elegidoAhora = seleccion !== null && mismo(seleccion, e);
-                return <PuertoDibujo key={`${m.id}:${p.id}`} p={p} X={X} Y={Y} k={k} ocupado={ocupado} elegido={elegidoAhora}
-                  onPress={p.conectable && puertosTocables ? () => tocarPuerto(e) : undefined} etiqueta={`${m.id}, puerto ${p.nombre}`} />;
+              {escena.montajes.map(m => (puertos.get(m.id) ?? []).map(p => {
+                const e = { equipo: m.id, puerto: p.id };
+                const elegidoAhora = seleccion !== null && seleccion.equipo === e.equipo && seleccion.puerto === e.puerto;
+                return <PuertoDibujo key={`${m.id}:${p.id}`} p={p} X={X} Y={Y} k={k} ocupado={ocupado(e)} elegido={elegidoAhora}
+                  onPress={p.conectable && puertosTocables ? () => tocarPuerto(e) : undefined} etiqueta={`${m.nombre}, puerto ${p.nombre}`} />;
               }))}
               <BarraEscala x={MARGEN_PX} y={ARRIBA_PX - 10} px={escala.barraPx} mm={escala.barraMm} razon={escala.razon} />
             </Svg>
           </ScrollView>
         </ScrollView>
       </View>
-      {elegido ? <Detalle montaje={elegido} onCerrar={() => setElegido(null)} /> : null}
-      {cableElegido && cables.some(c => c.id === cableElegido) ? <DetalleCable cable={cables.find(c => c.id === cableElegido)!}
-        largoMm={rutas.get(cableElegido)!.largoMm} resultado={resultados.get(cableElegido)}
-        onQuitar={() => { setCables(cables.filter(c => c.id !== cableElegido)); setCableElegido(null); }}
+      {lugarPanel ? <PanelEstructura lugarId={lugarPanel.id} estructura={lugarPanel.estructura} nombre={lugarPanel.nombre ?? ""}
+        montajes={escena.montajes.filter(m => m.estructuraId === lugarPanel.id)} sinLugar={sinLugar.filter(e => e.lugarId === lugarPanel.id)}
+        soloLectura={soloLectura} onAbrir={() => onAbrirContenedor(lugarPanel.id)} onCerrar={() => setPanel(null)}
+        hallazgos={hallazgos.flatMap(h => h.montajes)} /> : null}
+      {elegido ? <DetalleCable cable={elegido.c} largoMm={elegido.largoMm} nombres={nombres}
+        hallazgos={resultados.get(elegido.c.id)?.hallazgos.map(h => h.mensaje) ?? []}
+        onQuitar={soloLectura ? undefined : () => {
+          idsDelCable(connections, devices, fichas, elegido.c.id).forEach(deleteConnection);
+          setCableElegido(null);
+        }}
         onCerrar={() => setCableElegido(null)} /> : null}
     </View>
   );
@@ -195,6 +372,7 @@ function Torre({ x, y, w, h, paso }: { x: number; y: number; w: number; h: numbe
   const puntos: string[] = [];
   for (let i = 0, d = 0; d <= h + 0.1; i++, d += paso) puntos.push(`${i % 2 ? x + w : x},${y + h - d}`);
   return <G>
+    <Rect x={x} y={y} width={w} height={h} fill="transparent" />
     <Polyline points={puntos.join(" ")} fill="none" stroke={TORRE} strokeWidth={1.5} />
     <Line x1={x} y1={y} x2={x} y2={y + h} stroke={TORRE} strokeWidth={2.5} />
     <Line x1={x + w} y1={y} x2={x + w} y2={y + h} stroke={TORRE} strokeWidth={2.5} />
@@ -222,11 +400,11 @@ function Gabinete({ x, y, w, h, m }: { x: number; y: number; w: number; h: numbe
   </G>;
 }
 
-/** Equipo dibujado con su medida real; los puertos RJ45/SFP con su tamaño físico aproximado. */
-function Equipo({ montaje, x, y, w, h, k, derecha }: { montaje: Montaje; x: number; y: number; w: number; h: number; k: number; derecha?: number }) {
-  const ficha = catalogoBeta.fichas[montaje.modeloId];
-  const med = MEDIDAS_EQUIPO[montaje.modeloId];
-  const carcasa = ficha?.frente.disposicion?.colorCarcasa ?? "#9CA3AF";
+/** Equipo dibujado con su medida (real o aproximada); los puertos se dibujan aparte. */
+function Equipo({ montaje, vista, carcasa = "#9CA3AF", x, y, w, h, k }: {
+  montaje: Montaje; vista?: string; carcasa?: string; x: number; y: number; w: number; h: number; k: number;
+}) {
+  const med = medidasDe(montaje);
   if (med.cara === "plato") {
     const redondo = montaje.modeloId.includes("powerbeam");
     return <G>
@@ -234,7 +412,14 @@ function Equipo({ montaje, x, y, w, h, k, derecha }: { montaje: Montaje; x: numb
         : <Rect x={x} y={y} width={w} height={h} rx={w * 0.12} fill={carcasa} stroke="#CBD5E1" strokeWidth={1.5} />}
       <Rect x={x + w / 2 - 25 * k} y={y + h * 0.35} width={50 * k} height={h * 0.45} rx={10 * k} fill="#FFFFFF" stroke="#E5E7EB" />
       {[0, 1, 2, 3].map(i => <Circle key={i} cx={x + w / 2 + (i - 1.5) * 22 * k} cy={y + h * 0.18} r={Math.max(1, 5 * k)} fill="#6B7280" />)}
-      <Rotulo x={x + w + 8} y={y + h / 2 + 4} texto={montaje.id} />
+    </G>;
+  }
+  if (vista === "panel-fv") {
+    // celdas de 6 × 12 como en un módulo de 144 medias celdas
+    return <G>
+      <Rect x={x} y={y} width={w} height={h} fill="#1E3A8A" stroke="#CBD5E1" strokeWidth={1.5} />
+      {[1, 2, 3, 4, 5].map(i => <Line key={`v${i}`} x1={x + (w * i) / 6} y1={y} x2={x + (w * i) / 6} y2={y + h} stroke="#3B5BA9" strokeWidth={0.75} />)}
+      {Array.from({ length: 11 }, (_, i) => <Line key={`h${i}`} x1={x} y1={y + (h * (i + 1)) / 12} x2={x + w} y2={y + (h * (i + 1)) / 12} stroke="#3B5BA9" strokeWidth={0.75} />)}
     </G>;
   }
   if (med.unidadesRack) {
@@ -243,22 +428,16 @@ function Equipo({ montaje, x, y, w, h, k, derecha }: { montaje: Montaje; x: numb
     return <G>
       <Rect x={x} y={cy} width={w} height={ch} fill="#9CA3AF" />
       <Rect x={cx} y={cy} width={cw} height={ch} fill={carcasa} />
-      <Rotulo x={x + w + 8} y={cy + ch / 2 + 4} texto={montaje.id} />
     </G>;
   }
+  // en charola de rack la caja abarca U completas: el equipo se asienta abajo
+  const ch = Math.min(h, med.altoMm * k);
   return <G>
-    <Rect x={x} y={y} width={w} height={h} fill={carcasa} stroke="#374151" strokeWidth={1} rx={2} />
+    <Rect x={x} y={y + h - ch} width={w} height={ch} fill={carcasa} stroke="#374151" strokeWidth={1} rx={2}
+      strokeDasharray={med.fuente.startsWith("aprox.") ? "4 2" : undefined} />
     {med.cara === "frente" ? null
-      : <Rect x={x + w * 0.35} y={y + h * 0.3} width={w * 0.3} height={h * 0.25} fill="#2563EB" />}
-    {derecha !== undefined ? <G>
-      <Line x1={x + w} y1={y + h / 2} x2={derecha + 4} y2={y + h / 2} stroke="#6B7280" strokeWidth={0.75} strokeDasharray="3 2" />
-      <Rotulo x={derecha + 8} y={y + h / 2 + 4} texto={montaje.id} />
-    </G> : <Rotulo x={x + w + 8} y={y + h / 2 + 4} texto={montaje.id} />}
+      : <Rect x={x + w * 0.35} y={y + h - ch + ch * 0.3} width={w * 0.3} height={ch * 0.25} fill="#2563EB" />}
   </G>;
-}
-
-function Rotulo({ x, y, texto }: { x: number; y: number; texto: string }) {
-  return <SvgText x={x} y={y} fontSize={12} fill="#111827" fontFamily={LETRA}>{texto}</SvgText>;
 }
 
 /** Conector en su lugar y tamaño real; los que admiten cable se pueden tocar. */
@@ -276,36 +455,100 @@ function PuertoDibujo({ p, X, Y, k, ocupado, elegido, onPress, etiqueta }: {
   </G>;
 }
 
-function Detalle({ montaje, onCerrar }: { montaje: Montaje; onCerrar: () => void }) {
-  const med = MEDIDAS_EQUIPO[montaje.modeloId];
-  const ficha = catalogoBeta.fichas[montaje.modeloId];
-  return <TouchableOpacity onPress={onCerrar} accessibilityRole="button" accessibilityLabel="Cerrar detalle"
-    style={{ position: "absolute", left: 12, right: 12, bottom: 12, padding: 12, borderRadius: 8, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1" }}>
-    <Text style={{ fontWeight: "800", color: "#111827" }}>{`${ficha?.marca ?? ""} ${ficha?.modelo ?? montaje.modeloId}`.trim()}</Text>
-    <Text style={{ color: "#334155", fontSize: 12 }}>{`${textoMedida(med.anchoMm)} × ${textoMedida(med.altoMm)} × ${textoMedida(med.fondoMm)}${med.unidadesRack ? ` · ${med.unidadesRack}U` : ""}`}</Text>
-    <Text style={{ color: "#6B7280", fontSize: 11 }}>{`Fuente: ${med.fuente}`}</Text>
+const tarjeta = { position: "absolute" as const, left: 12, right: 12, bottom: 12, padding: 12, gap: 4, borderRadius: 8, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1" };
+
+function BotonTexto({ texto, onPress, peligro, testID }: { texto: string; onPress: () => void; peligro?: boolean; testID?: string }) {
+  return <TouchableOpacity onPress={onPress} accessibilityRole="button" testID={testID}
+    style={{ minHeight: 36, paddingHorizontal: 10, justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: peligro ? "#FCA5A5" : "#E5E7EB" }}>
+    <Text style={{ color: peligro ? "#B91C1C" : "#1E3A5F", fontWeight: "700", fontSize: 12 }}>{texto}</Text>
   </TouchableOpacity>;
 }
 
-function DetalleCable({ cable, largoMm, resultado, onQuitar, onCerrar }: {
-  cable: Cable; largoMm: number; resultado?: Resultado; onQuitar: () => void; onCerrar: () => void;
+function Flecha({ etiqueta, onPress, children }: { etiqueta: string; onPress: () => void; children: React.ReactNode }) {
+  return <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={etiqueta}
+    style={{ minWidth: 36, minHeight: 36, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+    {children}
+  </TouchableOpacity>;
+}
+
+/** Estructura elegida: su modelo, y el lugar de cada equipo con flechas para moverlo. */
+function PanelEstructura({ lugarId, estructura, nombre, montajes, sinLugar, hallazgos, soloLectura, onAbrir, onCerrar }: {
+  lugarId: ID; estructura: string; nombre: string; montajes: Montaje[]; sinLugar: { id: string; nombre: string; medidas: { anchoMm: number; altoMm: number } }[];
+  hallazgos: string[]; soloLectura: boolean; onAbrir: () => void; onCerrar: () => void;
 }) {
-  const pa = puertoFicha(cable.a), pb = puertoFicha(cable.b);
-  return <View style={{ position: "absolute", left: 12, right: 12, bottom: 12, padding: 12, gap: 4, borderRadius: 8, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1" }}
-    testID="escala-detalle-cable">
+  const updateContainer = useDataStore(s => s.updateContainer);
+  const fijarMontajes = useDataStore(s => s.fijarMontajes);
+  const est = ESTRUCTURAS[estructura];
+  const opciones = Object.values(ESTRUCTURAS);
+  // en pantalla ancha va a un lado para no tapar la estructura que se está acomodando
+  const ancha = useWindowDimensions().width >= 900;
+  // mover uno guarda también el lugar de los que se acomodaron solos, para que no se reacomoden
+  const mover = (m: Montaje, dx: number, dy: number) => {
+    const p = m.posicion;
+    const nueva: Posicion = "u" in p ? { u: p.u + dy } : "alturaMm" in p ? { alturaMm: p.alturaMm + dy * 100 } : { xMm: p.xMm + dx * 20, yMm: p.yMm + dy * 20 };
+    fijarMontajes({ ...Object.fromEntries(montajes.map(o => [o.id, o.posicion])), [m.id]: nueva });
+  };
+  return <View style={[tarjeta, ancha ? { left: undefined, top: 12, width: 400 } : { maxHeight: "50%" }]} testID="escala-panel">
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Text style={{ fontWeight: "800", color: "#111827", flex: 1 }} numberOfLines={1}>{`${nombre} · ${est.nombre}`}</Text>
+      <BotonTexto texto="Abrir contenedor" onPress={onAbrir} testID="escala-abrir" />
+      <BotonTexto texto="Cerrar" onPress={onCerrar} />
+    </View>
+    {soloLectura ? null : <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+      {opciones.map(o => <TouchableOpacity key={o.id} onPress={() => updateContainer(lugarId, { estructura: o.id })} accessibilityRole="button"
+        accessibilityState={{ selected: o.id === estructura }}
+        style={{ paddingHorizontal: 10, minHeight: 32, justifyContent: "center", borderRadius: 999, borderWidth: 1,
+          borderColor: o.id === estructura ? "#1D4ED8" : "#E5E7EB", backgroundColor: o.id === estructura ? "#DBEAFE" : "#FFFFFF" }}>
+        <Text style={{ fontSize: 12, fontWeight: "700", color: o.id === estructura ? "#1D4ED8" : "#374151" }}>{o.rotulo}</Text>
+      </TouchableOpacity>)}
+    </View>}
+    <ScrollView style={{ flexGrow: 0 }}>
+      {montajes.map(m => {
+        const med = medidasDe(m);
+        return <View key={m.id} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4, borderTopWidth: 1, borderTopColor: "#F3F4F6" }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: "700", color: hallazgos.includes(m.id) ? "#B91C1C" : "#111827", fontSize: 13 }} numberOfLines={1}>{m.nombre}</Text>
+            <Text style={{ color: "#6B7280", fontSize: 11 }} numberOfLines={1}>
+              {`${textoPosicion(m.posicion)} · ${textoMedida(med.anchoMm)} × ${textoMedida(med.altoMm)}${med.fuente.startsWith("aprox.") ? " (aprox.)" : ""}`}
+            </Text>
+          </View>
+          {soloLectura ? null : "xMm" in m.posicion ? <>
+            <Flecha etiqueta={`Mover ${m.nombre} a la izquierda`} onPress={() => mover(m, -1, 0)}><ArrowLeft size={15} color="#374151" /></Flecha>
+            <Flecha etiqueta={`Mover ${m.nombre} a la derecha`} onPress={() => mover(m, 1, 0)}><ArrowRight size={15} color="#374151" /></Flecha>
+            <Flecha etiqueta={`Subir ${m.nombre}`} onPress={() => mover(m, 0, 1)}><ArrowUp size={15} color="#374151" /></Flecha>
+            <Flecha etiqueta={`Bajar ${m.nombre}`} onPress={() => mover(m, 0, -1)}><ArrowDown size={15} color="#374151" /></Flecha>
+          </> : <>
+            <Flecha etiqueta={`Subir ${m.nombre}`} onPress={() => mover(m, 0, 1)}><ArrowUp size={15} color="#374151" /></Flecha>
+            <Flecha etiqueta={`Bajar ${m.nombre}`} onPress={() => mover(m, 0, -1)}><ArrowDown size={15} color="#374151" /></Flecha>
+          </>}
+        </View>;
+      })}
+      {sinLugar.map(e => <Text key={e.id} style={{ color: "#B91C1C", fontSize: 12, paddingVertical: 4 }}>
+        {`${e.nombre} (${textoMedida(e.medidas.anchoMm)} × ${textoMedida(e.medidas.altoMm)}) no cabe: elige otra estructura o sácalo del contenedor.`}
+      </Text>)}
+    </ScrollView>
+  </View>;
+}
+
+function DetalleCable({ cable, largoMm, nombres, hallazgos, onQuitar, onCerrar }: {
+  cable: Connection; largoMm: number; nombres: Map<ID, string>; hallazgos: string[]; onQuitar?: () => void; onCerrar: () => void;
+}) {
+  const fichas = useCatalogStore(s => s.fichas);
+  const devices = useDataStore(s => s.devices);
+  const puerto = (equipo: ID, id?: string) => fichas[devices[equipo]?.modelId]?.puertos.find(p => p.id === id);
+  const pa = puerto(cable.sourceDeviceId, cable.sourcePort), pb = puerto(cable.targetDeviceId, cable.targetPort);
+  return <View style={tarjeta} testID="escala-detalle-cable">
     <Text style={{ fontWeight: "800", color: "#111827" }}>{pa && pb ? describirCable(pa, pb) : "Cable"}</Text>
     <Text style={{ color: "#334155", fontSize: 12, fontFamily: "monospace" }}>
-      {`${cable.a.montaje} ${pa?.nombre ?? cable.a.puerto} → ${cable.b.montaje} ${pb?.nombre ?? cable.b.puerto}`}
+      {`${nombres.get(cable.sourceDeviceId)} ${pa?.nombre ?? cable.sourcePort} → ${nombres.get(cable.targetDeviceId)} ${pb?.nombre ?? cable.targetPort}`}
     </Text>
     <Text style={{ color: "#334155", fontSize: 12 }}>{`Largo aproximado: ${textoMedida(largoMm)} (recorrido + 10 % de holgura)`}</Text>
-    {resultado?.hallazgos.map(h => <Text key={h.codigo} style={{ color: "#92400E", fontSize: 11 }}>{h.mensaje}</Text>)}
+    {hallazgos.map(h => <Text key={h} style={{ color: "#92400E", fontSize: 11 }}>{h}</Text>)}
     <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
-      <TouchableOpacity onPress={onQuitar} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#FCA5A5" }}>
+      {onQuitar ? <TouchableOpacity onPress={onQuitar} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#FCA5A5" }}>
         <Trash2 size={13} color="#B91C1C" /><Text style={{ color: "#B91C1C", fontWeight: "700", fontSize: 12 }}>Quitar cable</Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={onCerrar} accessibilityRole="button" style={{ minHeight: 36, paddingHorizontal: 10, justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
-        <Text style={{ color: "#1E3A5F", fontWeight: "700", fontSize: 12 }}>Cerrar</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> : null}
+      <BotonTexto texto="Cerrar" onPress={onCerrar} />
     </View>
   </View>;
 }
