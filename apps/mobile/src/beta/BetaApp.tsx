@@ -165,6 +165,23 @@ export default function BetaApp() {
     setPestana("lienzo");
   };
 
+  const [pantallaCompleta, setPantallaCompletaEstado] = useState(false);
+  // en la web además se pide la pantalla completa del navegador; si no se puede (iPhone), basta con ocultar las barras
+  const setPantallaCompleta = (activa: boolean) => {
+    setPantallaCompletaEstado(activa);
+    if (typeof document === "undefined") return;
+    try {
+      if (activa && !document.fullscreenElement) document.documentElement.requestFullscreen?.()?.catch(() => undefined);
+      if (!activa && document.fullscreenElement) document.exitFullscreen?.()?.catch(() => undefined);
+    } catch { /* sin API de pantalla completa */ }
+  };
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    // Esc o el botón atrás salen de la pantalla completa del navegador: el lienzo vuelve con sus barras
+    const alCambiar = () => { if (!document.fullscreenElement) setPantallaCompletaEstado(false); };
+    document.addEventListener?.("fullscreenchange", alCambiar);
+    return () => document.removeEventListener?.("fullscreenchange", alCambiar);
+  }, []);
   const cerrarSesion = () => { if (confirmar("¿Cerrar sesión? Tu topología se queda en esta pestaña.")) salir(); };
 
   const salirEjemplo = () => {
@@ -175,9 +192,11 @@ export default function BetaApp() {
 
   if (!listo) return null;
 
+  // pantalla completa del lienzo: se ocultan encabezado, pestañas y avisos
+  const completa = pantallaCompleta && pestana === "lienzo";
   return (
     <View style={{ flex: 1, minHeight: 0, backgroundColor: "#F8FAFC" }}>
-      <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
+      {completa ? null : <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
@@ -227,9 +246,9 @@ export default function BetaApp() {
             </TouchableOpacity>;
           })}
         </View>
-      </View>
+      </View>}
 
-      {pila.length > 0 || (pestana === "lienzo" && lugar.contenedor) ? <View testID="beta-navegacion"
+      {!completa && (pila.length > 0 || (pestana === "lienzo" && lugar.contenedor)) ? <View testID="beta-navegacion"
         style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: angosta ? 8 : 12, paddingVertical: 4, backgroundColor: "#EEF2FF", borderBottomWidth: 1, borderBottomColor: "#C7D2FE" }}>
         <TouchableOpacity onPress={volver} accessibilityRole="button" accessibilityLabel={`Volver a ${nombreLugar(pila[pila.length - 1] ?? { pestana })}`} testID="beta-volver"
           style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, paddingHorizontal: 10, borderRadius: 8, backgroundColor: "#fff", borderWidth: 1, borderColor: "#C7D2FE" }}>
@@ -250,16 +269,17 @@ export default function BetaApp() {
         </TouchableOpacity> : null}
       </View> : null}
       <View style={{ flex: 1, minHeight: 0, display: pestana === "lienzo" ? "flex" : "none" }}>
-        {aviso ? <TouchableOpacity onPress={() => setAviso(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
+        {aviso && !completa ? <TouchableOpacity onPress={() => setAviso(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
           <Text style={{ color: "#1E3A8A" }}>{aviso}  Cerrar</Text>
         </TouchableOpacity> : null}
-        <AvisosDiagrama avisos={avisos} onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} />
+        {completa ? null : <AvisosDiagrama avisos={avisos} onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} />}
         {guiaPoe ? <TouchableOpacity onPress={() => setGuiaPoe(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
           <Text style={{ color: "#1E3A8A" }}>{guiaPoe}  Cerrar</Text>
         </TouchableOpacity> : null}
         <View style={{ flex: 1 }}>
           <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} onAyuda={() => setTutorial(true)} soloLectura={ejemplo}
             contenedorId={pestana === "lienzo" ? lugar.contenedor : null} ambosDe={pestana === "lienzo" ? lugar.ambos : null} cableInicial={lugar.cable}
+            pantallaCompleta={completa} onPantallaCompleta={setPantallaCompleta}
             onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id })}
             onSalida={id => ir({ pestana: "lienzo", contenedor: lugar.contenedor, ambos: id })} />
         </View>
@@ -275,7 +295,7 @@ export default function BetaApp() {
       <View style={{ flex: 1, minHeight: 0, display: pestana === "feedback" ? "flex" : "none" }}>
         <FeedbackBeta usuario={usuario} ficha={fichaComentada} onQuitarFicha={() => setFichaComentada(null)} />
       </View>
-      {compacto ? <MenuMas ejemplo={ejemplo} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
+      {compacto && !completa ? <MenuMas ejemplo={ejemplo} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
         onTutorial={() => setTutorial(true)} onCerrarSesion={cerrarSesion} /> : null}
       <ArchivoLienzo visible={archivo} onExportar={exportar} onImportar={importar} onCerrar={() => setArchivo(false)} />
       <AvisoResponsabilidad visible={avisoResponsabilidad} onEnterado={() => setAvisoResponsabilidad(false)} />

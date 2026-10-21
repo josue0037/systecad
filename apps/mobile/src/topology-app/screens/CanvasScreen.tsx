@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform, Modal, useWindowDimensions } from "react-native";
-import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2 } from "lucide-react-native";
+import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2, Maximize, Minimize2 } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
 import Draggable from "../components/Draggable";
@@ -74,9 +74,11 @@ const SEPARACION_AMBOS = 120;
  * `contenedorId`, de donde se viene), con el cable resaltado. Un extremo fuera de contenedor se dibuja suelto.
  * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, soloLectura = false, contenedorId, ambosDe, cableInicial, onAbrirContenedor, onSalida }: {
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, soloLectura = false, contenedorId, ambosDe, cableInicial, onAbrirContenedor, onSalida, pantallaCompleta = false, onPantallaCompleta }: {
   onIrCatalogo?: () => void; onVerCompatibles?: () => void; onAyuda?: () => void; soloLectura?: boolean;
   contenedorId?: ID | null; ambosDe?: ID | null; cableInicial?: ID | null; onAbrirContenedor?: (id: ID) => void; onSalida?: (connectionId: ID) => void;
+  /** Sin barras: solo el lienzo, con Ajustar y Salir flotando arriba a la derecha. */
+  pantallaCompleta?: boolean; onPantallaCompleta?: (activa: boolean) => void;
 }) {
   const { width: windowWidth } = useWindowDimensions();
   const compact = windowWidth <= 600;
@@ -1148,10 +1150,27 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     helpText = DEFAULT_HELP;
   }
 
+  // en el móvil va primero para que no quede escondido al final de la fila desplazable
+  const botonPantallaCompleta = onPantallaCompleta ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Ver el lienzo en pantalla completa" testID="pantalla-completa"
+    style={[styles.listBtn, { flexDirection: "row", alignItems: "center", gap: 6 }]} onPress={() => onPantallaCompleta(true)}>
+    <Maximize size={15} color="#374151" />
+    {compact ? null : <Text style={styles.listBtnText}>Pantalla completa</Text>}
+  </TouchableOpacity> : null;
+
   return (
     <View style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
       {/* ---- barra superior ---- */}
-      <View style={[styles.topBar, compact && { paddingHorizontal: 8, paddingTop: Platform.OS === 'web' ? 5 : 46, paddingBottom: 5, gap: 5 }]}>
+      {pantallaCompleta ? <View style={styles.flotanteCompleta} testID="pantalla-completa-controles">
+        <TouchableOpacity accessibilityLabel="Ajustar toda la topología" style={[styles.listBtn, styles.botonFlotante]} onPress={ajustarTodaTopologia}>
+          <Text style={styles.listBtnText}>Ajustar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Salir de pantalla completa" testID="pantalla-completa-salir"
+          style={[styles.listBtn, styles.botonFlotante, { flexDirection: "row", alignItems: "center", gap: 6 }]} onPress={() => onPantallaCompleta?.(false)}>
+          <Minimize2 size={16} color="#374151" />
+          {compact ? null : <Text style={styles.listBtnText}>Salir de pantalla completa</Text>}
+        </TouchableOpacity>
+      </View> : null}
+      {pantallaCompleta ? null : <View style={[styles.topBar, compact && { paddingHorizontal: 8, paddingTop: Platform.OS === 'web' ? 5 : 46, paddingBottom: 5, gap: 5 }]}>
         <TouchableOpacity style={{ flex: 1, minWidth: compact ? 100 : 160 }} disabled={soloLectura} onPress={() => setDiagramSettings(true)}>
           <Text style={[styles.diagramName, compact && { fontSize: 15 }]} numberOfLines={1}>
             {diagram.name}
@@ -1172,6 +1191,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
               <Text style={styles.statusBadgeText}>{e.texto}</Text>
             </TouchableOpacity>)}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, maxWidth: '100%', width: compact ? '100%' : undefined }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {compact ? botonPantallaCompleta : null}
         {soloLectura ? null : <TouchableOpacity
           style={[styles.connectBtn, connectMode && styles.connectBtnActive]}
           onPress={() => {
@@ -1237,10 +1257,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
         {compact && <TouchableOpacity style={styles.listBtn} onPress={() => setShowHelp(v => !v)} accessibilityLabel="Mostrar u ocultar ayuda">
           <Text style={styles.listBtnText}>Ayuda</Text>
         </TouchableOpacity>}
+        {compact ? null : botonPantallaCompleta}
         </ScrollView>
-      </View>
+      </View>}
 
-      {(!compact || showHelp || draggingKind || statusMessage || connectMode || pendingPort) && <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
+      {(((!compact || showHelp) && !pantallaCompleta) || draggingKind || statusMessage || connectMode || pendingPort) && <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
         {helpText}
       </Text>}
 
@@ -1705,6 +1726,8 @@ const styles = StyleSheet.create({
   diagramSub: { fontSize: 11, color: "#9CA3AF" },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
   statusBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700", textTransform: "uppercase" },
+  flotanteCompleta: { position: "absolute", top: 8, right: 8, zIndex: 30, flexDirection: "row", gap: 6 },
+  botonFlotante: { backgroundColor: "#fff", minHeight: 40, justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
   estadoCorto: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 8, minHeight: 32, borderRadius: 16, borderWidth: 1, borderColor: "#E5E7EB" },
   estadoPunto: { width: 10, height: 10, borderRadius: 5 },
   estadoCortoTexto: { fontSize: 12, fontWeight: "700", color: "#374151" },
