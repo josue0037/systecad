@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LogOut, MessageSquare, Ruler, Share2, Undo2 } from "lucide-react-native";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LogOut, MessageSquare, Ruler, Share2, Sparkles, Undo2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -20,6 +20,9 @@ import TutorialBeta from "./TutorialBeta";
 import AvisoResponsabilidad from "./AvisoResponsabilidad";
 import EscalaReal from "./EscalaReal";
 import MenuMas from "./MenuMas";
+import NovedadesBeta from "./NovedadesBeta";
+import AvisoVersion from "./AvisoVersion";
+import { ACTUAL, sinLeer, useActualizacion } from "./novedades";
 
 type Pestana = "lienzo" | "escala" | "catalogo" | "feedback";
 /** Dónde está el técnico: la pestaña y, en Lienzo, el contenedor abierto; en Escala real, lo resaltado. */
@@ -72,6 +75,23 @@ export default function BetaApp() {
   // un solo tutorial: el de la beta (el botón ? del lienzo también lo abre)
   const [tutorial, setTutorial] = useState(() => !useUiStore.getState().tutorialBetaVisto);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Novedades: lo no leído se calcula contra la última versión que el técnico abrió
+  const novedadesVistas = useUiStore(s => s.novedadesVistas);
+  const hayNovedades = sinLeer(novedadesVistas).length > 0;
+  const [novedades, setNovedades] = useState<{ vista: string | null; abrir: string | null } | null>(null);
+  const abrirNovedades = (abrir: string | null = null) => {
+    setNovedades({ vista: novedadesVistas, abrir });
+    useUiStore.getState().marcarNovedades(ACTUAL.version);
+  };
+  const actualizacion = useActualizacion();
+  // "Después" esconde el aviso de esa publicación; si sale otra, vuelve a aparecer
+  const [actualizacionCerrada, setActualizacionCerrada] = useState<string | null>(null);
+  const avisoNueva = actualizacion && actualizacion.version.commit !== actualizacionCerrada ? actualizacion : null;
+  // la topología vive en sessionStorage, que sobrevive a la recarga de la misma pestaña
+  const recargar = () => {
+    escribirSesion();
+    if (typeof window !== "undefined") window.location.reload();
+  };
 
   const actualizarUsuario = useCallback(() => { pedirUsuario().then(setUsuario); }, []);
 
@@ -226,6 +246,12 @@ export default function BetaApp() {
             <Eraser size={16} color="#B91C1C" />
             {angosta ? null : <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Limpiar</Text>}
           </TouchableOpacity> : null}
+          {compacto ? null : <TouchableOpacity onPress={() => abrirNovedades()} accessibilityRole="button"
+            accessibilityLabel={hayNovedades ? "Novedades (hay algo sin leer)" : "Novedades"} testID="beta-novedades"
+            style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <Sparkles size={16} color="#1D4ED8" />
+            {hayNovedades ? <View testID="beta-novedades-punto" style={{ position: "absolute", top: 6, right: 6, width: 9, height: 9, borderRadius: 5, backgroundColor: "#2563EB", borderWidth: 1.5, borderColor: "#fff" }} /> : null}
+          </TouchableOpacity>}
           {compacto ? null : <TouchableOpacity onPress={() => setTutorial(true)} accessibilityRole="button" accessibilityLabel="Ver el tutorial" testID="beta-tutorial"
             style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <CircleHelp size={16} color="#374151" />
@@ -248,6 +274,14 @@ export default function BetaApp() {
         </View>
       </View>}
 
+      {completa ? null : avisoNueva
+        ? <AvisoVersion modo="nueva" v={avisoNueva.version} compacto={compacto} pierdeSesion={avisoNueva.pierdeSesion}
+          onDetalle={() => abrirNovedades(avisoNueva.version.version)} onCerrar={() => setActualizacionCerrada(avisoNueva.version.commit)}
+          onRecargar={recargar} onArchivo={() => setArchivo(true)} />
+        : hayNovedades
+          ? <AvisoVersion modo="leer" v={ACTUAL} compacto={compacto} onDetalle={() => abrirNovedades(ACTUAL.version)}
+            onCerrar={() => useUiStore.getState().marcarNovedades(ACTUAL.version)} />
+          : null}
       {!completa && (pila.length > 0 || (pestana === "lienzo" && lugar.contenedor)) ? <View testID="beta-navegacion"
         style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: angosta ? 8 : 12, paddingVertical: 4, backgroundColor: "#EEF2FF", borderBottomWidth: 1, borderBottomColor: "#C7D2FE" }}>
         <TouchableOpacity onPress={volver} accessibilityRole="button" accessibilityLabel={`Volver a ${nombreLugar(pila[pila.length - 1] ?? { pestana })}`} testID="beta-volver"
@@ -296,7 +330,10 @@ export default function BetaApp() {
         <FeedbackBeta usuario={usuario} ficha={fichaComentada} onQuitarFicha={() => setFichaComentada(null)} />
       </View>
       {compacto && !completa ? <MenuMas ejemplo={ejemplo} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
-        onTutorial={() => setTutorial(true)} onCerrarSesion={cerrarSesion} /> : null}
+        onTutorial={() => setTutorial(true)} onCerrarSesion={cerrarSesion}
+        hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()} /> : null}
+      <NovedadesBeta visible={!!novedades} vista={novedades?.vista ?? null} abrir={novedades?.abrir} actualizacion={actualizacion}
+        onCerrar={() => setNovedades(null)} onRecargar={recargar} onArchivo={() => { setNovedades(null); setArchivo(true); }} />
       <ArchivoLienzo visible={archivo} onExportar={exportar} onImportar={importar} onCerrar={() => setArchivo(false)} />
       <AvisoResponsabilidad visible={avisoResponsabilidad} onEnterado={() => setAvisoResponsabilidad(false)} />
       <TutorialBeta visible={tutorial} onCerrar={noMostrar => { if (noMostrar) useUiStore.getState().ocultarTutorialBeta(); setTutorial(false); }} />

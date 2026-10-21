@@ -1,12 +1,14 @@
 // Llamadas de la beta a sus funciones (/api/*). Todo lo que responde el
 // servidor decide; lo que se muestra aquí es solo comodidad.
+import { ACTUAL, COMMIT } from "./novedades";
 
 export interface Pendiente { ficha: string; decision: "VALIDAR" | "RECHAZAR"; nombre: string }
 /** Lo pone el servidor según la sesión (Google + pestaña Tecnicos); el nombre es el registrado para ese correo. */
 export interface Usuario { correo: string; nombre: string; validador: boolean; pendientes: Pendiente[] }
 export type Resultado = { ok: true } | { ok: false; mensaje: string };
 
-export const VERSION = process.env.EXPO_PUBLIC_VERSION ?? "local";
+/** Sale de la primera entrada de novedades.json: ya no se escribe a mano en Cloudflare. */
+export const VERSION = ACTUAL.version;
 
 export async function pedirUsuario(): Promise<Usuario | null> {
   try {
@@ -28,7 +30,7 @@ export async function enviar(ruta: "/api/feedback" | "/api/validacion", cuerpo: 
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ ...cuerpo, version: VERSION }),
+      body: JSON.stringify({ ...cuerpo, version: `${VERSION} · ${COMMIT}` }),
     });
     if (r.ok) return { ok: true };
     if (r.status === 401) return { ok: false, mensaje: "Tu sesión venció. Copia tu texto y recarga la página para volver a entrar." };

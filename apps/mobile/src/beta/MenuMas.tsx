@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CircleHelp, Ellipsis, Eraser, FolderOpen, Lightbulb, LogOut, X } from "lucide-react-native";
+import { CircleHelp, Ellipsis, Eraser, FolderOpen, Lightbulb, LogOut, Sparkles, X } from "lucide-react-native";
 
 /** Alto que ocupa el botón Más con su margen: lo que flota abajo a la derecha sube esto en el móvil. */
 export const ALTO_BOTON_MAS = 72;
@@ -12,10 +12,13 @@ interface Props {
   onLimpiar: () => void;
   onTutorial: () => void;
   onCerrarSesion: () => void;
+  /** Hay versiones sin leer en Novedades: punto azul en Más y en la opción. */
+  hayNovedades: boolean;
+  onNovedades: () => void;
 }
 
 /** Móvil: las acciones que no caben en el encabezado van en un botón flotante abajo a la derecha. */
-export default function MenuMas({ ejemplo, onVerEjemplo, onArchivo, onLimpiar, onTutorial, onCerrarSesion }: Props) {
+export default function MenuMas({ ejemplo, onVerEjemplo, onArchivo, onLimpiar, onTutorial, onCerrarSesion, hayNovedades, onNovedades }: Props) {
   const [abierto, setAbierto] = useState(false);
   const elegir = (accion: () => void) => () => { setAbierto(false); accion(); };
   const opciones = [
@@ -24,6 +27,7 @@ export default function MenuMas({ ejemplo, onVerEjemplo, onArchivo, onLimpiar, o
       { texto: "Archivo: exportar o importar", Icono: FolderOpen, color: "#1D4ED8", accion: onArchivo, id: "beta-archivo" },
       { texto: "Limpiar topología", Icono: Eraser, color: "#B91C1C", accion: onLimpiar, id: "beta-limpiar" },
     ]),
+    { texto: "Novedades", Icono: Sparkles, color: "#1D4ED8", accion: onNovedades, id: "beta-novedades" },
     { texto: "Tutorial", Icono: CircleHelp, color: "#374151", accion: onTutorial, id: "beta-tutorial" },
     { texto: "Cerrar sesión", Icono: LogOut, color: "#374151", accion: onCerrarSesion, id: "beta-salir" },
   ];
@@ -31,6 +35,7 @@ export default function MenuMas({ ejemplo, onVerEjemplo, onArchivo, onLimpiar, o
     <TouchableOpacity onPress={() => setAbierto(true)} accessibilityRole="button" accessibilityLabel="Más opciones" testID="beta-mas" style={styles.boton}>
       <Ellipsis size={22} color="#fff" />
       <Text style={styles.botonTexto}>Más</Text>
+      {hayNovedades ? <View style={[styles.punto, styles.puntoBoton]} testID="beta-mas-punto" /> : null}
     </TouchableOpacity>
     <Modal visible={abierto} transparent animationType="fade" onRequestClose={() => setAbierto(false)}>
       <Pressable style={styles.fondo} onPress={() => setAbierto(false)} accessibilityLabel="Cerrar">
@@ -44,6 +49,7 @@ export default function MenuMas({ ejemplo, onVerEjemplo, onArchivo, onLimpiar, o
           {opciones.map(({ texto, Icono, color, accion, id }) => <TouchableOpacity key={id} onPress={elegir(accion)} accessibilityRole="button" testID={id} style={styles.opcion}>
             <Icono size={20} color={color} />
             <Text style={[styles.opcionTexto, { color }]}>{texto}</Text>
+            {id === "beta-novedades" && hayNovedades ? <View style={styles.punto} accessibilityLabel="sin leer" /> : null}
           </TouchableOpacity>)}
         </Pressable>
       </Pressable>
@@ -63,4 +69,6 @@ const styles = StyleSheet.create({
   cerrar: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   opcion: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 8, borderRadius: 10 },
   opcionTexto: { fontSize: 15, fontWeight: "700" },
+  punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#2563EB", borderWidth: 2, borderColor: "#fff" },
+  puntoBoton: { position: "absolute", top: 4, right: 4 },
 });

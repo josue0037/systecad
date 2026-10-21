@@ -9,6 +9,9 @@ interface UiState {
   /** true = en la beta marcaron "No volver a mostrar" en el tutorial de inicio */
   tutorialBetaVisto: boolean;
   ocultarTutorialBeta: () => void;
+  /** última versión de Novedades que el técnico ya vio (null: ninguna) */
+  novedadesVistas: string | null;
+  marcarNovedades: (version: string) => void;
 }
 
 // localStorage solo existe en web; en native el persist queda en memoria.
@@ -23,11 +26,13 @@ export const useUiStore = create<UiState>()(
       dismissGuide: () => set({ guideSeen: true }),
       tutorialBetaVisto: false,
       ocultarTutorialBeta: () => set({ tutorialBetaVisto: true }),
+      novedadesVistas: null,
+      marcarNovedades: (version) => set({ novedadesVistas: version }),
     }),
     {
       name: "compuzells-ui",
       storage: persister,
-      partialize: (s) => ({ guideSeen: s.guideSeen, tutorialBetaVisto: s.tutorialBetaVisto }),
+      partialize: (s) => ({ guideSeen: s.guideSeen, tutorialBetaVisto: s.tutorialBetaVisto, novedadesVistas: s.novedadesVistas }),
     },
   ),
 );
