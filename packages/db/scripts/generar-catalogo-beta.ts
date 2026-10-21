@@ -10,6 +10,8 @@ import sharp from 'sharp';
 const repo = resolve(__dirname, '..', '..', '..');
 const fichasDir = resolve(repo, 'packages/db/catalogo/fichas');
 const estadosPath = resolve(repo, 'packages/db/catalogo/estado-fichas.json');
+// Fichas recién agregadas y su fecha: la app les pone "Nuevo" hasta que cada técnico las ve.
+const nuevasPath = resolve(repo, 'packages/db/catalogo/fichas-nuevas.json');
 const fotosPath = resolve(repo, 'imagenes/fichas_tecnicas.json');
 const mapeoPath = resolve(repo, 'imagenes/_datos/mapeo-catalogo.json');
 const salidaJson = resolve(repo, 'apps/mobile/src/beta/catalogo-beta.json');
@@ -43,7 +45,7 @@ export function cargarFichas(): FichaModelo[] {
 }
 
 export function construirCatalogo(fichas: FichaModelo[], estados: Record<string, EstadoRegistrado>,
-  fotos: Map<string, FotoFuente>, mapeo: Map<string, Mapeo>) {
+  fotos: Map<string, FotoFuente>, mapeo: Map<string, Mapeo>, nuevas: Record<string, string> = {}) {
   const clasificaciones = new Map<string, { id: string; label: string }>();
   const tipos: Record<string, { id: string; label: string }[]> = {};
   const deviceModels: Record<string, unknown> = {};
@@ -67,11 +69,16 @@ export function construirCatalogo(fichas: FichaModelo[], estados: Record<string,
       specifications: foto?.especificaciones ?? [], source: foto?.fuente ?? ficha.fidelidad.fuente, mvp: true,
       fichaEstado: estado.estado, generico: ficha.id.includes('generico'),
       validadoPor: estado.validadoPor, validadoEn: estado.fecha, motivoRechazo: estado.motivo,
+      nuevaDesde: nuevas[ficha.id],
     };
     fichasPorModelo[ficha.id] = ficha;
   }
   for (const slug of Object.keys(estados)) {
     if (!fichasPorModelo[slug]) throw new Error(`estado-fichas.json: ${slug} no tiene ficha`);
+  }
+  for (const [slug, fecha] of Object.entries(nuevas)) {
+    if (!fichasPorModelo[slug]) throw new Error(`fichas-nuevas.json: ${slug} no tiene ficha`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) throw new Error(`fichas-nuevas.json: ${slug} debe tener fecha AAAA-MM-DD`);
   }
   const porNombre = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, 'es');
   Object.values(tipos).forEach(lista => lista.sort(porNombre));
@@ -95,7 +102,8 @@ async function main() {
   const estados = leerJson<Record<string, EstadoRegistrado>>(estadosPath);
   const fotos = new Map(leerJson<FotoFuente[]>(fotosPath).map(f => [f.slug, f]));
   const mapeo = new Map(leerJson<Mapeo[]>(mapeoPath).map(m => [m.slug, m]));
-  const catalogo = construirCatalogo(fichas, estados, fotos, mapeo);
+  const nuevas = existsSync(nuevasPath) ? leerJson<Record<string, string>>(nuevasPath) : {};
+  const catalogo = construirCatalogo(fichas, estados, fotos, mapeo, nuevas);
   const texto = `${JSON.stringify(catalogo, null, 2)}\n`;
   const estadosFn = moduloEstados(catalogo.deviceModels as Record<string, { fichaEstado: string }>);
   const faltanFotos = fichas.filter(f => fotos.has(f.id) && !existsSync(resolve(salidaFotos, `${f.id}.webp`))).map(f => f.id);
