@@ -5,10 +5,12 @@ import { confirmar } from "../lib/confirm";
 import { enviar, type Pendiente, type Usuario } from "./api";
 import { catalogoBeta, type ModeloBeta } from "./catalogo";
 import { insignia } from "./estadoFicha";
+import InsigniaNueva from "../topology-app/components/InsigniaNueva";
+import { useUiStore } from "../topology-app/store/uiStore";
 
-type Filtro = "TODAS" | "EN_REVISION" | "VALIDADA" | "RECHAZADA";
+type Filtro = "TODAS" | "NUEVAS" | "EN_REVISION" | "VALIDADA" | "RECHAZADA";
 const FILTROS: { id: Filtro; texto: string }[] = [
-  { id: "TODAS", texto: "Todas" }, { id: "EN_REVISION", texto: "En revisión" },
+  { id: "TODAS", texto: "Todas" }, { id: "NUEVAS", texto: "Nuevas" }, { id: "EN_REVISION", texto: "En revisión" },
   { id: "VALIDADA", texto: "Validadas" }, { id: "RECHAZADA", texto: "Rechazadas" },
 ];
 
@@ -28,10 +30,13 @@ export default function CatalogoBeta({ usuario, onComentar, onDecision }: Props)
   const [filtro, setFiltro] = useState<Filtro>("TODAS");
   const [abierta, setAbierta] = useState<string | null>(null);
   const pendientes = useMemo(() => new Map((usuario?.pendientes ?? []).map(p => [p.ficha, p])), [usuario]);
+  const fichasVistas = useUiStore(s => s.fichasVistas);
+  const marcarFichaVista = useUiStore(s => s.marcarFichaVista);
+  const abrir = (m: ModeloBeta) => { if (m.nuevaDesde) marcarFichaVista(m.id); setAbierta(m.id); };
 
   const lista = useMemo(() => {
     const q = normalizar(buscar.trim());
-    return modelos.filter(m => (filtro === "TODAS" || m.fichaEstado === filtro) &&
+    return modelos.filter(m => (filtro === "TODAS" || (filtro === "NUEVAS" ? !!m.nuevaDesde : m.fichaEstado === filtro)) &&
       (!q || normalizar(`${m.name} ${m.brand} ${m.model} ${m.id}`).includes(q)))
       .sort((a, b) => (clasificacion.get(a.classificationId) ?? "").localeCompare(clasificacion.get(b.classificationId) ?? "", "es") || a.name.localeCompare(b.name, "es"));
   }, [buscar, filtro]);
@@ -57,12 +62,13 @@ export default function CatalogoBeta({ usuario, onComentar, onDecision }: Props)
       <Text style={styles.nota}>{lista.length} de {modelos.length} fichas. Toca una para ver sus datos y comentarla.</Text>
       {lista.map(m => {
         const i = insignia(m, pendientes.get(m.id));
-        return <Pressable key={m.id} onPress={() => setAbierta(m.id)} accessibilityRole="button" testID={`catalogo-${m.id}`} style={styles.fila}>
+        return <Pressable key={m.id} onPress={() => abrir(m)} accessibilityRole="button" testID={`catalogo-${m.id}`} style={styles.fila}>
           {m.photo ? <Image source={{ uri: m.photo }} style={styles.foto} resizeMode="contain" accessibilityIgnoresInvertColors /> : <View style={[styles.foto, styles.sinFoto]}><Text style={styles.sinFotoTexto}>{catalogoBeta.fichas[m.id]?.sigla ?? "?"}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.nombre} numberOfLines={2}>{m.name}</Text>
             <Text style={styles.sub} numberOfLines={1}>{m.brand} · {m.model} · {clasificacion.get(m.classificationId)}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+              {m.nuevaDesde && !fichasVistas.includes(m.id) ? <InsigniaNueva /> : null}
               <Text style={[styles.insignia, { color: i.color, backgroundColor: i.fondo }]} numberOfLines={1}>{i.texto}</Text>
               {m.generico ? <Text style={[styles.insignia, { color: "#374151", backgroundColor: "#F3F4F6" }]}>Genérico</Text> : null}
             </View>

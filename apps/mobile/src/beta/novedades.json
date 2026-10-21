@@ -1,6 +1,19 @@
 {
   "versiones": [
     {
+      "version": "0.6.0",
+      "fecha": "2026-10-21",
+      "titulo": "Equipos del site y etiqueta Nuevo en el catálogo",
+      "resumen": "Llegan al catálogo la OLT, el ODF, el switch LS108G, el Rocket 5AC Lite y la antena sectorial. Las fichas recién agregadas llevan la etiqueta Nuevo hasta que las abres.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Fichas nuevas: OLT TP-Link DS-P7001-08, ODF de 24 puertos SC/APC, switch TP-Link LS108G, Ubiquiti Rocket 5AC Lite y antena sectorial AM-5G19-120, con sus medidas para la Escala real." },
+        { "tipo": "nuevo", "texto": "Los puertos de fibra muestran su pulido por color: azul para UPC y verde para APC." },
+        { "tipo": "nuevo", "texto": "La etiqueta Nuevo aparece en el Catálogo y en Agregar dispositivo. Se quita cuando abres la ficha o eliges ese modelo. En el Catálogo, el filtro Nuevas las junta." },
+        { "tipo": "mejora", "texto": "El ejemplo suma un rack de fibra con la OLT, el ODF y el switch, y la antena sectorial con su Rocket en la torre." },
+        { "tipo": "mejora", "texto": "El eliminador genérico ahora ofrece 5 V." }
+      ]
+    },
+    {
       "version": "0.5.0",
       "fecha": "2026-10-21",
       "titulo": "Novedades dentro de la app",

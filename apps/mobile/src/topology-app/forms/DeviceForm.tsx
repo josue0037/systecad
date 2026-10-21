@@ -5,6 +5,8 @@ import LabeledInput from "../components/LabeledInput";
 import CatalogPicker from "../components/CatalogPicker";
 import SimplePicker from "../components/SimplePicker";
 import ConfirmDialog from "../components/ConfirmDialog";
+import InsigniaNueva from "../components/InsigniaNueva";
+import { useUiStore } from "../store/uiStore";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { DeviceConfigField, DeviceInstance, DeviceModel, DevicePort, DeviceStatus, ID } from "../types";
@@ -78,6 +80,8 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 
   // --- selección / creación de modelo (atributos compartidos) ---
   const [modelId, setModelId] = useState<string | undefined>(undefined);
+  const fichasVistas = useUiStore((s) => s.fichasVistas);
+  const marcarFichaVista = useUiStore((s) => s.marcarFichaVista);
 
   // --- atributos de instancia ---
   const [serialNumber, setSerialNumber] = useState("");
@@ -309,7 +313,10 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
             <TouchableOpacity
               key={item.id}
               style={[styles.modelChip, item.id === modelId && styles.modelChipSelected]}
-              onPress={() => { if (item.id !== modelId) { setModelId(item.id); setAjustes({}); setError(undefined); } }}
+              onPress={() => {
+                if (item.nuevaDesde) marcarFichaVista(item.id);
+                if (item.id !== modelId) { setModelId(item.id); setAjustes({}); setError(undefined); }
+              }}
               accessibilityLabel={item.name}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -317,6 +324,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
                 <Text numberOfLines={1} style={item.id === modelId ? styles.modelChipTextSelected : styles.modelChipText}>
                   {nombreCorto(item)}
                 </Text>
+                {item.nuevaDesde && !fichasVistas.includes(item.id) ? <InsigniaNueva /> : null}
               </View>
             </TouchableOpacity>
           ))}

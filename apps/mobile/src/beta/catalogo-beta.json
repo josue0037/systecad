@@ -21,7 +21,8 @@
       "source": "https://www.syscom.mx/products/10413",
       "mvp": true,
       "fichaEstado": "EN_REVISION",
-      "generico": false
+      "generico": false,
+      "nuevaDesde": "2026-10-21"
     },
     "bateria-agm-12v-100ah-pl100d12v2": {
       "id": "bateria-agm-12v-100ah-pl100d12v2",
@@ -588,7 +589,8 @@
       "source": "https://www.syscom.mx/products/155295",
       "mvp": true,
       "fichaEstado": "EN_REVISION",
-      "generico": false
+      "generico": false,
+      "nuevaDesde": "2026-10-21"
     },
     "olt-deltastream-8p-ds-p7001-08": {
       "id": "olt-deltastream-8p-ds-p7001-08",
@@ -610,7 +612,8 @@
       "source": "https://www.syscom.mx/products/207410",
       "mvp": true,
       "fichaEstado": "EN_REVISION",
-      "generico": false
+      "generico": false,
+      "nuevaDesde": "2026-10-21"
     },
     "panel-longi-hi-mo-x10-540w": {
       "id": "panel-longi-hi-mo-x10-540w",
@@ -690,7 +693,8 @@
       "source": "https://www.syscom.mx/products/174578",
       "mvp": true,
       "fichaEstado": "EN_REVISION",
-      "generico": false
+      "generico": false,
+      "nuevaDesde": "2026-10-21"
     },
     "ubiquiti-litebeam-m5-23": {
       "id": "ubiquiti-litebeam-m5-23",
@@ -756,7 +760,8 @@
       "source": "https://www.syscom.mx/products/72469",
       "mvp": true,
       "fichaEstado": "EN_REVISION",
-      "generico": false
+      "generico": false,
+      "nuevaDesde": "2026-10-21"
     }
   },
   "classifications": [

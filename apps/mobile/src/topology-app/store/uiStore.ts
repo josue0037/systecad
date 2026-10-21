@@ -12,6 +12,9 @@ interface UiState {
   /** última versión de Novedades que el técnico ya vio (null: ninguna) */
   novedadesVistas: string | null;
   marcarNovedades: (version: string) => void;
+  /** fichas nuevas que el técnico ya vio: dejan de llevar "Nuevo" */
+  fichasVistas: string[];
+  marcarFichaVista: (id: string) => void;
 }
 
 // localStorage solo existe en web; en native el persist queda en memoria.
@@ -28,11 +31,17 @@ export const useUiStore = create<UiState>()(
       ocultarTutorialBeta: () => set({ tutorialBetaVisto: true }),
       novedadesVistas: null,
       marcarNovedades: (version) => set({ novedadesVistas: version }),
+      fichasVistas: [],
+      marcarFichaVista: (id) => set((s) => (s.fichasVistas.includes(id) ? s : { fichasVistas: [...s.fichasVistas, id] })),
     }),
     {
       name: "compuzells-ui",
       storage: persister,
-      partialize: (s) => ({ guideSeen: s.guideSeen, tutorialBetaVisto: s.tutorialBetaVisto, novedadesVistas: s.novedadesVistas }),
+      partialize: (s) => ({ guideSeen: s.guideSeen, tutorialBetaVisto: s.tutorialBetaVisto, novedadesVistas: s.novedadesVistas, fichasVistas: s.fichasVistas }),
     },
   ),
 );
+
+/** true si el modelo es nuevo en el catálogo y este técnico todavía no lo ha visto. */
+export const useEsNueva = (modelo?: { id: string; nuevaDesde?: string }) =>
+  useUiStore((s) => !!modelo?.nuevaDesde && !s.fichasVistas.includes(modelo.id));

@@ -72,6 +72,8 @@ export interface DeviceModel {
   mvp?: boolean;
   fichaEstado?: 'BORRADOR' | 'EN_REVISION' | 'VALIDADA' | 'RECHAZADA';
   fichaVersion?: number;
+  /** fecha en que la ficha se agregó al catálogo; lleva "Nuevo" hasta que el técnico la ve */
+  nuevaDesde?: string;
 }
 
 export interface DeviceConfigField {
