@@ -181,6 +181,8 @@ Cada PR que cambie algo que vea el técnico agrega su versión al inicio de
 
 - La más nueva va primero; la prueba `functions-pruebas/novedades.test.ts` revisa el formato en CI.
 - Si un cambio de código no es visible (pruebas, documentación), no hace falta nueva versión.
+- Una ficha nueva se agrega también a `packages/db/catalogo/fichas-nuevas.json` con su fecha:
+  así lleva la etiqueta Nuevo en el Catálogo y en Agregar dispositivo hasta que cada técnico la abre.
 - Con la app abierta, cada técnico ve el aviso "Hay una versión nueva" en menos de
   10 minutos o al volver a la pestaña. Nunca se recarga sola.
 - Si el cambio sube `FORMATO_SESION` (`src/beta/sesion.ts`), el aviso pide exportar
