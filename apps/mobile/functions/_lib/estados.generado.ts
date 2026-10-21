@@ -1,5 +1,6 @@
 // Generado por `pnpm --filter @compuzells/db catalogo:beta`; no editar a mano.
 export const estadosFichas: Record<string, string> = {
+  "antena-sectorial-am-5g19-120": "EN_REVISION",
   "bateria-agm-12v-100ah-pl100d12v2": "EN_REVISION",
   "bateria-agm-12v-120ah-pl120d12v2": "EN_REVISION",
   "bateria-lifepo4-12v-100ah-li10012c": "EN_REVISION",
@@ -31,9 +32,13 @@ export const estadosFichas: Record<string, string> = {
   "mikrotik-rbgpoe": "EN_REVISION",
   "mppt-40a-voc100-xtra4210n": "EN_REVISION",
   "mppt-80a-voc200-tracer8420an": "EN_REVISION",
+  "odf-deslizable-1u-24": "EN_REVISION",
+  "olt-deltastream-8p-ds-p7001-08": "EN_REVISION",
   "panel-longi-hi-mo-x10-540w": "EN_REVISION",
   "regleta-6-tomas": "EN_REVISION",
   "router-wisp-tl-wr840n": "EN_REVISION",
+  "switch-8p-metalico-ls108g": "EN_REVISION",
   "ubiquiti-litebeam-m5-23": "EN_REVISION",
   "ubiquiti-powerbeam-m2-400": "EN_REVISION",
+  "ubiquiti-rocket-5ac-lite": "EN_REVISION",
 };

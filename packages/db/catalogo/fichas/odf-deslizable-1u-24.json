@@ -1,0 +1,320 @@
+{
+  "id": "odf-deslizable-1u-24",
+  "modelo": "LP-ODF-8002 (ODF deslizable 1U, 24 SC/APC)",
+  "marca": "Linkedpro by Epcom",
+  "sigla": "ODF 24",
+  "vista": "odf",
+  "rol": "fibra",
+  "fidelidad": {
+    "fuente": "SYSCOM 155295 (imagenes/_datos/docs/Ficha Técnica - LP-ODF-8002 _ SYSCOM.pdf): 19\", 1U, 24 fibras, charola para 24 empalmes, 4 entradas de cable, acepta LC dúplex, LC simplex o SC simplex con pulido APC, PC o UPC, color negro · adaptadores SC/APC según el site (Josue, 2026-10-21) · hoja de Linkedpro LPODF008 como referencia de un ODF de 24 puertos",
+    "fecha": "2026-10-21"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "p1",
+            "p2",
+            "p3",
+            "p4",
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "p11",
+            "p12",
+            "p13",
+            "p14",
+            "p15",
+            "p16",
+            "p17",
+            "p18",
+            "p19",
+            "p20",
+            "p21",
+            "p22",
+            "p23",
+            "p24"
+          ]
+        }
+      ],
+      "colorCarcasa": "#1F2328",
+      "foto": "fibra/odf-deslizable-1u-24.png",
+      "silueta": "rack"
+    }
+  },
+  "puertos": [
+    {
+      "id": "p1",
+      "nombre": "Puerto 1",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p2",
+      "nombre": "Puerto 2",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p3",
+      "nombre": "Puerto 3",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p4",
+      "nombre": "Puerto 4",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p5",
+      "nombre": "Puerto 5",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p6",
+      "nombre": "Puerto 6",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p7",
+      "nombre": "Puerto 7",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p8",
+      "nombre": "Puerto 8",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p9",
+      "nombre": "Puerto 9",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p10",
+      "nombre": "Puerto 10",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p11",
+      "nombre": "Puerto 11",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p12",
+      "nombre": "Puerto 12",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p13",
+      "nombre": "Puerto 13",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p14",
+      "nombre": "Puerto 14",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p15",
+      "nombre": "Puerto 15",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p16",
+      "nombre": "Puerto 16",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p17",
+      "nombre": "Puerto 17",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p18",
+      "nombre": "Puerto 18",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p19",
+      "nombre": "Puerto 19",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p20",
+      "nombre": "Puerto 20",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p21",
+      "nombre": "Puerto 21",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p22",
+      "nombre": "Puerto 22",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p23",
+      "nombre": "Puerto 23",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    },
+    {
+      "id": "p24",
+      "nombre": "Puerto 24",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+    }
+  ],
+  "estados": []
+}

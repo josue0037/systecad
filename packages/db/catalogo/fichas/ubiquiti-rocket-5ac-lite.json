@@ -1,0 +1,388 @@
+{
+  "id": "ubiquiti-rocket-5ac-lite",
+  "modelo": "Rocket 5AC Lite (R5AC-LITE)",
+  "marca": "Ubiquiti",
+  "sigla": "Rocket 5AC",
+  "vista": "radio-base",
+  "rol": "radio",
+  "potenciaW": 8.5,
+  "rf": {
+    "protocolo": "airMAX",
+    "modo": "AP/SM",
+    "frecuenciaMHz": [
+      5150,
+      5875
+    ],
+    "anchosMHz": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      80
+    ],
+    "antena": "conectorizada",
+    "potenciaMaxDbm": 27,
+    "compatibleCon": [
+      "airMAX AC (5 GHz)",
+      "airMAX M (5 GHz) en modo mixto de airOS 8"
+    ]
+  },
+  "fidelidad": {
+    "fuente": "Ubiquiti Rocket5ac Datasheet (imagenes/_datos/docs/Rocket5ac_DS.pdf) y SYSCOM 72469 (imagenes/_datos/docs/Ficha Técnica - R5AC-LITE _ SYSCOM.pdf): 2 RP-SMA a prueba de agua (Chain 0 y Chain 1), Gigabit Ethernet, PoE pasivo 24 V 0.5 A (pares 4,5+ / 7,8 −), 8.5 W, 27 dBm, LEDs Power, Ethernet y 4 de señal · se monta en la antena airMAX Sector (QSG AM-5G19-120)",
+    "fecha": "2026-10-21"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      },
+      {
+        "id": "lan",
+        "nombre": "Ethernet",
+        "colores": [
+          "verde",
+          "verde-parpadeo",
+          "apagado"
+        ]
+      },
+      {
+        "id": "sig1",
+        "nombre": "Señal 1",
+        "colores": [
+          "rojo",
+          "apagado"
+        ]
+      },
+      {
+        "id": "sig2",
+        "nombre": "Señal 2",
+        "colores": [
+          "ambar",
+          "apagado"
+        ]
+      },
+      {
+        "id": "sig3",
+        "nombre": "Señal 3",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      },
+      {
+        "id": "sig4",
+        "nombre": "Señal 4",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Reset"
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "arriba",
+          "puertos": [
+            "rf0",
+            "rf1"
+          ]
+        },
+        {
+          "id": "abajo",
+          "puertos": [
+            "eth0"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#F3F4F5",
+      "foto": "radios/ubiquiti-rocket-5ac-lite.png"
+    }
+  },
+  "puertos": [
+    {
+      "id": "eth0",
+      "nombre": "Ethernet (PoE in)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "pasivo-24"
+      ],
+      "v": 24,
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "PoE pasivo 24 V 0.5 A con el adaptador Gigabit incluido (802.3af/at no lo alimenta)."
+    },
+    {
+      "id": "rf0",
+      "nombre": "Chain 0",
+      "tipo": "rf",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RP-SMA"
+      },
+      "banda": "5 GHz",
+      "nota": "RP-SMA a prueba de agua; va a la antena con el jumper RF que trae la antena sectorial."
+    },
+    {
+      "id": "rf1",
+      "nombre": "Chain 1",
+      "tipo": "rf",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RP-SMA"
+      },
+      "banda": "5 GHz",
+      "nota": "RP-SMA a prueba de agua; segunda polarización de la antena."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "poeEntradaV",
+              "op": ">=",
+              "valor": 20
+            },
+            {
+              "magnitud": "poeEntradaV",
+              "op": "<=",
+              "valor": 30
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "no": {
+              "magnitud": "poeEntradaV",
+              "op": ">",
+              "valor": 0
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "El radio no enciende: necesita PoE pasivo de 24 V (802.3af/at no lo alimenta)"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "poeEntradaV",
+        "op": ">",
+        "valor": 30
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "PoE de más de 30 V: daña el Rocket, que solo acepta PoE pasivo de 24 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "lan": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -94
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "sig1": "rojo"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -80
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "sig2": "ambar"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -73
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "sig3": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 20
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 30
+          },
+          {
+            "magnitud": "rssi",
+            "op": ">",
+            "valor": -65
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "sig4": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "alguna": [
+          {
+            "no": {
+              "conectado": "rf0"
+            }
+          },
+          {
+            "no": {
+              "conectado": "rf1"
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "El Rocket necesita la antena conectada en sus dos cadenas (Chain 0 y Chain 1)."
+        }
+      }
+    }
+  ]
+}

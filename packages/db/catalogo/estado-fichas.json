@@ -1,4 +1,7 @@
 {
+  "antena-sectorial-am-5g19-120": {
+    "estado": "EN_REVISION"
+  },
   "bateria-agm-12v-100ah-pl100d12v2": {
     "estado": "EN_REVISION"
   },
@@ -92,6 +95,12 @@
   "mppt-80a-voc200-tracer8420an": {
     "estado": "EN_REVISION"
   },
+  "odf-deslizable-1u-24": {
+    "estado": "EN_REVISION"
+  },
+  "olt-deltastream-8p-ds-p7001-08": {
+    "estado": "EN_REVISION"
+  },
   "panel-longi-hi-mo-x10-540w": {
     "estado": "EN_REVISION"
   },
@@ -101,10 +110,16 @@
   "router-wisp-tl-wr840n": {
     "estado": "EN_REVISION"
   },
+  "switch-8p-metalico-ls108g": {
+    "estado": "EN_REVISION"
+  },
   "ubiquiti-litebeam-m5-23": {
     "estado": "EN_REVISION"
   },
   "ubiquiti-powerbeam-m2-400": {
+    "estado": "EN_REVISION"
+  },
+  "ubiquiti-rocket-5ac-lite": {
     "estado": "EN_REVISION"
   }
 }

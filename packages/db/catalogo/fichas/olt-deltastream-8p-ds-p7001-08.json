@@ -1,0 +1,251 @@
+{
+  "id": "olt-deltastream-8p-ds-p7001-08",
+  "modelo": "DS-P7001-08 (DeltaStream, 8 puertos GPON)",
+  "marca": "TP-Link",
+  "sigla": "OLT 8 PON",
+  "vista": "olt",
+  "rol": "fibra",
+  "potenciaW": 70,
+  "fidelidad": {
+    "fuente": "TP-Link DS-P7001-08 Datasheet (imagenes/_datos/docs/DS-P7001-08 (UN) 1.0 Datasheet.pdf) y SYSCOM 207410 (imagenes/_datos/docs/Ficha Técnica - DS-P7001-08 _ SYSCOM.pdf): 8 PON en jaula SFP, 2 SFP+ 10G, 1 RJ45 uplink, consola, MGMT, puerto de alarma y doble fuente CA · módulo GPON: DS-PMAC+ (inventario consolidado) · el puerto de alarma no se dibuja: la hoja no dice su conector · orden de los puertos al frente aprox.",
+    "fecha": "2026-10-21"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "pon1",
+            "pon2",
+            "pon3",
+            "pon4",
+            "pon5",
+            "pon6",
+            "pon7",
+            "pon8",
+            "sfp1",
+            "sfp2",
+            "uplink",
+            "mgmt",
+            "consola"
+          ]
+        },
+        {
+          "id": "abajo",
+          "puertos": [
+            "ac1",
+            "ac2"
+          ]
+        }
+      ],
+      "colorCarcasa": "#2F3338",
+      "foto": "fibra/olt-deltastream-8p-ds-p7001-08.png",
+      "silueta": "rack"
+    }
+  },
+  "puertos": [
+    {
+      "id": "pon1",
+      "nombre": "PON 1",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "UPC",
+      "protocolo": "GPON 2.5G/1.25G",
+      "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+    },
+    {
+      "id": "pon2",
+      "nombre": "PON 2",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "UPC",
+      "protocolo": "GPON 2.5G/1.25G",
+      "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+    },
+    {
+      "id": "pon3",
+      "nombre": "PON 3",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "UPC",
+      "protocolo": "GPON 2.5G/1.25G",
+      "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+    },
+    {
+      "id": "pon4",
+      "nombre": "PON 4",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "UPC",
+      "protocolo": "GPON 2.5G/1.25G",
+      "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+    },
+    {
+      "id": "pon5",
+      "nombre": "PON 5",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "UPC",
+      "protocolo": "GPON 2.5G/1.25G",
+      "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+    },
+    {
+      "id": "pon6",
+      "nombre": "PON 6",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "UPC",
+      "protocolo": "GPON 2.5G/1.25G",
+      "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+    },
+    {
+      "id": "pon7",
+      "nombre": "PON 7",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "UPC",
+      "protocolo": "GPON 2.5G/1.25G",
+      "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+    },
+    {
+      "id": "pon8",
+      "nombre": "PON 8",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "UPC",
+      "protocolo": "GPON 2.5G/1.25G",
+      "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+    },
+    {
+      "id": "sfp1",
+      "nombre": "SFP+ 1 (uplink 10G)",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP"
+      },
+      "protocolo": "10GBase SFP+",
+      "nota": "Uplink 10 Gbps hacia el router."
+    },
+    {
+      "id": "sfp2",
+      "nombre": "SFP+ 2 (uplink 10G)",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP"
+      },
+      "protocolo": "10GBase SFP+",
+      "nota": "Uplink 10 Gbps hacia el router."
+    },
+    {
+      "id": "uplink",
+      "nombre": "Uplink GE",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "Uplink Gigabit de cobre hacia el router."
+    },
+    {
+      "id": "mgmt",
+      "nombre": "MGMT",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "nota": "Puerto de administración (fuera de banda)."
+    },
+    {
+      "id": "consola",
+      "nombre": "Consola",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "nota": "Consola serial RJ45; el cable viene en la caja."
+    },
+    {
+      "id": "ac1",
+      "nombre": "Fuente 1 CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        100,
+        240
+      ],
+      "nota": "Fuente redundante 1: 100–240 Vca 50/60 Hz (también hay versión CD −38.4 a −72 V). Consumo máx. 70 W."
+    },
+    {
+      "id": "ac2",
+      "nombre": "Fuente 2 CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        100,
+        240
+      ],
+      "nota": "Fuente redundante 2: con una sola conectada la OLT funciona; la segunda es respaldo."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "alguna": [
+            {
+              "conectado": "ac1"
+            },
+            {
+              "conectado": "ac2"
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "La OLT no tiene corriente: conecta al menos una de sus dos fuentes a 100–240 Vca."
+        }
+      }
+    }
+  ]
+}

@@ -18,11 +18,12 @@ const TORRE: Lugar = { edificio: NODO_TORRE, contenedor: "torre" };
 const PANELES: Lugar = { edificio: NODO_TORRE, contenedor: "paneles" };
 const ENERGIA: Lugar = { edificio: NODO_ENERGIA, contenedor: "energia" };
 const RED: Lugar = { edificio: NODO_RED, contenedor: "red" };
+const FIBRA: Lugar = { edificio: NODO_RED, contenedor: "fibra" };
 
 const EDIFICIOS: { id: string; nombre: string; indicaciones: string; x: number; y: number }[] = [
   { id: NODO_TORRE, nombre: "Ejemplo · Nodo solar: torre", indicaciones: "Paneles y radios del nodo.", x: 40, y: 40 },
   { id: NODO_ENERGIA, nombre: "Ejemplo · Nodo solar: energía", indicaciones: "Controladores, baterías, inversores y distribución de CD.", x: 580, y: 40 },
-  { id: NODO_RED, nombre: "Ejemplo · Nodo solar: red", indicaciones: "Regleta, inyectores PoE y routers.", x: 1120, y: 40 },
+  { id: NODO_RED, nombre: "Ejemplo · Nodo solar: red", indicaciones: "Regleta, inyectores PoE, routers y el rack de fibra con la OLT.", x: 1120, y: 40 },
   { id: CASA_A, nombre: "Ejemplo · Casa A (CFE con respaldo)", indicaciones: "Cliente con Force 130 y respaldo de batería para el WiFi.", x: 1700, y: 40 },
   { id: CASA_B, nombre: "Ejemplo · Casa B (CFE)", indicaciones: "Cliente con LiteBeam, hEX S y fuentes genéricas.", x: 2240, y: 40 },
 ];
@@ -32,6 +33,7 @@ const CONTENEDORES: { id: string; edificio: string; nombre: string; tipo: string
   { id: "paneles", edificio: NODO_TORRE, nombre: "Soporte de paneles", tipo: "ct_soporte" },
   { id: "energia", edificio: NODO_ENERGIA, nombre: "Rack de energía", tipo: "ct_rack" },
   { id: "red", edificio: NODO_RED, nombre: "Gabinete de red", tipo: "ct_gabinete" },
+  { id: "fibra", edificio: NODO_RED, nombre: "Rack de fibra", tipo: "ct_rack" },
 ];
 
 const EQUIPOS: Equipo[] = [
@@ -42,6 +44,8 @@ const EQUIPOS: Equipo[] = [
   { id: "force4625", modelo: "cambium-epmp-force-4625", en: TORRE, nota: "Enlace de 6 GHz hacia el proveedor" },
   { id: "powerbeam", modelo: "ubiquiti-powerbeam-m2-400", en: TORRE },
   { id: "litebeam-1", modelo: "ubiquiti-litebeam-m5-23", en: TORRE },
+  { id: "sectorial", modelo: "antena-sectorial-am-5g19-120", en: TORRE },
+  { id: "rocket", modelo: "ubiquiti-rocket-5ac-lite", en: TORRE, nota: "Radio de la antena sectorial" },
   // Energía: dos sistemas solares independientes. Controladores, inversores y distribución van en un rack
   // de 24U (justo caben); las baterías, en el piso junto al rack.
   { id: "tracer", modelo: "mppt-80a-voc200-tracer8420an", en: ENERGIA },
@@ -65,6 +69,13 @@ const EQUIPOS: Equipo[] = [
   { id: "elim-hex", modelo: "eliminador-hex-s-24v-1-2a", en: RED },
   { id: "rbgpoe", modelo: "mikrotik-rbgpoe", en: RED },
   { id: "hex-nodo", modelo: "mikrotik-hex-s-rb760igs", en: RED, nota: "Router del WiFi del sitio" },
+  // Fibra y switch del sitio, con su propia regleta
+  { id: "regleta-2", modelo: "regleta-6-tomas", en: RED },
+  { id: "iny-rocket", modelo: "inyector-powerbeam-m2-24v-0-5a", en: RED },
+  { id: "olt", modelo: "olt-deltastream-8p-ds-p7001-08", en: FIBRA, nota: "OLT GPON del sitio" },
+  { id: "odf", modelo: "odf-deslizable-1u-24", en: FIBRA },
+  { id: "elim-sw", modelo: "eliminador-cd-generico", en: FIBRA, ajustes: { voltaje: "5", corriente: "1.2" } },
+  { id: "ls108g", modelo: "switch-8p-metalico-ls108g", en: FIBRA },
   // Casa A: CFE con cargador, batería e inversor de respaldo
   { id: "cfe-a", modelo: "linea-cfe", en: { edificio: CASA_A } },
   { id: "contacto", modelo: "contacto-doble", en: { edificio: CASA_A } },
@@ -119,6 +130,19 @@ const CABLES: Cable[] = [
   ["rb4011", "eth4", "iny-pb", "lan-in"],
   ["rb4011", "eth5", "iny-lb", "lan-in"],
   ["rb4011", "eth6", "rbgpoe", "data"],
+  // Fibra, switch y sectorial
+  ["regleta", "ac-out-6", "regleta-2", "ac-in"],
+  ["regleta-2", "ac-out-1", "olt", "ac1"],
+  ["regleta-2", "ac-out-2", "elim-sw", "ac-in"],
+  ["regleta-2", "ac-out-3", "iny-rocket", "ac-in"],
+  ["elim-sw", "dc-p", "ls108g", "dc-p"],
+  ["rb4011", "eth7", "olt", "uplink"],
+  ["olt", "pon1", "odf", "p1"],
+  ["rb4011", "eth8", "ls108g", "eth1"],
+  ["rb4011", "eth9", "iny-rocket", "lan-in"],
+  ["iny-rocket", "poe-out", "rocket", "eth0"],
+  ["rocket", "rf0", "sectorial", "rf-v"],
+  ["rocket", "rf1", "sectorial", "rf-h"],
   // Casa A: CFE → contacto → cargador → litio → inversor → WiFi con respaldo
   ["cfe-a", "ac-out-1", "contacto", "ac-in"],
   ["contacto", "ac-out-1", "cargador", "ac"],

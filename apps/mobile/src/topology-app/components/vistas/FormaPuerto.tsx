@@ -7,6 +7,7 @@ export const TONOS = {
   positivo: '#E74C3C', negativo: '#111827', neutro: '#6B7280',
   metal: '#C0C4C8', metalOscuro: '#8A9097', tornillo: '#333333',
   plasticoNegro: '#17191D', hueco: '#3A3D42', poeOut: '#E8892B', rts: '#2D5A2D',
+  apc: '#16A34A', upc: '#2563EB',
 } as const;
 
 const anilloPolaridad = (p: PuertoDibujo) =>
@@ -84,6 +85,14 @@ function Generico({ p }: { p: PuertoDibujo }) {
     <Rect x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={2} fill="#A7B1B9" stroke="#2A3037" strokeWidth={2} />
     <Rect x={p.x + 3} y={p.y + 3} width={p.ancho - 6} height={p.alto - 6} fill="#252D35" />
   </G>;
+  if (p.forma === 'optico') {
+    // adaptador SC: verde si es APC, azul si es UPC (el mismo código de color que en campo)
+    const color = p.pulido === 'APC' ? TONOS.apc : p.pulido === 'UPC' ? TONOS.upc : '#6B7280';
+    return <G>
+      <Rect x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={2} fill={color} stroke="#0F172A" strokeWidth={1} />
+      <Rect x={p.x + p.ancho / 2 - 3} y={p.y + 4} width={6} height={p.alto - 8} rx={1} fill="#F8FAFC" />
+    </G>;
+  }
   return <Rect x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={4} fill="#2B2F36" stroke={anilloPolaridad(p)} strokeWidth={2} />;
 }
 

@@ -123,3 +123,15 @@ describe('escena armada desde el lienzo', () => {
     expect(validarMontajes(escena)).toEqual([]);
   });
 });
+
+test('equipos del site: OLT y ODF caben en el rack de 24U y la antena sectorial con su Rocket en la torre', () => {
+  const rack = ['olt-deltastream-8p-ds-p7001-08', 'odf-deslizable-1u-24', 'switch-8p-metalico-ls108g'];
+  const torre = ['antena-sectorial-am-5g19-120', 'ubiquiti-rocket-5ac-lite'];
+  const { escena, sinLugar } = armarEscena(
+    [{ id: 'r', estructura: 'eirl-5524', nombre: 'Rack' }, { id: 't', estructura: 'stz-45', nombre: 'Torre' }],
+    [...rack.map(id => ({ id, modeloId: id, lugarId: 'r', nombre: id, medidas: medidasEquipo(id) })),
+      ...torre.map(id => ({ id, modeloId: id, lugarId: 't', nombre: id, medidas: medidasEquipo(id) }))]);
+  expect(sinLugar).toEqual([]);
+  expect(validarMontajes(escena)).toEqual([]);
+  expect(cajaMontaje(escena, escena.montajes.find(m => m.id === 'olt-deltastream-8p-ds-p7001-08')!).alto).toBeCloseTo(MM_POR_U);
+});

@@ -100,7 +100,7 @@ export const FichaModeloSchema = z.object({
   modelo: texto,
   marca: texto.optional(),
   sigla: texto,
-  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'onu', 'splitter', 'cierre', 'antena', 'carga', 'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']),
+  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'odf', 'onu', 'splitter', 'cierre', 'antena', 'carga', 'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']),
   rol,
   potenciaW: z.number().finite().positive().optional(),
   quimica: quimica.optional(),

@@ -22,6 +22,8 @@ export interface PuertoDibujo {
   poe?: 'in' | 'out';
   genero?: 'macho' | 'hembra';
   contactosCa?: number;
+  /** Fibra: el adaptador se pinta azul (UPC) o verde (APC), como en campo. */
+  pulido?: 'UPC' | 'APC';
 }
 export interface PlanoVista {
   plantilla: PlantillaVista;
@@ -62,6 +64,7 @@ const TAMANOS: Partial<Record<PlantillaVista, [number, number]>> = {
   'controlador-mppt': [270, 430], router: [300, 180], bateria: [265, 190],
   'panel-fv': [220, 330], 'radio-cpe': [270, 290], 'radio-base': [275, 310],
   inversor: [320, 190], cargador: [310, 180], 'inyector-poe': [270, 135],
+  olt: [520, 210], odf: [520, 190], switch: [300, 160], antena: [200, 380],
 };
 
 function tamano(ficha: FichaModelo): [number, number] | null {
@@ -74,6 +77,10 @@ function tamano(ficha: FichaModelo): [number, number] | null {
       silueta === 'antenas' ? 275 : silueta === 'rack' ? 250 : silueta === 'caja' ? 220 : 180];
   }
   if (ficha.vista === 'radio-cpe' && silueta === 'plato') return [300, 290];
+  if (ficha.vista === 'switch') {
+    const frontales = ficha.frente.disposicion?.caras.find(c => c.id === 'frente')?.puertos.length ?? ficha.puertos.length;
+    return [Math.max(300, frontales * 38 + 70), base[1]];
+  }
   return base;
 }
 
@@ -108,6 +115,7 @@ function crearPuerto(p: Puerto, cara: Cara, centro: Punto, desplazamiento = 0, c
     ...(p.conector.genero ? { genero: p.conector.genero } : {}),
     ...(forma === 'ac' && contactosCa === 2 ? { contactosCa } : {}),
     ...(p.tipo === 'poe-in' ? { poe: 'in' as const } : p.tipo === 'poe-out' ? { poe: 'out' as const } : {}),
+    ...(p.pulido ? { pulido: p.pulido } : {}),
   };
 }
 
@@ -162,6 +170,10 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       } else if (extraIzq) centro = { ...centro, x: centro.x + extraIzq };
       if (ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' && cara.id === 'frente')
         centro = { x: [45, 90, 128, 166, 204, 242, 330, 368, 406, 444, 482][i] ?? centro.x, y: 103 };
+      // OLT: una fila al frente arriba de la cara trasera; ODF: dos filas de 12 adaptadores
+      if (ficha.vista === 'olt' && cara.id === 'frente') centro = { ...centro, y: 90 };
+      if (ficha.vista === 'odf' && cara.id === 'frente')
+        centro = { x: anchoFrente / 2 + ((i % 12) - 5.5) * 36, y: i < 12 ? 72 : 124 };
       if (ficha.vista === 'controlador-mppt' && cara.id === 'abajo') {
         const esEnergia = (entrada: string) => entrada.split('|').some(id => /^(pv|bat|out)-[pn]$/.test(id));
         const fila = cara.puertos.filter(entrada => esEnergia(entrada) === esEnergia(grupo));
@@ -210,7 +222,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   const caras = carasDeclaradas;
   if (ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' && caras.has('der'))
     carasFisicas.push({ id: 'der', caja: cajaLateral('der'), leyenda: 'LATERAL', tamanoLeyenda: 8 });
-  if (ficha.vista === 'router' && caras.has('abajo'))
+  if ((ficha.vista === 'router' || ficha.vista === 'olt') && caras.has('abajo'))
     carasFisicas.push({ id: 'abajo', caja: { x: 16, y: alto - 70, ancho: ancho - 32, alto: 66 }, leyenda: 'TRASERA', tamanoLeyenda: 8 });
   if (ficha.vista.startsWith('radio-') && caras.has('abajo'))
     carasFisicas.push({ id: 'abajo', caja: { x: 22, y: alto - 49, ancho: ancho - 44, alto: 45 }, leyenda: 'INFERIOR', tamanoLeyenda: 8 });
@@ -268,6 +280,8 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
     ...(ficha.vista === 'router' ? [{ id: 'carcasa-router', x: carcasa.x, y: ficha.frente.disposicion?.silueta === 'antenas' ? 65 : carcasa.y + 16,
       ancho: carcasa.ancho, alto: ficha.frente.disposicion?.silueta === 'antenas' ? 150 : carcasa.alto - 30, color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
+    ...(ficha.vista === 'olt' || ficha.vista === 'odf' || ficha.vista === 'switch' ? [{ id: `carcasa-${ficha.vista}`,
+      x: carcasa.x, y: carcasa.y, ancho: carcasa.ancho, alto: carcasa.alto, color: ficha.frente.disposicion?.colorCarcasa ?? '#2F3338' }] : []),
     ...(ficha.vista === 'inversor' ? [{ id: 'carcasa-inversor', x: carcasa.x, y: carcasa.y + 14, ancho: carcasa.ancho, alto: carcasa.alto - 28,
       color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
     ...(ficha.vista === 'cargador' ? [{ id: 'carcasa-cargador', x: carcasa.x, y: carcasa.y + 12, ancho: carcasa.ancho, alto: carcasa.alto - 24,
