@@ -1,6 +1,28 @@
 {
   "formato": 1,
   "deviceModels": {
+    "antena-sectorial-am-5g19-120": {
+      "id": "antena-sectorial-am-5g19-120",
+      "slug": "antena-sectorial-am-5g19-120",
+      "name": "AM5G19120 Antena sectorial para radio estaciones base airMAX de 120 grados de cobertura horizontal, 5 GHz (5.15-5.85 GHz) de 19 dBi",
+      "classificationId": "cat-antenas-y-rf",
+      "typeId": "cat-antenas-y-rf--antena",
+      "brand": "UBIQUITI",
+      "model": "AM-5G19-120",
+      "photo": "/catalogo-beta/fotos/antena-sectorial-am-5g19-120.webp",
+      "specifications": [
+        "Doble polaridad vertical y horizontal simultánea",
+        "Rango de frecuencia 5.15-5.85 GHz",
+        "Ganancia de 19 dBi para señal potente",
+        "Diseño compacto de 700x135x73 mm",
+        "Peso ligero de 5.9 kg",
+        "Montaje universal para equipos Rocket"
+      ],
+      "source": "https://www.syscom.mx/products/10413",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
     "bateria-agm-12v-100ah-pl100d12v2": {
       "id": "bateria-agm-12v-100ah-pl100d12v2",
       "slug": "bateria-agm-12v-100ah-pl100d12v2",
@@ -546,6 +568,50 @@
       "fichaEstado": "EN_REVISION",
       "generico": false
     },
+    "odf-deslizable-1u-24": {
+      "id": "odf-deslizable-1u-24",
+      "slug": "odf-deslizable-1u-24",
+      "name": "LPODF8002 Distribuidor de Fibra Óptica Deslizable, Vacío, 19 Pulgadas (48.26 cm), Acepta 24 Adaptadores LC Duplex o LC Simplex o 24 SC Simplex, 1U",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--odf",
+      "brand": "LINKEDPRO BY EPCOM",
+      "model": "LP-ODF-8002",
+      "photo": "/catalogo-beta/fotos/odf-deslizable-1u-24.webp",
+      "specifications": [
+        "Capacidad para 24 fibras en 1U",
+        "Charola integrada para 24 empalmes ópticos",
+        "Compatibilidad con cables de hasta 16 mm",
+        "4 puntos de entrada para múltiples cables",
+        "Acepta adaptadores LC Duplex/SC Simplex",
+        "Diseño 19 pulgadas para rack estándar"
+      ],
+      "source": "https://www.syscom.mx/products/155295",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
+    "olt-deltastream-8p-ds-p7001-08": {
+      "id": "olt-deltastream-8p-ds-p7001-08",
+      "slug": "olt-deltastream-8p-ds-p7001-08",
+      "name": "DSP700108 Delta Stream - OLT de 8 Puertos GPON / Conexión Hasta 1,024 ONUs / 1 Puerto Gigabit RJ45 Uplink / 2 Puertos SFP+ 10GbE Uplink / Fuentes Redundantes AC-AC (incluidas) / Administración desde la Nube Sin Costo (DPMS)",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--olt",
+      "brand": "TP-LINK",
+      "model": "DS-P7001-08",
+      "photo": "/catalogo-beta/fotos/olt-deltastream-8p-ds-p7001-08.webp",
+      "specifications": [
+        "División 1: 128 con gestión en la nube gratuita",
+        "8 puertos PON 2.5G y 2 SFP+ 10G",
+        "Doble fuente de alimentación 100-240V CA",
+        "Diseño compacto 440 x 260 x 44 mm",
+        "Operación en temperaturas 0 a 50 °C",
+        "Autenticación automática ONU y soporte IPv6"
+      ],
+      "source": "https://www.syscom.mx/products/207410",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
     "panel-longi-hi-mo-x10-540w": {
       "id": "panel-longi-hi-mo-x10-540w",
       "slug": "panel-longi-hi-mo-x10-540w",
@@ -604,6 +670,28 @@
       "fichaEstado": "EN_REVISION",
       "generico": false
     },
+    "switch-8p-metalico-ls108g": {
+      "id": "switch-8p-metalico-ls108g",
+      "slug": "switch-8p-metalico-ls108g",
+      "name": "LS108G Switch de escritorio Gigabit de 8 puertos 10/100/1000Mbps, carcasa metálica",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--switch",
+      "brand": "TP-LINK",
+      "model": "LS108G",
+      "photo": "/catalogo-beta/fotos/switch-8p-metalico-ls108g.webp",
+      "specifications": [
+        "Switch Gigabit no administrado de 8 puertos 10/100/1000 Mbps",
+        "Plug-and-play sin configuración, conexión inmediata a múltiples dispositivos",
+        "Tecnología Green Ethernet con ahorro energético inteligente",
+        "Soporta QoS 802.1p/DSCP para priorización de tráfico",
+        "Carcasa metálica resistente, diseño compacto para escritorio o pared",
+        "Auto-MDI/MDIX en todos los puertos, compatibilidad con todos los cables"
+      ],
+      "source": "https://www.syscom.mx/products/174578",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
+    },
     "ubiquiti-litebeam-m5-23": {
       "id": "ubiquiti-litebeam-m5-23",
       "slug": "ubiquiti-litebeam-m5-23",
@@ -647,6 +735,28 @@
       "mvp": true,
       "fichaEstado": "EN_REVISION",
       "generico": false
+    },
+    "ubiquiti-rocket-5ac-lite": {
+      "id": "ubiquiti-rocket-5ac-lite",
+      "slug": "ubiquiti-rocket-5ac-lite",
+      "name": "R5ACLITE Radio Estación Base airMAX AC Lite hasta 500 Mbps, 5 GHz (5150 - 5875 MHz)",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--estacion-base",
+      "brand": "UBIQUITI",
+      "model": "R5AC-LITE",
+      "photo": "/catalogo-beta/fotos/ubiquiti-rocket-5ac-lite.webp",
+      "specifications": [
+        "Puerto de datos Gigabit Ethernet 10/100/1000 Mbps",
+        "Conectores RF duales RP-SMA para conexión estable",
+        "Anchos de canal PTP hasta 80 MHz ajustables",
+        "Rango de temperatura ampliado -40°C a 80°C",
+        "Tecnología AirMax con sistema operativo AiROS 8",
+        "Alimentación 24V 0.5A para operación eficiente"
+      ],
+      "source": "https://www.syscom.mx/products/72469",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false
     }
   },
   "classifications": [
@@ -655,8 +765,16 @@
       "label": "Alimentación eléctrica"
     },
     {
+      "id": "cat-antenas-y-rf",
+      "label": "Antenas y RF"
+    },
+    {
       "id": "cat-energia-solar-y-respaldo",
       "label": "Energía solar y respaldo"
+    },
+    {
+      "id": "cat-fibra-optica-fttx",
+      "label": "Fibra óptica / FTTx"
     },
     {
       "id": "cat-radios-y-enlaces",
@@ -668,6 +786,12 @@
     }
   ],
   "deviceTypesByClassification": {
+    "cat-antenas-y-rf": [
+      {
+        "id": "cat-antenas-y-rf--antena",
+        "label": "Antena"
+      }
+    ],
     "cat-energia-solar-y-respaldo": [
       {
         "id": "cat-energia-solar-y-respaldo--bateria",
@@ -742,10 +866,103 @@
       {
         "id": "cat-red-activa--router-wi-fi",
         "label": "Router Wi-Fi"
+      },
+      {
+        "id": "cat-red-activa--switch",
+        "label": "Switch"
+      }
+    ],
+    "cat-fibra-optica-fttx": [
+      {
+        "id": "cat-fibra-optica-fttx--odf",
+        "label": "ODF"
+      },
+      {
+        "id": "cat-fibra-optica-fttx--olt",
+        "label": "OLT"
       }
     ]
   },
   "fichas": {
+    "antena-sectorial-am-5g19-120": {
+      "id": "antena-sectorial-am-5g19-120",
+      "modelo": "AM-5G19-120 (airMAX Sector 5 GHz, 120°, 19 dBi)",
+      "marca": "Ubiquiti",
+      "sigla": "Sector 120°",
+      "vista": "antena",
+      "rol": "antena",
+      "fidelidad": {
+        "fuente": "Ubiquiti airMAX Sector Antennas Datasheet y Quick Start Guide AM-5G19-120 (imagenes/_datos/docs) y SYSCOM 10413: 5.15–5.85 GHz, 18.6–19.1 dBi, 123° H/V, polarización lineal doble, 700 × 135 × 73 mm, 5.9 kg, montaje para Rocket y jumpers RF a prueba de agua incluidos · el tipo del conector de la antena no viene en la hoja: se dibuja el extremo RP-SMA del jumper que va al Rocket",
+        "fecha": "2026-10-21"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "rf-v",
+                "rf-h"
+              ]
+            }
+          ],
+          "colorCarcasa": "#F3F4F5",
+          "silueta": "panel",
+          "foto": "antenas-rf/antena-sectorial-am-5g19-120.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "rf-v",
+          "nombre": "RF polarización 1",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "Polarización lineal 1; jumper RF incluido hacia Chain 0 del Rocket."
+        },
+        {
+          "id": "rf-h",
+          "nombre": "RF polarización 2",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "Polarización lineal 2; jumper RF incluido hacia Chain 1 del Rocket."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "alguna": [
+              {
+                "no": {
+                  "conectado": "rf-v"
+                }
+              },
+              {
+                "no": {
+                  "conectado": "rf-h"
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "La antena necesita sus dos jumpers RF al Rocket (una polarización por cadena)."
+            }
+          }
+        }
+      ]
+    },
     "bateria-agm-12v-100ah-pl100d12v2": {
       "id": "bateria-agm-12v-100ah-pl100d12v2",
       "modelo": "PL100D12V2",
@@ -2459,6 +2676,10 @@
           "nombre": "Voltaje de salida",
           "defecto": "9",
           "opciones": [
+            {
+              "valor": "5",
+              "etiqueta": "5 V"
+            },
             {
               "valor": "9",
               "etiqueta": "9 V"
@@ -5663,6 +5884,577 @@
         }
       ]
     },
+    "odf-deslizable-1u-24": {
+      "id": "odf-deslizable-1u-24",
+      "modelo": "LP-ODF-8002 (ODF deslizable 1U, 24 SC/APC)",
+      "marca": "Linkedpro by Epcom",
+      "sigla": "ODF 24",
+      "vista": "odf",
+      "rol": "fibra",
+      "fidelidad": {
+        "fuente": "SYSCOM 155295 (imagenes/_datos/docs/Ficha Técnica - LP-ODF-8002 _ SYSCOM.pdf): 19\", 1U, 24 fibras, charola para 24 empalmes, 4 entradas de cable, acepta LC dúplex, LC simplex o SC simplex con pulido APC, PC o UPC, color negro · adaptadores SC/APC según el site (Josue, 2026-10-21) · hoja de Linkedpro LPODF008 como referencia de un ODF de 24 puertos",
+        "fecha": "2026-10-21"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "p1",
+                "p2",
+                "p3",
+                "p4",
+                "p5",
+                "p6",
+                "p7",
+                "p8",
+                "p9",
+                "p10",
+                "p11",
+                "p12",
+                "p13",
+                "p14",
+                "p15",
+                "p16",
+                "p17",
+                "p18",
+                "p19",
+                "p20",
+                "p21",
+                "p22",
+                "p23",
+                "p24"
+              ]
+            }
+          ],
+          "colorCarcasa": "#1F2328",
+          "silueta": "rack",
+          "foto": "fibra/odf-deslizable-1u-24.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "p1",
+          "nombre": "Puerto 1",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p2",
+          "nombre": "Puerto 2",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p3",
+          "nombre": "Puerto 3",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p4",
+          "nombre": "Puerto 4",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p5",
+          "nombre": "Puerto 5",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p6",
+          "nombre": "Puerto 6",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p7",
+          "nombre": "Puerto 7",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p8",
+          "nombre": "Puerto 8",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p9",
+          "nombre": "Puerto 9",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p10",
+          "nombre": "Puerto 10",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p11",
+          "nombre": "Puerto 11",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p12",
+          "nombre": "Puerto 12",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p13",
+          "nombre": "Puerto 13",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p14",
+          "nombre": "Puerto 14",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p15",
+          "nombre": "Puerto 15",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p16",
+          "nombre": "Puerto 16",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p17",
+          "nombre": "Puerto 17",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p18",
+          "nombre": "Puerto 18",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p19",
+          "nombre": "Puerto 19",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p20",
+          "nombre": "Puerto 20",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p21",
+          "nombre": "Puerto 21",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p22",
+          "nombre": "Puerto 22",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p23",
+          "nombre": "Puerto 23",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        },
+        {
+          "id": "p24",
+          "nombre": "Puerto 24",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Adaptador SC/APC (verde). Por detrás, el hilo del cable troncal llega empalmado en la charola."
+        }
+      ],
+      "estados": []
+    },
+    "olt-deltastream-8p-ds-p7001-08": {
+      "id": "olt-deltastream-8p-ds-p7001-08",
+      "modelo": "DS-P7001-08 (DeltaStream, 8 puertos GPON)",
+      "marca": "TP-Link",
+      "sigla": "OLT 8 PON",
+      "vista": "olt",
+      "rol": "fibra",
+      "potenciaW": 70,
+      "fidelidad": {
+        "fuente": "TP-Link DS-P7001-08 Datasheet (imagenes/_datos/docs/DS-P7001-08 (UN) 1.0 Datasheet.pdf) y SYSCOM 207410 (imagenes/_datos/docs/Ficha Técnica - DS-P7001-08 _ SYSCOM.pdf): 8 PON en jaula SFP, 2 SFP+ 10G, 1 RJ45 uplink, consola, MGMT, puerto de alarma y doble fuente CA · módulo GPON: DS-PMAC+ (inventario consolidado) · el puerto de alarma no se dibuja: la hoja no dice su conector · orden de los puertos al frente aprox.",
+        "fecha": "2026-10-21"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "pon1",
+                "pon2",
+                "pon3",
+                "pon4",
+                "pon5",
+                "pon6",
+                "pon7",
+                "pon8",
+                "sfp1",
+                "sfp2",
+                "uplink",
+                "mgmt",
+                "consola"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "ac1",
+                "ac2"
+              ]
+            }
+          ],
+          "colorCarcasa": "#2F3338",
+          "silueta": "rack",
+          "foto": "fibra/olt-deltastream-8p-ds-p7001-08.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pon1",
+          "nombre": "PON 1",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+        },
+        {
+          "id": "pon2",
+          "nombre": "PON 2",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+        },
+        {
+          "id": "pon3",
+          "nombre": "PON 3",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+        },
+        {
+          "id": "pon4",
+          "nombre": "PON 4",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+        },
+        {
+          "id": "pon5",
+          "nombre": "PON 5",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+        },
+        {
+          "id": "pon6",
+          "nombre": "PON 6",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+        },
+        {
+          "id": "pon7",
+          "nombre": "PON 7",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+        },
+        {
+          "id": "pon8",
+          "nombre": "PON 8",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+ (DS-PMAC+): SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs."
+        },
+        {
+          "id": "sfp1",
+          "nombre": "SFP+ 1 (uplink 10G)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBase SFP+",
+          "nota": "Uplink 10 Gbps hacia el router."
+        },
+        {
+          "id": "sfp2",
+          "nombre": "SFP+ 2 (uplink 10G)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBase SFP+",
+          "nota": "Uplink 10 Gbps hacia el router."
+        },
+        {
+          "id": "uplink",
+          "nombre": "Uplink GE",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "Uplink Gigabit de cobre hacia el router."
+        },
+        {
+          "id": "mgmt",
+          "nombre": "MGMT",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "nota": "Puerto de administración (fuera de banda)."
+        },
+        {
+          "id": "consola",
+          "nombre": "Consola",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "nota": "Consola serial RJ45; el cable viene en la caja."
+        },
+        {
+          "id": "ac1",
+          "nombre": "Fuente 1 CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ],
+          "nota": "Fuente redundante 1: 100–240 Vca 50/60 Hz (también hay versión CD −38.4 a −72 V). Consumo máx. 70 W."
+        },
+        {
+          "id": "ac2",
+          "nombre": "Fuente 2 CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ],
+          "nota": "Fuente redundante 2: con una sola conectada la OLT funciona; la segunda es respaldo."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "alguna": [
+                {
+                  "conectado": "ac1"
+                },
+                {
+                  "conectado": "ac2"
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "La OLT no tiene corriente: conecta al menos una de sus dos fuentes a 100–240 Vca."
+            }
+          }
+        }
+      ]
+    },
     "panel-longi-hi-mo-x10-540w": {
       "id": "panel-longi-hi-mo-x10-540w",
       "modelo": "LR7-60HVHL-540M (Hi-MO X10 Guardian Light)",
@@ -6163,6 +6955,228 @@
             "alarma": {
               "nivel": "BLOQUEO",
               "mensaje": "Más de 14.6 V (fuera de un sistema de 12 V) en un router de 9 V: no hay evidencia de que lo soporte. Usa su fuente de 9 V o un convertidor."
+            }
+          }
+        }
+      ]
+    },
+    "switch-8p-metalico-ls108g": {
+      "id": "switch-8p-metalico-ls108g",
+      "modelo": "LS108G",
+      "marca": "TP-Link",
+      "sigla": "Switch 8p",
+      "vista": "switch",
+      "rol": "switch",
+      "potenciaW": 3.99,
+      "fidelidad": {
+        "fuente": "TP-Link LiteWave LS108G Datasheet (imagenes/_datos/docs/LS108G.pdf) y SYSCOM 174578 (imagenes/_datos/docs/Ficha Técnica - LS108G _ SYSCOM.pdf): 8 puertos Gigabit, carcasa metálica, eliminador externo 5 V 0.6 A, 3.99 W máx., LED de encendido y Link/Act en cada puerto",
+        "fecha": "2026-10-21"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "eth1",
+                "eth2",
+                "eth3",
+                "eth4",
+                "eth5",
+                "eth6",
+                "eth7",
+                "eth8",
+                "dc-p|dc-n"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#26292D",
+          "silueta": "caja",
+          "foto": "red-activa/switch-8p-metalico-ls108g.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth1",
+          "nombre": "Puerto 1",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth2",
+          "nombre": "Puerto 2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth3",
+          "nombre": "Puerto 3",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth4",
+          "nombre": "Puerto 4",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth5",
+          "nombre": "Puerto 5",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth6",
+          "nombre": "Puerto 6",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth7",
+          "nombre": "Puerto 7",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth8",
+          "nombre": "Puerto 8",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC + (jack)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 5,
+          "vmax": 5.5,
+          "imax": 0.6,
+          "nota": "Eliminador externo 5 V 0.6 A."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC − (jack)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 5,
+          "vmax": 5.5,
+          "nota": "Polo negativo del mismo jack."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 4.5
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 5.5
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 4.5
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 5.5
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 5.5
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 5.5 V en la entrada: el LS108G usa un eliminador de 5 V 0.6 A."
             }
           }
         }
@@ -6727,6 +7741,394 @@
           "entonces": {
             "led": {
               "sig4": "verde"
+            }
+          }
+        }
+      ]
+    },
+    "ubiquiti-rocket-5ac-lite": {
+      "id": "ubiquiti-rocket-5ac-lite",
+      "modelo": "Rocket 5AC Lite (R5AC-LITE)",
+      "marca": "Ubiquiti",
+      "sigla": "Rocket 5AC",
+      "vista": "radio-base",
+      "rol": "radio",
+      "potenciaW": 8.5,
+      "rf": {
+        "protocolo": "airMAX",
+        "modo": "AP/SM",
+        "frecuenciaMHz": [
+          5150,
+          5875
+        ],
+        "anchosMHz": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          80
+        ],
+        "antena": "conectorizada",
+        "potenciaMaxDbm": 27,
+        "compatibleCon": [
+          "airMAX AC (5 GHz)",
+          "airMAX M (5 GHz) en modo mixto de airOS 8"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Ubiquiti Rocket5ac Datasheet (imagenes/_datos/docs/Rocket5ac_DS.pdf) y SYSCOM 72469 (imagenes/_datos/docs/Ficha Técnica - R5AC-LITE _ SYSCOM.pdf): 2 RP-SMA a prueba de agua (Chain 0 y Chain 1), Gigabit Ethernet, PoE pasivo 24 V 0.5 A (pares 4,5+ / 7,8 −), 8.5 W, 27 dBm, LEDs Power, Ethernet y 4 de señal · se monta en la antena airMAX Sector (QSG AM-5G19-120)",
+        "fecha": "2026-10-21"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          },
+          {
+            "id": "lan",
+            "nombre": "Ethernet",
+            "colores": [
+              "verde",
+              "verde-parpadeo",
+              "apagado"
+            ]
+          },
+          {
+            "id": "sig1",
+            "nombre": "Señal 1",
+            "colores": [
+              "rojo",
+              "apagado"
+            ]
+          },
+          {
+            "id": "sig2",
+            "nombre": "Señal 2",
+            "colores": [
+              "ambar",
+              "apagado"
+            ]
+          },
+          {
+            "id": "sig3",
+            "nombre": "Señal 3",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          },
+          {
+            "id": "sig4",
+            "nombre": "Señal 4",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "arriba",
+              "puertos": [
+                "rf0",
+                "rf1"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F3F4F5",
+          "foto": "radios/ubiquiti-rocket-5ac-lite.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Ethernet (PoE in)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": 24,
+          "poe": [
+            "pasivo-24"
+          ],
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "PoE pasivo 24 V 0.5 A con el adaptador Gigabit incluido (802.3af/at no lo alimenta)."
+        },
+        {
+          "id": "rf0",
+          "nombre": "Chain 0",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "RP-SMA a prueba de agua; va a la antena con el jumper RF que trae la antena sectorial."
+        },
+        {
+          "id": "rf1",
+          "nombre": "Chain 1",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "RP-SMA a prueba de agua; segunda polarización de la antena."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 20
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 30
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "El radio no enciende: necesita PoE pasivo de 24 V (802.3af/at no lo alimenta)"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 30
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE de más de 30 V: daña el Rocket, que solo acepta PoE pasivo de 24 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "lan": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -94
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "sig1": "rojo"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -80
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "sig2": "ambar"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -73
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "sig3": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 20
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              },
+              {
+                "magnitud": "rssi",
+                "op": ">",
+                "valor": -65
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "sig4": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "alguna": [
+              {
+                "no": {
+                  "conectado": "rf0"
+                }
+              },
+              {
+                "no": {
+                  "conectado": "rf1"
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "El Rocket necesita la antena conectada en sus dos cadenas (Chain 0 y Chain 1)."
             }
           }
         }

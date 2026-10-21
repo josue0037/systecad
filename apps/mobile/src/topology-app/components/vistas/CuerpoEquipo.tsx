@@ -188,6 +188,32 @@ function Inyector({ plano }: Props) {
   </G>;
 }
 
+/** OLT, ODF y switch: caja metálica oscura; las de rack llevan orejas a los lados. */
+function EquipoRack({ ficha, plano }: Props) {
+  const c = plano.carcasa, rack = plano.silueta === 'rack';
+  return <G>
+    {rack && <G>
+      <Rect x={4} y={c.y + 6} width={c.x - 2} height={c.alto - 12} rx={2} fill="#9CA3AF" stroke="#6B7280" />
+      <Rect x={c.x + c.ancho - 2} y={c.y + 6} width={plano.ancho - c.x - c.ancho - 2} height={c.alto - 12} rx={2} fill="#9CA3AF" stroke="#6B7280" />
+    </G>}
+    <Rect x={c.x} y={c.y} width={c.ancho} height={c.alto} rx={rack ? 4 : 10} fill={plano.colorCarcasa} stroke="#111317" strokeWidth={2} />
+    <SvgText x={c.x + 12} y={c.y + 18} fontSize={11} fontWeight="800" fill={plano.colorTextoCarcasa}>{ficha.marca ?? ''}</SvgText>
+    <SvgText x={c.x + c.ancho - 12} y={c.y + 18} textAnchor="end" fontSize={10} fontWeight="700" fill={plano.colorTextoCarcasa}>{titulo(ficha.sigla, 16)}</SvgText>
+    <Puertos plano={plano} />
+  </G>;
+}
+
+/** Antena de panel vertical (sectorial): radomo claro con sus jumpers abajo. */
+function Antena({ ficha, plano }: Props) {
+  const c = plano.carcasa;
+  return <G>
+    <Rect x={c.x + 20} y={c.y} width={c.ancho - 40} height={c.alto - 40} rx={14} fill={plano.colorCarcasa} stroke="#C3CBD0" strokeWidth={2} />
+    <Line x1={plano.ancho / 2} y1={c.y + 30} x2={plano.ancho / 2} y2={c.y + c.alto - 70} stroke="#D7DDE2" strokeWidth={2} />
+    <SvgText x={plano.ancho / 2} y={c.y + 24} textAnchor="middle" fontSize={11} fontWeight="800" fill="#87949F">{ficha.marca ?? ''}</SvgText>
+    <Puertos plano={plano} />
+  </G>;
+}
+
 function Alimentacion({ ficha, plano, pantalla }: Props) {
   const c = plano.carcasa;
   const linea = ficha.rol === 'linea-ca' || ficha.rol === 'linea-cd';
@@ -218,6 +244,8 @@ export default function CuerpoEquipo(props: Props) {
     case 'inversor': cuerpo = <Inversor {...props} />; break;
     case 'cargador': cuerpo = <Cargador {...props} />; break;
     case 'inyector-poe': cuerpo = <Inyector {...props} />; break;
+    case 'olt': case 'odf': case 'switch': cuerpo = <EquipoRack {...props} />; break;
+    case 'antena': cuerpo = <Antena {...props} />; break;
     case 'linea-ca': case 'linea-cd': case 'toma': case 'eliminador':
     case 'inyector-fuente': case 'convertidor-cd': cuerpo = <Alimentacion {...props} />; break;
     default: cuerpo = <G />;

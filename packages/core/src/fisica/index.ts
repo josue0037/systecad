@@ -35,6 +35,16 @@ export const MEDIDAS_EQUIPO: Record<string, MedidasEquipo> = {
     fuente: 'MikroTik hEX S RB760iGS: 113 × 89 × 28 mm' },
   'inversor-ipower-280w-ip35011': { anchoMm: 214, altoMm: 105.5, fondoMm: 57.7, cara: 'superior',
     fuente: 'EPEVER Datasheet IPower, IP350-11: 214 × 105.5 × 57.7 mm' },
+  'olt-deltastream-8p-ds-p7001-08': { anchoMm: 440, altoMm: 44, fondoMm: 260, unidadesRack: 1, cara: 'frente',
+    fuente: 'TP-Link DS-P7001-08 Datasheet: 440 × 260 × 44 mm, 19" con orejas' },
+  'odf-deslizable-1u-24': { anchoMm: 430, altoMm: 44, fondoMm: 357, unidadesRack: 1, cara: 'frente',
+    fuente: 'SYSCOM LP-ODF-8002: 19", 1U, profundidad 357 mm (ancho del cuerpo aprox.)' },
+  'switch-8p-metalico-ls108g': { anchoMm: 158, altoMm: 25, fondoMm: 99.1, cara: 'frente',
+    fuente: 'TP-Link LS108G Datasheet: 158 × 99.1 × 25 mm' },
+  'ubiquiti-rocket-5ac-lite': { anchoMm: 84, altoMm: 162, fondoMm: 37, cara: 'frente',
+    fuente: 'Ubiquiti Rocket5ac Datasheet: 162 × 84 × 37 mm, montado en vertical en la antena' },
+  'antena-sectorial-am-5g19-120': { anchoMm: 135, altoMm: 700, fondoMm: 73, cara: 'frente',
+    fuente: 'Ubiquiti airMAX Sector Datasheet, AM-5G19-120: 700 × 135 × 73 mm' },
 };
 
 export type TipoEstructura = 'torre' | 'rack' | 'gabinete' | 'soporte';
