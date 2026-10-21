@@ -20,6 +20,8 @@ interface Props {
   /** Nombre del equipo de afuera y dónde está. */
   etiqueta: (deviceId: ID) => string;
   onSalida: (connectionId: ID) => void;
+  /** Dibuja solo esta salida (encima del velo), en el mismo lugar que tendría entre todas. */
+  solo?: ID | null;
 }
 
 const RENGLON = 40;
@@ -27,7 +29,7 @@ const SEPARACION = 28;
 
 /** Cables que salen del contenedor: van del puerto al borde derecho y terminan en una
  *  etiqueta con el otro extremo. Tocarla lleva a la escala real con el cable resaltado. */
-export default function SalidasContenedor({ salidas, dentro, anclaPuerto, getAnchorPos, borde, ancho, alto, resaltada, color, etiqueta, onSalida }: Props) {
+export default function SalidasContenedor({ salidas, dentro, anclaPuerto, getAnchorPos, borde, ancho, alto, resaltada, color, etiqueta, onSalida, solo }: Props) {
   let previo = -Infinity;
   const trazos = salidas.map(c => {
     const adentroEsOrigen = dentro(c.sourceDeviceId);
@@ -41,7 +43,7 @@ export default function SalidasContenedor({ salidas, dentro, anclaPuerto, getAnc
     const y = Math.max(t.a.y, previo + RENGLON);
     previo = y;
     return { ...t, y, carril: borde + 12 + (i % 6) * 6 };
-  });
+  }).filter(t => !solo || t.c.id === solo);
   return <>
     <Svg pointerEvents="none" width={ancho} height={alto} style={{ position: "absolute", left: 0, top: 0 }}>
       {trazos.map(t => {
@@ -58,7 +60,9 @@ export default function SalidasContenedor({ salidas, dentro, anclaPuerto, getAnc
       accessibilityLabel={`Cable hacia ${etiqueta(t.otro)}: ver a escala real`} testID={`salida-${t.c.id}`}
       style={{ position: "absolute", left: borde + SEPARACION + 40, top: t.y - 16, height: 32, maxWidth: 280, flexDirection: "row", alignItems: "center",
         paddingHorizontal: 10, borderRadius: 16, borderWidth: t.c.id === resaltada ? 2 : 1, borderColor: t.c.id === resaltada ? "#2563EB" : "#CBD5E1", backgroundColor: "#FFFFFF" }}>
-      <Text style={{ fontSize: 12, color: "#1E3A8A", fontWeight: "700" }} numberOfLines={1}>{`Sale a ${etiqueta(t.otro)} ›`}</Text>
+      <Text style={{ fontSize: 12, color: "#1E3A8A", fontWeight: "700" }} numberOfLines={1}>
+        {t.c.id === resaltada ? `Ver con ${etiqueta(t.otro)} ›` : `Sale a ${etiqueta(t.otro)} ›`}
+      </Text>
     </TouchableOpacity>)}
   </>;
 }

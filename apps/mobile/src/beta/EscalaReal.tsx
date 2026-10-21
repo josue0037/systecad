@@ -12,6 +12,7 @@ import { useDataStore } from "../topology-app/store/dataStore";
 import type { Connection, Container, ID } from "../topology-app/types";
 import { conductoresOcultos, idsDelCable } from "../topology-app/utils/cablePar";
 import { estructuraDe, medidasDeModelo } from "../topology-app/utils/montaje";
+import { ALTO_BOTON_MAS } from "./MenuMas";
 
 const MARGEN_PX = 40;
 // espacio para rótulos: arriba (barra de escala) y abajo (nombre de cada estructura)
@@ -60,6 +61,8 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   const [zoom, setZoom] = useState<number | null>(null);
   const [seleccion, setSeleccion] = useState<Extremo | null>(null);
   const [cableElegido, setCableElegido] = useState<ID | null>(null);
+  // cable al frente, como en el lienzo: el primer toque lo resalta y el segundo abre su detalle
+  const [foco, setFoco] = useState<ID | null>(cableResaltado ?? null);
   const [panel, setPanel] = useState<ID | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const vRef = useRef<ScrollView>(null), hRef = useRef<ScrollView>(null);
@@ -140,13 +143,13 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   const ocupado = (e: Extremo) => Object.values(connections).some(c =>
     (c.sourceDeviceId === e.equipo && c.sourcePort === e.puerto) || (c.targetDeviceId === e.equipo && c.targetPort === e.puerto));
 
-  const resaltado = cableResaltado ? connections[cableResaltado] : undefined;
+  const resaltado = foco ? connections[foco] : undefined;
   const extremosResaltados = resaltado ? [resaltado.sourceDeviceId, resaltado.targetDeviceId] : [];
   const fueraDeEscala = extremosResaltados.filter(id => !montajes.has(id));
 
   // primer toque elige el puerto; el segundo tiende el cable si las reglas no lo bloquean
   const tocarPuerto = (e: Extremo) => {
-    setCableElegido(null); setPanel(null);
+    setCableElegido(null); setPanel(null); setFoco(null);
     if (ocupado(e)) { setSeleccion(null); setMensaje("Ese puerto ya tiene un cable: un conector recibe un solo cable."); return; }
     if (!seleccion) { setSeleccion(e); setMensaje(null); return; }
     if (seleccion.equipo === e.equipo && seleccion.puerto === e.puerto) { setSeleccion(null); return; }
@@ -238,6 +241,50 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   });
 
   const elegido = cableElegido ? cables.find(c => c.c.id === cableElegido) : undefined;
+  const focoDibujado = foco ? cables.find(c => c.c.id === foco) : undefined;
+  const frente = escena.montajes.filter(m => extremosResaltados.includes(m.id));
+  const tocarCable = (id: ID) => {
+    setPanel(null);
+    if (foco === id) { setCableElegido(id); return; }
+    setCableElegido(null); setFoco(id);
+  };
+
+  const dibujarEquipo = (m: (typeof escena.montajes)[number]) => {
+    const c = cajas.get(m.id)!;
+    return <G key={m.id} onPress={() => onAbrirContenedor(m.estructuraId)} accessibilityLabel={`${m.nombre}: abrir su contenedor`}>
+      <Equipo montaje={m} vista={fichas[m.modeloId]?.vista} carcasa={fichas[m.modeloId]?.frente.disposicion?.colorCarcasa}
+        x={X(c.x)} y={Y(c.y + c.alto)} w={c.ancho * k} h={c.alto * k} k={k} />
+      {extremosResaltados.includes(m.id)
+        ? <Rect x={X(c.x) - 5} y={Y(c.y + c.alto) - 5} width={c.ancho * k + 10} height={c.alto * k + 10} fill="none" stroke={RESALTE} strokeWidth={3} rx={4} /> : null}
+    </G>;
+  };
+  const dibujarRotulo = (r: (typeof rotulos)[number]) => <G key={`r:${r.m.id}`} onPress={() => onAbrirContenedor(r.m.estructuraId)}>
+    <Polyline points={`${r.desde},${r.yEquipo} ${r.x - 6},${r.y} ${r.x - 2},${r.y}`} fill="none" stroke="#9CA3AF" strokeWidth={0.75} strokeDasharray="3 2" />
+    <SvgText x={r.x} y={r.y + 4} fontSize={12} fill={extremosResaltados.includes(r.m.id) ? RESALTE : "#111827"}
+      fontWeight={extremosResaltados.includes(r.m.id) ? "700" : "400"} fontFamily={LETRA}>
+      {(r.m.nombre ?? r.m.id).length > 19 ? `${(r.m.nombre ?? r.m.id).slice(0, 18)}…` : r.m.nombre ?? r.m.id}
+    </SvgText>
+  </G>;
+  const dibujarCable = ({ c, puntos }: (typeof cables)[number]) => {
+    const pa = puertoFicha({ equipo: c.sourceDeviceId, puerto: c.sourcePort ?? "" });
+    const pb = puertoFicha({ equipo: c.targetDeviceId, puerto: c.targetPort ?? "" });
+    const color = pa && pb ? colorMedio(medioCable(pa, pb), pa.polaridad ?? pb.polaridad) : c.color ?? "#374151";
+    const linea = puntos.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
+    const aviso = resultados.get(c.id)?.nivel === "AVISO";
+    const activo = cableElegido === c.id || foco === c.id;
+    return <G key={c.id} onPress={() => tocarCable(c.id)} testID={`escala-cable-${c.id}`}>
+      <Polyline points={linea} fill="none" stroke="transparent" strokeWidth={14} />
+      {activo ? <Polyline points={linea} fill="none" stroke="#93C5FD" strokeWidth={10} strokeOpacity={0.7} strokeLinejoin="round" /> : null}
+      <Polyline points={linea} fill="none" stroke={color} strokeWidth={activo ? 3.5 : 2.5} strokeLinejoin="round" />
+      {aviso ? <Polyline points={linea} fill="none" stroke="#D97706" strokeWidth={1.2} strokeDasharray="7 5" /> : null}
+    </G>;
+  };
+  const dibujarPuertos = (m: (typeof escena.montajes)[number]) => (puertos.get(m.id) ?? []).map(p => {
+    const e = { equipo: m.id, puerto: p.id };
+    const elegidoAhora = seleccion !== null && seleccion.equipo === e.equipo && seleccion.puerto === e.puerto;
+    return <PuertoDibujo key={`${m.id}:${p.id}`} p={p} X={X} Y={Y} k={k} ocupado={ocupado(e)} elegido={elegidoAhora}
+      onPress={p.conectable && puertosTocables ? () => tocarPuerto(e) : undefined} etiqueta={`${m.nombre}, puerto ${p.nombre}`} />;
+  });
   const lugarPanel = panel ? escena.estructuras.find(e => e.id === panel) : undefined;
 
   return (
@@ -263,7 +310,7 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
       {resaltado ? <Text style={{ padding: 8, backgroundColor: "#DBEAFE", color: "#1E3A8A" }} testID="escala-resaltado">
         {fueraDeEscala.length
           ? `Cable de ${nombres.get(resaltado.sourceDeviceId)} a ${nombres.get(resaltado.targetDeviceId)}: ${fueraDeEscala.map(id => nombres.get(id)).join(" y ")} no está en un contenedor, así que aquí no se dibuja.`
-          : `Cable de ${nombres.get(resaltado.sourceDeviceId)} a ${nombres.get(resaltado.targetDeviceId)}. Toca un extremo para ver su contenedor.`}
+          : `Cable de ${nombres.get(resaltado.sourceDeviceId)} a ${nombres.get(resaltado.targetDeviceId)}. Tócalo otra vez para ver su detalle, o toca un extremo para abrir su contenedor.`}
       </Text> : null}
       {hallazgos.length > 0 || sinLugar.length > 0 ? <Text style={{ padding: 8, backgroundColor: "#FEE2E2", color: "#7F1D1D", fontSize: 12 }} numberOfLines={3}>
         {[...hallazgos.map(h => h.mensaje), ...sinLugar.map(e => `${e.nombre} no cabe en ${escena.estructuras.find(l => l.id === e.lugarId)?.nombre}`)].join(" · ")}
@@ -295,42 +342,19 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
                   </SvgText> : null}
                 </G>;
               })}
-              {escena.montajes.map(m => {
-                const c = cajas.get(m.id)!;
-                return <G key={m.id} onPress={() => onAbrirContenedor(m.estructuraId)} accessibilityLabel={`${m.nombre}: abrir su contenedor`}>
-                  <Equipo montaje={m} vista={fichas[m.modeloId]?.vista} carcasa={fichas[m.modeloId]?.frente.disposicion?.colorCarcasa}
-                    x={X(c.x)} y={Y(c.y + c.alto)} w={c.ancho * k} h={c.alto * k} k={k} />
-                  {extremosResaltados.includes(m.id)
-                    ? <Rect x={X(c.x) - 5} y={Y(c.y + c.alto) - 5} width={c.ancho * k + 10} height={c.alto * k + 10} fill="none" stroke={RESALTE} strokeWidth={3} rx={4} /> : null}
-                </G>;
-              })}
-              {rotulos.map(r => <G key={`r:${r.m.id}`} onPress={() => onAbrirContenedor(r.m.estructuraId)}>
-                <Polyline points={`${r.desde},${r.yEquipo} ${r.x - 6},${r.y} ${r.x - 2},${r.y}`} fill="none" stroke="#9CA3AF" strokeWidth={0.75} strokeDasharray="3 2" />
-                <SvgText x={r.x} y={r.y + 4} fontSize={12} fill={extremosResaltados.includes(r.m.id) ? RESALTE : "#111827"}
-                  fontWeight={extremosResaltados.includes(r.m.id) ? "700" : "400"} fontFamily={LETRA}>
-                  {(r.m.nombre ?? r.m.id).length > 19 ? `${(r.m.nombre ?? r.m.id).slice(0, 18)}…` : r.m.nombre ?? r.m.id}
-                </SvgText>
-              </G>)}
-              {cables.map(({ c, puntos }) => {
-                const pa = puertoFicha({ equipo: c.sourceDeviceId, puerto: c.sourcePort ?? "" });
-                const pb = puertoFicha({ equipo: c.targetDeviceId, puerto: c.targetPort ?? "" });
-                const color = pa && pb ? colorMedio(medioCable(pa, pb), pa.polaridad ?? pb.polaridad) : c.color ?? "#374151";
-                const linea = puntos.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
-                const aviso = resultados.get(c.id)?.nivel === "AVISO";
-                const activo = cableElegido === c.id || cableResaltado === c.id;
-                return <G key={c.id} onPress={() => { setCableElegido(c.id); setPanel(null); }}>
-                  <Polyline points={linea} fill="none" stroke="transparent" strokeWidth={14} />
-                  {activo ? <Polyline points={linea} fill="none" stroke="#93C5FD" strokeWidth={10} strokeOpacity={0.7} strokeLinejoin="round" /> : null}
-                  <Polyline points={linea} fill="none" stroke={color} strokeWidth={activo ? 3.5 : 2.5} strokeLinejoin="round" />
-                  {aviso ? <Polyline points={linea} fill="none" stroke="#D97706" strokeWidth={1.2} strokeDasharray="7 5" /> : null}
-                </G>;
-              })}
-              {escena.montajes.map(m => (puertos.get(m.id) ?? []).map(p => {
-                const e = { equipo: m.id, puerto: p.id };
-                const elegidoAhora = seleccion !== null && seleccion.equipo === e.equipo && seleccion.puerto === e.puerto;
-                return <PuertoDibujo key={`${m.id}:${p.id}`} p={p} X={X} Y={Y} k={k} ocupado={ocupado(e)} elegido={elegidoAhora}
-                  onPress={p.conectable && puertosTocables ? () => tocarPuerto(e) : undefined} etiqueta={`${m.nombre}, puerto ${p.nombre}`} />;
-              }))}
+              {escena.montajes.map(dibujarEquipo)}
+              {rotulos.map(dibujarRotulo)}
+              {cables.map(dibujarCable)}
+              {escena.montajes.map(dibujarPuertos)}
+              {focoDibujado ? <>
+                <Rect x={0} y={0} width={ancho} height={alto} fill="#FFFFFF" fillOpacity={0.78} onPress={() => setFoco(null)} testID="escala-velo" />
+                <G testID="escala-al-frente">
+                  {frente.map(dibujarEquipo)}
+                  {rotulos.filter(r => extremosResaltados.includes(r.m.id)).map(dibujarRotulo)}
+                  {dibujarCable(focoDibujado)}
+                  {frente.map(dibujarPuertos)}
+                </G>
+              </> : null}
               <BarraEscala x={MARGEN_PX} y={ARRIBA_PX - 10} px={escala.barraPx} mm={escala.barraMm} razon={escala.razon} />
             </Svg>
           </ScrollView>
@@ -468,6 +492,9 @@ function PuertoDibujo({ p, X, Y, k, ocupado, elegido, onPress, etiqueta }: {
   </G>;
 }
 
+/** En el móvil la tarjeta sube para no quedar bajo el botón Más. */
+const useAbajo = () => (useWindowDimensions().width <= 600 ? ALTO_BOTON_MAS : 12);
+
 const tarjeta = { position: "absolute" as const, left: 12, right: 12, bottom: 12, padding: 12, gap: 4, borderRadius: 8, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1" };
 
 function BotonTexto({ texto, onPress, peligro, testID }: { texto: string; onPress: () => void; peligro?: boolean; testID?: string }) {
@@ -501,7 +528,8 @@ function PanelEstructura({ lugarId, estructura, nombre, montajes, sinLugar, hall
     const nueva: Posicion = "u" in p ? { u: p.u + dy } : "alturaMm" in p ? { alturaMm: p.alturaMm + dy * 100 } : { xMm: p.xMm + dx * 20, yMm: p.yMm + dy * 20 };
     fijarMontajes({ ...Object.fromEntries(montajes.map(o => [o.id, o.posicion])), [m.id]: nueva });
   };
-  return <View style={[tarjeta, ancha ? { left: undefined, top: 12, width: 400 } : { maxHeight: "50%" }]} testID="escala-panel">
+  const abajo = useAbajo();
+  return <View style={[tarjeta, ancha ? { left: undefined, top: 12, width: 400 } : { maxHeight: "50%", bottom: abajo }]} testID="escala-panel">
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       <Text style={{ fontWeight: "800", color: "#111827", flex: 1 }} numberOfLines={1}>{`${nombre} · ${est.nombre}`}</Text>
       <BotonTexto texto="Abrir contenedor" onPress={onAbrir} testID="escala-abrir" />
@@ -550,7 +578,8 @@ function DetalleCable({ cable, largoMm, nombres, hallazgos, onQuitar, onCerrar }
   const devices = useDataStore(s => s.devices);
   const puerto = (equipo: ID, id?: string) => fichas[devices[equipo]?.modelId]?.puertos.find(p => p.id === id);
   const pa = puerto(cable.sourceDeviceId, cable.sourcePort), pb = puerto(cable.targetDeviceId, cable.targetPort);
-  return <View style={tarjeta} testID="escala-detalle-cable">
+  const abajo = useAbajo();
+  return <View style={[tarjeta, { bottom: abajo }]} testID="escala-detalle-cable">
     <Text style={{ fontWeight: "800", color: "#111827" }}>{pa && pb ? describirCable(pa, pb) : "Cable"}</Text>
     <Text style={{ color: "#334155", fontSize: 12, fontFamily: "monospace" }}>
       {`${nombres.get(cable.sourceDeviceId)} ${pa?.nombre ?? cable.sourcePort} → ${nombres.get(cable.targetDeviceId)} ${pb?.nombre ?? cable.targetPort}`}
