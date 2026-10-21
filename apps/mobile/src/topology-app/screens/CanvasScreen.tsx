@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform, Modal, useWindowDimensions } from "react-native";
-import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2 } from "lucide-react-native";
+import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2, Maximize, Minimize2 } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
 import Draggable from "../components/Draggable";
@@ -29,7 +29,7 @@ import DiagramSettingsForm from "../forms/DiagramSettingsForm";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
-import { Building, Container, ID } from "../types";
+import { Building, Connection, Container, ID } from "../types";
 import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
 
 const CANVAS_W = 2400;
@@ -61,6 +61,8 @@ const MENU_BLOQUEO_MS = 400;
 /** Dentro de un contenedor, su caja va en esta esquina y deja a la derecha sitio para los cables que salen. */
 const ORIGEN_CONTENEDOR = 40;
 const ANCHO_SALIDAS = 360;
+/** En "ambos contenedores", espacio entre las dos cajas para que el cable corra entre ellas. */
+const SEPARACION_AMBOS = 120;
 
 /**
  * `onAyuda`: si se da, el botón ? lo llama en vez de abrir la guía propia del lienzo (la beta usa su tutorial).
@@ -68,15 +70,21 @@ const ANCHO_SALIDAS = 360;
  * pero nada se arrastra, conecta, agrega ni edita.
  * `contenedorId`: vista "dentro del contenedor". Solo se dibujan ese contenedor, sus equipos y los cables
  * entre ellos; los que van hacia afuera terminan en una etiqueta que llama a `onSalida`.
+ * `ambosDe`: vista "ambos contenedores" de ese cable: el contenedor de cada extremo, uno sobre otro (primero
+ * `contenedorId`, de donde se viene), con el cable resaltado. Un extremo fuera de contenedor se dibuja suelto.
  * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, soloLectura = false, contenedorId, cableInicial, onAbrirContenedor, onSalida }: {
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, soloLectura = false, contenedorId, ambosDe, cableInicial, onAbrirContenedor, onSalida, pantallaCompleta = false, onPantallaCompleta }: {
   onIrCatalogo?: () => void; onVerCompatibles?: () => void; onAyuda?: () => void; soloLectura?: boolean;
-  contenedorId?: ID | null; cableInicial?: ID | null; onAbrirContenedor?: (id: ID) => void; onSalida?: (connectionId: ID) => void;
+  contenedorId?: ID | null; ambosDe?: ID | null; cableInicial?: ID | null; onAbrirContenedor?: (id: ID) => void; onSalida?: (connectionId: ID) => void;
+  /** Sin barras: solo el lienzo, con Ajustar y Salir flotando arriba a la derecha. */
+  pantallaCompleta?: boolean; onPantallaCompleta?: (activa: boolean) => void;
 }) {
   const { width: windowWidth } = useWindowDimensions();
   const compact = windowWidth <= 600;
   const [showHelp, setShowHelp] = useState(false);
+  // en el móvil las insignias de estado son un punto de color; al tocarlas se ve el texto completo
+  const [estadosAbiertos, setEstadosAbiertos] = useState(false);
   const diagram = useDataStore((s) => s.diagram);
   const buildings = useDataStore((s) => s.buildings);
   const containers = useDataStore((s) => s.containers);
@@ -316,17 +324,32 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   const magnitudesEnergia = useMemo(() => calcularMagnitudes(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topologia = useMemo(() => estadoTopologia(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
-  const enContenedor = contenedorId ? containers[contenedorId] ?? null : null;
-  const dentro = (deviceId: ID) => !!enContenedor && devices[deviceId]?.containerId === enContenedor.id;
+  // contenedores y equipos sueltos que se ven cuando no es el lienzo completo
+  // en Ambos contenedores solo se ven los dos extremos del cable; lo demás de cada contenedor sale como etiqueta
+  const { cajasVista, sueltosVista, extremosVista } = useMemo(() => {
+    const cable = ambosDe ? connections[ambosDe] : undefined;
+    if (!cable) return { cajasVista: contenedorId && containers[contenedorId] ? [containers[contenedorId]] : [], sueltosVista: [] as ID[], extremosVista: null };
+    const extremos = [cable.sourceDeviceId, cable.targetDeviceId];
+    if (contenedorId && devices[extremos[1]]?.containerId === contenedorId) extremos.reverse();
+    const cajas: Container[] = [], sueltos: ID[] = [];
+    for (const e of extremos) {
+      const c = devices[e]?.containerId ? containers[devices[e].containerId!] : undefined;
+      if (c) { if (!cajas.includes(c)) cajas.push(c); } else if (devices[e]) sueltos.push(e);
+    }
+    return { cajasVista: cajas, sueltosVista: sueltos, extremosVista: extremos };
+  }, [ambosDe, contenedorId, connections, containers, devices]);
+  const enContenedor = cajasVista.length + sueltosVista.length > 0;
+  const dentro = (deviceId: ID) => enContenedor &&
+    (extremosVista ? extremosVista.includes(deviceId) : cajasVista.some(c => c.id === devices[deviceId]?.containerId));
   // dentro de un contenedor se dibujan solo los cables entre sus equipos; los que salen van aparte
   const cablesDibujados = useMemo(() => enContenedor
     ? cablesVisibles.filter(c => dentro(c.sourceDeviceId) && dentro(c.targetDeviceId)) : cablesVisibles,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [cablesVisibles, enContenedor, devices]);
+  [cablesVisibles, cajasVista, extremosVista, devices]);
   const salidas = useMemo(() => enContenedor
     ? cablesVisibles.filter(c => dentro(c.sourceDeviceId) !== dentro(c.targetDeviceId)) : [],
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [cablesVisibles, enContenedor, devices]);
+  [cablesVisibles, cajasVista, extremosVista, devices]);
   const [cajaContenedor, setCajaContenedor] = useState({ w: 350, h: 240 });
   // al entrar a un contenedor se ve desde su esquina; al volver, el lienzo queda donde estaba
   const desplazamientoPrevio = useRef<{ x: number; y: number; zoom: number } | null>(null);
@@ -334,8 +357,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     setObjectMenu(null);
     setPendingPort(null);
     setBurbuja(false);
-    setCableSel(contenedorId ? cableInicial ?? null : null);
-    if (contenedorId) {
+    setCableSel(contenedorId || ambosDe ? ambosDe ?? cableInicial ?? null : null);
+    if (contenedorId || ambosDe) {
       // a zoom completo se ven puertos y cables, que es a lo que se entra
       if (!desplazamientoPrevio.current) desplazamientoPrevio.current = { ...scrollOffset.current, zoom: zoomLevel };
       setZoomLevel(1);
@@ -347,7 +370,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
       setTimeout(() => desplazarA(previo.x, previo.y, false), 50);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contenedorId, cableInicial]);
+  }, [contenedorId, ambosDe, cableInicial]);
   const topLevelContainers = containersList.filter((c) => !c.buildingId);
   const topLevelDevices = devicesList.filter((d) => !d.containerId && !d.buildingId);
   const isEmptyCanvas = buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0;
@@ -892,6 +915,14 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     focusTimer.current = setTimeout(() => setFocusHighlight(null), 2800);
   };
 
+  // en Ambos contenedores el cable puede quedar lejos de la esquina: se centra cuando ya se midieron los puertos
+  useEffect(() => {
+    if (!ambosDe) return;
+    const timer = setTimeout(() => focusOnCanvas("connection", ambosDe), 400);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ambosDe]);
+
   const ajustarTodaTopologia = () => {
     const puntos = enContenedor ? [{ x: ORIGEN_CONTENEDOR, y: ORIGEN_CONTENEDOR, w: cajaContenedor.w + ANCHO_SALIDAS, h: cajaContenedor.h }] : [
       ...buildingsList.map(b => ({ x: b.x, y: b.y, w: boxSizes.current[b.id]?.width ?? 400, h: boxSizes.current[b.id]?.height ?? 300 })),
@@ -992,9 +1023,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     );
   };
 
-  const containerBox = (c: Container, draggable: boolean) => {
+  const containerBox = (c: Container, draggable: boolean, solo?: ID[] | null) => {
     const type = containerTypes.find((t) => t.id === c.typeId);
-    const childDevices = devicesList.filter((d) => d.containerId === c.id);
+    const childDevices = devicesList.filter((d) => d.containerId === c.id && (!solo || solo.includes(d.id)));
     const isHover = hoverTarget?.kind === "container" && hoverTarget.id === c.id;
     return (
       <GroupBox
@@ -1065,6 +1096,28 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   const fichaInfo = portInfo ? fichas[devices[portInfo.deviceId]?.modelId] : undefined;
   const infoJack = !!portInfo && !!fichaInfo && nombreDeConector(fichaInfo, portInfo.puerto) !== portInfo.puerto.id;
 
+  // ---- cables que salen (vista de contenedor): primer toque resalta, segundo sigue el cable ----
+  const tocarSalida = (id: ID) => {
+    if (cableSel === id) { onSalida?.(id); return; }
+    setObjectMenu(null);
+    setPendingPort(null);
+    setBurbuja(false);
+    setCableSel(id);
+  };
+  const propsSalidas = enContenedor ? {
+    salidas, dentro, anclaPuerto, getAnchorPos, borde: ORIGEN_CONTENEDOR + cajaContenedor.w, ancho: lienzo.w, alto: lienzo.h, resaltada: cableSel,
+    color: (c: Connection) => {
+      const pA = c.sourcePort ? getPuerto(c.sourceDeviceId, c.sourcePort) : undefined, pB = c.targetPort ? getPuerto(c.targetDeviceId, c.targetPort) : undefined;
+      return pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151";
+    },
+    etiqueta: (id: ID) => {
+      const d = devices[id];
+      const lugar = d?.containerId ? containers[d.containerId]?.name : d?.buildingId ? buildings[d.buildingId]?.name : undefined;
+      return `${(d && fichas[d.modelId]?.modelo) ?? deviceLabel(id)}${lugar ? ` · ${lugar}` : ""}`;
+    },
+    onSalida: tocarSalida,
+  } : null;
+
   // ---- barra de ayuda contextual ----
   const fichaPendiente = pendingPort ? fichas[devices[pendingPort.deviceId]?.modelId] : undefined;
   const nombrePendiente = pendingPort && fichaPendiente ? nombreDeConector(fichaPendiente, pendingPort.puerto) : pendingPort?.puerto.id;
@@ -1097,23 +1150,48 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     helpText = DEFAULT_HELP;
   }
 
+  // en el móvil va primero para que no quede escondido al final de la fila desplazable
+  const botonPantallaCompleta = onPantallaCompleta ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Ver el lienzo en pantalla completa" testID="pantalla-completa"
+    style={[styles.listBtn, { flexDirection: "row", alignItems: "center", gap: 6 }]} onPress={() => onPantallaCompleta(true)}>
+    <Maximize size={15} color="#374151" />
+    {compact ? null : <Text style={styles.listBtnText}>Pantalla completa</Text>}
+  </TouchableOpacity> : null;
+
   return (
     <View style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
       {/* ---- barra superior ---- */}
-      <View style={[styles.topBar, compact && { paddingHorizontal: 8, paddingTop: Platform.OS === 'web' ? 5 : 46, paddingBottom: 5, gap: 5 }]}>
-        <TouchableOpacity style={{ flex: 1, minWidth: 160 }} disabled={soloLectura} onPress={() => setDiagramSettings(true)}>
-          <Text style={styles.diagramName} numberOfLines={1}>
+      {pantallaCompleta ? <View style={styles.flotanteCompleta} testID="pantalla-completa-controles">
+        <TouchableOpacity accessibilityLabel="Ajustar toda la topología" style={[styles.listBtn, styles.botonFlotante]} onPress={ajustarTodaTopologia}>
+          <Text style={styles.listBtnText}>Ajustar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Salir de pantalla completa" testID="pantalla-completa-salir"
+          style={[styles.listBtn, styles.botonFlotante, { flexDirection: "row", alignItems: "center", gap: 6 }]} onPress={() => onPantallaCompleta?.(false)}>
+          <Minimize2 size={16} color="#374151" />
+          {compact ? null : <Text style={styles.listBtnText}>Salir de pantalla completa</Text>}
+        </TouchableOpacity>
+      </View> : null}
+      {pantallaCompleta ? null : <View style={[styles.topBar, compact && { paddingHorizontal: 8, paddingTop: Platform.OS === 'web' ? 5 : 46, paddingBottom: 5, gap: 5 }]}>
+        <TouchableOpacity style={{ flex: 1, minWidth: compact ? 100 : 160 }} disabled={soloLectura} onPress={() => setDiagramSettings(true)}>
+          <Text style={[styles.diagramName, compact && { fontSize: 15 }]} numberOfLines={1}>
             {diagram.name}
           </Text>
-          <Text style={styles.diagramSub}>{soloLectura ? "Solo para ver" : diagram.address || "Toca para editar datos del diagrama"}</Text>
+          {compact ? null : <Text style={styles.diagramSub}>{soloLectura ? "Solo para ver" : diagram.address || "Toca para editar datos del diagrama"}</Text>}
         </TouchableOpacity>
-        <View style={[styles.statusBadge, { backgroundColor: STATUS_COLOR[diagram.operativeStatus] }]}>
-          <Text style={styles.statusBadgeText}>Sitio: {diagram.operativeStatus}</Text>
-        </View>
-        <View style={[styles.statusBadge, { backgroundColor: topologia.bloqueos ? '#B91C1C' : topologia.apagados.length ? '#D97706' : '#16A34A' }]}>
-          <Text style={styles.statusBadgeText}>Topología: {topologia.estado}</Text>
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, maxWidth: '100%' }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {[
+          { id: "sitio", corto: "Sitio", texto: `Sitio: ${diagram.operativeStatus}`, color: STATUS_COLOR[diagram.operativeStatus] },
+          { id: "topologia", corto: "Topología", texto: `Topología: ${topologia.estado}`, color: topologia.bloqueos ? '#B91C1C' : topologia.apagados.length ? '#D97706' : '#16A34A' },
+        ].map(e => compact && !estadosAbiertos
+          ? <TouchableOpacity key={e.id} onPress={() => setEstadosAbiertos(true)} accessibilityRole="button" accessibilityLabel={e.texto} testID={`estado-${e.id}`}
+              style={styles.estadoCorto}>
+              <View style={[styles.estadoPunto, { backgroundColor: e.color }]} />
+              <Text style={styles.estadoCortoTexto}>{e.corto}</Text>
+            </TouchableOpacity>
+          : <TouchableOpacity key={e.id} disabled={!compact} onPress={() => setEstadosAbiertos(false)} testID={`estado-${e.id}`}
+              style={[styles.statusBadge, { backgroundColor: e.color }]}>
+              <Text style={styles.statusBadgeText}>{e.texto}</Text>
+            </TouchableOpacity>)}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, maxWidth: '100%', width: compact ? '100%' : undefined }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {compact ? botonPantallaCompleta : null}
         {soloLectura ? null : <TouchableOpacity
           style={[styles.connectBtn, connectMode && styles.connectBtnActive]}
           onPress={() => {
@@ -1179,10 +1257,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
         {compact && <TouchableOpacity style={styles.listBtn} onPress={() => setShowHelp(v => !v)} accessibilityLabel="Mostrar u ocultar ayuda">
           <Text style={styles.listBtnText}>Ayuda</Text>
         </TouchableOpacity>}
+        {compact ? null : botonPantallaCompleta}
         </ScrollView>
-      </View>
+      </View>}
 
-      {(!compact || showHelp || draggingKind || statusMessage || connectMode || pendingPort) && <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
+      {(((!compact || showHelp) && !pantallaCompleta) || draggingKind || statusMessage || connectMode || pendingPort) && <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
         {helpText}
       </Text>}
 
@@ -1237,18 +1316,12 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
 
             {enContenedor ? <View style={{ position: "absolute", left: ORIGEN_CONTENEDOR, top: ORIGEN_CONTENEDOR }} testID="vista-contenedor"
               onLayout={e => { const { width, height } = e.nativeEvent.layout; setCajaContenedor(v => v.w === width && v.h === height ? v : { w: width, h: height }); }}>
-              {containerBox(enContenedor, false)}
+              <View style={{ gap: ambosDe ? SEPARACION_AMBOS : 0, alignItems: "flex-start" }}>
+                {cajasVista.map(c => containerBox(c, false, extremosVista))}
+                {sueltosVista.map(id => <View key={id} testID={`suelto-${id}`}>{deviceCard(id)}</View>)}
+              </View>
             </View> : null}
-            {enContenedor ? <SalidasContenedor salidas={salidas} dentro={dentro} anclaPuerto={anclaPuerto} getAnchorPos={getAnchorPos}
-              borde={ORIGEN_CONTENEDOR + cajaContenedor.w} ancho={lienzo.w} alto={lienzo.h} resaltada={cableSel}
-              color={c => { const pA = c.sourcePort ? getPuerto(c.sourceDeviceId, c.sourcePort) : undefined, pB = c.targetPort ? getPuerto(c.targetDeviceId, c.targetPort) : undefined;
-                return pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151"; }}
-              etiqueta={id => {
-                const d = devices[id];
-                const lugar = d?.containerId ? containers[d.containerId]?.name : d?.buildingId ? buildings[d.buildingId]?.name : undefined;
-                return `${(d && fichas[d.modelId]?.modelo) ?? deviceLabel(id)}${lugar ? ` · ${lugar}` : ""}`;
-              }}
-              onSalida={id => onSalida?.(id)} /> : null}
+            {propsSalidas ? <SalidasContenedor {...propsSalidas} /> : null}
 
             {enContenedor ? null : buildingsList.map((b) => buildingBox(b))}
             {enContenedor ? null : topLevelContainers.map((c) => containerBox(c, true))}
@@ -1302,7 +1375,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
             {cableSel && (() => {
               // Al tocar un cable, lo demás se atenúa y el cable, sus dos equipos y sus bornes quedan al frente.
               const c = cablesDibujados.find(x => x.id === cableSel);
-              if (!c) return null;
+              const salida = !c && propsSalidas ? salidas.find(x => x.id === cableSel) : undefined;
+              if (!c && !salida) return null;
               const alFrente = (deviceId: ID) => {
                 const d = devices[deviceId];
                 const ficha = d && fichas[d.modelId];
@@ -1315,6 +1389,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
                     onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId, puerto: poloPrincipalDeJack(ficha, puerto) }); }} />
                 </View>;
               };
+              if (salida && propsSalidas) return <>
+                {/* cable que sale: al frente quedan su equipo de adentro, el tramo y la etiqueta (el segundo toque la sigue) */}
+                <View testID="velo-cable" pointerEvents="none" style={[styles.velo, { width: lienzo.w, height: lienzo.h }]} />
+                <View testID="cable-al-frente" pointerEvents="box-none" style={[styles.alFrente, { width: lienzo.w, height: lienzo.h }]}>
+                  {alFrente(dentro(salida.sourceDeviceId) ? salida.sourceDeviceId : salida.targetDeviceId)}
+                  <SalidasContenedor {...propsSalidas} solo={salida.id} />
+                </View>
+              </>;
+              if (!c) return null;
               return <>
                 {/* un toque fuera del cable llega al fondo del lienzo, que lo cierra */}
                 <View testID="velo-cable" pointerEvents="none" style={[styles.velo, { width: lienzo.w, height: lienzo.h }]} />
@@ -1643,6 +1726,11 @@ const styles = StyleSheet.create({
   diagramSub: { fontSize: 11, color: "#9CA3AF" },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
   statusBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700", textTransform: "uppercase" },
+  flotanteCompleta: { position: "absolute", top: 8, right: 8, zIndex: 30, flexDirection: "row", gap: 6 },
+  botonFlotante: { backgroundColor: "#fff", minHeight: 40, justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
+  estadoCorto: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 8, minHeight: 32, borderRadius: 16, borderWidth: 1, borderColor: "#E5E7EB" },
+  estadoPunto: { width: 10, height: 10, borderRadius: 5 },
+  estadoCortoTexto: { fontSize: 12, fontWeight: "700", color: "#374151" },
   connectBtn: { borderWidth: 1.5, borderColor: "#2563EB", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
   connectBtnActive: { backgroundColor: "#2563EB" },
   navModeBtn: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
