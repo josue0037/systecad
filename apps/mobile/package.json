@@ -31,8 +31,8 @@
     "web:build": "expo export --platform web && node copy-worker.mjs",
     "web:serve": "node serve-static.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p functions",
-    "test:funciones": "node --test functions-pruebas/funciones.test.ts functions-pruebas/ejemplo.test.ts",
-    "web:build:beta": "EXPO_PUBLIC_MODO=beta expo export --platform web --clear"
+    "test:funciones": "node --test functions-pruebas/funciones.test.ts functions-pruebas/ejemplo.test.ts functions-pruebas/novedades.test.ts",
+    "web:build:beta": "EXPO_PUBLIC_MODO=beta EXPO_PUBLIC_COMMIT=$CF_PAGES_COMMIT_SHA expo export --platform web --clear && node version-json.mjs"
   },
   "private": true
 }

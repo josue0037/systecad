@@ -77,7 +77,6 @@ Variables de **build** (Settings → Variables and Secrets, tipo texto):
 |---|---|
 | `NODE_VERSION` | `22` |
 | `PNPM_VERSION` | `11.5.2` |
-| `EXPO_PUBLIC_VERSION` | la versión que publicas, p. ej. `0.1.0` |
 | `EXPO_PUBLIC_TURNSTILE_SITEKEY` | el Site Key de Turnstile |
 
 Variables de las **funciones** (mismas pantallas; las marcadas como secreto, tipo *Secret*):
@@ -155,6 +154,37 @@ las pruebas antes de abrirlo, y el CI completo corre al integrarlo en `main`.
 | H3 | El Apps Script rechazó la clave | `HOJA_CLAVE` igual a la propiedad `CLAVE` del script (32+ caracteres) |
 | H4 | Error dentro del Apps Script | Ejecuciones del script en Apps Script → Ejecuciones |
 | X1 | Otro error (p. ej. no se pudieron bajar las llaves de Google) | Real-time logs de las funciones |
+
+## Novedades y versión
+
+La versión ya no se configura en Cloudflare: sale de la primera entrada de
+`apps/mobile/src/beta/novedades.json`. El build le agrega el commit
+(`CF_PAGES_COMMIT_SHA`, que Pages da solo) y escribe `dist/version.json`. Si
+tenías `EXPO_PUBLIC_VERSION` en las variables, ya no se usa y se puede borrar.
+
+Cada PR que cambie algo que vea el técnico agrega su versión al inicio de
+`novedades.json`:
+
+```json
+{
+  "version": "0.6.0",
+  "fecha": "2026-10-28",
+  "titulo": "Frase corta (hasta 80 caracteres)",
+  "resumen": "Una o dos oraciones de lo más importante (hasta 300).",
+  "detalle": [
+    { "tipo": "nuevo", "texto": "Lo que aparece al tocar Ver más detalle." },
+    { "tipo": "mejora", "texto": "..." },
+    { "tipo": "correccion", "texto": "..." }
+  ]
+}
+```
+
+- La más nueva va primero; la prueba `functions-pruebas/novedades.test.ts` revisa el formato en CI.
+- Si un cambio de código no es visible (pruebas, documentación), no hace falta nueva versión.
+- Con la app abierta, cada técnico ve el aviso "Hay una versión nueva" en menos de
+  10 minutos o al volver a la pestaña. Nunca se recarga sola.
+- Si el cambio sube `FORMATO_SESION` (`src/beta/sesion.ts`), el aviso pide exportar
+  la topología antes de recargar.
 
 ## Probar antes de abrirlo a los técnicos
 

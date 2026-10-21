@@ -1,0 +1,16 @@
+{
+  "versiones": [
+    {
+      "version": "0.5.0",
+      "fecha": "2026-10-21",
+      "titulo": "Novedades dentro de la app",
+      "resumen": "Ahora ves aquí qué cambió en cada versión y, si se publica una nueva mientras trabajas, te avisamos para que recargues sin perder tu topología.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Apartado Novedades: en la computadora es el botón del destello arriba; en el teléfono está en el botón Más. Un punto azul indica que hay algo que no has leído." },
+        { "tipo": "nuevo", "texto": "Si se publica una versión nueva con la app abierta, aparece un aviso con su resumen, el botón Ver más detalles y el botón Recargar. La app nunca se recarga sola." },
+        { "tipo": "mejora", "texto": "Al recargar, la topología de la pestaña se conserva. Si la versión nueva no puede abrirla, el aviso te pide exportarla antes con Archivo." },
+        { "tipo": "mejora", "texto": "El feedback lleva la versión y el código de publicación, para saber exactamente dónde se encontró cada problema." }
+      ]
+    }
+  ]
+}
