@@ -97,6 +97,10 @@ no guardan nada (fallan cerradas).
 `public/_headers` ya trae la política de seguridad (CSP sin `unsafe-eval`, HSTS,
 `nosniff`, sin iframes ajenos) y la caché larga de los archivos con hash.
 
+Si después de unir un PR la app sigue en la versión anterior, revisa que exista un
+despliegue de producción del commit de `main` en **Deployments**. Si GitHub no le
+avisó a Pages del push, ahí mismo se reintenta o se crea un despliegue de `main`.
+
 ## 4. Login con Google
 
 1. Entra a console.cloud.google.com con tu cuenta y crea un proyecto
