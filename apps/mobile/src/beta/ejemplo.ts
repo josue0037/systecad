@@ -79,6 +79,20 @@ const EQUIPOS: Equipo[] = [
   { id: "olt4", modelo: "olt-deltastream-4p-ds-p7001-04", en: FIBRA, nota: "OLT de la troncal que va a los cierres" },
   { id: "elim-olt1", modelo: "eliminador-cd-generico", en: FIBRA, ajustes: { voltaje: "12", corriente: "1.5" } },
   { id: "olt1", modelo: "olt-deltastream-1p-ds-p7001-01", en: FIBRA, nota: "OLT chica para las dos casas" },
+  // Núcleo nuevo: CCR2116 y switch de 16 en el rack de fibra; el gabinete y la torre ya van llenos, así que el
+  // balanceador, los inyectores y los radios nuevos quedan sueltos en su edificio
+  { id: "regleta-3", modelo: "regleta-6-tomas", en: { edificio: NODO_RED } },
+  { id: "ccr", modelo: "mikrotik-ccr2116-12g-4s", en: FIBRA, nota: "Router de núcleo" },
+  { id: "sw16", modelo: "switch-16p-tl-sg1016d", en: FIBRA },
+  { id: "elim-ruijie", modelo: "eliminador-cd-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "12", corriente: "1.5" } },
+  { id: "ruijie", modelo: "ruijie-rg-eg1510xs-sdwan", en: { edificio: NODO_RED }, nota: "Balanceador de los proveedores" },
+  { id: "iny-3000l", modelo: "inyector-poe-fuente-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "24", corriente: "1" } },
+  { id: "iny-4600c", modelo: "inyector-poe-fuente-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "56", corriente: "1" } },
+  { id: "iny-liteap", modelo: "inyector-poe-fuente-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "24", corriente: "0.5" } },
+  { id: "epmp3000l", modelo: "cambium-epmp-3000l", en: TORRE, nota: "AP 2x2 para un sector chico" },
+  { id: "force4600c", modelo: "cambium-epmp-force-4600c", en: { edificio: NODO_TORRE }, nota: "Enlace de 6 GHz con antena plato" },
+  { id: "plato", modelo: "antena-plato-25dbi-c060900d021a", en: { edificio: NODO_TORRE } },
+  { id: "liteap", modelo: "ubiquiti-liteap-ac-120", en: { edificio: NODO_TORRE }, nota: "AP de 120° para la Casa B" },
   // Módulos: cada enlace BiDi lleva una pareja (uno en cada punta) unida por una sola fibra LC
   { id: "sfp10g-a", modelo: "sfp-plus-bidi-10g-1270-1330", en: { edificio: NODO_RED } },
   { id: "sfp10g-b", modelo: "sfp-plus-bidi-10g-1270-1330", en: { edificio: NODO_RED } },
@@ -105,6 +119,8 @@ const EQUIPOS: Equipo[] = [
   { id: "tl-a", modelo: "router-wisp-tl-wr840n", en: { edificio: CASA_A } },
   { id: "elim-onu-a", modelo: "eliminador-cd-generico", en: { edificio: CASA_A }, ajustes: { voltaje: "12", corriente: "1.2" } },
   { id: "onu-a", modelo: "onu-xpon-ac1200-xc220g3", en: { edificio: CASA_A }, nota: "Internet por fibra de la OLT chica" },
+  { id: "iny-uap", modelo: "inyector-poe-fuente-generico", en: { edificio: CASA_A }, ajustes: { voltaje: "24", corriente: "0.5" } },
+  { id: "uap", modelo: "ubiquiti-uap-ac-lr", en: { edificio: CASA_A }, nota: "WiFi de largo alcance de la casa" },
   // Casa B: CFE con equipos genéricos
   { id: "cfe-b", modelo: "linea-cfe", en: { edificio: CASA_B } },
   { id: "iny-gen", modelo: "inyector-poe-fuente-generico", en: { edificio: CASA_B } },
@@ -113,6 +129,10 @@ const EQUIPOS: Equipo[] = [
   { id: "elim-gen", modelo: "eliminador-cd-generico", en: { edificio: CASA_B }, ajustes: { voltaje: "24", corriente: "1.5" } },
   { id: "elim-onu-b", modelo: "eliminador-cd-generico", en: { edificio: CASA_B }, ajustes: { voltaje: "12", corriente: "0.6" } },
   { id: "onu-b", modelo: "onu-gpon-n300-xn020g3", en: { edificio: CASA_B }, nota: "Internet por fibra de la OLT chica" },
+  { id: "iny-lbac", modelo: "inyector-poe-fuente-generico", en: { edificio: CASA_B }, ajustes: { voltaje: "24", corriente: "0.5" } },
+  { id: "litebeam-ac", modelo: "ubiquiti-litebeam-5ac-gen2", en: { edificio: CASA_B }, nota: "Cliente del LiteAP" },
+  { id: "elim-hap", modelo: "eliminador-cd-generico", en: { edificio: CASA_B }, ajustes: { voltaje: "5", corriente: "1.2" } },
+  { id: "hap", modelo: "mikrotik-hap-lite-rb941-2nd", en: { edificio: CASA_B } },
 ];
 
 /** [equipo, puerto, equipo, puerto]. Entre bornes con polaridad se agrega solo el conductor negativo. */
@@ -185,6 +205,25 @@ const CABLES: Cable[] = [
   ["gpon", "fibra", "plc8", "entrada"],
   ["plc8", "out1", "onu-a", "pon"],
   ["plc8", "out2", "onu-b", "pon"],
+  // Núcleo nuevo: tercera regleta, CCR2116, switch de 16, balanceador y radios de la torre
+  ["regleta-2", "ac-out-6", "regleta-3", "ac-in"],
+  ["regleta-3", "ac-out-1", "ccr", "ac1"],
+  ["regleta-3", "ac-out-2", "sw16", "ac"],
+  ["regleta-3", "ac-out-3", "elim-ruijie", "ac-in"],
+  ["elim-ruijie", "dc-p", "ruijie", "dc-p"],
+  ["regleta-3", "ac-out-4", "iny-3000l", "ac-in"],
+  ["regleta-3", "ac-out-5", "iny-4600c", "ac-in"],
+  ["regleta-3", "ac-out-6", "iny-liteap", "ac-in"],
+  ["ruijie", "lan1", "ccr", "eth1"],
+  ["ccr", "eth2", "sw16", "eth1"],
+  ["ccr", "eth3", "iny-3000l", "lan-in"],
+  ["ccr", "eth4", "iny-4600c", "lan-in"],
+  ["ccr", "eth5", "iny-liteap", "lan-in"],
+  ["iny-3000l", "poe-out", "epmp3000l", "eth0"],
+  ["iny-4600c", "poe-out", "force4600c", "eth0"],
+  ["iny-liteap", "poe-out", "liteap", "eth0"],
+  ["force4600c", "rf0", "plato", "rf-1"],
+  ["force4600c", "rf1", "plato", "rf-2"],
   // Casa A: CFE → contacto → cargador → litio → inversor → WiFi con respaldo
   ["cfe-a", "ac-out-1", "contacto", "ac-in"],
   ["contacto", "ac-out-1", "cargador", "ac"],
@@ -205,6 +244,14 @@ const CABLES: Cable[] = [
   ["elim-onu-a", "dc-p", "onu-a", "dc-p"],
   ["cfe-b", "ac-out-3", "elim-onu-b", "ac-in"],
   ["elim-onu-b", "dc-p", "onu-b", "dc-p"],
+  ["cfe-a", "ac-out-3", "iny-uap", "ac-in"],
+  ["iny-uap", "poe-out", "uap", "eth0"],
+  ["tl-a", "lan1", "iny-uap", "lan-in"],
+  ["cfe-b", "ac-out-4", "iny-lbac", "ac-in"],
+  ["iny-lbac", "poe-out", "litebeam-ac", "eth0"],
+  ["cfe-b", "ac-out-5", "elim-hap", "ac-in"],
+  ["elim-hap", "dc-p", "hap", "dc-p"],
+  ["hap", "eth1", "iny-lbac", "lan-in"],
 ];
 
 const negativo = (puerto: string) => puerto.replace(/-p$/, "-n");

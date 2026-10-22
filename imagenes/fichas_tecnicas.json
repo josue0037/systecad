@@ -745,20 +745,20 @@
     "slug": "ruijie-rg-eg1510xs-sdwan",
     "categoria": "red-activa",
     "marca": "RUIJIE",
-    "modelo_sku": "RG-EG1510XS",
-    "descripcion": "RGEG1510XS Router Balanceador con Función SD-WAN, Hasta 9 Servicios de Internet y hasta 1500 clientes con desempeño de 4 Gbps",
+    "modelo_sku": "RG-EG209GS",
+    "descripcion": "Reyee RG-EG209GS Router multi-WAN administrable en la nube / 8 puertos Gigabit + 1 SFP / hasta 4 WAN",
     "especificaciones": [
-      "Balanceo de 9 servicios con doble puerto SFP+",
-      "Throughput de 4 Gbps para alto rendimiento",
-      "Soporta hasta 1,500 usuarios concurrentes",
-      "CPU cuádruple núcleo a 1.8 GHz",
-      "Consumo eficiente de 20W con alimentación universal",
-      "Expansión SATA para almacenamiento local de logs"
+      "8 puertos 10/100/1000: 1 WAN, 5 LAN y 2 LAN/WAN",
+      "1 puerto SFP 1G LAN/WAN para fibra",
+      "Balanceo de carga y respaldo entre hasta 4 WAN",
+      "Eliminador de 12 V 1.5 A, plug 5.5 x 2.1 mm",
+      "18 W máx.",
+      "202 x 108 x 28 mm"
     ],
-    "nota": "",
+    "nota": "Datos de la hoja y la guía de instalación del RG-EG209GS (2026-10-22). La foto es del RG-EG1510XS, el modelo que se anotó antes.",
     "imagen_local": "red-activa/ruijie-rg-eg1510xs-sdwan.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/225932/portada_0S1000.PNG",
-    "fuente": "https://www.syscom.mx/products/225932"
+    "fuente": "imagenes/_datos/docs/RGEG209GS_Datasheet.pdf"
   },
   {
     "slug": "switch-16p-tl-sg1016d",

@@ -1,4 +1,7 @@
 {
+  "antena-plato-25dbi-c060900d021a": {
+    "estado": "EN_REVISION"
+  },
   "antena-sectorial-am-5g19-120": {
     "estado": "EN_REVISION"
   },
@@ -17,7 +20,13 @@
   "cambium-epmp-3000": {
     "estado": "EN_REVISION"
   },
+  "cambium-epmp-3000l": {
+    "estado": "EN_REVISION"
+  },
   "cambium-epmp-force-130": {
+    "estado": "EN_REVISION"
+  },
+  "cambium-epmp-force-4600c": {
     "estado": "EN_REVISION"
   },
   "cambium-epmp-force-4625": {
@@ -86,6 +95,12 @@
   "linea-cfe": {
     "estado": "EN_REVISION"
   },
+  "mikrotik-ccr2116-12g-4s": {
+    "estado": "EN_REVISION"
+  },
+  "mikrotik-hap-lite-rb941-2nd": {
+    "estado": "EN_REVISION"
+  },
   "mikrotik-hex-s-rb760igs": {
     "estado": "EN_REVISION"
   },
@@ -131,6 +146,9 @@
   "router-wisp-tl-wr840n": {
     "estado": "EN_REVISION"
   },
+  "ruijie-rg-eg1510xs-sdwan": {
+    "estado": "EN_REVISION"
+  },
   "sfp-bidi-1g-3km": {
     "estado": "EN_REVISION"
   },
@@ -149,7 +167,16 @@
   "splitter-plc-1x8-sc-apc": {
     "estado": "EN_REVISION"
   },
+  "switch-16p-tl-sg1016d": {
+    "estado": "EN_REVISION"
+  },
   "switch-8p-metalico-ls108g": {
+    "estado": "EN_REVISION"
+  },
+  "ubiquiti-liteap-ac-120": {
+    "estado": "EN_REVISION"
+  },
+  "ubiquiti-litebeam-5ac-gen2": {
     "estado": "EN_REVISION"
   },
   "ubiquiti-litebeam-m5-23": {
@@ -159,6 +186,9 @@
     "estado": "EN_REVISION"
   },
   "ubiquiti-rocket-5ac-lite": {
+    "estado": "EN_REVISION"
+  },
+  "ubiquiti-uap-ac-lr": {
     "estado": "EN_REVISION"
   }
 }

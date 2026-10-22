@@ -1,6 +1,29 @@
 {
   "formato": 1,
   "deviceModels": {
+    "antena-plato-25dbi-c060900d021a": {
+      "id": "antena-plato-25dbi-c060900d021a",
+      "slug": "antena-plato-25dbi-c060900d021a",
+      "name": "C060900D021A Antena direccional tipo plato de 25 dBi / Rango de frecuencia de 5.150 a 7.125 GHz / MIMO 2X2 / Para climas Hostiles IP67",
+      "classificationId": "cat-antenas-y-rf",
+      "typeId": "cat-antenas-y-rf--antena",
+      "brand": "CAMBIUM NETWORKS",
+      "model": "C060900D021A",
+      "photo": "/catalogo-beta/fotos/antena-plato-25dbi-c060900d021a.webp",
+      "specifications": [
+        "Antena direccional tipo plato de 25 dBi",
+        "Rango de frecuencia 5.150 a 7.125 GHz",
+        "Tecnología MIMO 2x2 con polarización dual",
+        "Protección IP67 para climas extremos",
+        "Acabado en acero con pintura en polvo",
+        "Compatibilidad con Force 4600C y montaje sencillo"
+      ],
+      "source": "https://www.syscom.mx/products/216408",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "antena-sectorial-am-5g19-120": {
       "id": "antena-sectorial-am-5g19-120",
       "slug": "antena-sectorial-am-5g19-120",
@@ -125,6 +148,31 @@
       "fichaEstado": "EN_REVISION",
       "generico": false
     },
+    "cambium-epmp-3000l": {
+      "id": "cambium-epmp-3000l",
+      "slug": "cambium-epmp-3000l",
+      "name": "ePMP 3000L - Estación base conectorizada 5 GHz 2x2 MIMO con sincronización GPS",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--estacion-base",
+      "brand": "CAMBIUM NETWORKS",
+      "model": "C050910A121A",
+      "photo": "/catalogo-beta/fotos/cambium-epmp-3000l.webp",
+      "specifications": [
+        "Rango de frecuencia 4910–5970 MHz",
+        "Canales de 20, 40 u 80 MHz",
+        "Throughput pico 600 Mbps, 2x2 MIMO",
+        "Modulación hasta 256QAM 5/6",
+        "Sensibilidad @80 MHz: MCS0 -84 dBm a MCS9 -59 dBm",
+        "Sincronización GPS",
+        "Conectorizado; compatible con adaptador RF Elements Twistport",
+        "Gestión con cnMaestro (nube u on-premise)"
+      ],
+      "source": "https://www.cambiumnetworks.com/products/epmp/epmp-3000l/",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "cambium-epmp-force-130": {
       "id": "cambium-epmp-force-130",
       "slug": "cambium-epmp-force-130",
@@ -146,6 +194,29 @@
       "mvp": true,
       "fichaEstado": "EN_REVISION",
       "generico": false
+    },
+    "cambium-epmp-force-4600c": {
+      "id": "cambium-epmp-force-4600c",
+      "slug": "cambium-epmp-force-4600c",
+      "name": "C060940C121C ePMP FORCE4600C para PTP de alto Desempeño / Wi-Fi 6E / 2 Gbps / 5725 - 7125 MHz / Conectorizado / Con puerto SFP+ / Incluye PoE y Cable de alimentación",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--backhaul",
+      "brand": "CAMBIUM NETWORKS",
+      "model": "C060940C121C",
+      "photo": "/catalogo-beta/fotos/cambium-epmp-force-4600c.webp",
+      "specifications": [
+        "Capacidad multi-Gbps con canales de 160 MHz",
+        "Latencia inferior a 5 ms con tecnología ePTP",
+        "Rango de frecuencia 5725-7125 MHz con 2x2 MIMO",
+        "Potencia de transmisión +3 a +28 dBm ajustable",
+        "Cobertura IP67 y operación -40°C a 55°C",
+        "Interfaz Ethernet 100/1000 BaseT con PoE"
+      ],
+      "source": "https://www.syscom.mx/products/225492",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
     },
     "cambium-epmp-force-4625": {
       "id": "cambium-epmp-force-4625",
@@ -505,6 +576,52 @@
       "fichaEstado": "EN_REVISION",
       "generico": false
     },
+    "mikrotik-ccr2116-12g-4s": {
+      "id": "mikrotik-ccr2116-12g-4s",
+      "slug": "mikrotik-ccr2116-12g-4s",
+      "name": "CCR211612G4S+ Cloud Core Router 16 Nucleos ARM, 12 puertos Gigabit, 4 SFP+ 10G",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--router",
+      "brand": "MIKROTIK",
+      "model": "CCR2116-12G-4S+",
+      "photo": "/catalogo-beta/fotos/mikrotik-ccr2116-12g-4s.webp",
+      "specifications": [
+        "CPU de 16 núcleos ARM a 2 GHz",
+        "Rendimiento 15% superior en procesamiento por conexión",
+        "4 puertos SFP+ 10G independientes con chip Marvell",
+        "Compatibilidad con descarga de hardware L3",
+        "12 puertos Gigabit Ethernet con conexión directa al chip",
+        "Diseño sin cuellos de botella en transferencias simultáneas"
+      ],
+      "source": "https://www.syscom.mx/products/207180",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "mikrotik-hap-lite-rb941-2nd": {
+      "id": "mikrotik-hap-lite-rb941-2nd",
+      "slug": "mikrotik-hap-lite-rb941-2nd",
+      "name": "RB9412ND (hAP Lite) 4 Puertos Fast Ethernet y Wi-Fi 2.4 GHz 802.11 b/g/n",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--router-wi-fi",
+      "brand": "MIKROTIK",
+      "model": "RB941-2ND",
+      "photo": "/catalogo-beta/fotos/mikrotik-hap-lite-rb941-2nd.webp",
+      "specifications": [
+        "Procesador de 650 MHz para alto rendimiento",
+        "Wi-Fi 2.4 GHz 802.11 b/g/n de doble cadena",
+        "RouterOS L4 con funciones avanzadas de gestión",
+        "4 puertos Fast Ethernet (10/100 Mbps)",
+        "Modo CAP para integración en redes centralizadas",
+        "Consumo energético reducido de hasta 3W"
+      ],
+      "source": "https://www.syscom.mx/products/80811",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "mikrotik-hex-s-rb760igs": {
       "id": "mikrotik-hex-s-rb760igs",
       "slug": "mikrotik-hex-s-rb760igs",
@@ -833,6 +950,29 @@
       "fichaEstado": "EN_REVISION",
       "generico": false
     },
+    "ruijie-rg-eg1510xs-sdwan": {
+      "id": "ruijie-rg-eg1510xs-sdwan",
+      "slug": "ruijie-rg-eg1510xs-sdwan",
+      "name": "Reyee RG-EG209GS Router multi-WAN administrable en la nube / 8 puertos Gigabit + 1 SFP / hasta 4 WAN",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--router-balanceador",
+      "brand": "RUIJIE",
+      "model": "RG-EG209GS",
+      "photo": "/catalogo-beta/fotos/ruijie-rg-eg1510xs-sdwan.webp",
+      "specifications": [
+        "8 puertos 10/100/1000: 1 WAN, 5 LAN y 2 LAN/WAN",
+        "1 puerto SFP 1G LAN/WAN para fibra",
+        "Balanceo de carga y respaldo entre hasta 4 WAN",
+        "Eliminador de 12 V 1.5 A, plug 5.5 x 2.1 mm",
+        "18 W máx.",
+        "202 x 108 x 28 mm"
+      ],
+      "source": "imagenes/_datos/docs/RGEG209GS_Datasheet.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "sfp-bidi-1g-3km": {
       "id": "sfp-bidi-1g-3km",
       "slug": "sfp-bidi-1g-3km",
@@ -971,6 +1111,29 @@
       "generico": false,
       "nuevaDesde": "2026-10-22"
     },
+    "switch-16p-tl-sg1016d": {
+      "id": "switch-16p-tl-sg1016d",
+      "slug": "switch-16p-tl-sg1016d",
+      "name": "TLSG1016D Switch Gigabit no administrable de 16 puertos 10/100/1000 Mbps para escritorio/rack",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--switch",
+      "brand": "TP-LINK",
+      "model": "TL-SG1016D",
+      "photo": "/catalogo-beta/fotos/switch-16p-tl-sg1016d.webp",
+      "specifications": [
+        "Tecnología de eficiencia energética ahorra hasta 40%",
+        "16 puertos Gigabit 10/100/1000 Mbps",
+        "Throughput de 35.7 Mpps sin bloqueo",
+        "Cumple RoHS y diseño sostenible",
+        "Control de flujo IEEE 802.3x Full Duplex",
+        "Auto-MDI/MDIX y autoaprendizaje MAC"
+      ],
+      "source": "https://www.syscom.mx/products/141326",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "switch-8p-metalico-ls108g": {
       "id": "switch-8p-metalico-ls108g",
       "slug": "switch-8p-metalico-ls108g",
@@ -993,6 +1156,52 @@
       "fichaEstado": "EN_REVISION",
       "generico": false,
       "nuevaDesde": "2026-10-21"
+    },
+    "ubiquiti-liteap-ac-120": {
+      "id": "ubiquiti-liteap-ac-120",
+      "slug": "ubiquiti-liteap-ac-120",
+      "name": "LAP120 Estación Base 2x2 MIMO airMAX LiteAP AC hasta 450 Mbps, 5 GHz (5150 - 5875 MHz) con antena integrada de 16 dBi y cobertura de 120 grados",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--estacion-base",
+      "brand": "UBIQUITI",
+      "model": "LAP-120",
+      "photo": "/catalogo-beta/fotos/ubiquiti-liteap-ac-120.webp",
+      "specifications": [
+        "Antena MIMO 2x2 con cobertura de 120°",
+        "Procesador Atheros MIPS para alto rendimiento",
+        "Ancho de canal ajustable de 20 a 80 MHz",
+        "Operación segura con WPA2 AES",
+        "Ligero: solo 420 gramos",
+        "Frecuencia 5 GHz (5150-5875 MHz)"
+      ],
+      "source": "https://www.syscom.mx/products/159238",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "ubiquiti-litebeam-5ac-gen2": {
+      "id": "ubiquiti-litebeam-5ac-gen2",
+      "slug": "ubiquiti-litebeam-5ac-gen2",
+      "name": "LBE5ACGEN2 LiteBeam 2x2 MIMO airMAX AC GEN2 CPE hasta 450 Mbps, 5 GHz (5150 - 5875 MHz) con antena integrada de 23 dBi",
+      "classificationId": "cat-radios-y-enlaces",
+      "typeId": "cat-radios-y-enlaces--cpe",
+      "brand": "UBIQUITI",
+      "model": "LBE-5AC-GEN2",
+      "photo": "/catalogo-beta/fotos/ubiquiti-litebeam-5ac-gen2.webp",
+      "specifications": [
+        "1 puerto de datos 10/100/1000 Mbps",
+        "Anchos de canal PTP hasta 80 MHz",
+        "Seguridad avanzada con WPA2 AES",
+        "Radio de administración en 2.4 GHz",
+        "Montaje robusto con protección anti-ESD",
+        "Velocidad de hasta 450 Mbps en 5 GHz"
+      ],
+      "source": "https://www.syscom.mx/products/95410",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
     },
     "ubiquiti-litebeam-m5-23": {
       "id": "ubiquiti-litebeam-m5-23",
@@ -1060,6 +1269,29 @@
       "fichaEstado": "EN_REVISION",
       "generico": false,
       "nuevaDesde": "2026-10-21"
+    },
+    "ubiquiti-uap-ac-lr": {
+      "id": "ubiquiti-uap-ac-lr",
+      "slug": "ubiquiti-uap-ac-lr",
+      "name": "UAPACLR Access Point UniFi de largo alcance, Doble banda 802.11ac MIMO2X2 para interior, PoE 802.3af, soporta 250 clientes, hasta 867 Mbps",
+      "classificationId": "cat-red-activa",
+      "typeId": "cat-red-activa--access-point",
+      "brand": "UBIQUITI",
+      "model": "UAP-AC-LR",
+      "photo": "/catalogo-beta/fotos/ubiquiti-uap-ac-lr.webp",
+      "specifications": [
+        "Wi-Fi 802.11ac doble banda hasta 867 Mbps",
+        "Capacidad para 250 dispositivos, recomendado 125",
+        "Antenas duales integradas de 3 dBi",
+        "Puerto gigabit 10/100/1000 Mbps disponible",
+        "Compatibilidad PoE pasivo 24V y 802.3af",
+        "Diseño innovador para largo alcance 4x mayor"
+      ],
+      "source": "https://www.syscom.mx/products/80402",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
     }
   },
   "classifications": [
@@ -1149,6 +1381,10 @@
     ],
     "cat-radios-y-enlaces": [
       {
+        "id": "cat-radios-y-enlaces--backhaul",
+        "label": "Backhaul"
+      },
+      {
         "id": "cat-radios-y-enlaces--cpe",
         "label": "CPE"
       },
@@ -1181,12 +1417,20 @@
     ],
     "cat-red-activa": [
       {
+        "id": "cat-red-activa--access-point",
+        "label": "Access Point"
+      },
+      {
         "id": "cat-red-activa--inyector-poe",
         "label": "Inyector PoE"
       },
       {
         "id": "cat-red-activa--router",
         "label": "Router"
+      },
+      {
+        "id": "cat-red-activa--router-balanceador",
+        "label": "Router balanceador"
       },
       {
         "id": "cat-red-activa--router-wi-fi",
@@ -1199,6 +1443,85 @@
     ]
   },
   "fichas": {
+    "antena-plato-25dbi-c060900d021a": {
+      "id": "antena-plato-25dbi-c060900d021a",
+      "modelo": "ePMP 6 GHz 2x2 Dish Antenna 25 dBi (C060900D021A)",
+      "marca": "Cambium Networks",
+      "sigla": "Plato 25 dBi",
+      "vista": "antena",
+      "rol": "antena",
+      "fidelidad": {
+        "fuente": "Cambium ePMP 6 GHz 2x2 25 dBi Dish Antenna Data Sheet, 2023 (imagenes/_datos/docs/Cambium_Networks_data_sheet_6GHz_2x2_Dish_Antenna.pdf): 5.150–7.125 GHz, 25 dBi (28 dBi con extensor), 2 RP-SMA, haz de 7°, aislamiento entre puertos > 35 dB, 590 × 525 × 280 mm, 5.5 kg, IP67, trae el herraje y los cables para montar el Force 4600C atrás del plato",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "rf-1",
+                "rf-2"
+              ]
+            }
+          ],
+          "colorCarcasa": "#F3F4F5",
+          "silueta": "plato",
+          "foto": "antenas-rf/antena-plato-25dbi-c060900d021a.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "rf-1",
+          "nombre": "RF polarización 1",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "6 GHz",
+          "nota": "RP-SMA 50 Ω; el cable incluido va a una cadena del Force 4600C."
+        },
+        {
+          "id": "rf-2",
+          "nombre": "RF polarización 2",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "6 GHz",
+          "nota": "RP-SMA 50 Ω; el cable incluido va a la otra cadena del Force 4600C."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "alguna": [
+              {
+                "no": {
+                  "conectado": "rf-1"
+                }
+              },
+              {
+                "no": {
+                  "conectado": "rf-2"
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "La antena necesita sus dos cables RF al radio (una polarización por cadena)."
+            }
+          }
+        }
+      ]
+    },
     "antena-sectorial-am-5g19-120": {
       "id": "antena-sectorial-am-5g19-120",
       "modelo": "AM-5G19-120 (airMAX Sector 5 GHz, 120°, 19 dBi)",
@@ -2073,6 +2396,235 @@
         }
       ]
     },
+    "cambium-epmp-3000l": {
+      "id": "cambium-epmp-3000l",
+      "modelo": "ePMP 3000L FSR AP (5 GHz, 2x2)",
+      "marca": "Cambium Networks",
+      "sigla": "ePMP 3000L",
+      "vista": "radio-base",
+      "rol": "radio",
+      "potenciaW": 12,
+      "rf": {
+        "protocolo": "ePMP",
+        "modo": "AP",
+        "frecuenciaMHz": [
+          5100,
+          5980
+        ],
+        "anchosMHz": [
+          20,
+          40,
+          80
+        ],
+        "antena": "conectorizada",
+        "potenciaMaxDbm": 29,
+        "maxSuscriptores": 64
+      },
+      "fidelidad": {
+        "fuente": "Cambium ePMP 3000L FSR Access Point Data Sheet, 2025 (imagenes/_datos/docs/Cambium_Networks_data_sheet_ePMP-3000L.pdf) y ePMP 3000 Series Data Sheet: 5100–5980 MHz, canales de 20/40/80 MHz, 2x2 MIMO, hasta 64 SMs, 0 a +29 dBm, 2 RP-SMA de sector y 1 RP-SMA de GPS, Ethernet 100/1000, PoE Cambium de 29 V incluido (entrada 30 V nominal, 14–30 V en el conector del radio), 12 W (15 W con calefactor), 84 × 223 × 32 mm, IP67 · la hoja dice C050911A121A y el inventario C050910A121A · LEDs sin documentar: no se dibujan · posición de los conectores aprox.",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "arriba",
+              "puertos": [
+                "rf-a",
+                "rf-b"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0",
+                "gps"
+              ]
+            }
+          ],
+          "colorCarcasa": "#F2F4F6",
+          "silueta": "panel",
+          "foto": "radios/cambium-epmp-3000l.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Eth (PoE in)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": [
+            14,
+            30
+          ],
+          "vmax": 30,
+          "poe": [
+            "pasivo-24"
+          ],
+          "protocolo": "100/1000 Base-T",
+          "nota": "Fuente PoE Cambium de 29 V incluida; el radio acepta 14–30 V medidos en su conector (con cable largo cuida no bajar de 14 V). Un PoE de 48/56 V o 802.3at no es para este AP. 12 W, hasta 15 W con calefactor. Recomendado: supresor Gigabit de 30 V C000000L065A."
+        },
+        {
+          "id": "rf-a",
+          "nombre": "Sector A",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "RP-SMA 50 Ω hacia la antena de sector 2x2 (90° o 120°, C050900D021B) o adaptador TwistPort de RF Elements."
+        },
+        {
+          "id": "rf-b",
+          "nombre": "Sector B",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "5 GHz",
+          "nota": "Segunda cadena de la antena de sector 2x2."
+        },
+        {
+          "id": "gps",
+          "nombre": "GPS",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA",
+            "tipo": "gps"
+          },
+          "sentido": "bidireccional",
+          "banda": "GPS",
+          "nota": "RP-SMA para la antena GPS tipo puck opcional (N000900L030A); da la sincronía TDD para reusar frecuencia."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "el ePMP 3000L no enciende: necesita el PoE Cambium de 29–30 V (acepta 14–30 V)"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 0
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<",
+                "valor": 14
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "PoE menor a 14 V: el ePMP 3000L no enciende"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 30
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE mayor a 30 V: daña el ePMP 3000L"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 14
+              },
+              {
+                "no": {
+                  "todas": [
+                    {
+                      "conectado": "rf-a"
+                    },
+                    {
+                      "conectado": "rf-b"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Faltan antenas: conecta los 2 puertos de sector antes de transmitir"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": ">=",
+                    "valor": 14
+                  },
+                  {
+                    "magnitud": "poeEntradaV",
+                    "op": "<=",
+                    "valor": 30
+                  }
+                ]
+              },
+              {
+                "no": {
+                  "conectado": "gps"
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sin antena GPS: confirma la sincronización del AP (GPS o Cambium Sync); sin sincronía TDD puede interferir con los otros APs de la torre."
+            }
+          }
+        }
+      ]
+    },
     "cambium-epmp-force-130": {
       "id": "cambium-epmp-force-130",
       "modelo": "ePMP Force 130 (5 GHz)",
@@ -2240,6 +2792,207 @@
             "alarma": {
               "nivel": "BLOQUEO",
               "mensaje": "PoE de más de 30 V: daña el Force 130, que solo acepta PoE pasivo de 24 V"
+            }
+          }
+        }
+      ]
+    },
+    "cambium-epmp-force-4600c": {
+      "id": "cambium-epmp-force-4600c",
+      "modelo": "ePMP Force 4600C SM (6 GHz, conectorizado) C060940C121C",
+      "marca": "Cambium Networks",
+      "sigla": "Force 4600C",
+      "vista": "radio-cpe",
+      "rol": "radio",
+      "potenciaW": 28,
+      "rf": {
+        "protocolo": "ePMP-AX",
+        "modo": "SM",
+        "frecuenciaMHz": [
+          5725,
+          7125
+        ],
+        "anchosMHz": [
+          20,
+          40,
+          80,
+          160
+        ],
+        "antena": "conectorizada",
+        "potenciaMaxDbm": 30,
+        "compatibleCon": [
+          "ePMP 4600 (AP 6 GHz)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Cambium ePMP Force 4600 Series SM Data Sheet (imagenes/_datos/docs/Cambium ePMP FORCE4600C Wi‑Fi 6E con SFP+.pdf) y SYSCOM C060940C121C (imagenes/_datos/docs/Ficha Técnica - C060940C121C _ SYSCOM.pdf): 5725–7125 MHz, canales de 20/40/80/160 MHz, 2x2 MIMO/OFDMA, conectorizado con 2 RP-SMA, Ethernet 100/1000 802.3at y puerto SFP+, entrada 44–59 V, 28 W, +3 a +30 dBm (SYSCOM dice +28), 2 Gbps en PTP, PoE incluido · la hoja comparte columna con el Force 4625: las medidas 256 × 125 × 47 mm son de esa columna · LEDs sin documentar: no se dibujan",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "arriba",
+              "puertos": [
+                "rf0",
+                "rf1"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0",
+                "sfp1"
+              ]
+            }
+          ],
+          "colorCarcasa": "#F2F4F6",
+          "foto": "radios/cambium-epmp-force-4600c.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Eth (PoE in)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": [
+            44,
+            59
+          ],
+          "vmax": 59,
+          "poe": [
+            "at",
+            "pasivo-48"
+          ],
+          "protocolo": "100/1000 Base-T",
+          "nota": "PoE 802.3at o el inyector Cambium incluido; entrada 44–59 V, 28 W. Cable Cat5e de exterior, máx. 100 m."
+        },
+        {
+          "id": "sfp1",
+          "nombre": "SFP+",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP+ 10G"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBase SFP+",
+          "nota": "Puerto SFP+ para sacar el enlace por fibra en lugar del cobre (módulo aparte)."
+        },
+        {
+          "id": "rf0",
+          "nombre": "Cadena 0",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "6 GHz",
+          "nota": "RP-SMA hacia la antena plato 2x2 de 6 GHz (C060900D021A); la antena trae los cables."
+        },
+        {
+          "id": "rf1",
+          "nombre": "Cadena 1",
+          "tipo": "rf",
+          "conector": {
+            "familia": "RP-SMA"
+          },
+          "sentido": "bidireccional",
+          "banda": "6 GHz",
+          "nota": "Segunda cadena de la antena 2x2."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "el Force 4600C no enciende: necesita PoE 802.3at o pasivo de 48–56 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 0
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<",
+                "valor": 44
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "PoE menor a 44 V: el Force 4600C no enciende"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 59
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE mayor a 59 V: daña el Force 4600C"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 44
+              },
+              {
+                "no": {
+                  "todas": [
+                    {
+                      "conectado": "rf0"
+                    },
+                    {
+                      "conectado": "rf1"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Faltan antenas: el Force 4600C es conectorizado; conecta los dos cables de la antena plato"
             }
           }
         }
@@ -4998,6 +5751,485 @@
         }
       ],
       "estados": []
+    },
+    "mikrotik-ccr2116-12g-4s": {
+      "id": "mikrotik-ccr2116-12g-4s",
+      "modelo": "Cloud Core Router CCR2116-12G-4S+",
+      "marca": "MikroTik",
+      "sigla": "CCR2116",
+      "vista": "switch",
+      "rol": "router",
+      "potenciaW": 72,
+      "fidelidad": {
+        "fuente": "MikroTik CCR2116-12G-4S+ brochure (imagenes/_datos/docs/MikroTik Cloud Core 16 núcleos 12 GE + 4 SFP+.pdf) y SYSCOM (imagenes/_datos/docs/Ficha Técnica - CCR2116-12G-4S+ _ SYSCOM.pdf): CPU ARM de 16 núcleos a 2 GHz, 12 puertos Gigabit al switch más 1 Gigabit directo al CPU para administración (13 en total), 4 SFP+ 10G, ranura M.2, doble fuente CA 100–240 V redundante, 60 W típicos y 72 W máx., 443 × 199 × 44 mm, 1U · el puerto de consola, el USB y los LEDs no vienen en la hoja: no se dibujan · orden de los puertos al frente aprox. · se dibuja con la plantilla de equipo de rack por sus 17 puertos",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "eth1",
+                "eth2",
+                "eth3",
+                "eth4",
+                "eth5",
+                "eth6",
+                "eth7",
+                "eth8",
+                "eth9",
+                "eth10",
+                "eth11",
+                "eth12",
+                "eth13",
+                "sfp1",
+                "sfp2",
+                "sfp3",
+                "sfp4"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "ac1",
+                "ac2"
+              ]
+            }
+          ],
+          "colorCarcasa": "#E9EBEE",
+          "silueta": "rack",
+          "foto": "red-activa/mikrotik-ccr2116-12g-4s.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth1",
+          "nombre": "Ether1",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth2",
+          "nombre": "Ether2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth3",
+          "nombre": "Ether3",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth4",
+          "nombre": "Ether4",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth5",
+          "nombre": "Ether5",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth6",
+          "nombre": "Ether6",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth7",
+          "nombre": "Ether7",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth8",
+          "nombre": "Ether8",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth9",
+          "nombre": "Ether9",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth10",
+          "nombre": "Ether10",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth11",
+          "nombre": "Ether11",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth12",
+          "nombre": "Ether12",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth13",
+          "nombre": "Ether13 (MGMT)",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "Gigabit conectado directo al CPU, pensado para administración."
+        },
+        {
+          "id": "sfp1",
+          "nombre": "SFP+ 1",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP+ 10G"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBase SFP+",
+          "nota": "SFP+ 10 Gbps; cada grupo de 4 puertos tiene su línea dedicada al switch."
+        },
+        {
+          "id": "sfp2",
+          "nombre": "SFP+ 2",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP+ 10G"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBase SFP+",
+          "nota": "SFP+ 10 Gbps; cada grupo de 4 puertos tiene su línea dedicada al switch."
+        },
+        {
+          "id": "sfp3",
+          "nombre": "SFP+ 3",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP+ 10G"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBase SFP+",
+          "nota": "SFP+ 10 Gbps; cada grupo de 4 puertos tiene su línea dedicada al switch."
+        },
+        {
+          "id": "sfp4",
+          "nombre": "SFP+ 4",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP+ 10G"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBase SFP+",
+          "nota": "SFP+ 10 Gbps; cada grupo de 4 puertos tiene su línea dedicada al switch."
+        },
+        {
+          "id": "ac1",
+          "nombre": "Fuente 1 CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ],
+          "nota": "Fuente redundante 1: 100–240 Vca (fuente interna de 12 V 10.8 A). 60 W típicos, 72 W máx."
+        },
+        {
+          "id": "ac2",
+          "nombre": "Fuente 2 CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ],
+          "nota": "Fuente redundante 2: con una sola conectada el router funciona; la segunda es respaldo."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "alguna": [
+                {
+                  "conectado": "ac1"
+                },
+                {
+                  "conectado": "ac2"
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "El CCR2116 no tiene corriente: conecta al menos una de sus dos fuentes a 100–240 Vca."
+            }
+          }
+        }
+      ]
+    },
+    "mikrotik-hap-lite-rb941-2nd": {
+      "id": "mikrotik-hap-lite-rb941-2nd",
+      "modelo": "hAP lite (RB941-2nD)",
+      "marca": "MikroTik",
+      "sigla": "hAP lite",
+      "vista": "router",
+      "rol": "router",
+      "potenciaW": 3.5,
+      "rf": {
+        "protocolo": "Wi-Fi 802.11n",
+        "modo": "AP/SM",
+        "frecuenciaMHz": [
+          2412,
+          2472
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 1.5,
+        "potenciaMaxDbm": 22,
+        "compatibleCon": [
+          "Clientes Wi-Fi 2.4 GHz (b/g/n)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "MikroTik hAP lite brochure (imagenes/_datos/docs/MikroTik hAP Lite.pdf) y guía rápida SYSCOM de la serie hAP/mAP lite (imagenes/_datos/docs/Manual Serie hAP_mAP lite.pdf): 4 puertos 10/100, Wi-Fi 2.4 GHz 802.11b/g/n 2x2 de 22 dBm con antena de 1.5 dBi, se alimenta solo por microUSB a 5 V (cargador 5 V 0.7 A incluido; sirve cualquiera de 0.5–2 A), 3 W (3.5 W a carga máxima), 113 × 89 × 28 mm, LED de encendido, botón Reset/WPS · el microUSB se dibuja como entrada de CD de 5 V para alimentarlo con el eliminador genérico",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "encendido",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "dc-p|dc-n",
+                "eth1",
+                "eth2",
+                "eth3",
+                "eth4"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F5F5F3",
+          "silueta": "caja",
+          "foto": "red-activa/mikrotik-hap-lite-rb941-2nd.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "DC + (5 V)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "micro-USB 5 V"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 5,
+          "nota": "microUSB solo de energía (no datos): 5 V con el cargador incluido de 0.7 A o uno de celular de 0.5–2 A."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "micro-USB 5 V"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 5,
+          "nota": "Polo negativo de la misma entrada."
+        },
+        {
+          "id": "eth1",
+          "nombre": "Eth1 (Internet)",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T",
+          "nota": "Primer puerto: va el cable del proveedor de internet."
+        },
+        {
+          "id": "eth2",
+          "nombre": "Eth2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T"
+        },
+        {
+          "id": "eth3",
+          "nombre": "Eth3",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T"
+        },
+        {
+          "id": "eth4",
+          "nombre": "Eth4",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T"
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 4.5
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 5.5
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 4.5
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 5.5
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "encendido"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 5.5
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 5.5 V en la entrada: el hAP lite usa un eliminador de 5 V."
+            }
+          }
+        }
+      ]
     },
     "mikrotik-hex-s-rb760igs": {
       "id": "mikrotik-hex-s-rb760igs",
@@ -8463,6 +9695,245 @@
         }
       ]
     },
+    "ruijie-rg-eg1510xs-sdwan": {
+      "id": "ruijie-rg-eg1510xs-sdwan",
+      "modelo": "Reyee RG-EG209GS (router multi-WAN, 9 puertos)",
+      "marca": "Ruijie",
+      "sigla": "RG-EG209GS",
+      "vista": "router",
+      "rol": "router",
+      "potenciaW": 18,
+      "fidelidad": {
+        "fuente": "Ruijie Reyee RG-EG209GS Datasheet (imagenes/_datos/docs/RGEG209GS_Datasheet.pdf) y Hardware Installation and Reference Guide V1.3, 2025 (imagenes/_datos/docs/Router balanceador SD‑WAN 9 WAN 4 Gbps.pdf): 8 puertos 10/100/1000 (1 WAN fijo, 5 LAN fijos, 2 LAN/WAN) y 1 SFP 1G LAN/WAN, hasta 4 WAN, eliminador de 12 V 1.5 A con plug 5.5 × 2.1 mm, 18 W máx., 202 × 108 × 28 mm, LED de sistema, botón Reset · los dos documentos son del RG-EG209GS, no del RG-EG1510XS del inventario (9 WAN, 4 Gbps): la ficha sigue a los documentos · orden de los puertos aprox.",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "sys",
+            "nombre": "Sistema",
+            "colores": [
+              "encendido",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "dc-p|dc-n",
+                "lan1",
+                "lan2",
+                "lan3",
+                "lan4",
+                "lan5",
+                "lw1",
+                "lw2",
+                "wan",
+                "sfp1"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#2B2F33",
+          "silueta": "caja",
+          "foto": "red-activa/ruijie-rg-eg1510xs-sdwan.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "DC + (12 V)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 12,
+          "nota": "Eliminador de 12 V 1.5 A incluido, plug 5.5 × 2.1 mm. 18 W máx."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 12,
+          "nota": "Polo negativo de la misma entrada."
+        },
+        {
+          "id": "lan1",
+          "nombre": "LAN 1",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "lan2",
+          "nombre": "LAN 2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "lan3",
+          "nombre": "LAN 3",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "lan4",
+          "nombre": "LAN 4",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "lan5",
+          "nombre": "LAN 5",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "lw1",
+          "nombre": "LAN/WAN 1",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "Se configura como LAN o como WAN adicional."
+        },
+        {
+          "id": "lw2",
+          "nombre": "LAN/WAN 2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "Se configura como LAN o como WAN adicional."
+        },
+        {
+          "id": "wan",
+          "nombre": "WAN",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "WAN fijo: va el módem o el enlace del proveedor."
+        },
+        {
+          "id": "sfp1",
+          "nombre": "SFP LAN/WAN",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP 1.25G"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "100Base-FX/1000Base-X",
+          "nota": "SFP 1G que se configura como LAN o WAN, para meter fibra."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 11
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 13
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "sys": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 11
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 13
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "sys": "encendido"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 13
+          },
+          "entonces": {
+            "led": {
+              "sys": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 13 V en la entrada: el RG-EG209GS usa un eliminador de 12 V."
+            }
+          }
+        }
+      ]
+    },
     "sfp-bidi-1g-3km": {
       "id": "sfp-bidi-1g-3km",
       "modelo": "UF-SM-1G-S (UFiber SFP BiDi 1G, 3 km)",
@@ -8909,6 +10380,289 @@
       ],
       "estados": []
     },
+    "switch-16p-tl-sg1016d": {
+      "id": "switch-16p-tl-sg1016d",
+      "modelo": "TL-SG1016D",
+      "marca": "TP-Link",
+      "sigla": "Switch 16p",
+      "vista": "switch",
+      "rol": "switch",
+      "potenciaW": 10.68,
+      "fidelidad": {
+        "fuente": "TP-Link TL-SG1016D/TL-SG1024D Datasheet (imagenes/_datos/docs/TP-LINK-SG1016D-SWITCH-DATASHEET-INGLES.pdf), Installation Guide V5 (imagenes/_datos/docs/TL-SG1016D_V5_IG.pdf) y SYSCOM (imagenes/_datos/docs/Switch Gigabit no administrable 16 puertos.pdf): 16 puertos 10/100/1000 auto MDI/MDIX, fuente interna 100–240 Vca, 10.68 W máx., 294 × 140 × 44 mm, metálico y sin ventilador, de escritorio o rack de 13\", LEDs Power, 1000 Mbps y Link/Act",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "eth1",
+                "eth2",
+                "eth3",
+                "eth4",
+                "eth5",
+                "eth6",
+                "eth7",
+                "eth8",
+                "eth9",
+                "eth10",
+                "eth11",
+                "eth12",
+                "eth13",
+                "eth14",
+                "eth15",
+                "eth16"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "ac"
+              ]
+            }
+          ],
+          "colorCarcasa": "#26292D",
+          "silueta": "rack",
+          "foto": "red-activa/switch-16p-tl-sg1016d.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth1",
+          "nombre": "Puerto 1",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth2",
+          "nombre": "Puerto 2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth3",
+          "nombre": "Puerto 3",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth4",
+          "nombre": "Puerto 4",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth5",
+          "nombre": "Puerto 5",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth6",
+          "nombre": "Puerto 6",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth7",
+          "nombre": "Puerto 7",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth8",
+          "nombre": "Puerto 8",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth9",
+          "nombre": "Puerto 9",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth10",
+          "nombre": "Puerto 10",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth11",
+          "nombre": "Puerto 11",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth12",
+          "nombre": "Puerto 12",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth13",
+          "nombre": "Puerto 13",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth14",
+          "nombre": "Puerto 14",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth15",
+          "nombre": "Puerto 15",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "eth16",
+          "nombre": "Puerto 16",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "ac",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ],
+          "nota": "Fuente interna 100–240 Vca 50/60 Hz; cable de corriente directo, sin eliminador. 10.68 W máx."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "voltajeCA",
+                  "op": ">=",
+                  "valor": 100
+                },
+                {
+                  "magnitud": "voltajeCA",
+                  "op": "<=",
+                  "valor": 240
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "voltajeCA",
+                "op": ">=",
+                "valor": 100
+              },
+              {
+                "magnitud": "voltajeCA",
+                "op": "<=",
+                "valor": 240
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "verde"
+            }
+          }
+        }
+      ]
+    },
     "switch-8p-metalico-ls108g": {
       "id": "switch-8p-metalico-ls108g",
       "modelo": "LS108G",
@@ -9126,6 +10880,404 @@
             "alarma": {
               "nivel": "BLOQUEO",
               "mensaje": "Más de 5.5 V en la entrada: el LS108G usa un eliminador de 5 V 0.6 A."
+            }
+          }
+        }
+      ]
+    },
+    "ubiquiti-liteap-ac-120": {
+      "id": "ubiquiti-liteap-ac-120",
+      "modelo": "LiteAP AC (LBE-5AC-16-120), sector 120° 16 dBi",
+      "marca": "Ubiquiti",
+      "sigla": "LiteAP AC",
+      "vista": "radio-base",
+      "rol": "radio",
+      "potenciaW": 7,
+      "rf": {
+        "protocolo": "airMAX",
+        "modo": "AP",
+        "frecuenciaMHz": [
+          5150,
+          5875
+        ],
+        "anchosMHz": [
+          20,
+          40,
+          60,
+          80
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 16,
+        "potenciaMaxDbm": 25,
+        "compatibleCon": [
+          "airMAX AC (5 GHz)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Ubiquiti LiteBeam Datasheet, columna LBE-5AC-16-120 (imagenes/_datos/docs/LiteAP AC 120°, 16 dBi.pdf) y su Quick Start Guide (imagenes/_datos/docs/LBE5AC16120 QIG.pdf): 5150–5875 MHz, sector de 120° con 16 dBi, 25 dBm, 1 puerto 10/100/1000, PoE pasivo 24 V (pares 4,5+ / 7,8 −) con adaptador Gigabit 24 V 0.5 A incluido, 7 W, 452.3 × 78.7 × 54.4 mm, LEDs Power y Ethernet azules, botón Reset · SYSCOM lo vende como LAP-120",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "azul",
+              "apagado"
+            ]
+          },
+          {
+            "id": "lan",
+            "nombre": "Ethernet",
+            "colores": [
+              "azul",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F3F4F5",
+          "silueta": "panel",
+          "foto": "radios/ubiquiti-liteap-ac-120.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Eth (PoE in)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": 24,
+          "poe": [
+            "pasivo-24"
+          ],
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "PoE pasivo 24 V con el adaptador Gigabit de 24 V 0.5 A incluido; el adaptador también trae Reset remoto. 7 W."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 21.6
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 26.4
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado",
+              "lan": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 21.6
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 26.4
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "azul",
+              "lan": "azul"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "el LiteAP no enciende: necesita PoE pasivo de 24 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 0
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<",
+                "valor": 21.6
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "PoE menor a 21.6 V: el LiteAP no enciende"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 26.4
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE mayor a 26.4 V: daña el LiteAP"
+            }
+          }
+        }
+      ]
+    },
+    "ubiquiti-litebeam-5ac-gen2": {
+      "id": "ubiquiti-litebeam-5ac-gen2",
+      "modelo": "LiteBeam 5AC Gen2 (LBE-5AC-Gen2), 23 dBi",
+      "marca": "Ubiquiti",
+      "sigla": "LiteBeam AC",
+      "vista": "radio-cpe",
+      "rol": "radio",
+      "potenciaW": 7,
+      "rf": {
+        "protocolo": "airMAX",
+        "modo": "AP/SM",
+        "frecuenciaMHz": [
+          5150,
+          5875
+        ],
+        "anchosMHz": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          80
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 23,
+        "potenciaMaxDbm": 25,
+        "compatibleCon": [
+          "airMAX AC (5 GHz)",
+          "airMAX M (5 GHz) en modo mixto de airOS 8"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Ubiquiti LiteBeam 5AC Gen2 Datasheet (imagenes/_datos/docs/LiteBeam airMAX AC GEN2, 23 dBi.pdf): 5150–5875 MHz, 23 dBi, 25 dBm, canales de 10–80 MHz en PtP y 10–40 MHz en PtMP, radio de administración Wi-Fi 2.4 GHz, 1 puerto 10/100/1000, PoE pasivo 24 V ± 10 % (pares 4,5+ / 7,8 −) con adaptador Gigabit de 24 V 0.3 A incluido, 7 W, LEDs Power y Ethernet, 358 × 272 × 272.5 mm · color de los LEDs no documentado",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "encendido",
+              "apagado"
+            ]
+          },
+          {
+            "id": "lan",
+            "nombre": "Ethernet",
+            "colores": [
+              "encendido",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F3F4F5",
+          "silueta": "plato",
+          "foto": "radios/ubiquiti-litebeam-5ac-gen2.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Eth (PoE in)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": [
+            21.6,
+            26.4
+          ],
+          "vmax": 26.4,
+          "poe": [
+            "pasivo-24"
+          ],
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "PoE pasivo 24 V ± 10 % con el adaptador Gigabit de 24 V 0.3 A incluido (802.3af/at no lo alimenta). 7 W."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 21.6
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 26.4
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado",
+              "lan": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 21.6
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 26.4
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "encendido",
+              "lan": "encendido"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "el LiteBeam no enciende: necesita PoE pasivo de 24 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 0
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<",
+                "valor": 21.6
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "PoE menor a 21.6 V: el LiteBeam no enciende"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 26.4
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE mayor a 26.4 V: daña el LiteBeam"
             }
           }
         }
@@ -10078,6 +12230,190 @@
             "alarma": {
               "nivel": "AVISO",
               "mensaje": "El Rocket necesita la antena conectada en sus dos cadenas (Chain 0 y Chain 1)."
+            }
+          }
+        }
+      ]
+    },
+    "ubiquiti-uap-ac-lr": {
+      "id": "ubiquiti-uap-ac-lr",
+      "modelo": "UniFi AP AC LR (UAP-AC-LR)",
+      "marca": "Ubiquiti",
+      "sigla": "UAP AC LR",
+      "vista": "radio-base",
+      "rol": "radio",
+      "potenciaW": 6.5,
+      "rf": {
+        "protocolo": "Wi-Fi 802.11ac",
+        "modo": "AP",
+        "frecuenciaMHz": [
+          2412,
+          5850
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 3,
+        "potenciaMaxDbm": 24,
+        "compatibleCon": [
+          "Clientes Wi-Fi 2.4 y 5 GHz (a/b/g/n/ac)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "Ubiquiti UniFi AC APs Datasheet, columna UAP-AC-LR (imagenes/_datos/docs/UniFi AP AC LR.pdf) y Quick Start Guide (imagenes/_datos/docs/UniFi_AP-AC-LR_QSG.pdf): 802.11ac doble banda, 24 dBm en 2.4 GHz y 22 dBm en 5 GHz, antena interna 3 dBi, 1 puerto 10/100/1000, PoE 802.3af o pasivo 24 V (pares 4,5+ / 7,8 −), adaptador Gigabit 24 V 0.5 A solo en el paquete individual, 6.5 W, 175.7 × 175.7 × 43.2 mm, LED de estado blanco/azul, botón Reset · canales exactos no vienen en la hoja: rango de las dos bandas aprox. · se dibuja como radio porque no hay plantilla de AP de techo",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "estado",
+            "nombre": "Estado",
+            "colores": [
+              "blanco",
+              "azul",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "eth0"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F5F6F7",
+          "foto": "red-activa/ubiquiti-uap-ac-lr.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "eth0",
+          "nombre": "Eth (PoE in)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": [
+            24,
+            57
+          ],
+          "vmax": 57,
+          "poe": [
+            "af",
+            "pasivo-24"
+          ],
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "PoE 802.3af o pasivo 24 V con el adaptador Gigabit 24 V 0.5 A (solo viene en el paquete individual). 6.5 W. Necesita el controlador UniFi para adoptarlo."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 24
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": "<=",
+                  "valor": 57
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "estado": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 24
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 57
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "estado": "blanco"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "eth0"
+              },
+              {
+                "no": {
+                  "magnitud": "poeEntradaV",
+                  "op": ">",
+                  "valor": 0
+                }
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "el UniFi AP no enciende: necesita PoE 802.3af o pasivo de 24 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">",
+                "valor": 0
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<",
+                "valor": 24
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "PoE menor a 24 V: el UniFi AP no enciende"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 57
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "PoE mayor a 57 V: daña el UniFi AP"
             }
           }
         }

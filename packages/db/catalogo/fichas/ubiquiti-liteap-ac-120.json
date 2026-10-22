@@ -1,0 +1,195 @@
+{
+  "id": "ubiquiti-liteap-ac-120",
+  "modelo": "LiteAP AC (LBE-5AC-16-120), sector 120° 16 dBi",
+  "marca": "Ubiquiti",
+  "sigla": "LiteAP AC",
+  "vista": "radio-base",
+  "rol": "radio",
+  "potenciaW": 7,
+  "fidelidad": {
+    "fuente": "Ubiquiti LiteBeam Datasheet, columna LBE-5AC-16-120 (imagenes/_datos/docs/LiteAP AC 120°, 16 dBi.pdf) y su Quick Start Guide (imagenes/_datos/docs/LBE5AC16120 QIG.pdf): 5150–5875 MHz, sector de 120° con 16 dBi, 25 dBm, 1 puerto 10/100/1000, PoE pasivo 24 V (pares 4,5+ / 7,8 −) con adaptador Gigabit 24 V 0.5 A incluido, 7 W, 452.3 × 78.7 × 54.4 mm, LEDs Power y Ethernet azules, botón Reset · SYSCOM lo vende como LAP-120",
+    "fecha": "2026-10-22"
+  },
+  "rf": {
+    "protocolo": "airMAX",
+    "modo": "AP",
+    "frecuenciaMHz": [
+      5150,
+      5875
+    ],
+    "anchosMHz": [
+      20,
+      40,
+      60,
+      80
+    ],
+    "antena": "integrada",
+    "gananciaDbi": 16,
+    "potenciaMaxDbm": 25,
+    "compatibleCon": [
+      "airMAX AC (5 GHz)"
+    ]
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "azul",
+          "apagado"
+        ]
+      },
+      {
+        "id": "lan",
+        "nombre": "Ethernet",
+        "colores": [
+          "azul",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Reset"
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "eth0"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#F3F4F5",
+      "foto": "radios/ubiquiti-liteap-ac-120.png",
+      "silueta": "panel"
+    }
+  },
+  "puertos": [
+    {
+      "id": "eth0",
+      "nombre": "Eth (PoE in)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "pasivo-24"
+      ],
+      "v": 24,
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "PoE pasivo 24 V con el adaptador Gigabit de 24 V 0.5 A incluido; el adaptador también trae Reset remoto. 7 W."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "poeEntradaV",
+              "op": ">=",
+              "valor": 21.6
+            },
+            {
+              "magnitud": "poeEntradaV",
+              "op": "<=",
+              "valor": 26.4
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado",
+          "lan": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 21.6
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 26.4
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "azul",
+          "lan": "azul"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "no": {
+              "magnitud": "poeEntradaV",
+              "op": ">",
+              "valor": 0
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "el LiteAP no enciende: necesita PoE pasivo de 24 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 0
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<",
+            "valor": 21.6
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "PoE menor a 21.6 V: el LiteAP no enciende"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "poeEntradaV",
+        "op": ">",
+        "valor": 26.4
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "PoE mayor a 26.4 V: daña el LiteAP"
+        }
+      }
+    }
+  ]
+}

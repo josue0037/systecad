@@ -1,0 +1,79 @@
+{
+  "id": "antena-plato-25dbi-c060900d021a",
+  "modelo": "ePMP 6 GHz 2x2 Dish Antenna 25 dBi (C060900D021A)",
+  "marca": "Cambium Networks",
+  "sigla": "Plato 25 dBi",
+  "vista": "antena",
+  "rol": "antena",
+  "fidelidad": {
+    "fuente": "Cambium ePMP 6 GHz 2x2 25 dBi Dish Antenna Data Sheet, 2023 (imagenes/_datos/docs/Cambium_Networks_data_sheet_6GHz_2x2_Dish_Antenna.pdf): 5.150–7.125 GHz, 25 dBi (28 dBi con extensor), 2 RP-SMA, haz de 7°, aislamiento entre puertos > 35 dB, 590 × 525 × 280 mm, 5.5 kg, IP67, trae el herraje y los cables para montar el Force 4600C atrás del plato",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "rf-1",
+            "rf-2"
+          ]
+        }
+      ],
+      "colorCarcasa": "#F3F4F5",
+      "foto": "antenas-rf/antena-plato-25dbi-c060900d021a.png",
+      "silueta": "plato"
+    }
+  },
+  "puertos": [
+    {
+      "id": "rf-1",
+      "nombre": "RF polarización 1",
+      "tipo": "rf",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RP-SMA"
+      },
+      "banda": "6 GHz",
+      "nota": "RP-SMA 50 Ω; el cable incluido va a una cadena del Force 4600C."
+    },
+    {
+      "id": "rf-2",
+      "nombre": "RF polarización 2",
+      "tipo": "rf",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RP-SMA"
+      },
+      "banda": "6 GHz",
+      "nota": "RP-SMA 50 Ω; el cable incluido va a la otra cadena del Force 4600C."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "alguna": [
+          {
+            "no": {
+              "conectado": "rf-1"
+            }
+          },
+          {
+            "no": {
+              "conectado": "rf-2"
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "La antena necesita sus dos cables RF al radio (una polarización por cadena)."
+        }
+      }
+    }
+  ]
+}

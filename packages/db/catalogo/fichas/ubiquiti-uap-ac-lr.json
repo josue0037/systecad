@@ -1,0 +1,184 @@
+{
+  "id": "ubiquiti-uap-ac-lr",
+  "modelo": "UniFi AP AC LR (UAP-AC-LR)",
+  "marca": "Ubiquiti",
+  "sigla": "UAP AC LR",
+  "vista": "radio-base",
+  "rol": "radio",
+  "potenciaW": 6.5,
+  "fidelidad": {
+    "fuente": "Ubiquiti UniFi AC APs Datasheet, columna UAP-AC-LR (imagenes/_datos/docs/UniFi AP AC LR.pdf) y Quick Start Guide (imagenes/_datos/docs/UniFi_AP-AC-LR_QSG.pdf): 802.11ac doble banda, 24 dBm en 2.4 GHz y 22 dBm en 5 GHz, antena interna 3 dBi, 1 puerto 10/100/1000, PoE 802.3af o pasivo 24 V (pares 4,5+ / 7,8 −), adaptador Gigabit 24 V 0.5 A solo en el paquete individual, 6.5 W, 175.7 × 175.7 × 43.2 mm, LED de estado blanco/azul, botón Reset · canales exactos no vienen en la hoja: rango de las dos bandas aprox. · se dibuja como radio porque no hay plantilla de AP de techo",
+    "fecha": "2026-10-22"
+  },
+  "rf": {
+    "protocolo": "Wi-Fi 802.11ac",
+    "modo": "AP",
+    "frecuenciaMHz": [
+      2412,
+      5850
+    ],
+    "antena": "integrada",
+    "gananciaDbi": 3,
+    "potenciaMaxDbm": 24,
+    "compatibleCon": [
+      "Clientes Wi-Fi 2.4 y 5 GHz (a/b/g/n/ac)"
+    ]
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "estado",
+        "nombre": "Estado",
+        "colores": [
+          "blanco",
+          "azul",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Reset"
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "eth0"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#F5F6F7",
+      "foto": "red-activa/ubiquiti-uap-ac-lr.png"
+    }
+  },
+  "puertos": [
+    {
+      "id": "eth0",
+      "nombre": "Eth (PoE in)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "af",
+        "pasivo-24"
+      ],
+      "v": [
+        24,
+        57
+      ],
+      "vmax": 57,
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "PoE 802.3af o pasivo 24 V con el adaptador Gigabit 24 V 0.5 A (solo viene en el paquete individual). 6.5 W. Necesita el controlador UniFi para adoptarlo."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "poeEntradaV",
+              "op": ">=",
+              "valor": 24
+            },
+            {
+              "magnitud": "poeEntradaV",
+              "op": "<=",
+              "valor": 57
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "estado": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 24
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 57
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "estado": "blanco"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "no": {
+              "magnitud": "poeEntradaV",
+              "op": ">",
+              "valor": 0
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "el UniFi AP no enciende: necesita PoE 802.3af o pasivo de 24 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 0
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<",
+            "valor": 24
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "PoE menor a 24 V: el UniFi AP no enciende"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "poeEntradaV",
+        "op": ">",
+        "valor": 57
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "PoE mayor a 57 V: daña el UniFi AP"
+        }
+      }
+    }
+  ]
+}

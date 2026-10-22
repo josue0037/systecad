@@ -81,6 +81,7 @@ function tamano(ficha: FichaModelo): [number, number] | null {
   if (ficha.vista === 'splitter') return [Math.min(520, Math.max(320, ficha.puertos.length * 40 + 70)), base[1]];
   if (ficha.vista === 'switch') {
     const frontales = ficha.frente.disposicion?.caras.find(c => c.id === 'frente')?.puertos.length ?? ficha.puertos.length;
+    if (frontales > 12) return [520, 230];
     return [Math.max(300, frontales * 38 + 70), base[1]];
   }
   return base;
@@ -176,6 +177,11 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       if (ficha.vista === 'olt' && cara.id === 'frente') centro = { ...centro, y: 90 };
       if (ficha.vista === 'odf' && cara.id === 'frente')
         centro = { x: anchoFrente / 2 + ((i % 12) - 5.5) * 36, y: i < 12 ? 72 : 124 };
+      // Switch de 16 o más puertos: dos filas, como el frente de un equipo de rack
+      if (ficha.vista === 'switch' && cara.id === 'frente' && cara.puertos.length > 12) {
+        const porFila = Math.ceil(cara.puertos.length / 2);
+        centro = { x: anchoFrente / 2 + ((i % porFila) - (porFila - 1) / 2) * 36, y: i < porFila ? 72 : 124 };
+      }
       if (ficha.vista === 'controlador-mppt' && cara.id === 'abajo') {
         const esEnergia = (entrada: string) => entrada.split('|').some(id => /^(pv|bat|out)-[pn]$/.test(id));
         const fila = cara.puertos.filter(entrada => esEnergia(entrada) === esEnergia(grupo));
@@ -203,18 +209,20 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
         : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 103 : 55
       : ficha.vista === 'controlador-mppt' ? 74 : 83,
   }));
+  // En un router de caja el botón va en el lateral derecho solo si la ficha declara ese lateral.
+  const botonLateral = ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' && carasDeclaradas.has('der');
   const botones = ficha.frente.botones.map((etiqueta, i) => ({
     etiqueta: nombreBoton(etiqueta),
-    x: ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? cajaLateral('der').x + 20
+    x: botonLateral ? cajaLateral('der').x + 20
       : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 35 + i * 20
         : carcasa.x + carcasa.ancho / 2 + (i - (ficha.frente.botones.length - 1) / 2) * Math.min(42, (anchoFrente - 35) / ficha.frente.botones.length),
     y: ficha.vista === 'controlador-mppt' ? 184
-      : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? (etiqueta.toLowerCase().includes('mode') ? 72 : 150)
+      : botonLateral ? (etiqueta.toLowerCase().includes('mode') ? 72 : 150)
         : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 165
           : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'antenas' ? 170
             : ficha.vista.startsWith('radio-') ? alto - 72
               : ficha.vista === 'cargador' ? alto - 60 : ficha.vista === 'inversor' ? alto - 55 : alto - 40,
-    ...(ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? { cara: 'der' as Cara } : {}),
+    ...(botonLateral ? { cara: 'der' as Cara } : {}),
   }));
   const mppt = ficha.vista === 'controlador-mppt';
   const pantalla = ficha.frente.pantalla ? {
@@ -224,7 +232,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   const caras = carasDeclaradas;
   if (ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' && caras.has('der'))
     carasFisicas.push({ id: 'der', caja: cajaLateral('der'), leyenda: 'LATERAL', tamanoLeyenda: 8 });
-  if ((ficha.vista === 'router' || ficha.vista === 'olt') && caras.has('abajo'))
+  if ((ficha.vista === 'router' || ficha.vista === 'olt' || ficha.vista === 'switch') && caras.has('abajo'))
     carasFisicas.push({ id: 'abajo', caja: { x: 16, y: alto - 70, ancho: ancho - 32, alto: 66 }, leyenda: 'TRASERA', tamanoLeyenda: 8 });
   if (ficha.vista.startsWith('radio-') && caras.has('abajo'))
     carasFisicas.push({ id: 'abajo', caja: { x: 22, y: alto - 49, ancho: ancho - 44, alto: 45 }, leyenda: 'INFERIOR', tamanoLeyenda: 8 });

@@ -1,6 +1,19 @@
 {
   "versiones": [
     {
+      "version": "0.8.0",
+      "fecha": "2026-10-22",
+      "titulo": "Radios, antenas y red activa nuevos",
+      "resumen": "Llegan 10 equipos: dos Cambium, la antena plato de 6 GHz, tres Ubiquiti, dos MikroTik, un balanceador Ruijie y un switch de 16 puertos.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Cambium ePMP 3000L (AP 2x2 con PoE de 29 V que acepta 14–30 V) y Force 4600C (6 GHz conectorizado, con SFP+), más la antena plato 2x2 de 25 dBi que lleva el Force 4600C." },
+        { "tipo": "nuevo", "texto": "Ubiquiti LiteBeam 5AC Gen2, LiteAP AC de 120° y UniFi AP AC LR, cada uno con el PoE que pide su hoja." },
+        { "tipo": "nuevo", "texto": "MikroTik hAP lite (5 V por microUSB) y CCR2116-12G-4S+ (13 Gigabit, 4 SFP+ y doble fuente CA)." },
+        { "tipo": "nuevo", "texto": "Ruijie RG-EG209GS (8 Gigabit y 1 SFP, hasta 4 WAN) y switch TP-Link TL-SG1016D de 16 puertos." },
+        { "tipo": "mejora", "texto": "Los switches de 16 puertos o más se dibujan en dos filas, como su frente real." }
+      ]
+    },
+    {
       "version": "0.7.0",
       "fecha": "2026-10-22",
       "titulo": "Red de fibra completa en el catálogo",
