@@ -6,7 +6,7 @@ const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga', 'poeEn
 export type Magnitud = z.infer<typeof magnitud>;
 
 const conector: z.ZodType<Conector> = z.object({
-  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45', 'DC-JACK', 'SFP', 'SC', 'LC', 'RP-SMA', 'N', 'USB']),
+  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45', 'DC-JACK', 'SFP', 'SC', 'LC', 'RP-SMA', 'N', 'USB', 'FUSION']),
   genero: z.enum(['macho', 'hembra']).optional(),
   tipo: texto.optional(),
 });
@@ -100,7 +100,7 @@ export const FichaModeloSchema = z.object({
   modelo: texto,
   marca: texto.optional(),
   sigla: texto,
-  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'odf', 'onu', 'splitter', 'cierre', 'antena', 'carga', 'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']),
+  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'odf', 'onu', 'modulo-sfp', 'splitter', 'cierre', 'antena', 'carga', 'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']),
   rol,
   potenciaW: z.number().finite().positive().optional(),
   quimica: quimica.optional(),

@@ -26,6 +26,12 @@
   "cargador-npb-240-12tb-13-5a": {
     "estado": "EN_REVISION"
   },
+  "cierre-24f-16scapc-splitter-1x16": {
+    "estado": "EN_REVISION"
+  },
+  "cierre-24f-8scapc-splitter-1x8": {
+    "estado": "EN_REVISION"
+  },
   "contacto-doble": {
     "estado": "EN_REVISION"
   },
@@ -89,6 +95,9 @@
   "mikrotik-rbgpoe": {
     "estado": "EN_REVISION"
   },
+  "modulo-gpon-c-plus-dspmac": {
+    "estado": "EN_REVISION"
+  },
   "mppt-40a-voc100-xtra4210n": {
     "estado": "EN_REVISION"
   },
@@ -98,7 +107,19 @@
   "odf-deslizable-1u-24": {
     "estado": "EN_REVISION"
   },
+  "olt-deltastream-1p-ds-p7001-01": {
+    "estado": "EN_REVISION"
+  },
+  "olt-deltastream-4p-ds-p7001-04": {
+    "estado": "EN_REVISION"
+  },
   "olt-deltastream-8p-ds-p7001-08": {
+    "estado": "EN_REVISION"
+  },
+  "onu-gpon-n300-xn020g3": {
+    "estado": "EN_REVISION"
+  },
+  "onu-xpon-ac1200-xc220g3": {
     "estado": "EN_REVISION"
   },
   "panel-longi-hi-mo-x10-540w": {
@@ -108,6 +129,24 @@
     "estado": "EN_REVISION"
   },
   "router-wisp-tl-wr840n": {
+    "estado": "EN_REVISION"
+  },
+  "sfp-bidi-1g-3km": {
+    "estado": "EN_REVISION"
+  },
+  "sfp-bidi-1g-5km": {
+    "estado": "EN_REVISION"
+  },
+  "sfp-plus-bidi-10g-1270-1330": {
+    "estado": "EN_REVISION"
+  },
+  "splitter-fbt-1x2-5-95-fusion": {
+    "estado": "EN_REVISION"
+  },
+  "splitter-plc-1x2-50-50-fusion": {
+    "estado": "EN_REVISION"
+  },
+  "splitter-plc-1x8-sc-apc": {
     "estado": "EN_REVISION"
   },
   "switch-8p-metalico-ls108g": {

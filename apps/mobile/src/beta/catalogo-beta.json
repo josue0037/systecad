@@ -191,6 +191,52 @@
       "fichaEstado": "EN_REVISION",
       "generico": false
     },
+    "cierre-24f-16scapc-splitter-1x16": {
+      "id": "cierre-24f-16scapc-splitter-1x16",
+      "slug": "cierre-24f-16scapc-splitter-1x16",
+      "name": "Cierre de Empalme de Fibra Óptica / 24 Fusiones / 16 Puertos Drop / IP65 / -40°C a +85°C / Instalación Poste-Pared-Aérea",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--splitter",
+      "brand": "FIBERHOME",
+      "model": "GFS-16G",
+      "photo": "/catalogo-beta/fotos/cierre-24f-16scapc-splitter-1x16.webp",
+      "specifications": [
+        "Splitter 1x16 SC/APC preinstalado",
+        "16 acopladores SC/APC simplex monomodo",
+        "2 entradas de troncal de 6 a 12 mm",
+        "Protección IP65",
+        "PC+ABS de -40 a +85 °C",
+        "293 x 219 x 84 mm"
+      ],
+      "source": "imagenes/_datos/docs/Ficha Técnica - GFS-16G _ SYSCOM.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "cierre-24f-8scapc-splitter-1x8": {
+      "id": "cierre-24f-8scapc-splitter-1x8",
+      "slug": "cierre-24f-8scapc-splitter-1x8",
+      "name": "LPFAT08 Cierre de Empalme para 24 Fusiones de Fibra Óptica, Interior/Exterior, con 8 Acopladores SC/APC y Splitter 1x8 SC/APC Incluido, IP65",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--splitter",
+      "brand": "LINKEDPRO BY EPCOM",
+      "model": "LP-FAT08",
+      "photo": "/catalogo-beta/fotos/cierre-24f-8scapc-splitter-1x8.webp",
+      "specifications": [
+        "Tamaño compacto: 260 x 210 x 90 mm",
+        "Soporta splitter 1x8 con conectores SC/APC",
+        "Protección IP65 para uso interior/exterior",
+        "12 puertos para fibra drop versátil",
+        "Funciona de -40°C a +85°C",
+        "Herrajes para instalación aérea incluidos"
+      ],
+      "source": "https://www.syscom.mx/products/218049",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "contacto-doble": {
       "id": "contacto-doble",
       "slug": "contacto-doble",
@@ -525,6 +571,29 @@
       "fichaEstado": "EN_REVISION",
       "generico": false
     },
+    "modulo-gpon-c-plus-dspmac": {
+      "id": "modulo-gpon-c-plus-dspmac",
+      "slug": "modulo-gpon-c-plus-dspmac",
+      "name": "FHPONGP20C Módulo SFP GPON / Clase C+ / Velocidad TX 2.488 Gbit/s / RX 1.244 Gbit/s / Alcance 20 km / Conector SC/PC Simplex",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--transceptor-optico",
+      "brand": "FIBERHOME",
+      "model": "FH-PON-GP-20C",
+      "photo": "/catalogo-beta/fotos/modulo-gpon-c-plus-dspmac.webp",
+      "specifications": [
+        "Transceptor SFP GPON de OLT Clase C+",
+        "Tx 1490 nm / Rx 1310 nm",
+        "2.488 Gbit/s de bajada y 1.244 Gbit/s de subida",
+        "Conector SC/PC simplex, fibra monomodo",
+        "Alcance de 20 km con división hasta 1:128",
+        "3.3 V, menos de 1.5 W"
+      ],
+      "source": "imagenes/_datos/docs/Ficha Técnica - FH-PON-GP-20C _ SYSCOM.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "mppt-40a-voc100-xtra4210n": {
       "id": "mppt-40a-voc100-xtra4210n",
       "slug": "mppt-40a-voc100-xtra4210n",
@@ -592,6 +661,52 @@
       "generico": false,
       "nuevaDesde": "2026-10-21"
     },
+    "olt-deltastream-1p-ds-p7001-01": {
+      "id": "olt-deltastream-1p-ds-p7001-01",
+      "slug": "olt-deltastream-1p-ds-p7001-01",
+      "name": "DSP700101 Delta Stream - OLT de 1 puerto GPON / Conexión de hasta 128 ONUs / 1 Puerto 2.5 Gigabit RJ45 Uplink PoE / 1 Puertos SFP+ Uplink / Fuentes Redundantes AC- PoE at / Administración desde la nube (DPMS)",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--olt",
+      "brand": "TP-LINK",
+      "model": "DS-P7001-01",
+      "photo": "/catalogo-beta/fotos/olt-deltastream-1p-ds-p7001-01.webp",
+      "specifications": [
+        "Software de gestión en la nube gratuito",
+        "Redundancia energética con DC y PoE",
+        "Puertos 2.5 PON y SFP+ 10G",
+        "Consumo energético eficiente de solo 17W",
+        "Dimensiones compactas de 294 x 140 x 44 mm",
+        "Soporta hasta 128 ONUs GPON"
+      ],
+      "source": "https://www.syscom.mx/products/229885",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "olt-deltastream-4p-ds-p7001-04": {
+      "id": "olt-deltastream-4p-ds-p7001-04",
+      "slug": "olt-deltastream-4p-ds-p7001-04",
+      "name": "DSP700104 Delta Stream - OLT de 4 puertos GPON / Conexión de hasta 512 ONUs / 1 Puerto Gigabit RJ45 Uplink / 1 Puertos SFP+ Uplink / Fuentes Redundantes AC- DC (incluidas) / Administración desde la nube (DPMS)",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--olt",
+      "brand": "TP-LINK",
+      "model": "DS-P7001-04",
+      "photo": "/catalogo-beta/fotos/olt-deltastream-4p-ds-p7001-04.webp",
+      "specifications": [
+        "Software gratuito con gestión en la nube",
+        "Redundancia en energía para alta confiabilidad",
+        "4 puertos GPON 2.5G para conexiones ultrarrápidas",
+        "Diseño compacto de 440 x 180 x 44 mm",
+        "Operación en rango 0 a 50°C industrial",
+        "Soporta hasta 512 ONUs simultáneos"
+      ],
+      "source": "https://www.syscom.mx/products/207300",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "olt-deltastream-8p-ds-p7001-08": {
       "id": "olt-deltastream-8p-ds-p7001-08",
       "slug": "olt-deltastream-8p-ds-p7001-08",
@@ -614,6 +729,51 @@
       "fichaEstado": "EN_REVISION",
       "generico": false,
       "nuevaDesde": "2026-10-21"
+    },
+    "onu-gpon-n300-xn020g3": {
+      "id": "onu-gpon-n300-xn020g3",
+      "slug": "onu-gpon-n300-xn020g3",
+      "name": "ONU/ONT Router GPON / Wi-Fi N 300 Mbps / 2.4 GHz / 1 Puerto GPON SC-APC / 1 Puerto GE + 1 Puerto FE / 1 Puerto POTS FXS / 2 Antenas 5 dBi",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--onu-ont",
+      "brand": "TP-LINK",
+      "model": "XN020-G3v",
+      "photo": "/catalogo-beta/fotos/onu-gpon-n300-xn020g3.webp",
+      "specifications": [
+        "1 puerto GPON SC/APC",
+        "1 LAN Gigabit y 1 LAN Fast Ethernet",
+        "1 puerto FXS para teléfono",
+        "Wi-Fi N300 2.4 GHz con 2 antenas de 5 dBi",
+        "Eliminador 12 V 0.6 A, 7.2 W máx.",
+        "Gestión remota AgiNet"
+      ],
+      "source": "imagenes/_datos/docs/Ficha Técnica - XN020-G3V _ SYSCOM.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "onu-xpon-ac1200-xc220g3": {
+      "id": "onu-xpon-ac1200-xc220g3",
+      "slug": "onu-xpon-ac1200-xc220g3",
+      "name": "XC220G3 ONU/ONT - XPON Router WIFI AC 1200 / Modo EPON y GPON / 1 Puerto PON SC/APC / 2 Puertos LAN 10/100/1000 MBPS / Soporta AgiNet Config - AgiNet ACS",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--onu-ont",
+      "brand": "TP-LINK",
+      "model": "XC220G3",
+      "photo": "/catalogo-beta/fotos/onu-xpon-ac1200-xc220g3.webp",
+      "specifications": [
+        "Modos duales GPON/EPON con conmutación automática",
+        "Wi-Fi AC1200 dual-band (2.4GHz + 5GHz)",
+        "2 antenas externas de alta ganancia",
+        "Soporte para IPTV con IGMP Proxy/Snooping",
+        "Gestión remota con AgiNet ACS y TAU Cloud"
+      ],
+      "source": "https://www.syscom.mx/products/221730",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
     },
     "panel-longi-hi-mo-x10-540w": {
       "id": "panel-longi-hi-mo-x10-540w",
@@ -672,6 +832,144 @@
       "mvp": true,
       "fichaEstado": "EN_REVISION",
       "generico": false
+    },
+    "sfp-bidi-1g-3km": {
+      "id": "sfp-bidi-1g-3km",
+      "slug": "sfp-bidi-1g-3km",
+      "name": "UFiber Módulo SFP, transceptor MiniGibic MonoModo 1.25 Gbps, distancia 3km, un conector LC, incluye 2 tranceptores",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--transceptor-optico",
+      "brand": "UBIQUITI",
+      "model": "UF-SM-1G-S",
+      "photo": "/catalogo-beta/fotos/sfp-bidi-1g-3km.webp",
+      "specifications": [
+        "SFP 1 Gbps para fibra monomodo",
+        "Diseño BiDi con dos longitudes de onda (1310/1550 nm)",
+        "Alcance hasta 3 km",
+        "Consumo de 0.66 W máximo",
+        "Operación de 0 a 70 °C",
+        "Un conector LC; se vende en par"
+      ],
+      "source": "imagenes/_datos/docs/Ficha Técnica - UF-SM-1G-S _ SYSCOM.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "sfp-bidi-1g-5km": {
+      "id": "sfp-bidi-1g-5km",
+      "slug": "sfp-bidi-1g-5km",
+      "name": "LPINDSFPBD1G5 Transceptores Ópticos Industriales Bidireccionales SFP (Mini-Gbic) / Monomodo 1310 & 1550 nm / 1.25 Gbps / 1000BASE-BX / Conector LC/UPC Simplex / DDM / Hasta 5 km / 2 Piezas",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--transceptor-optico",
+      "brand": "LINKEDPRO BY EPCOM",
+      "model": "LP-IND-SFP-BD-1G-5",
+      "photo": "/catalogo-beta/fotos/sfp-bidi-1g-5km.webp",
+      "specifications": [
+        "Conexión en caliente sin interrupciones",
+        "Longitud de onda 1310/1550 nm dúplex",
+        "Velocidad de transmisión 1.25 Gbps",
+        "Conector LC/UPC simplex de alta precisión",
+        "Distancia de transmisión hasta 5 km",
+        "Rango de temperatura industrial -40 a 85 °C"
+      ],
+      "source": "https://www.syscom.mx/products/219427",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "sfp-plus-bidi-10g-1270-1330": {
+      "id": "sfp-plus-bidi-10g-1270-1330",
+      "slug": "sfp-plus-bidi-10g-1270-1330",
+      "name": "Transceptor Óptico Industrial SFP+ / 10 Gbps / Monomodo 1270/1330 nm / LC/UPC Simplex / Hot-Pluggable / 3 km / 2 Piezas / Rango Industrial -40 a 85°C",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--transceptor-optico",
+      "brand": "LINKEDPRO BY EPCOM",
+      "model": "LP-IND-SFP-BD-10G-3",
+      "photo": "/catalogo-beta/fotos/sfp-plus-bidi-10g-1270-1330.webp",
+      "specifications": [
+        "10 Gbps BiDi sobre una fibra monomodo",
+        "Longitudes de onda 1270/1330 nm",
+        "Conector LC/UPC simplex",
+        "Alcance hasta 3 km",
+        "DDM y hot-pluggable",
+        "Rango industrial de -40 a 85 °C"
+      ],
+      "source": "imagenes/_datos/docs/Ficha Técnica - LP-IND-SFP-BD-10G-3 _ SYSCOM.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "splitter-fbt-1x2-5-95-fusion": {
+      "id": "splitter-fbt-1x2-5-95-fusion",
+      "slug": "splitter-fbt-1x2-5-95-fusion",
+      "name": "Divisor Óptico FBT / 1x2 Desbalanceado / Relación 5/95 / Fusión / 1310-1550 nm / G.657A / -20 a 70°C",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--splitter",
+      "brand": "LINKEDPRO BY EPCOM",
+      "model": "LP-FTB-5/95",
+      "photo": "/catalogo-beta/fotos/splitter-fbt-1x2-5-95-fusion.webp",
+      "specifications": [
+        "División 5/95 para derivación o monitoreo",
+        "Para fusión, sin conectores",
+        "1310 a 1550 nm",
+        "Pérdida 12.4–14.0 dB en la rama de 5 %",
+        "Directividad ≤ 55 dB, PDL ≤ 0.15 dB",
+        "Fibra G.657A, -20 a 70 °C"
+      ],
+      "source": "imagenes/_datos/docs/Ficha Técnica - LP-FTB-5_95 _ SYSCOM.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "splitter-plc-1x2-50-50-fusion": {
+      "id": "splitter-plc-1x2-50-50-fusion",
+      "slug": "splitter-plc-1x2-50-50-fusion",
+      "name": "PLC102S Splitter (Divisor Óptico) tipo PLC, de 1x2, balanceado (50/50) para fusión (sin conectores)",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--splitter",
+      "brand": "FIBERHOME",
+      "model": "PLC-102-S",
+      "photo": "/catalogo-beta/fotos/splitter-plc-1x2-50-50-fusion.webp",
+      "specifications": [
+        "Compatibilidad con longitudes 1260-1650nm para redes FTTx",
+        "División uniforme de señal a múltiples puertos de salida",
+        "Adopta tecnología de baja pérdida patentada",
+        "Cumple normas Telcordia GR-1209 y GR-1221",
+        "Diseño compacto para instalación versátil y flexible",
+        "Perdida de inserción de 4.1dB con alta uniformidad"
+      ],
+      "source": "https://www.syscom.mx/products/193823",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "splitter-plc-1x8-sc-apc": {
+      "id": "splitter-plc-1x8-sc-apc",
+      "slug": "splitter-plc-1x8-sc-apc",
+      "name": "LPPLC1X8APC Splitter (Divisor Óptico) tipo PLC, de 1x8, conectores SC/APC",
+      "classificationId": "cat-fibra-optica-fttx",
+      "typeId": "cat-fibra-optica-fttx--splitter",
+      "brand": "LINKEDPRO BY EPCOM",
+      "model": "LP-PLC-1X8APC",
+      "photo": "/catalogo-beta/fotos/splitter-plc-1x8-sc-apc.webp",
+      "specifications": [
+        "Divisor óptico 1x8 con alta directividad",
+        "Compatible con norma G.657A de fibra óptica",
+        "Rango de longitud de onda 1260-1650 nm",
+        "Pérdida de inserción de 10.3 dB",
+        "Operación en temperaturas -40 a 85 °C",
+        "Conectores SC/APC en entrada y salida"
+      ],
+      "source": "https://www.syscom.mx/products/223838",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
     },
     "switch-8p-metalico-ls108g": {
       "id": "switch-8p-metalico-ls108g",
@@ -859,6 +1157,28 @@
         "label": "Estación base"
       }
     ],
+    "cat-fibra-optica-fttx": [
+      {
+        "id": "cat-fibra-optica-fttx--odf",
+        "label": "ODF"
+      },
+      {
+        "id": "cat-fibra-optica-fttx--olt",
+        "label": "OLT"
+      },
+      {
+        "id": "cat-fibra-optica-fttx--onu-ont",
+        "label": "ONU/ONT"
+      },
+      {
+        "id": "cat-fibra-optica-fttx--splitter",
+        "label": "Splitter"
+      },
+      {
+        "id": "cat-fibra-optica-fttx--transceptor-optico",
+        "label": "Transceptor óptico"
+      }
+    ],
     "cat-red-activa": [
       {
         "id": "cat-red-activa--inyector-poe",
@@ -875,16 +1195,6 @@
       {
         "id": "cat-red-activa--switch",
         "label": "Switch"
-      }
-    ],
-    "cat-fibra-optica-fttx": [
-      {
-        "id": "cat-fibra-optica-fttx--odf",
-        "label": "ODF"
-      },
-      {
-        "id": "cat-fibra-optica-fttx--olt",
-        "label": "OLT"
       }
     ]
   },
@@ -2472,6 +2782,402 @@
           }
         }
       ]
+    },
+    "cierre-24f-16scapc-splitter-1x16": {
+      "id": "cierre-24f-16scapc-splitter-1x16",
+      "modelo": "GFS-16G (cierre 24 fusiones, splitter 1x16 SC/APC)",
+      "marca": "FiberHome",
+      "sigla": "Cierre 1x16",
+      "vista": "cierre",
+      "rol": "fibra",
+      "fidelidad": {
+        "fuente": "SYSCOM GFS-16G (imagenes/_datos/docs/Ficha Técnica - GFS-16G _ SYSCOM.pdf) y hoja FiberHome (imagenes/_datos/docs/Cierre 24 fusiones con 16 SC APC + splitter 1x16.pdf): 24 fusiones, splitter 1x16 SC/APC preinstalado, 16 acopladores SC/APC, 2 entradas de troncal de 6–12 mm, 16 salidas drop, IP65, PC+ABS, 293 × 219 × 84 mm, 1.9 kg, poste/pared/aérea · el inventario anota un LP-FAT16 de Linkedpro; los documentos son del FiberHome",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "t1",
+                "t2",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7",
+                "d8",
+                "d9",
+                "d10",
+                "d11",
+                "d12",
+                "d13",
+                "d14",
+                "d15",
+                "d16"
+              ]
+            }
+          ],
+          "colorCarcasa": "#1F2328",
+          "silueta": "caja",
+          "foto": "fibra/cierre-24f-16scapc-splitter-1x16.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "t1",
+          "nombre": "Troncal 1",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Entrada de cable troncal de 6–12 mm: sus hilos se empalman por fusión en la charola, uno de ellos a la entrada del splitter."
+        },
+        {
+          "id": "t2",
+          "nombre": "Troncal 2",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Entrada de cable troncal de 6–12 mm: sus hilos se empalman por fusión en la charola, uno de ellos a la entrada del splitter."
+        },
+        {
+          "id": "d1",
+          "nombre": "Drop 1",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d2",
+          "nombre": "Drop 2",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d3",
+          "nombre": "Drop 3",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d4",
+          "nombre": "Drop 4",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d5",
+          "nombre": "Drop 5",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d6",
+          "nombre": "Drop 6",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d7",
+          "nombre": "Drop 7",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d8",
+          "nombre": "Drop 8",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d9",
+          "nombre": "Drop 9",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d10",
+          "nombre": "Drop 10",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d11",
+          "nombre": "Drop 11",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d12",
+          "nombre": "Drop 12",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d13",
+          "nombre": "Drop 13",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d14",
+          "nombre": "Drop 14",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d15",
+          "nombre": "Drop 15",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d16",
+          "nombre": "Drop 16",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x16 (≈ 13.5 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        }
+      ],
+      "estados": []
+    },
+    "cierre-24f-8scapc-splitter-1x8": {
+      "id": "cierre-24f-8scapc-splitter-1x8",
+      "modelo": "LP-FAT08 (cierre 24 fusiones, splitter 1x8 SC/APC)",
+      "marca": "Linkedpro by Epcom",
+      "sigla": "Cierre 1x8",
+      "vista": "cierre",
+      "rol": "fibra",
+      "fidelidad": {
+        "fuente": "SYSCOM LP-FAT08 (imagenes/_datos/docs/Ficha Técnica - LP-FAT08 _ SYSCOM.pdf) y hoja del fabricante (imagenes/_datos/docs/Cierre 24 fusiones con 8 SC APC + splitter 1x8.pdf): 24 fusiones, 2 charolas, splitter 1x8 SC/APC incluido, 8 acopladores SC/APC, 12 salidas drop, 2 entradas de 6–12 mm, IP65, ABS+PC, 260 × 210 × 90 mm, 1.12 kg · tiene 12 pasos de drop pero solo 8 acopladores: se dibujan los 8 que conectan",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "t1",
+                "t2",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7",
+                "d8"
+              ]
+            }
+          ],
+          "colorCarcasa": "#1F2328",
+          "silueta": "caja",
+          "foto": "fibra/cierre-24f-8scapc-splitter-1x8.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "t1",
+          "nombre": "Troncal 1",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Entrada de cable troncal de 6–12 mm: sus hilos se empalman por fusión en la charola, uno de ellos a la entrada del splitter."
+        },
+        {
+          "id": "t2",
+          "nombre": "Troncal 2",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Entrada de cable troncal de 6–12 mm: sus hilos se empalman por fusión en la charola, uno de ellos a la entrada del splitter."
+        },
+        {
+          "id": "d1",
+          "nombre": "Drop 1",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x8 (≈ 10.3 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d2",
+          "nombre": "Drop 2",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x8 (≈ 10.3 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d3",
+          "nombre": "Drop 3",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x8 (≈ 10.3 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d4",
+          "nombre": "Drop 4",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x8 (≈ 10.3 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d5",
+          "nombre": "Drop 5",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x8 (≈ 10.3 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d6",
+          "nombre": "Drop 6",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x8 (≈ 10.3 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d7",
+          "nombre": "Drop 7",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x8 (≈ 10.3 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        },
+        {
+          "id": "d8",
+          "nombre": "Drop 8",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Acoplador SC/APC con una salida del splitter 1x8 (≈ 10.3 dB de pérdida). De aquí sale el drop a la ONU del cliente."
+        }
+      ],
+      "estados": []
     },
     "contacto-doble": {
       "id": "contacto-doble",
@@ -5115,6 +5821,65 @@
         }
       ]
     },
+    "modulo-gpon-c-plus-dspmac": {
+      "id": "modulo-gpon-c-plus-dspmac",
+      "modelo": "FH-PON-GP-20C (módulo SFP GPON OLT Clase C+)",
+      "marca": "FiberHome",
+      "sigla": "GPON C+",
+      "vista": "modulo-sfp",
+      "rol": "fibra",
+      "potenciaW": 1.5,
+      "fidelidad": {
+        "fuente": "SYSCOM FH-PON-GP-20C (imagenes/_datos/docs/Ficha Técnica - FH-PON-GP-20C _ SYSCOM.pdf) y manual de módulos FiberHome AN5516 (imagenes/_datos/docs/Módulo óptico GPON Clase C C+ SC, 20 km.pdf): SFP GPON de OLT Clase C+, Tx 1490 nm / Rx 1310 nm, 2.488/1.244 Gbit/s, SC/PC simplex, 20 km, hasta 1:128, 3.3 V < 1.5 W · el inventario anota un DS-PMAC+ de TP-Link (SC/UPC); los documentos son del FiberHome",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "sfp",
+                "fibra"
+              ]
+            }
+          ],
+          "colorCarcasa": "#B8BDC4",
+          "silueta": "caja",
+          "foto": "fibra/modulo-gpon-c-plus-dspmac.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "sfp",
+          "nombre": "SFP (a la jaula PON)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP GPON OLT"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "GPON ITU-T G.984 Clase C+",
+          "nota": "Entra en la jaula PON de una OLT. Las OLT DeltaStream del catálogo ya traen su módulo dibujado en cada PON."
+        },
+        {
+          "id": "fibra",
+          "nombre": "SC/PC",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.488/1.244 Gbps",
+          "nota": "SC/PC simplex: se trata como UPC (pulido plano, conector azul). Tx 1490 nm hacia las ONU, Rx 1310 nm."
+        }
+      ],
+      "estados": []
+    },
     "mppt-40a-voc100-xtra4210n": {
       "id": "mppt-40a-voc100-xtra4210n",
       "modelo": "XTRA4210N",
@@ -6209,6 +6974,371 @@
       ],
       "estados": []
     },
+    "olt-deltastream-1p-ds-p7001-01": {
+      "id": "olt-deltastream-1p-ds-p7001-01",
+      "modelo": "DS-P7001-01 (DeltaStream, 1 puerto GPON)",
+      "marca": "TP-Link",
+      "sigla": "OLT 1 PON",
+      "vista": "olt",
+      "rol": "fibra",
+      "potenciaW": 17.2,
+      "fidelidad": {
+        "fuente": "SYSCOM DS-P7001-01 (imagenes/_datos/docs/Ficha Técnica - DS-P7001-01 _ SYSCOM.pdf) y hoja recopilada de TP-Link (imagenes/_datos/docs/OLT Delta Stream 1 puerto GPON 128 ONUs.pdf): 1 PON en jaula SFP sin módulo (1:128, módulos B+ o C+; el conector depende del módulo), 1 SFP+ 10G, 1 RJ45 2.5G uplink con PoE+ 802.3at de entrada, MGMT, consola, entrada 12 V CD, 17.2 W máx. · el eliminador es 12 V 1.5 A según TP-Link y 12 V 2.4 A según SYSCOM · medidas: 226 × 124 × 44 mm (TP-Link) contra 294 × 140 × 44 mm (SYSCOM); se usa TP-Link · orden de los puertos al frente aprox.",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "pon1",
+                "sfp1",
+                "uplink",
+                "mgmt",
+                "consola"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "dc-p|dc-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#2F3338",
+          "silueta": "rack",
+          "foto": "fibra/olt-deltastream-1p-ds-p7001-01.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pon1",
+          "nombre": "PON 1 (jaula SFP)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP GPON OLT"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP sin módulo: el conector de fibra (SC/UPC o SC/APC) lo pone el módulo GPON B+ o C+ que se instale. Tx 1490 nm / Rx 1310 nm, hasta 1:128 ONUs."
+        },
+        {
+          "id": "sfp1",
+          "nombre": "SFP+ (uplink 10G)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBase SFP+ (10G/1G)",
+          "nota": "Uplink 10 Gbps hacia el router."
+        },
+        {
+          "id": "uplink",
+          "nombre": "Uplink 2.5G (PoE in)",
+          "tipo": "poe-in",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "entrada",
+          "v": [
+            42.5,
+            57
+          ],
+          "poe": [
+            "at"
+          ],
+          "protocolo": "2.5G/1G/100M Base-T",
+          "nota": "Uplink de cobre que también alimenta la OLT con PoE+ 802.3at: es la fuente de respaldo de la entrada de 12 V."
+        },
+        {
+          "id": "mgmt",
+          "nombre": "MGMT",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "nota": "Puerto de administración (fuera de banda)."
+        },
+        {
+          "id": "consola",
+          "nombre": "Consola",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "nota": "Consola serial RJ45."
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC + (12 V)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 12,
+          "nota": "Eliminador externo 12 V CD (1.5 A según TP-Link, 2.4 A según SYSCOM). Con PoE+ en el uplink queda redundante."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 12,
+          "nota": "Polo negativo del mismo jack (exterior del plug)."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "alguna": [
+                {
+                  "todas": [
+                    {
+                      "magnitud": "voltajeEntrada",
+                      "op": ">=",
+                      "valor": 11
+                    },
+                    {
+                      "magnitud": "voltajeEntrada",
+                      "op": "<=",
+                      "valor": 13
+                    }
+                  ]
+                },
+                {
+                  "magnitud": "poeEntradaV",
+                  "op": ">=",
+                  "valor": 42.5
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "La OLT no tiene corriente: conecta su eliminador de 12 V o un switch PoE+ 802.3at al uplink."
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 13
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 13 V en la entrada CD: la DS-P7001-01 usa un eliminador de 12 V."
+            }
+          }
+        }
+      ]
+    },
+    "olt-deltastream-4p-ds-p7001-04": {
+      "id": "olt-deltastream-4p-ds-p7001-04",
+      "modelo": "DS-P7001-04 (DeltaStream, 4 puertos GPON)",
+      "marca": "TP-Link",
+      "sigla": "OLT 4 PON",
+      "vista": "olt",
+      "rol": "fibra",
+      "potenciaW": 58,
+      "fidelidad": {
+        "fuente": "TP-Link DS-P7001-04 Datasheet (imagenes/_datos/docs/OLT Delta Stream 4 puertos GPON 512 ONUs.pdf): 4 PON en jaula SFP (SC/UPC, Clase C+, 1:128, 20 km), 1 SFP+ 10G, 1 RJ45 GE uplink, consola RJ45, MGMT RJ45, puerto de alarma, doble fuente CA 100–240 V (o CD −38.4 a −72 V), 58 W máx., 440 × 180 × 44 mm · el puerto de alarma no se dibuja: la hoja no dice su conector · orden de los puertos al frente aprox.",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "pon1",
+                "pon2",
+                "pon3",
+                "pon4",
+                "sfp1",
+                "uplink",
+                "mgmt",
+                "consola"
+              ]
+            },
+            {
+              "id": "abajo",
+              "puertos": [
+                "ac1",
+                "ac2"
+              ]
+            }
+          ],
+          "colorCarcasa": "#2F3338",
+          "silueta": "rack",
+          "foto": "fibra/olt-deltastream-4p-ds-p7001-04.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pon1",
+          "nombre": "PON 1",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+: SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs por puerto."
+        },
+        {
+          "id": "pon2",
+          "nombre": "PON 2",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+: SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs por puerto."
+        },
+        {
+          "id": "pon3",
+          "nombre": "PON 3",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+: SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs por puerto."
+        },
+        {
+          "id": "pon4",
+          "nombre": "PON 4",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "GPON 2.5G/1.25G",
+          "nota": "Jaula SFP con módulo GPON Clase C+: SC/UPC, Tx 1490 nm / Rx 1310 nm, 20 km, hasta 1:128 ONUs por puerto."
+        },
+        {
+          "id": "sfp1",
+          "nombre": "SFP+ (uplink 10G)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBase SFP+",
+          "nota": "Uplink 10 Gbps hacia el router."
+        },
+        {
+          "id": "uplink",
+          "nombre": "Uplink GE",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T",
+          "nota": "Uplink Gigabit de cobre hacia el router."
+        },
+        {
+          "id": "mgmt",
+          "nombre": "MGMT",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "nota": "Puerto de administración (fuera de banda)."
+        },
+        {
+          "id": "consola",
+          "nombre": "Consola",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "nota": "Consola serial RJ45; el cable viene en la caja."
+        },
+        {
+          "id": "ac1",
+          "nombre": "Fuente 1 CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ],
+          "nota": "Fuente redundante 1: 100–240 Vca 50/60 Hz (también hay versión CD −38.4 a −72 V). Consumo máx. 58 W."
+        },
+        {
+          "id": "ac2",
+          "nombre": "Fuente 2 CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ],
+          "nota": "Fuente redundante 2: con una sola conectada la OLT funciona; la segunda es respaldo."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "alguna": [
+                {
+                  "conectado": "ac1"
+                },
+                {
+                  "conectado": "ac2"
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "La OLT no tiene corriente: conecta al menos una de sus dos fuentes a 100–240 Vca."
+            }
+          }
+        }
+      ]
+    },
     "olt-deltastream-8p-ds-p7001-08": {
       "id": "olt-deltastream-8p-ds-p7001-08",
       "modelo": "DS-P7001-08 (DeltaStream, 8 puertos GPON)",
@@ -6455,6 +7585,374 @@
             "alarma": {
               "nivel": "AVISO",
               "mensaje": "La OLT no tiene corriente: conecta al menos una de sus dos fuentes a 100–240 Vca."
+            }
+          }
+        }
+      ]
+    },
+    "onu-gpon-n300-xn020g3": {
+      "id": "onu-gpon-n300-xn020g3",
+      "modelo": "XN020-G3v (ONU GPON, Wi-Fi N300, VoIP)",
+      "marca": "TP-Link",
+      "sigla": "ONU N300",
+      "vista": "router",
+      "rol": "fibra",
+      "potenciaW": 7.2,
+      "rf": {
+        "protocolo": "Wi-Fi 802.11n (N300)",
+        "modo": "AP",
+        "frecuenciaMHz": [
+          2412,
+          2472
+        ],
+        "antena": "integrada",
+        "gananciaDbi": 5,
+        "compatibleCon": [
+          "Clientes Wi-Fi 2.4 GHz (b/g/n)"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "TP-Link XN020-G3v Datasheet (imagenes/_datos/docs/ONUONT GPON Wi‑Fi N300 AgiNet.pdf) y SYSCOM XN020-G3V (imagenes/_datos/docs/Ficha Técnica - XN020-G3V _ SYSCOM.pdf): 1 PON SC/APC GPON, 1 LAN Gigabit, 1 LAN Fast Ethernet, 1 FXS (RJ11) para teléfono, Wi-Fi N300 2.4 GHz con 2 antenas de 5 dBi, eliminador 12 V 0.6 A, 7.2 W máx., 181 × 125 × 36 mm · el puerto FXS no se dibuja: el lienzo aún no tiene conector RJ11 · el inventario lo anota como XN020-G3 con 1 GE; los documentos son de la XN020-G3v · orden de los puertos atrás aprox.",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Power",
+          "Reset",
+          "WPS/Wi-Fi"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "pon",
+                "lan1",
+                "lan2",
+                "dc-p|dc-n"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F5F5F3",
+          "silueta": "antenas",
+          "foto": "fibra/onu-gpon-n300-xn020g3.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pon",
+          "nombre": "PON (SC/APC)",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "protocolo": "GPON",
+          "nota": "GPON G.984: 2.488 Gbps de bajada, 1.244 Gbps de subida."
+        },
+        {
+          "id": "lan1",
+          "nombre": "LAN 1 (GE)",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "lan2",
+          "nombre": "LAN 2 (FE)",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100 Base-T"
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC + (12 V)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 12,
+          "nota": "Eliminador 12 V CD 0.6 A incluido. Consumo máx. 7.2 W."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 12,
+          "nota": "Polo negativo del mismo jack (exterior del plug)."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 11
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 13
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 11
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 13
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 13
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 13 V en la entrada: la XN020-G3v usa un eliminador de 12 V."
+            }
+          }
+        }
+      ]
+    },
+    "onu-xpon-ac1200-xc220g3": {
+      "id": "onu-xpon-ac1200-xc220g3",
+      "modelo": "XC220-G3 (ONU XPON, Wi-Fi AC1200)",
+      "marca": "TP-Link",
+      "sigla": "ONU AC1200",
+      "vista": "router",
+      "rol": "fibra",
+      "potenciaW": 12,
+      "rf": {
+        "protocolo": "Wi-Fi 802.11ac (AC1200)",
+        "modo": "AP",
+        "frecuenciaMHz": [
+          2412,
+          5825
+        ],
+        "antena": "integrada",
+        "compatibleCon": [
+          "Clientes Wi-Fi 2.4 y 5 GHz"
+        ]
+      },
+      "fidelidad": {
+        "fuente": "TP-Link XC220-G3 Datasheet (imagenes/_datos/docs/ONU ONT XPON Wi‑Fi AC1200.pdf) y SYSCOM XC220G3 (imagenes/_datos/docs/Ficha Técnica - XC220G3 _ SYSCOM.pdf): 1 PON SC/APC (GPON Clase B+ o EPON, cambia sola), 2 LAN Gigabit, Wi-Fi AC1200 2.4/5 GHz con 2 antenas externas, eliminador 12 V 1 A, botones Reset y WPS/Wi-Fi, 157 × 112 × 37 mm · orden de los puertos atrás aprox.",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "pwr",
+            "nombre": "Power",
+            "colores": [
+              "verde",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Reset",
+          "WPS/Wi-Fi"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "dc-p|dc-n",
+                "lan1",
+                "lan2",
+                "pon"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#F5F5F3",
+          "silueta": "antenas",
+          "foto": "fibra/onu-xpon-ac1200-xc220g3.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pon",
+          "nombre": "PON (SC/APC)",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "protocolo": "XPON (GPON/EPON)",
+          "nota": "GPON G.984 Clase B+ (2.488/1.244 Gbps) o EPON 1.25 Gbps; cambia sola de modo. Rx 1490 nm / Tx 1310 nm, sensibilidad −27 dBm, hasta 20 km."
+        },
+        {
+          "id": "lan1",
+          "nombre": "LAN 1",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "lan2",
+          "nombre": "LAN 2",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10/100/1000 Base-T"
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC + (12 V)",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": 12,
+          "nota": "Eliminador 12 V CD 1 A incluido (entrada 100–240 Vca)."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": 12,
+          "nota": "Polo negativo del mismo jack (exterior del plug)."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 11
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 13
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "voltajeEntrada",
+                "op": ">=",
+                "valor": 11
+              },
+              {
+                "magnitud": "voltajeEntrada",
+                "op": "<=",
+                "valor": 13
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pwr": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "voltajeEntrada",
+            "op": ">",
+            "valor": 13
+          },
+          "entonces": {
+            "led": {
+              "pwr": "apagado"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Más de 13 V en la entrada: la XC220-G3 usa un eliminador de 12 V."
             }
           }
         }
@@ -6964,6 +8462,452 @@
           }
         }
       ]
+    },
+    "sfp-bidi-1g-3km": {
+      "id": "sfp-bidi-1g-3km",
+      "modelo": "UF-SM-1G-S (UFiber SFP BiDi 1G, 3 km)",
+      "marca": "Ubiquiti",
+      "sigla": "SFP BiDi 1G 3 km",
+      "vista": "modulo-sfp",
+      "rol": "fibra",
+      "potenciaW": 0.66,
+      "fidelidad": {
+        "fuente": "SYSCOM UF-SM-1G-S (imagenes/_datos/docs/Ficha Técnica - UF-SM-1G-S _ SYSCOM.pdf) y datasheet Ubiquiti SFP/SFP+ (imagenes/_datos/docs/SFP bidireccional 1.25G WDM, LC UPC, 3 km.pdf): SFP 1.25 Gbps BiDi monomodo, 1 LC, 3 km, 0.66 W máx., 0 a 70 °C, se vende en par (azul Tx 1310/Rx 1550, amarillo Tx 1550/Rx 1310) · el inventario anota un LP-SFP-BD-1G-3 de Linkedpro; los documentos son del Ubiquiti",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "sfp",
+                "fibra"
+              ]
+            }
+          ],
+          "colorCarcasa": "#B8BDC4",
+          "silueta": "caja",
+          "foto": "fibra/sfp-bidi-1g-3km.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "sfp",
+          "nombre": "SFP (al equipo)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP 1.25G"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "1000BASE-BX",
+          "nota": "Entra en un puerto SFP de 1 Gbps."
+        },
+        {
+          "id": "fibra",
+          "nombre": "LC/UPC",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "LC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "1.25 Gbps BiDi",
+          "nota": "Una sola fibra monomodo. Va en pareja: el azul transmite a 1310 nm y el amarillo a 1550 nm."
+        }
+      ],
+      "estados": []
+    },
+    "sfp-bidi-1g-5km": {
+      "id": "sfp-bidi-1g-5km",
+      "modelo": "LP-IND-SFP-BD-1G-5 (SFP BiDi 1G, 5 km, industrial)",
+      "marca": "Linkedpro by Epcom",
+      "sigla": "SFP BiDi 1G 5 km",
+      "vista": "modulo-sfp",
+      "rol": "fibra",
+      "fidelidad": {
+        "fuente": "Catálogo de imágenes (imagenes/fichas_tecnicas.json, LP-IND-SFP-BD-1G-5): SFP 1.25 Gbps BiDi monomodo 1310/1550 nm, 1000BASE-BX, LC/UPC simplex, DDM, 5 km, rango industrial, se vende en par · sin hoja del fabricante en la carpeta de documentos: pendiente confirmar consumo",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "sfp",
+                "fibra"
+              ]
+            }
+          ],
+          "colorCarcasa": "#B8BDC4",
+          "silueta": "caja",
+          "foto": "fibra/sfp-bidi-1g-5km.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "sfp",
+          "nombre": "SFP (al equipo)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP 1.25G"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "1000BASE-BX",
+          "nota": "Entra en un puerto SFP de 1 Gbps."
+        },
+        {
+          "id": "fibra",
+          "nombre": "LC/UPC",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "LC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "1.25 Gbps BiDi",
+          "nota": "Una sola fibra monomodo. Va en pareja: un lado transmite a 1310 nm y el otro a 1550 nm."
+        }
+      ],
+      "estados": []
+    },
+    "sfp-plus-bidi-10g-1270-1330": {
+      "id": "sfp-plus-bidi-10g-1270-1330",
+      "modelo": "LP-IND-SFP-BD-10G-3 (SFP+ BiDi 10G, 3 km, industrial)",
+      "marca": "Linkedpro by Epcom",
+      "sigla": "SFP+ BiDi 10G",
+      "vista": "modulo-sfp",
+      "rol": "fibra",
+      "potenciaW": 1.2,
+      "fidelidad": {
+        "fuente": "SYSCOM LP-IND-SFP-BD-10G-3 (imagenes/_datos/docs/Ficha Técnica - LP-IND-SFP-BD-10G-3 _ SYSCOM.pdf) y hoja Linkedpro (imagenes/_datos/docs/SFP+ bidireccional 10G WDM 1270 1330, LC UPC, 3 km.pdf): SFP+ 10 Gbps BiDi 1270/1330 nm, LC/UPC simplex, 3 km, DDM, −40 a 85 °C, 3.3 V 350 mA, se vende en par",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "sfp",
+                "fibra"
+              ]
+            }
+          ],
+          "colorCarcasa": "#B8BDC4",
+          "silueta": "caja",
+          "foto": "fibra/sfp-plus-bidi-10g-1270-1330.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "sfp",
+          "nombre": "SFP+ (al equipo)",
+          "tipo": "sfp",
+          "conector": {
+            "familia": "SFP",
+            "tipo": "SFP+ 10G"
+          },
+          "sentido": "bidireccional",
+          "protocolo": "10GBASE-BX",
+          "nota": "Entra en un puerto SFP+ (10G). Hot-pluggable."
+        },
+        {
+          "id": "fibra",
+          "nombre": "LC/UPC",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "LC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "UPC",
+          "protocolo": "10 Gbps BiDi",
+          "nota": "Una sola fibra monomodo. Va en pareja: un lado transmite a 1270 nm y recibe a 1330 nm, el otro al revés."
+        }
+      ],
+      "estados": []
+    },
+    "splitter-fbt-1x2-5-95-fusion": {
+      "id": "splitter-fbt-1x2-5-95-fusion",
+      "modelo": "LP-FTB-5/95 (splitter FBT 1x2 5/95, para fusión)",
+      "marca": "Linkedpro by Epcom",
+      "sigla": "Splitter 1x2 5/95",
+      "vista": "splitter",
+      "rol": "fibra",
+      "fidelidad": {
+        "fuente": "SYSCOM LP-FTB-5/95 (imagenes/_datos/docs/Ficha Técnica - LP-FTB-5_95 _ SYSCOM.pdf) y hoja del acoplador FBT (imagenes/_datos/docs/Splitter FBT 1x2 5 95.pdf): FBT 1x2 desbalanceado 5/95, sin conectores (para fusión), 1310–1550 nm, pérdida de inserción 12.4–14.0 dB en la rama de 5 % y ≤ 0.41 dB en la de 95 %, G.657A, −20 a 70 °C · el inventario anota un SSC-A-1X2 de FiberHome; los documentos son del Linkedpro",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "entrada",
+                "out95",
+                "out5"
+              ]
+            }
+          ],
+          "colorCarcasa": "#E8EAED",
+          "silueta": "caja",
+          "foto": "fibra/splitter-fbt-1x2-5-95-fusion.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "entrada",
+          "nombre": "Entrada",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Fibra sin conector: se empalma por fusión."
+        },
+        {
+          "id": "out95",
+          "nombre": "Salida 95 %",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Rama principal: pierde ≤ 0.41 dB y sigue hacia la red."
+        },
+        {
+          "id": "out5",
+          "nombre": "Salida 5 %",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Rama de derivación o monitoreo: pierde 12.4–14.0 dB."
+        }
+      ],
+      "estados": []
+    },
+    "splitter-plc-1x2-50-50-fusion": {
+      "id": "splitter-plc-1x2-50-50-fusion",
+      "modelo": "PLC-102-S (splitter PLC 1x2 50/50, para fusión)",
+      "marca": "FiberHome",
+      "sigla": "Splitter 1x2 50/50",
+      "vista": "splitter",
+      "rol": "fibra",
+      "fidelidad": {
+        "fuente": "SYSCOM PLC-102-S (imagenes/_datos/docs/Ficha Técnica - PLC-102-S _ SYSCOM.pdf): PLC 1x2 balanceado 50/50, sin conectores (para fusión), 1260–1650 nm, pérdida de inserción 4.1 dB, Telcordia GR-1209/1221 · la otra hoja (imagenes/_datos/docs/Splitter PLC 1x2 50 50.pdf) es solo imagen",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "entrada",
+                "out1",
+                "out2"
+              ]
+            }
+          ],
+          "colorCarcasa": "#E8EAED",
+          "silueta": "caja",
+          "foto": "fibra/splitter-plc-1x2-50-50-fusion.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "entrada",
+          "nombre": "Entrada",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Fibra sin conector: se empalma por fusión."
+        },
+        {
+          "id": "out1",
+          "nombre": "Salida 1 (50 %)",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Pierde 4.1 dB respecto a la entrada. Se empalma por fusión."
+        },
+        {
+          "id": "out2",
+          "nombre": "Salida 2 (50 %)",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "FUSION"
+          },
+          "sentido": "bidireccional",
+          "nota": "Pierde 4.1 dB respecto a la entrada. Se empalma por fusión."
+        }
+      ],
+      "estados": []
+    },
+    "splitter-plc-1x8-sc-apc": {
+      "id": "splitter-plc-1x8-sc-apc",
+      "modelo": "LP-PLC-1X8APC (splitter PLC 1x8, SC/APC)",
+      "marca": "Linkedpro by Epcom",
+      "sigla": "Splitter 1x8",
+      "vista": "splitter",
+      "rol": "fibra",
+      "fidelidad": {
+        "fuente": "SYSCOM LP-PLC-1X8APC (imagenes/_datos/docs/Ficha Técnica - LP-PLC-1X8APC _ SYSCOM.pdf) y hoja Linkedpro PLC (imagenes/_datos/docs/Splitter PLC 1x8 SC APC.pdf): PLC 1x8, entrada y salidas SC/APC en fibra de 900 µm, 1260–1650 nm, pérdida de inserción ≤ 10.3 dB, G.657A, −40 a 85 °C",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "frente",
+              "puertos": [
+                "entrada",
+                "out1",
+                "out2",
+                "out3",
+                "out4",
+                "out5",
+                "out6",
+                "out7",
+                "out8"
+              ]
+            }
+          ],
+          "colorCarcasa": "#E8EAED",
+          "silueta": "caja",
+          "foto": "fibra/splitter-plc-1x8-sc-apc.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "entrada",
+          "nombre": "Entrada",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Llega la fibra de la OLT (o de un splitter anterior)."
+        },
+        {
+          "id": "out1",
+          "nombre": "Salida 1",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Cada salida pierde ≤ 10.3 dB respecto a la entrada."
+        },
+        {
+          "id": "out2",
+          "nombre": "Salida 2",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Cada salida pierde ≤ 10.3 dB respecto a la entrada."
+        },
+        {
+          "id": "out3",
+          "nombre": "Salida 3",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Cada salida pierde ≤ 10.3 dB respecto a la entrada."
+        },
+        {
+          "id": "out4",
+          "nombre": "Salida 4",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Cada salida pierde ≤ 10.3 dB respecto a la entrada."
+        },
+        {
+          "id": "out5",
+          "nombre": "Salida 5",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Cada salida pierde ≤ 10.3 dB respecto a la entrada."
+        },
+        {
+          "id": "out6",
+          "nombre": "Salida 6",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Cada salida pierde ≤ 10.3 dB respecto a la entrada."
+        },
+        {
+          "id": "out7",
+          "nombre": "Salida 7",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Cada salida pierde ≤ 10.3 dB respecto a la entrada."
+        },
+        {
+          "id": "out8",
+          "nombre": "Salida 8",
+          "tipo": "fibra",
+          "conector": {
+            "familia": "SC"
+          },
+          "sentido": "bidireccional",
+          "pulido": "APC",
+          "nota": "Cada salida pierde ≤ 10.3 dB respecto a la entrada."
+        }
+      ],
+      "estados": []
     },
     "switch-8p-metalico-ls108g": {
       "id": "switch-8p-metalico-ls108g",

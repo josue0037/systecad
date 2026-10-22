@@ -47,7 +47,7 @@ export interface PlanoVista {
 
 const FORMA: Record<Puerto['conector']['familia'], FormaPuerto> = {
   TERMINAL: 'borne', RJ45: 'rj45', SFP: 'sfp', 'DC-JACK': 'jack', MC4: 'mc4',
-  'RP-SMA': 'rpsma', N: 'rpsma', AC: 'ac', SC: 'optico', LC: 'optico', USB: 'usb',
+  'RP-SMA': 'rpsma', N: 'rpsma', AC: 'ac', SC: 'optico', LC: 'optico', USB: 'usb', FUSION: 'optico',
 };
 const TAMANO: Record<FormaPuerto, { ancho: number; alto: number }> = {
   borne: { ancho: 19, alto: 19 }, rj45: { ancho: 27, alto: 23 }, sfp: { ancho: 29, alto: 22 },
@@ -65,6 +65,7 @@ const TAMANOS: Partial<Record<PlantillaVista, [number, number]>> = {
   'panel-fv': [220, 330], 'radio-cpe': [270, 290], 'radio-base': [275, 310],
   inversor: [320, 190], cargador: [310, 180], 'inyector-poe': [270, 135],
   olt: [520, 210], odf: [520, 190], switch: [300, 160], antena: [200, 380],
+  'modulo-sfp': [320, 140], splitter: [320, 150], cierre: [520, 190],
 };
 
 function tamano(ficha: FichaModelo): [number, number] | null {
@@ -77,6 +78,7 @@ function tamano(ficha: FichaModelo): [number, number] | null {
       silueta === 'antenas' ? 275 : silueta === 'rack' ? 250 : silueta === 'caja' ? 220 : 180];
   }
   if (ficha.vista === 'radio-cpe' && silueta === 'plato') return [300, 290];
+  if (ficha.vista === 'splitter') return [Math.min(520, Math.max(320, ficha.puertos.length * 40 + 70)), base[1]];
   if (ficha.vista === 'switch') {
     const frontales = ficha.frente.disposicion?.caras.find(c => c.id === 'frente')?.puertos.length ?? ficha.puertos.length;
     return [Math.max(300, frontales * 38 + 70), base[1]];
@@ -280,7 +282,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
     ...(ficha.vista === 'router' ? [{ id: 'carcasa-router', x: carcasa.x, y: ficha.frente.disposicion?.silueta === 'antenas' ? 65 : carcasa.y + 16,
       ancho: carcasa.ancho, alto: ficha.frente.disposicion?.silueta === 'antenas' ? 150 : carcasa.alto - 30, color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
-    ...(ficha.vista === 'olt' || ficha.vista === 'odf' || ficha.vista === 'switch' ? [{ id: `carcasa-${ficha.vista}`,
+    ...(['olt', 'odf', 'switch', 'modulo-sfp', 'splitter', 'cierre'].includes(ficha.vista) ? [{ id: `carcasa-${ficha.vista}`,
       x: carcasa.x, y: carcasa.y, ancho: carcasa.ancho, alto: carcasa.alto, color: ficha.frente.disposicion?.colorCarcasa ?? '#2F3338' }] : []),
     ...(ficha.vista === 'inversor' ? [{ id: 'carcasa-inversor', x: carcasa.x, y: carcasa.y + 14, ancho: carcasa.ancho, alto: carcasa.alto - 28,
       color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),

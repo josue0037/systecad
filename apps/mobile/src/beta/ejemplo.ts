@@ -76,6 +76,23 @@ const EQUIPOS: Equipo[] = [
   { id: "odf", modelo: "odf-deslizable-1u-24", en: FIBRA },
   { id: "elim-sw", modelo: "eliminador-cd-generico", en: FIBRA, ajustes: { voltaje: "5", corriente: "1.2" } },
   { id: "ls108g", modelo: "switch-8p-metalico-ls108g", en: FIBRA },
+  { id: "olt4", modelo: "olt-deltastream-4p-ds-p7001-04", en: FIBRA, nota: "OLT de la troncal que va a los cierres" },
+  { id: "elim-olt1", modelo: "eliminador-cd-generico", en: FIBRA, ajustes: { voltaje: "12", corriente: "1.5" } },
+  { id: "olt1", modelo: "olt-deltastream-1p-ds-p7001-01", en: FIBRA, nota: "OLT chica para las dos casas" },
+  // Módulos: cada enlace BiDi lleva una pareja (uno en cada punta) unida por una sola fibra LC
+  { id: "sfp10g-a", modelo: "sfp-plus-bidi-10g-1270-1330", en: { edificio: NODO_RED } },
+  { id: "sfp10g-b", modelo: "sfp-plus-bidi-10g-1270-1330", en: { edificio: NODO_RED } },
+  { id: "sfp3km-a", modelo: "sfp-bidi-1g-3km", en: { edificio: NODO_RED } },
+  { id: "sfp3km-b", modelo: "sfp-bidi-1g-3km", en: { edificio: NODO_RED } },
+  { id: "sfp5km-a", modelo: "sfp-bidi-1g-5km", en: { edificio: NODO_RED } },
+  { id: "sfp5km-b", modelo: "sfp-bidi-1g-5km", en: { edificio: NODO_RED } },
+  { id: "gpon", modelo: "modulo-gpon-c-plus-dspmac", en: { edificio: NODO_RED }, nota: "Módulo de la jaula PON de la OLT chica" },
+  // Planta externa: troncal con derivación 5/95, splitter 50/50 y dos cierres; splitter 1x8 hacia las casas
+  { id: "fbt", modelo: "splitter-fbt-1x2-5-95-fusion", en: { edificio: NODO_RED } },
+  { id: "plc2", modelo: "splitter-plc-1x2-50-50-fusion", en: { edificio: NODO_RED } },
+  { id: "cierre16", modelo: "cierre-24f-16scapc-splitter-1x16", en: { edificio: NODO_RED } },
+  { id: "cierre8", modelo: "cierre-24f-8scapc-splitter-1x8", en: { edificio: NODO_RED } },
+  { id: "plc8", modelo: "splitter-plc-1x8-sc-apc", en: { edificio: NODO_RED } },
   // Casa A: CFE con cargador, batería e inversor de respaldo
   { id: "cfe-a", modelo: "linea-cfe", en: { edificio: CASA_A } },
   { id: "contacto", modelo: "contacto-doble", en: { edificio: CASA_A } },
@@ -86,12 +103,16 @@ const EQUIPOS: Equipo[] = [
   { id: "force130", modelo: "cambium-epmp-force-130", en: { edificio: CASA_A }, nota: "Cliente del ePMP 3000" },
   { id: "elim-tl", modelo: "eliminador-tl-wr840n-9v-0-6a", en: { edificio: CASA_A } },
   { id: "tl-a", modelo: "router-wisp-tl-wr840n", en: { edificio: CASA_A } },
+  { id: "elim-onu-a", modelo: "eliminador-cd-generico", en: { edificio: CASA_A }, ajustes: { voltaje: "12", corriente: "1.2" } },
+  { id: "onu-a", modelo: "onu-xpon-ac1200-xc220g3", en: { edificio: CASA_A }, nota: "Internet por fibra de la OLT chica" },
   // Casa B: CFE con equipos genéricos
   { id: "cfe-b", modelo: "linea-cfe", en: { edificio: CASA_B } },
   { id: "iny-gen", modelo: "inyector-poe-fuente-generico", en: { edificio: CASA_B } },
   { id: "litebeam-2", modelo: "ubiquiti-litebeam-m5-23", en: { edificio: CASA_B } },
   { id: "hex-b", modelo: "mikrotik-hex-s-rb760igs", en: { edificio: CASA_B } },
   { id: "elim-gen", modelo: "eliminador-cd-generico", en: { edificio: CASA_B }, ajustes: { voltaje: "24", corriente: "1.5" } },
+  { id: "elim-onu-b", modelo: "eliminador-cd-generico", en: { edificio: CASA_B }, ajustes: { voltaje: "12", corriente: "0.6" } },
+  { id: "onu-b", modelo: "onu-gpon-n300-xn020g3", en: { edificio: CASA_B }, nota: "Internet por fibra de la OLT chica" },
 ];
 
 /** [equipo, puerto, equipo, puerto]. Entre bornes con polaridad se agrega solo el conductor negativo. */
@@ -143,6 +164,27 @@ const CABLES: Cable[] = [
   ["iny-rocket", "poe-out", "rocket", "eth0"],
   ["rocket", "rf0", "sectorial", "rf-v"],
   ["rocket", "rf1", "sectorial", "rf-h"],
+  // Fibra: uplinks BiDi, OLT chica con su módulo GPON y la planta externa
+  ["regleta-2", "ac-out-4", "olt4", "ac1"],
+  ["regleta-2", "ac-out-5", "elim-olt1", "ac-in"],
+  ["elim-olt1", "dc-p", "olt1", "dc-p"],
+  ["rb4011", "sfp1", "sfp10g-a", "sfp"],
+  ["sfp10g-a", "fibra", "sfp10g-b", "fibra"],
+  ["sfp10g-b", "sfp", "olt", "sfp1"],
+  ["hex-nodo", "sfp1", "sfp3km-a", "sfp"],
+  ["sfp3km-a", "fibra", "sfp3km-b", "fibra"],
+  ["sfp3km-b", "sfp", "olt4", "sfp1"],
+  ["hex-b", "sfp1", "sfp5km-a", "sfp"],
+  ["sfp5km-a", "fibra", "sfp5km-b", "fibra"],
+  ["sfp5km-b", "sfp", "olt1", "sfp1"],
+  ["olt4", "pon1", "fbt", "entrada"],
+  ["fbt", "out95", "plc2", "entrada"],
+  ["plc2", "out1", "cierre16", "t1"],
+  ["plc2", "out2", "cierre8", "t1"],
+  ["olt1", "pon1", "gpon", "sfp"],
+  ["gpon", "fibra", "plc8", "entrada"],
+  ["plc8", "out1", "onu-a", "pon"],
+  ["plc8", "out2", "onu-b", "pon"],
   // Casa A: CFE → contacto → cargador → litio → inversor → WiFi con respaldo
   ["cfe-a", "ac-out-1", "contacto", "ac-in"],
   ["contacto", "ac-out-1", "cargador", "ac"],
@@ -159,6 +201,10 @@ const CABLES: Cable[] = [
   ["iny-gen", "poe-out", "litebeam-2", "eth0"],
   ["elim-gen", "dc-p", "hex-b", "dc-p"],
   ["hex-b", "eth1", "iny-gen", "lan-in"],
+  ["cfe-a", "ac-out-2", "elim-onu-a", "ac-in"],
+  ["elim-onu-a", "dc-p", "onu-a", "dc-p"],
+  ["cfe-b", "ac-out-3", "elim-onu-b", "ac-in"],
+  ["elim-onu-b", "dc-p", "onu-b", "dc-p"],
 ];
 
 const negativo = (puerto: string) => puerto.replace(/-p$/, "-n");

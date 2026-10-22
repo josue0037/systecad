@@ -1,0 +1,65 @@
+{
+  "id": "splitter-plc-1x2-50-50-fusion",
+  "modelo": "PLC-102-S (splitter PLC 1x2 50/50, para fusión)",
+  "marca": "FiberHome",
+  "sigla": "Splitter 1x2 50/50",
+  "vista": "splitter",
+  "rol": "fibra",
+  "fidelidad": {
+    "fuente": "SYSCOM PLC-102-S (imagenes/_datos/docs/Ficha Técnica - PLC-102-S _ SYSCOM.pdf): PLC 1x2 balanceado 50/50, sin conectores (para fusión), 1260–1650 nm, pérdida de inserción 4.1 dB, Telcordia GR-1209/1221 · la otra hoja (imagenes/_datos/docs/Splitter PLC 1x2 50 50.pdf) es solo imagen",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "entrada",
+            "out1",
+            "out2"
+          ]
+        }
+      ],
+      "colorCarcasa": "#E8EAED",
+      "foto": "fibra/splitter-plc-1x2-50-50-fusion.png",
+      "silueta": "caja"
+    }
+  },
+  "puertos": [
+    {
+      "id": "entrada",
+      "nombre": "Entrada",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "FUSION"
+      },
+      "nota": "Fibra sin conector: se empalma por fusión."
+    },
+    {
+      "id": "out1",
+      "nombre": "Salida 1 (50 %)",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "FUSION"
+      },
+      "nota": "Pierde 4.1 dB respecto a la entrada. Se empalma por fusión."
+    },
+    {
+      "id": "out2",
+      "nombre": "Salida 2 (50 %)",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "FUSION"
+      },
+      "nota": "Pierde 4.1 dB respecto a la entrada. Se empalma por fusión."
+    }
+  ],
+  "estados": []
+}

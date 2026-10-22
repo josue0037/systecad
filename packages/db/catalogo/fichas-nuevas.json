@@ -1,7 +1,20 @@
 {
   "antena-sectorial-am-5g19-120": "2026-10-21",
+  "cierre-24f-16scapc-splitter-1x16": "2026-10-22",
+  "cierre-24f-8scapc-splitter-1x8": "2026-10-22",
+  "modulo-gpon-c-plus-dspmac": "2026-10-22",
   "odf-deslizable-1u-24": "2026-10-21",
+  "olt-deltastream-1p-ds-p7001-01": "2026-10-22",
+  "olt-deltastream-4p-ds-p7001-04": "2026-10-22",
   "olt-deltastream-8p-ds-p7001-08": "2026-10-21",
+  "onu-gpon-n300-xn020g3": "2026-10-22",
+  "onu-xpon-ac1200-xc220g3": "2026-10-22",
+  "sfp-bidi-1g-3km": "2026-10-22",
+  "sfp-bidi-1g-5km": "2026-10-22",
+  "sfp-plus-bidi-10g-1270-1330": "2026-10-22",
+  "splitter-fbt-1x2-5-95-fusion": "2026-10-22",
+  "splitter-plc-1x2-50-50-fusion": "2026-10-22",
+  "splitter-plc-1x8-sc-apc": "2026-10-22",
   "switch-8p-metalico-ls108g": "2026-10-21",
   "ubiquiti-rocket-5ac-lite": "2026-10-21"
 }

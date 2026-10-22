@@ -10,7 +10,7 @@ export type Rol = 'panel-fv' | 'controlador-mppt' | 'bateria' | 'inversor' | 'ca
 export type Quimica = 'AGM' | 'GEL' | 'LiFePO4';
 
 export interface Conector {
-  familia: 'MC4' | 'TERMINAL' | 'AC' | 'RJ45' | 'DC-JACK' | 'SFP' | 'SC' | 'LC' | 'RP-SMA' | 'N' | 'USB';
+  familia: 'MC4' | 'TERMINAL' | 'AC' | 'RJ45' | 'DC-JACK' | 'SFP' | 'SC' | 'LC' | 'RP-SMA' | 'N' | 'USB' | 'FUSION';
   genero?: 'macho' | 'hembra';
   tipo?: string;
 }

@@ -244,7 +244,8 @@ export default function CuerpoEquipo(props: Props) {
     case 'inversor': cuerpo = <Inversor {...props} />; break;
     case 'cargador': cuerpo = <Cargador {...props} />; break;
     case 'inyector-poe': cuerpo = <Inyector {...props} />; break;
-    case 'olt': case 'odf': case 'switch': cuerpo = <EquipoRack {...props} />; break;
+    case 'olt': case 'odf': case 'switch': case 'modulo-sfp': case 'splitter': case 'cierre':
+      cuerpo = <EquipoRack {...props} />; break;
     case 'antena': cuerpo = <Antena {...props} />; break;
     case 'linea-ca': case 'linea-cd': case 'toma': case 'eliminador':
     case 'inyector-fuente': case 'convertidor-cd': cuerpo = <Alimentacion {...props} />; break;

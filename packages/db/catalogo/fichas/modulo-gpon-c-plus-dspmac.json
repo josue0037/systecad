@@ -1,0 +1,59 @@
+{
+  "id": "modulo-gpon-c-plus-dspmac",
+  "modelo": "FH-PON-GP-20C (módulo SFP GPON OLT Clase C+)",
+  "marca": "FiberHome",
+  "sigla": "GPON C+",
+  "vista": "modulo-sfp",
+  "rol": "fibra",
+  "potenciaW": 1.5,
+  "fidelidad": {
+    "fuente": "SYSCOM FH-PON-GP-20C (imagenes/_datos/docs/Ficha Técnica - FH-PON-GP-20C _ SYSCOM.pdf) y manual de módulos FiberHome AN5516 (imagenes/_datos/docs/Módulo óptico GPON Clase C C+ SC, 20 km.pdf): SFP GPON de OLT Clase C+, Tx 1490 nm / Rx 1310 nm, 2.488/1.244 Gbit/s, SC/PC simplex, 20 km, hasta 1:128, 3.3 V < 1.5 W · el inventario anota un DS-PMAC+ de TP-Link (SC/UPC); los documentos son del FiberHome",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "sfp",
+            "fibra"
+          ]
+        }
+      ],
+      "colorCarcasa": "#B8BDC4",
+      "foto": "fibra/modulo-gpon-c-plus-dspmac.png",
+      "silueta": "caja"
+    }
+  },
+  "puertos": [
+    {
+      "id": "sfp",
+      "nombre": "SFP (a la jaula PON)",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP",
+        "tipo": "SFP GPON OLT"
+      },
+      "protocolo": "GPON ITU-T G.984 Clase C+",
+      "nota": "Entra en la jaula PON de una OLT. Las OLT DeltaStream del catálogo ya traen su módulo dibujado en cada PON."
+    },
+    {
+      "id": "fibra",
+      "nombre": "SC/PC",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "UPC",
+      "protocolo": "GPON 2.488/1.244 Gbps",
+      "nota": "SC/PC simplex: se trata como UPC (pulido plano, conector azul). Tx 1490 nm hacia las ONU, Rx 1310 nm."
+    }
+  ],
+  "estados": []
+}
