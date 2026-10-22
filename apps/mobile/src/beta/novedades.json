@@ -1,6 +1,18 @@
 {
   "versiones": [
     {
+      "version": "0.9.1",
+      "fecha": "2026-10-22",
+      "titulo": "Zoom con dos dedos y lienzo sin pérdidas",
+      "resumen": "Pellizca con dos dedos, o usa el touchpad o Ctrl + rueda, para acercar o alejar solo el lienzo. Ya no se pierden equipos fuera del borde.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Zoom con pellizco en el teléfono y en el touchpad, o con Ctrl/⌘ + rueda, solo en el lienzo y en Escala real. Acerca hacia donde están los dedos o el cursor, y la página ya no se agranda." },
+        { "tipo": "mejora", "texto": "El zoom del lienzo va de 10 % a 300 % para todo: botones, pellizco y Ajustar. Junto a los botones se ve el porcentaje; tócalo para volver a 100 %." },
+        { "tipo": "correccion", "texto": "Un equipo, contenedor o edificio arrastrado a la izquierda o arriba se queda en el borde del lienzo, en vez de perderse." },
+        { "tipo": "correccion", "texto": "Si un lienzo guardado o importado tenía elementos fuera del borde, se regresan a la vista sin mover el acomodo y aparece un aviso." }
+      ]
+    },
+    {
       "version": "0.9.0",
       "fecha": "2026-10-22",
       "titulo": "Energía y solar nuevos",

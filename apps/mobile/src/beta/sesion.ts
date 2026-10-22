@@ -4,6 +4,7 @@ import { useDataStore } from "../topology-app/store/dataStore";
 import type { CatalogEntry } from "../topology-app/types";
 import { catalogoBeta } from "./catalogo";
 import { armarEjemplo } from "./ejemplo";
+import { alLienzoVisible } from "../topology-app/utils/posiciones";
 
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
 export const FORMATO_SESION = 1;
@@ -54,7 +55,7 @@ const sinCampoInvalido = (registro: Registro, campo: string, valido: (v: unknown
  * Lo guardado es del navegador del técnico y cualquiera puede editarlo: se
  * revisa pieza por pieza y lo que no encaja se descarta en lugar de romper el lienzo.
  */
-export function leerSesion(texto: string | null): { datos: Partial<Datos>; listas: Partial<Record<typeof LISTAS[number], CatalogEntry[]>> } | null {
+export function leerSesion(texto: string | null): { datos: Partial<Datos>; listas: Partial<Record<typeof LISTAS[number], CatalogEntry[]>>; recuperados: number } | null {
   if (!texto) return null;
   let crudo: unknown;
   try { crudo = JSON.parse(texto); } catch { return null; }
@@ -79,12 +80,11 @@ export function leerSesion(texto: string | null): { datos: Partial<Datos>; lista
   const listas: Partial<Record<typeof LISTAS[number], CatalogEntry[]>> =
     Object.fromEntries(LISTAS.map(k => [k, listaValida(listasCrudas[k])]).filter(([, v]) => v));
   if (listas.containerTypes) listas.containerTypes = conTiposBase(listas.containerTypes);
-  return {
-    datos: { ...(diagram ? { diagram: diagram as unknown as Datos["diagram"] } : {}),
-      buildings: buildings as unknown as Datos["buildings"], containers: conFotos(containersRevisados) as unknown as Datos["containers"],
-      devices: conFotos(devicesRevisados) as unknown as Datos["devices"], connections: connections as unknown as Datos["connections"] },
-    listas,
-  };
+  // lo que quedó fuera del lienzo (a la izquierda o arriba) vuelve a verse
+  const { datos, recuperados } = alLienzoVisible({ ...(diagram ? { diagram: diagram as unknown as Datos["diagram"] } : {}),
+    buildings: buildings as unknown as Datos["buildings"], containers: conFotos(containersRevisados) as unknown as Datos["containers"],
+    devices: conFotos(devicesRevisados) as unknown as Datos["devices"], connections: connections as unknown as Datos["connections"] });
+  return { datos, listas, recuperados };
 }
 
 /** Las fotos que el técnico agregue no se guardan: pesan y sessionStorage tiene ~5 MB. */
@@ -123,7 +123,7 @@ export function escribirSesion(): boolean {
 }
 
 /** Carga el catálogo empaquetado y, si hay, la topología guardada en esta pestaña. */
-export function iniciarSesion(): { restaurada: boolean; almacenamiento: boolean } {
+export function iniciarSesion(): { restaurada: boolean; almacenamiento: boolean; recuperados: number } {
   useCatalogStore.setState({
     classifications: catalogoBeta.classifications,
     deviceTypesByClassification: catalogoBeta.deviceTypesByClassification,
@@ -133,18 +133,19 @@ export function iniciarSesion(): { restaurada: boolean; almacenamiento: boolean 
   const s = almacen();
   if (viendoEjemplo()) {
     cargarEjemplo();
-    return { restaurada: false, almacenamiento: !!s };
+    return { restaurada: false, almacenamiento: !!s, recuperados: 0 };
   }
-  return { restaurada: cargarGuardada(), almacenamiento: !!s };
+  const previa = cargarGuardada();
+  return { restaurada: !!previa, almacenamiento: !!s, recuperados: previa?.recuperados ?? 0 };
 }
 
 /** Pone en el lienzo la topología guardada en la pestaña, o lo deja vacío si no hay. */
-function cargarGuardada(): boolean {
+function cargarGuardada(): ReturnType<typeof leerSesion> {
   let previa: ReturnType<typeof leerSesion> = null;
   try { previa = leerSesion(almacen()?.getItem(CLAVE) ?? null); } catch { previa = null; }
   useDataStore.setState(previa?.datos ?? { buildings: {}, containers: {}, devices: {}, connections: {} });
   if (previa) useCatalogStore.setState(previa.listas);
-  return !!previa;
+  return previa;
 }
 
 function cargarEjemplo() {
@@ -197,12 +198,12 @@ export function exportarLienzo(hoy = new Date()): { nombre: string; texto: strin
  * Botón Importar: reemplaza el lienzo con un archivo exportado. Pasa por la
  * misma revisión que lo guardado en la pestaña; si no es un diagrama válido, no toca nada.
  */
-export function importarLienzo(texto: string): boolean {
-  if (texto.length > MAXIMO_ARCHIVO) return false;
+export function importarLienzo(texto: string): { recuperados: number } | null {
+  if (texto.length > MAXIMO_ARCHIVO) return null;
   const archivo = leerSesion(texto);
-  if (!archivo) return false;
+  if (!archivo) return null;
   useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {}, ...archivo.datos });
   useCatalogStore.setState(archivo.listas);
   escribirSesion();
-  return true;
+  return { recuperados: archivo.recuperados };
 }
