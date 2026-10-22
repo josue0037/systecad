@@ -1,6 +1,19 @@
 {
   "versiones": [
     {
+      "version": "0.9.0",
+      "fecha": "2026-10-22",
+      "titulo": "Energía y solar nuevos",
+      "resumen": "Llegan 10 equipos de energía: cinco paneles, dos baterías de 200 Ah, un controlador MPPT de 30 A, un inversor de 800 W y una pastilla de protección para la línea de paneles.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Paneles EPCOM 150 W, flexible 520 W, LONGi Hi-MO X10 645 W, TOPCon bifacial 620 W y bifacial tipo N 710 W, con su Voc, Vmp e Isc de hoja." },
+        { "tipo": "nuevo", "texto": "Batería de gel OPzV 12 V 200 Ah y batería LiFePO4 12 V 200 Ah, cada una con su corriente máxima de carga." },
+        { "tipo": "nuevo", "texto": "Controlador EPEVER XTRA3210N (30 A, Voc 100 V) e inversor iPower de 800 W, que se bloquea si le llegan 24 V." },
+        { "tipo": "nuevo", "texto": "Pastilla de CD de 800 V con supresor para poner entre los paneles y el controlador." },
+        { "tipo": "mejora", "texto": "El Voc de los paneles ya se mide a través de la pastilla de protección, así el controlador sigue avisando si el arreglo se pasa." }
+      ]
+    },
+    {
       "version": "0.8.0",
       "fecha": "2026-10-22",
       "titulo": "Radios, antenas y red activa nuevos",

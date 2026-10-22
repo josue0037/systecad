@@ -96,10 +96,18 @@ export function calcularMagnitudes(
     return valor;
   }
 
+  /** Protección FV en medio (pastilla de CD): entra por pv-p/pv-n y sale por out-p/out-n sin cambiar el voltaje. */
+  const esPasoFv = (id: string) => equipos.get(id)?.puertos.some(p => p.id === 'out-p' && p.tipo === 'FV') ?? false;
   /** Voc del arreglo en la entrada FV: suma los paneles encadenados en serie (− de uno al + del siguiente). */
-  function vocArreglo(equipoId: string): number | undefined {
+  function vocArreglo(equipoId: string, visitados = new Set<string>()): number | undefined {
     let mayor: number | undefined;
+    visitados.add(equipoId);
     for (const inicio of vecinos.get(`${equipoId}:pv-p`) ?? []) {
+      if (inicio.puertoId === 'out-p' && esPasoFv(inicio.equipoId) && !visitados.has(inicio.equipoId)) {
+        const voc = vocArreglo(inicio.equipoId, visitados);
+        if (voc !== undefined) mayor = Math.max(mayor ?? 0, voc);
+        continue;
+      }
       const vistos = new Set<string>();
       let actual: { equipoId: string; puertoId: string } | undefined = inicio;
       let suma = 0;

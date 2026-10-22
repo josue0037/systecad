@@ -1,0 +1,64 @@
+{
+  "id": "panel-bifacial-tipo-n-710w",
+  "modelo": "LP210*210-M-66-NB-710W (TOPCon tipo N, doble vidrio)",
+  "marca": "Leapton",
+  "sigla": "Panel 710 W",
+  "vista": "panel-fv",
+  "rol": "panel-fv",
+  "potenciaW": 710,
+  "fidelidad": {
+    "fuente": "Hoja Leapton LP210*210-M-66-NB 690–720 W, 2024 V1 (imagenes/_datos/docs/Módulo solar bifacial tipo N 710 W.pdf): STC Pmax 710 W, Voc 48.60 V, Isc 18.57 A, Vmp 40.60 V, Imp 17.49 A, coef. Voc −0.25 %/°C, bifacialidad 80 ± 5 %, celdas de 210 mm, 2384 × 1303 × 33 mm, 37.5 kg, fusible 30 A, 1500 V",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "pv-p",
+            "pv-n"
+          ]
+        }
+      ],
+      "colorCarcasa": "#1B222A",
+      "foto": "energia/panel-bifacial-tipo-n-710w.png"
+    }
+  },
+  "puertos": [
+    {
+      "id": "pv-p",
+      "nombre": "PV + (MC4)",
+      "tipo": "FV",
+      "sentido": "salida",
+      "conector": {
+        "familia": "MC4",
+        "genero": "macho"
+      },
+      "polaridad": "+",
+      "voc": 48.6,
+      "v": 40.6,
+      "imax": 18.57,
+      "nota": "STC: Voc 48.6 V, Vmp 40.6 V, Isc 18.57 A, Imp 17.49 A. En serie (Voc ≈ 44.3 V por panel a −10 °C): máx. 2 con XTRA (100 V) y 4 con Tracer8420AN (200 V). Nunca conectar directo a la batería."
+    },
+    {
+      "id": "pv-n",
+      "nombre": "PV − (MC4)",
+      "tipo": "FV",
+      "sentido": "salida",
+      "conector": {
+        "familia": "MC4",
+        "genero": "hembra"
+      },
+      "polaridad": "-",
+      "voc": 48.6,
+      "v": 40.6,
+      "imax": 18.57,
+      "nota": "Fusible máx. en serie 30 A. 2384 × 1303 × 33 mm, 37.5 kg; voltaje máx. del sistema 1500 V."
+    }
+  ],
+  "estados": []
+}

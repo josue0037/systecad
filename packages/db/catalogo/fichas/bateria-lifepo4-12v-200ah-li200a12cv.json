@@ -1,0 +1,103 @@
+{
+  "id": "bateria-lifepo4-12v-200ah-li200a12cv",
+  "modelo": "LI200A12CV (LiFePO4, celdas cilíndricas)",
+  "marca": "EPCOM POWERLINE",
+  "sigla": "LFP 200 Ah",
+  "vista": "bateria",
+  "rol": "bateria",
+  "quimica": "LiFePO4",
+  "fidelidad": {
+    "fuente": "Hoja EPCOM LiFePO4 Battery Pack LI200A12C, 12.8 V 200 Ah (imagenes/_datos/docs/Batería LiFePO4 12.8 V 200 Ah.pdf), SYSCOM LI200A12CV (imagenes/_datos/docs/Ficha Técnica - LI200A12CV _ SYSCOM.pdf) y manual EPCOM LiFePO4 (imagenes/_datos/docs/Manual-Lithium-iron-phosphate-(LiFePO4)_ (1).pdf): carga 14.4 ± 0.2 V, carga estándar 50 A y máx. 80 A, descarga estándar 100 A, corte 10 V, terminal M8, 490 × 171 × 240 mm, 20 kg, IP65, 3000 ciclos al 100 % · la hoja dice 150 A de descarga continua y SYSCOM 200 A: se usa la hoja · SYSCOM la valida con XTRA y Tracer en perfil LiFePO4",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "arriba",
+          "puertos": [
+            "t-n",
+            "t-p"
+          ]
+        }
+      ],
+      "colorCarcasa": "#E9EBEF",
+      "foto": "energia/bateria-lifepo4-12v-200ah-li200a12cv.png"
+    }
+  },
+  "puertos": [
+    {
+      "id": "t-p",
+      "nombre": "T +",
+      "tipo": "bateria",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "M8"
+      },
+      "polaridad": "+",
+      "v": 12.8,
+      "imax": 80,
+      "nota": "Instalación: programar el controlador o cargador en perfil LiFePO4 antes de conectar; carga 14.2–14.6 V. Corriente de carga estándar 50 A, máx. 80 A: un XTRA de 30 o 40 A queda dentro. SYSCOM la valida con XTRA2210N, XTRA3210N, XTRA4210N y Tracer. BMS: sobrecarga, sobredescarga, sobrecorriente, temperatura, corto y balanceo. Cargar entre 0 y 55 °C (abajo de 0 °C solo a ≤ 0.1C)."
+    },
+    {
+      "id": "t-n",
+      "nombre": "T −",
+      "tipo": "bateria",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "M8"
+      },
+      "polaridad": "-",
+      "v": 12.8,
+      "imax": 80,
+      "nota": "12.8 V / 200 Ah LiFePO4. Corte de descarga 10 V. Descarga estándar 100 A, máx. continua 150 A (SYSCOM dice 200 A), pico 700 A por 3 s. 490 × 171 × 240 mm, 20 kg, IP65; 3000 ciclos al 100 % DOD y 6000 al 80 %."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "t-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">",
+            "valor": 14.6
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrevoltaje: el BMS de la batería corta la carga arriba de 14.6 V; programa el controlador en perfil LiFePO4"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "t-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": "<=",
+            "valor": 10
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Batería agotada: el BMS corta la descarga a 10 V; recárgala pronto para no dañarla"
+        }
+      }
+    }
+  ]
+}

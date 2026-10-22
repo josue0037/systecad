@@ -103,6 +103,8 @@ function Router({ ficha, plano }: Props) {
 
 function Bateria({ ficha, plano }: Props) {
   const c = plano.carcasa, litio = ficha.quimica === 'LiFePO4';
+  const capacidad = ficha.sigla?.match(/(\d+)\s*Ah/)?.[1];
+  const leyenda = [litio ? 'LiFePO4 12.8 V' : ficha.quimica ?? 'AGM', capacidad && `${capacidad} Ah`].filter(Boolean).join(' · ');
   return <G>
     <Rect x={c.x} y={46} width={c.ancho} height={c.alto - 32} rx={8} fill={plano.colorCarcasa} stroke="#9DA6B0" strokeWidth={2} />
     <Rect x={c.x} y={39} width={c.ancho} height={33} rx={6} fill={litio ? '#A8393F' : '#2C438F'} />
@@ -114,7 +116,7 @@ function Bateria({ ficha, plano }: Props) {
     {litio && <Path d={`M ${c.x + c.ancho - 76} 160 L ${c.x + c.ancho - 16} 88 H ${c.x + c.ancho - 16} V 160 Z`} fill="#E26742" opacity={0.85} />}
     <SvgText x={c.x + 27} y={113} fontWeight="800" fontSize={18} fill={T.tinta}>{ficha.marca ?? ''}</SvgText>
     <SvgText x={c.x + 27} y={136} fontWeight="800" fontSize={14} fill={litio ? '#C4473B' : '#253E87'}>{titulo(ficha.modelo, 20)}</SvgText>
-    <SvgText x={c.x + 27} y={151} fontSize={9} fill={T.tinta}>{litio ? 'LiFePO4 12.8 V · 100 Ah' : `AGM · ${ficha.modelo.includes('120') ? '120' : '100'} Ah`}</SvgText>
+    <SvgText x={c.x + 27} y={151} fontSize={9} fill={T.tinta}>{leyenda}</SvgText>
     <Puertos plano={plano} />
   </G>;
 }

@@ -11,7 +11,13 @@
   "bateria-agm-12v-120ah-pl120d12v2": {
     "estado": "EN_REVISION"
   },
+  "bateria-gel-opzv-12v-200ah-pg12200": {
+    "estado": "EN_REVISION"
+  },
   "bateria-lifepo4-12v-100ah-li10012c": {
+    "estado": "EN_REVISION"
+  },
+  "bateria-lifepo4-12v-200ah-li200a12cv": {
     "estado": "EN_REVISION"
   },
   "bloque-distribucion-cd-6": {
@@ -33,6 +39,9 @@
     "estado": "EN_REVISION"
   },
   "cargador-npb-240-12tb-13-5a": {
+    "estado": "EN_REVISION"
+  },
+  "centro-carga-cd-800v-supresor-pl16acd": {
     "estado": "EN_REVISION"
   },
   "cierre-24f-16scapc-splitter-1x16": {
@@ -66,6 +75,9 @@
     "estado": "EN_REVISION"
   },
   "inversor-ipower-280w-ip35011": {
+    "estado": "EN_REVISION"
+  },
+  "inversor-ipower-800w-ip100011": {
     "estado": "EN_REVISION"
   },
   "inversor-onda-pura-450w-nts450": {
@@ -113,6 +125,9 @@
   "modulo-gpon-c-plus-dspmac": {
     "estado": "EN_REVISION"
   },
+  "mppt-30a-voc100-xtra3210n": {
+    "estado": "EN_REVISION"
+  },
   "mppt-40a-voc100-xtra4210n": {
     "estado": "EN_REVISION"
   },
@@ -137,7 +152,22 @@
   "onu-xpon-ac1200-xc220g3": {
     "estado": "EN_REVISION"
   },
+  "panel-bifacial-tipo-n-710w": {
+    "estado": "EN_REVISION"
+  },
+  "panel-epcom-150w-epl15012": {
+    "estado": "EN_REVISION"
+  },
+  "panel-flexible-520w-epl52072m10": {
+    "estado": "EN_REVISION"
+  },
   "panel-longi-hi-mo-x10-540w": {
+    "estado": "EN_REVISION"
+  },
+  "panel-longi-hi-mo-x10-645w-bifacial": {
+    "estado": "EN_REVISION"
+  },
+  "panel-topcon-bifacial-620w": {
     "estado": "EN_REVISION"
   },
   "regleta-6-tomas": {

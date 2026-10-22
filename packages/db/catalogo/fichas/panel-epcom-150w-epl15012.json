@@ -1,0 +1,64 @@
+{
+  "id": "panel-epcom-150w-epl15012",
+  "modelo": "EPL15012 (policristalino 150 W, 36 celdas)",
+  "marca": "EPCOM POWERLINE",
+  "sigla": "Panel 150 W",
+  "vista": "panel-fv",
+  "rol": "panel-fv",
+  "potenciaW": 150,
+  "fidelidad": {
+    "fuente": "Hoja EPCOM Power Line 150 W (imagenes/_datos/docs/Módulo solar EPCOM Power Line 150 W.pdf) y SYSCOM EPL15012 (imagenes/_datos/docs/Ficha Técnica - EPL15012 _ SYSCOM.pdf): Pmax 150 W, Vmp 18.37 V, Imp 8.17 A, Voc 22.44 V, Isc 8.82 A, coef. Voc −0.31 %/°C, 36 celdas, 1480 × 670 × 30 mm, fusible 10 A, caja IP65/IP67, cable 0.9 m con MC4 · la hoja no trae el peso",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "pv-p",
+            "pv-n"
+          ]
+        }
+      ],
+      "colorCarcasa": "#1B222A",
+      "foto": "energia/panel-epcom-150w-epl15012.png"
+    }
+  },
+  "puertos": [
+    {
+      "id": "pv-p",
+      "nombre": "PV + (MC4)",
+      "tipo": "FV",
+      "sentido": "salida",
+      "conector": {
+        "familia": "MC4",
+        "genero": "macho"
+      },
+      "polaridad": "+",
+      "voc": 22.44,
+      "v": 18.37,
+      "imax": 8.82,
+      "nota": "STC: Voc 22.44 V, Vmp 18.37 V, Isc 8.82 A, Imp 8.17 A. En serie (Voc ≈ 20.0 V por panel a −10 °C): máx. 4 con XTRA (100 V) y 9 con Tracer8420AN (200 V). Nunca conectar directo a la batería."
+    },
+    {
+      "id": "pv-n",
+      "nombre": "PV − (MC4)",
+      "tipo": "FV",
+      "sentido": "salida",
+      "conector": {
+        "familia": "MC4",
+        "genero": "hembra"
+      },
+      "polaridad": "-",
+      "voc": 22.44,
+      "v": 18.37,
+      "imax": 8.82,
+      "nota": "Fusible máx. en serie 10 A. 1480 × 670 × 30 mm; voltaje máx. del sistema 1000 V. Panel de 12 V: sirve para cargar una batería de 12 V con controlador."
+    }
+  ],
+  "estados": []
+}

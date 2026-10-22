@@ -98,8 +98,8 @@ test('los puertos y LED del equipo quedan sobre una carcasa o una cara física u
   }
 });
 
-test('las 64 fichas tienen plano con todos sus puertos y anclas únicas', () => {
-  expect(todas).toHaveLength(64);
+test('las 74 fichas tienen plano con todos sus puertos y anclas únicas', () => {
+  expect(todas).toHaveLength(74);
   for (const f of todas) {
     const plano = planoVista(f);
     expect(plano).not.toBeNull();

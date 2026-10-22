@@ -58,6 +58,25 @@ const EQUIPOS: Equipo[] = [
   { id: "bloque", modelo: "bloque-distribucion-cd-6", en: ENERGIA },
   { id: "conv-24", modelo: "convertidor-cd-12-24", en: ENERGIA },
   { id: "conv-9", modelo: "convertidor-cd-12-9", en: ENERGIA },
+  // Sistemas solares 3, 4 y 5: cada panel nuevo con su propio XTRA3210N (el XTRA limita la potencia si el panel
+  // pasa de 390 W a 12 V). Cada banco recibe a lo más la corriente de carga que acepta: litio 80 A (dos XTRA de
+  // 30 A) y gel 40 A (uno). El litio 1 alimenta el inversor de 800 W, que da la corriente del núcleo nuevo.
+  // Van sueltos en el edificio de energía: el rack y el soporte de paneles ya van llenos.
+  { id: "panel-645", modelo: "panel-longi-hi-mo-x10-645w-bifacial", en: { edificio: NODO_ENERGIA } },
+  { id: "proteccion-fv", modelo: "centro-carga-cd-800v-supresor-pl16acd", en: { edificio: NODO_ENERGIA }, nota: "Pastilla y supresor entre el panel y el controlador" },
+  { id: "xtra-645", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "lifepo4" } },
+  { id: "panel-520", modelo: "panel-flexible-520w-epl52072m10", en: { edificio: NODO_ENERGIA } },
+  { id: "xtra-520", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "gel" } },
+  { id: "panel-150", modelo: "panel-epcom-150w-epl15012", en: { edificio: NODO_ENERGIA } },
+  { id: "xtra-150", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "lifepo4" } },
+  { id: "litio-200", modelo: "bateria-lifepo4-12v-200ah-li200a12cv", en: { edificio: NODO_ENERGIA } },
+  { id: "inv-800", modelo: "inversor-ipower-800w-ip100011", en: { edificio: NODO_ENERGIA } },
+  { id: "panel-710", modelo: "panel-bifacial-tipo-n-710w", en: { edificio: NODO_ENERGIA } },
+  { id: "xtra-710", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "lifepo4" } },
+  { id: "panel-620", modelo: "panel-topcon-bifacial-620w", en: { edificio: NODO_ENERGIA } },
+  { id: "xtra-620", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "lifepo4" } },
+  { id: "gel-200", modelo: "bateria-gel-opzv-12v-200ah-pg12200", en: { edificio: NODO_ENERGIA } },
+  { id: "litio-200-b", modelo: "bateria-lifepo4-12v-200ah-li200a12cv", en: { edificio: NODO_ENERGIA } },
   // Red: regleta, inyectores y routers
   { id: "regleta", modelo: "regleta-6-tomas", en: RED },
   { id: "iny-3000", modelo: "inyector-cambium-epmp3000-56v", en: RED },
@@ -90,6 +109,7 @@ const EQUIPOS: Equipo[] = [
   { id: "iny-4600c", modelo: "inyector-poe-fuente-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "56", corriente: "1" } },
   { id: "iny-liteap", modelo: "inyector-poe-fuente-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "24", corriente: "0.5" } },
   { id: "epmp3000l", modelo: "cambium-epmp-3000l", en: TORRE, nota: "AP 2x2 para un sector chico" },
+  { id: "sectorial-2", modelo: "antena-sectorial-am-5g19-120", en: { edificio: NODO_TORRE }, nota: "Sector 2x2 del ePMP 3000L" },
   { id: "force4600c", modelo: "cambium-epmp-force-4600c", en: { edificio: NODO_TORRE }, nota: "Enlace de 6 GHz con antena plato" },
   { id: "plato", modelo: "antena-plato-25dbi-c060900d021a", en: { edificio: NODO_TORRE } },
   { id: "liteap", modelo: "ubiquiti-liteap-ac-120", en: { edificio: NODO_TORRE }, nota: "AP de 120° para la Casa B" },
@@ -206,7 +226,22 @@ const CABLES: Cable[] = [
   ["plc8", "out1", "onu-a", "pon"],
   ["plc8", "out2", "onu-b", "pon"],
   // Núcleo nuevo: tercera regleta, CCR2116, switch de 16, balanceador y radios de la torre
-  ["regleta-2", "ac-out-6", "regleta-3", "ac-in"],
+  // Sistema solar 3 (litio 200 Ah): panel de 645 W con su protección FV y panel de 150 W; el inversor de 800 W da la regleta 3
+  ["panel-645", "pv-p", "proteccion-fv", "pv-p"],
+  ["proteccion-fv", "out-p", "xtra-645", "pv-p"],
+  ["xtra-645", "bat-p", "litio-200", "t-p"],
+  ["panel-520", "pv-p", "xtra-520", "pv-p"],
+  ["panel-150", "pv-p", "xtra-150", "pv-p"],
+  ["xtra-150", "bat-p", "litio-200", "t-p"],
+  ["litio-200", "t-p", "inv-800", "dc-p"],
+  ["inv-800", "ac", "regleta-3", "ac-in"],
+  // Sistema solar 4 (gel 200 Ah de respaldo): el panel flexible de 520 W
+  ["xtra-520", "bat-p", "gel-200", "t-p"],
+  // Sistema solar 5 (litio 200 Ah de respaldo): paneles de 710 W y 620 W
+  ["panel-710", "pv-p", "xtra-710", "pv-p"],
+  ["xtra-710", "bat-p", "litio-200-b", "t-p"],
+  ["panel-620", "pv-p", "xtra-620", "pv-p"],
+  ["xtra-620", "bat-p", "litio-200-b", "t-p"],
   ["regleta-3", "ac-out-1", "ccr", "ac1"],
   ["regleta-3", "ac-out-2", "sw16", "ac"],
   ["regleta-3", "ac-out-3", "elim-ruijie", "ac-in"],
@@ -222,6 +257,8 @@ const CABLES: Cable[] = [
   ["iny-3000l", "poe-out", "epmp3000l", "eth0"],
   ["iny-4600c", "poe-out", "force4600c", "eth0"],
   ["iny-liteap", "poe-out", "liteap", "eth0"],
+  ["epmp3000l", "rf-a", "sectorial-2", "rf-v"],
+  ["epmp3000l", "rf-b", "sectorial-2", "rf-h"],
   ["force4600c", "rf0", "plato", "rf-1"],
   ["force4600c", "rf1", "plato", "rf-2"],
   // Casa A: CFE → contacto → cargador → litio → inversor → WiFi con respaldo

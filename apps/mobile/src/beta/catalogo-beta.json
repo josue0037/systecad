@@ -91,6 +91,29 @@
       "fichaEstado": "EN_REVISION",
       "generico": false
     },
+    "bateria-gel-opzv-12v-200ah-pg12200": {
+      "id": "bateria-gel-opzv-12v-200ah-pg12200",
+      "slug": "bateria-gel-opzv-12v-200ah-pg12200",
+      "name": "PG12200 Batería GEL Puro OPzV Ciclo Profundo / 12 Vcc / 200 Ah / Aplicaciones Fotovoltaicas y de Respaldo",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--bateria",
+      "brand": "EPCOM POWERLINE",
+      "model": "PG12200",
+      "photo": "/catalogo-beta/fotos/bateria-gel-opzv-12v-200ah-pg12200.webp",
+      "specifications": [
+        "Batería de gel puro OPzV 12V 200Ah",
+        "Placa positiva tubular con rejilla fundida a presión",
+        "Vida útil superior a 20 años en flotación",
+        "Corriente máxima de descarga de 500A",
+        "Diseño sellado y libre de mantenimiento",
+        "Certificada bajo estándares internacionales IEC, UL, JIS"
+      ],
+      "source": "https://www.syscom.mx/products/222188",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "bateria-lifepo4-12v-100ah-li10012c": {
       "id": "bateria-lifepo4-12v-100ah-li10012c",
       "slug": "bateria-lifepo4-12v-100ah-li10012c",
@@ -111,6 +134,29 @@
       "mvp": true,
       "fichaEstado": "EN_REVISION",
       "generico": false
+    },
+    "bateria-lifepo4-12v-200ah-li200a12cv": {
+      "id": "bateria-lifepo4-12v-200ah-li200a12cv",
+      "slug": "bateria-lifepo4-12v-200ah-li200a12cv",
+      "name": "LI200A12CV Batería de Litio LiFePO4 Ciclo Profundo / 12.8 Vcc / 200 Ah / Celdas Cilíndricas / Descarga Máxima 200 A / Solar y Marina",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--bateria",
+      "brand": "EPCOM POWERLINE",
+      "model": "LI200A12CV",
+      "photo": "/catalogo-beta/fotos/bateria-lifepo4-12v-200ah-li200a12cv.webp",
+      "specifications": [
+        "Batería LiFePO4 cilíndrica de 200 Ah",
+        "Voltaje nominal 12.8 VCC estable",
+        "Corriente máxima de descarga 200 A",
+        "Controladores MPPT compatibles hasta 40A/100VCC",
+        "Rango térmico ampliado -20°C a +60°C",
+        "Diseño seguro sin mantenimiento requerido"
+      ],
+      "source": "https://www.syscom.mx/products/230873",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
     },
     "bloque-distribucion-cd-6": {
       "id": "bloque-distribucion-cd-6",
@@ -261,6 +307,29 @@
       "mvp": true,
       "fichaEstado": "EN_REVISION",
       "generico": false
+    },
+    "centro-carga-cd-800v-supresor-pl16acd": {
+      "id": "centro-carga-cd-800v-supresor-pl16acd",
+      "slug": "centro-carga-cd-800v-supresor-pl16acd",
+      "name": "PL16ACD Kit de Centro de Carga Para Corriente Directa, Breaker de hasta 800 Vcc de 16 A con Supresor de Descargas Atmosféricas.",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--proteccion-cd",
+      "brand": "EPCOM POWERLINE",
+      "model": "PL16ACD",
+      "photo": "/catalogo-beta/fotos/centro-carga-cd-800v-supresor-pl16acd.webp",
+      "specifications": [
+        "Supresor de picos con respuesta de 5 nanosegundos",
+        "Pastilla térmica de 800 Vcc, 16 A, 2 polos",
+        "Protección avanzada para sistemas fotovoltaicos",
+        "Varistor de óxido de silicio para alta eficiencia",
+        "Incluye modelos LA302DC, FPV63, F56CB4N",
+        "Diseño compacto para fácil integración en sistemas solares"
+      ],
+      "source": "https://www.syscom.mx/products/190215",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
     },
     "cierre-24f-16scapc-splitter-1x16": {
       "id": "cierre-24f-16scapc-splitter-1x16",
@@ -441,6 +510,29 @@
       "mvp": true,
       "fichaEstado": "EN_REVISION",
       "generico": false
+    },
+    "inversor-ipower-800w-ip100011": {
+      "id": "inversor-ipower-800w-ip100011",
+      "slug": "inversor-ipower-800w-ip100011",
+      "name": "IP100011 Inversor Onda Senoidal Pura / 800W (1000W Pico) / Entrada 12V / Salida 120VAC / Serie IPower",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--inversor",
+      "brand": "EPEVER",
+      "model": "IP100011",
+      "photo": "/catalogo-beta/fotos/inversor-ipower-800w-ip100011.webp",
+      "specifications": [
+        "Potencia continua de 800W y pico de 1000W",
+        "Onda sinusoidal pura para aplicaciones solares",
+        "Eficiencia máxima del 95% garantizada",
+        "Protección contra sobrevoltaje y cortocircuito",
+        "Convertidor 12 VCC a 110/120 VCA",
+        "Bajo consumo sin carga para ahorro energético"
+      ],
+      "source": "https://www.syscom.mx/products/216343",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
     },
     "inversor-onda-pura-450w-nts450": {
       "id": "inversor-onda-pura-450w-nts450",
@@ -711,6 +803,29 @@
       "generico": false,
       "nuevaDesde": "2026-10-22"
     },
+    "mppt-30a-voc100-xtra3210n": {
+      "id": "mppt-30a-voc100-xtra3210n",
+      "slug": "mppt-30a-voc100-xtra3210n",
+      "name": "XTRA3210N Controlador Solar MPPT / 30A / 12/24V / Voc 100V / RS-485 / Baterías Litio / IP32",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--controlador-solar",
+      "brand": "EPEVER",
+      "model": "XTRA-3210-N",
+      "photo": "/catalogo-beta/fotos/mppt-30a-voc100-xtra3210n.webp",
+      "specifications": [
+        "Tecnología MPPT avanzada con tierra negativo común",
+        "Diseño IP32 a prueba de polvo e impermeable",
+        "Rango amplio de voltaje MPP 12V/24V",
+        "Interfaz RS-485 para comunicación industrial",
+        "Compatibilidad con baterías de litio, AGM y gel",
+        "Protección electrónica integral contra sobrecarga y cortocircuito"
+      ],
+      "source": "https://www.syscom.mx/products/144597",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "mppt-40a-voc100-xtra4210n": {
       "id": "mppt-40a-voc100-xtra4210n",
       "slug": "mppt-40a-voc100-xtra4210n",
@@ -892,6 +1007,75 @@
       "generico": false,
       "nuevaDesde": "2026-10-22"
     },
+    "panel-bifacial-tipo-n-710w": {
+      "id": "panel-bifacial-tipo-n-710w",
+      "slug": "panel-bifacial-tipo-n-710w",
+      "name": "LP210*210M66NB710W Módulo Solar 710 W, Bifacial, 48.6 Vcc, Monocristalino. Celda tipo N, Doble Vidrio",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--panel-solar",
+      "brand": "LEAPTON",
+      "model": "LP210*210M66NB710W",
+      "photo": "/catalogo-beta/fotos/panel-bifacial-tipo-n-710w.webp",
+      "specifications": [
+        "Celdas tipo N TOPCon con alta eficiencia",
+        "Diseño bifacial con captación por ambas caras",
+        "Potencia nominal de 710W con voltaje de 48.6Vcc",
+        "Doble vidrio templado para mayor durabilidad",
+        "Resistente a nieve (5400 Pa) y viento (2400 Pa)",
+        "Certificaciones TÜV Nord para ambientes extremos"
+      ],
+      "source": "https://www.syscom.mx/products/242013",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "panel-epcom-150w-epl15012": {
+      "id": "panel-epcom-150w-epl15012",
+      "slug": "panel-epcom-150w-epl15012",
+      "name": "EPL15012 Módulo Fotovoltaico Policristalino 150 W 12 Vcc",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--panel-solar",
+      "brand": "EPCOM POWERLINE",
+      "model": "EPL15012",
+      "photo": "/catalogo-beta/fotos/panel-epcom-150w-epl15012.webp",
+      "specifications": [
+        "Potencia máxima de 150 W",
+        "Voltaje de 18.37 V y corriente de 8.17 A",
+        "Celdas encapsuladas en EVA y vidrio templado de 3.2 mm",
+        "Marco de aluminio anodizado resistente",
+        "Protección UV con hoja de Tedlar",
+        "Rango de temperatura -45°C a 85°C"
+      ],
+      "source": "https://www.syscom.mx/products/144815",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "panel-flexible-520w-epl52072m10": {
+      "id": "panel-flexible-520w-epl52072m10",
+      "slug": "panel-flexible-520w-epl52072m10",
+      "name": "EPL52072M10 Modulo Solar Flexible 520 W Alta Eficiencia, Ultraligero y Resistente",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--panel-solar",
+      "brand": "EPCOM POWERLINE",
+      "model": "EPL52072M10",
+      "photo": "/catalogo-beta/fotos/panel-flexible-520w-epl52072m10.webp",
+      "specifications": [
+        "Ultraligero y delgado: Ideal para estructuras con baja capacidad de carga",
+        "Flexible: Perfecto para superficies curvas o irregulares",
+        "Alta resistencia: Soporta cargas estáticas de hasta 5400 Pa",
+        "Eficiencia de hasta 22.8% con celdas P-type avanzadas",
+        "Resistencia al fuego con tratamiento nano-híbrido",
+        "Diseño IP68 con radio de curvatura de 0.5 m"
+      ],
+      "source": "https://www.syscom.mx/products/245757",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
     "panel-longi-hi-mo-x10-540w": {
       "id": "panel-longi-hi-mo-x10-540w",
       "slug": "panel-longi-hi-mo-x10-540w",
@@ -913,6 +1097,52 @@
       "mvp": true,
       "fichaEstado": "EN_REVISION",
       "generico": false
+    },
+    "panel-longi-hi-mo-x10-645w-bifacial": {
+      "id": "panel-longi-hi-mo-x10-645w-bifacial",
+      "slug": "panel-longi-hi-mo-x10-645w-bifacial",
+      "name": "LR866HVD645M Modulo Solar HI-MO X10, 645 W BIFACIAL , 53.7 Vcc, Monocristalino HPBC",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--panel-solar",
+      "brand": "LONGI",
+      "model": "LR866HVD645M",
+      "photo": "/catalogo-beta/fotos/panel-longi-hi-mo-x10-645w-bifacial.webp",
+      "specifications": [
+        "Eficiencia líder del 23.9% con tecnología HPBC 2.0",
+        "Potencia de 645W con 40W adicionales vs convencionales",
+        "Degradación ultra baja: 1% primer año y 0.35% anual",
+        "Resistencia mecánica superior: 5400Pa frontal y 2400Pa posterior",
+        "Tecnología bifacial para captación de luz trasera",
+        "Diseño de 144 celdas (6x24) optimizado para espacio"
+      ],
+      "source": "https://www.syscom.mx/products/243958",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
+    },
+    "panel-topcon-bifacial-620w": {
+      "id": "panel-topcon-bifacial-620w",
+      "slug": "panel-topcon-bifacial-620w",
+      "name": "ETNR66TBH620GL Módulo Fotovoltaico Bifacial / 620 W / 132 Celdas TOPCon Tipo N / Eficiencia 23% / 49.1 Voc",
+      "classificationId": "cat-energia-solar-y-respaldo",
+      "typeId": "cat-energia-solar-y-respaldo--panel-solar",
+      "brand": "ET SOLAR",
+      "model": "ET-NR66TBH620GL",
+      "photo": "/catalogo-beta/fotos/panel-topcon-bifacial-620w.webp",
+      "specifications": [
+        "Celdas tipo N TOPCon, 132 piezas",
+        "Eficiencia del 23.0%",
+        "Voc 49.10 V, Vmp 40.82 V, Isc 16.06 A, Imp 15.19 A",
+        "Doble vidrio de 2 mm, bifacialidad 80 ± 10 %",
+        "2382 x 1134 x 30 mm, 33 kg",
+        "Fusible máximo en serie 30 A"
+      ],
+      "source": "imagenes/_datos/docs/ET-NR66TBH605-625GL.pdf",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-22"
     },
     "regleta-6-tomas": {
       "id": "regleta-6-tomas",
@@ -1347,6 +1577,10 @@
       {
         "id": "cat-energia-solar-y-respaldo--panel-solar",
         "label": "Panel solar"
+      },
+      {
+        "id": "cat-energia-solar-y-respaldo--proteccion-cd",
+        "label": "Protección CD"
       }
     ],
     "cat-alimentacion-electrica": [
@@ -1762,6 +1996,110 @@
         }
       ]
     },
+    "bateria-gel-opzv-12v-200ah-pg12200": {
+      "id": "bateria-gel-opzv-12v-200ah-pg12200",
+      "modelo": "PG12200 (OPzV, gel tubular)",
+      "marca": "EPCOM POWERLINE",
+      "sigla": "GEL 200 Ah",
+      "vista": "bateria",
+      "rol": "bateria",
+      "quimica": "GEL",
+      "fidelidad": {
+        "fuente": "Hoja EPCOM Power Line PG12200 (imagenes/_datos/docs/Batería GEL OPzV 12 V 200 Ah.pdf): 12 V (6 celdas), 200 Ah a 10 h, gel tubular OPzV, terminal cobre M8, 520 × 268 × 223 mm, 72 kg, resistencia interna 5.25 mΩ, carga máx. 40 A, descarga 1000 A (5 s), flotación 13.5–13.7 V, uso cíclico 14.10–14.40 V, desconexión por sobrevoltaje 2.45 V/celda (14.7 V), 20 años de vida de diseño",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "arriba",
+              "puertos": [
+                "t-p",
+                "t-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#E9E8DE",
+          "silueta": "manijas",
+          "foto": "energia/bateria-gel-opzv-12v-200ah-pg12200.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "t-p",
+          "nombre": "T +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "M8"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "+",
+          "v": 12,
+          "imax": 40,
+          "nota": "Terminal cobre M8; 12 V / 200 Ah gel tubular OPzV. Carga en uso cíclico 14.10–14.40 V y flotación 13.5–13.7 V a 20–25 °C; en el controlador elegir el perfil Gel. Corriente máx. de carga 40 A. No mezclar en paralelo con baterías de otra química, capacidad o antigüedad."
+        },
+        {
+          "id": "t-n",
+          "nombre": "T −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "M8"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "-",
+          "v": 12,
+          "imax": 40,
+          "nota": "Terminal cobre M8. 520 × 268 × 223 mm, 72 kg: se mueve entre dos personas. Descarga máx. 1000 A por 5 s; corto circuito 2400 A."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "t-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 14.7
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga: la batería de gel no debe pasar de 14.7 V; programa el controlador en perfil Gel (14.1–14.4 V)"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "t-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<",
+                "valor": 11.4
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Batería baja: abajo de 1.90 V por celda (11.4 V) la hoja pide desconectar la carga"
+            }
+          }
+        }
+      ]
+    },
     "bateria-lifepo4-12v-100ah-li10012c": {
       "id": "bateria-lifepo4-12v-100ah-li10012c",
       "modelo": "LI10012C (LI-100-12C)",
@@ -1859,6 +2197,109 @@
             "alarma": {
               "nivel": "AVISO",
               "mensaje": "Batería agotada: el BMS corta la descarga a 10.0 V; recárgala pronto para no dañarla"
+            }
+          }
+        }
+      ]
+    },
+    "bateria-lifepo4-12v-200ah-li200a12cv": {
+      "id": "bateria-lifepo4-12v-200ah-li200a12cv",
+      "modelo": "LI200A12CV (LiFePO4, celdas cilíndricas)",
+      "marca": "EPCOM POWERLINE",
+      "sigla": "LFP 200 Ah",
+      "vista": "bateria",
+      "rol": "bateria",
+      "quimica": "LiFePO4",
+      "fidelidad": {
+        "fuente": "Hoja EPCOM LiFePO4 Battery Pack LI200A12C, 12.8 V 200 Ah (imagenes/_datos/docs/Batería LiFePO4 12.8 V 200 Ah.pdf), SYSCOM LI200A12CV (imagenes/_datos/docs/Ficha Técnica - LI200A12CV _ SYSCOM.pdf) y manual EPCOM LiFePO4 (imagenes/_datos/docs/Manual-Lithium-iron-phosphate-(LiFePO4)_ (1).pdf): carga 14.4 ± 0.2 V, carga estándar 50 A y máx. 80 A, descarga estándar 100 A, corte 10 V, terminal M8, 490 × 171 × 240 mm, 20 kg, IP65, 3000 ciclos al 100 % · la hoja dice 150 A de descarga continua y SYSCOM 200 A: se usa la hoja · SYSCOM la valida con XTRA y Tracer en perfil LiFePO4",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "arriba",
+              "puertos": [
+                "t-n",
+                "t-p"
+              ]
+            }
+          ],
+          "colorCarcasa": "#E9EBEF",
+          "foto": "energia/bateria-lifepo4-12v-200ah-li200a12cv.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "t-p",
+          "nombre": "T +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "M8"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "+",
+          "v": 12.8,
+          "imax": 80,
+          "nota": "Instalación: programar el controlador o cargador en perfil LiFePO4 antes de conectar; carga 14.2–14.6 V. Corriente de carga estándar 50 A, máx. 80 A: un XTRA de 30 o 40 A queda dentro. SYSCOM la valida con XTRA2210N, XTRA3210N, XTRA4210N y Tracer. BMS: sobrecarga, sobredescarga, sobrecorriente, temperatura, corto y balanceo. Cargar entre 0 y 55 °C (abajo de 0 °C solo a ≤ 0.1C)."
+        },
+        {
+          "id": "t-n",
+          "nombre": "T −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "M8"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "-",
+          "v": 12.8,
+          "imax": 80,
+          "nota": "12.8 V / 200 Ah LiFePO4. Corte de descarga 10 V. Descarga estándar 100 A, máx. continua 150 A (SYSCOM dice 200 A), pico 700 A por 3 s. 490 × 171 × 240 mm, 20 kg, IP65; 3000 ciclos al 100 % DOD y 6000 al 80 %."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "t-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 14.6
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrevoltaje: el BMS de la batería corta la carga arriba de 14.6 V; programa el controlador en perfil LiFePO4"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "t-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<=",
+                "valor": 10
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Batería agotada: el BMS corta la descarga a 10 V; recárgala pronto para no dañarla"
             }
           }
         }
@@ -3536,6 +3977,80 @@
         }
       ]
     },
+    "centro-carga-cd-800v-supresor-pl16acd": {
+      "id": "centro-carga-cd-800v-supresor-pl16acd",
+      "modelo": "PL16ACD (pastilla 2 polos 800 Vcc 16 A con supresor)",
+      "marca": "EPCOM POWERLINE",
+      "sigla": "Protección FV",
+      "vista": "toma",
+      "rol": "infraestructura",
+      "fidelidad": {
+        "fuente": "SYSCOM PL16ACD (imagenes/_datos/docs/Ficha Técnica - PL16ACD _ SYSCOM.pdf), hoja e instructivo del kit (imagenes/_datos/docs/Kit centro de carga CD hasta 800 Vcc con supresor.pdf, imagenes/_datos/docs/Manual de instalación Kit centro de carga CD hasta 800 Vcc con supresor.pdf): pastilla térmica de 2 polos 800 Vcc 16 A (base FPV63), supresor LA302DC de varistor con respuesta de 5 ns, caja F56CB4N; protege el positivo y el negativo del arreglo; no incluye cable · la tierra del supresor no se dibuja",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV + (paneles)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "vmax": 800,
+          "imax": 16,
+          "nota": "Llega el positivo de la cadena de paneles. Pastilla de 2 polos: 800 Vcc máx., 16 A. Montar antes del controlador."
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV − (paneles)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "vmax": 800,
+          "imax": 16,
+          "nota": "Llega el negativo de la cadena: la pastilla corta los dos polos."
+        },
+        {
+          "id": "out-p",
+          "nombre": "Salida + (controlador)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "imax": 16,
+          "nota": "Sale hacia PV + del controlador. El supresor va a la parte de arriba de la pastilla y su cable verde a tierra física."
+        },
+        {
+          "id": "out-n",
+          "nombre": "Salida − (controlador)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "imax": 16,
+          "nota": "Sale hacia PV − del controlador."
+        }
+      ],
+      "estados": []
+    },
     "cierre-24f-16scapc-splitter-1x16": {
       "id": "cierre-24f-16scapc-splitter-1x16",
       "modelo": "GFS-16G (cierre 24 fusiones, splitter 1x16 SC/APC)",
@@ -4767,6 +5282,255 @@
             "alarma": {
               "nivel": "BLOQUEO",
               "mensaje": "Entrada de 32 V o más daña el inversor de 12 V (¿banco de 24 V?)"
+            }
+          }
+        }
+      ]
+    },
+    "inversor-ipower-800w-ip100011": {
+      "id": "inversor-ipower-800w-ip100011",
+      "modelo": "IP1000-11",
+      "marca": "EPEVER",
+      "sigla": "Inv 800 W",
+      "vista": "inversor",
+      "rol": "inversor",
+      "potenciaW": 800,
+      "fidelidad": {
+        "fuente": "Manual EPEVER IPower IP350/IP1000 (imagenes/_datos/docs/Inversor onda pura 800 W 1,000 W pico.pdf) y SYSCOM IP100011 (imagenes/_datos/docs/Ficha Técnica - IP100011 _ SYSCOM.pdf): entrada 12 V (10.8–16 V, pico < 20 V), salida 110/120 Vca onda senoidal pura, 800 W continuos, 1000 W por 15 min, 1600 W de arranque, consumo sin carga < 0.8 A, USB 5 V / 1 A y RS485 opcionales, postes Φ6 mm, 298.3 × 231.5 × 98.5 mm, 3.9 kg · mismo frente que el IP350-11",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [
+          {
+            "id": "trabajo",
+            "nombre": "Trabajo (verde)",
+            "colores": [
+              "verde",
+              "verde-parpadeo-lento",
+              "verde-parpadeo-rapido",
+              "apagado"
+            ]
+          },
+          {
+            "id": "averia",
+            "nombre": "Avería (rojo)",
+            "colores": [
+              "rojo",
+              "rojo-parpadeo-lento",
+              "rojo-parpadeo-rapido",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "Interruptor ON/OFF",
+          "Interruptor de modo (50/60 Hz y 110/120 V)"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "izq",
+              "puertos": [
+                "dc-p",
+                "dc-n"
+              ]
+            },
+            {
+              "id": "der",
+              "puertos": [
+                "ac"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "arriba"
+          },
+          "colorCarcasa": "#D9DEE4",
+          "foto": "energia/inversor-ipower-800w-ip100011.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "v": [
+            10.8,
+            16
+          ],
+          "imax": 100,
+          "nota": "Entrada 12 V (10.8–16 V; pico < 20 V). ~75 A a 800 W. Poste Φ6 mm, cable rojo. Fusible o interruptor entre batería e inversor del doble de la corriente nominal; cable grueso y corto. Conectar con el inversor en OFF."
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "v": [
+            10.8,
+            16
+          ],
+          "imax": 32,
+          "nota": "Poste Φ6 mm, cable negro. Polaridad invertida funde los fusibles internos y puede dañar el equipo. Tierra física con cable de 4 mm²."
+        },
+        {
+          "id": "ac",
+          "nombre": "Salida 110 Vca",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC",
+            "tipo": "toma-110"
+          },
+          "sentido": "salida",
+          "v": 110,
+          "imax": 7.3,
+          "nota": "Onda senoidal pura 110 o 120 Vca y 50/60 Hz por interruptor de modo (cambiar solo apagado). 800 W continuos, 1000 W por 15 min, 1600 W de arranque. Inversor aislado: no conectar a la red ni en paralelo con otro inversor. USB 5 V / 1 A opcional."
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "conectado": "dc-p"
+            }
+          },
+          "entonces": {
+            "led": {
+              "trabajo": "apagado",
+              "averia": "apagado"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "conectado": "dc-p"
+          },
+          "entonces": {
+            "led": {
+              "trabajo": "verde",
+              "averia": "apagado"
+            },
+            "salida": {
+              "ac": true
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "potenciaCarga",
+            "op": ">",
+            "valor": 800
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Arriba de 800 W continuos: el inversor solo aguanta hasta 1000 W por 15 min"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "potenciaCarga",
+            "op": ">",
+            "valor": 1000
+          },
+          "entonces": {
+            "led": {
+              "averia": "rojo-parpadeo-lento"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga: con más de 1000 W el inversor suena y apaga la salida; reduce la carga"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<",
+                "valor": 10.8
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "trabajo": "verde-parpadeo-lento"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Bajo voltaje de entrada (< 10.8 V): el inversor suena y apaga la salida; regresa a 12.5 V"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 16
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "trabajo": "verde-parpadeo-rapido"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrevoltaje de entrada (> 16 V): el inversor suena y apaga la salida; regresa a 14.5 V"
+            },
+            "salida": {
+              "ac": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "dc-p"
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">=",
+                "valor": 20
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Entrada de 20 V o más daña el inversor de 12 V (¿banco de 24 V?)"
             }
           }
         }
@@ -7112,6 +7876,472 @@
       ],
       "estados": []
     },
+    "mppt-30a-voc100-xtra3210n": {
+      "id": "mppt-30a-voc100-xtra3210n",
+      "modelo": "XTRA3210N",
+      "marca": "EPEVER",
+      "sigla": "30A",
+      "vista": "controlador-mppt",
+      "rol": "controlador-mppt",
+      "ajustes": [
+        {
+          "id": "perfilBateria",
+          "nombre": "Tipo de batería",
+          "defecto": "sealed",
+          "opciones": [
+            {
+              "valor": "sealed",
+              "etiqueta": "Sealed (fábrica)",
+              "quimicas": [
+                "AGM"
+              ]
+            },
+            {
+              "valor": "gel",
+              "etiqueta": "Gel",
+              "quimicas": [
+                "GEL"
+              ]
+            },
+            {
+              "valor": "flooded",
+              "etiqueta": "Inundada",
+              "quimicas": []
+            },
+            {
+              "valor": "lifepo4",
+              "etiqueta": "LiFePO4",
+              "quimicas": [
+                "LiFePO4"
+              ]
+            }
+          ],
+          "puertos": [
+            "bat-p",
+            "bat-n"
+          ]
+        }
+      ],
+      "fidelidad": {
+        "fuente": "Hoja EPEVER XTRA Series (imagenes/_datos/docs/controlador MPPT 30 A, Voc 100 V.pdf) y manual XTRA-N V1.3 (imagenes/_datos/docs/XTRA-SMS-EL-V1.3.pdf): 30 A de carga y descarga, sistema 12/24 V automático, Voc máx. 100 V (92 V a 25 °C), FV máx. 390 W a 12 V y 780 W a 24 V, MPPT de (Vbat + 2 V) a 72 V, terminal 16 mm², cable recomendado 10 mm², RS485 5 V / 200 mA, 230 × 165 × 63 mm, 1.31 kg, IP32 · mismo frente, LEDs y botones que el XTRA4210N con pantalla XDS2",
+        "versionHw": "XTRA3210N con pantalla XDS2",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": true,
+        "leds": [
+          {
+            "id": "pv",
+            "nombre": "PV",
+            "colores": [
+              "verde",
+              "verde-parpadeo-lento",
+              "verde-parpadeo-rapido",
+              "apagado"
+            ]
+          },
+          {
+            "id": "bat",
+            "nombre": "BATT",
+            "colores": [
+              "verde",
+              "verde-parpadeo-lento",
+              "verde-parpadeo-rapido",
+              "naranja",
+              "rojo",
+              "rojo-parpadeo-lento",
+              "apagado"
+            ]
+          },
+          {
+            "id": "load",
+            "nombre": "LOAD",
+            "colores": [
+              "amarillo",
+              "rojo",
+              "rojo-parpadeo-rapido",
+              "apagado"
+            ]
+          }
+        ],
+        "botones": [
+          "PV/+",
+          "BATT/→",
+          "LOAD/−",
+          "SET",
+          "ESC"
+        ],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "pv-p",
+                "pv-n",
+                "bat-p",
+                "bat-n",
+                "out-p",
+                "out-n",
+                "rs485",
+                "temp"
+              ]
+            }
+          ],
+          "leds": {
+            "posicion": "columna-izq"
+          },
+          "colorCarcasa": "#F2F4F6",
+          "foto": "energia/mppt-30a-voc100-xtra3210n.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV +",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "+",
+          "vmax": 100,
+          "imax": 30,
+          "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Voc máx. 100 V a temperatura mínima y 92 V a 25 °C; FV máx. 390 W a 12 V / 780 W a 24 V; cable recomendado 10 mm² (8 AWG), borne hasta 16 mm²"
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV −",
+          "tipo": "FV",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "entrada",
+          "polaridad": "-",
+          "vmax": 100,
+          "imax": 30,
+          "nota": "Cable recomendado 10 mm² (8 AWG), borne hasta 16 mm²"
+        },
+        {
+          "id": "bat-p",
+          "nombre": "BAT +",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30,
+          "quimicas": [
+            "AGM",
+            "GEL",
+            "LiFePO4"
+          ],
+          "nota": "Instalación: conectar primero la batería y después los paneles (al encender, el controlador detecta el voltaje del banco); para desconectar, al revés. Sistema 12/24 V automático; también admite plomo-ácido inundada y litio NCM; cable recomendado 10 mm² (8 AWG), borne hasta 16 mm² Tipo de batería de fábrica: Sealed (plomo-ácido, ecualiza a 14.6 V). Para LiFePO4 elegir el tipo de litio; con litio el voltaje del sistema no se detecta solo y hay que fijarlo (manual XTRA-N)."
+        },
+        {
+          "id": "bat-n",
+          "nombre": "BAT −",
+          "tipo": "bateria",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "bidireccional",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30,
+          "quimicas": [
+            "AGM",
+            "GEL",
+            "LiFePO4"
+          ],
+          "nota": "Cable recomendado 10 mm² (8 AWG), borne hasta 16 mm²"
+        },
+        {
+          "id": "out-p",
+          "nombre": "LOAD +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30,
+          "nota": "Salida de carga CD, 30 A; cable recomendado 10 mm² (8 AWG), borne hasta 16 mm²"
+        },
+        {
+          "id": "out-n",
+          "nombre": "LOAD −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "borne"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": [
+            12,
+            24
+          ],
+          "imax": 30,
+          "nota": "Cable recomendado 10 mm² (8 AWG), borne hasta 16 mm²"
+        },
+        {
+          "id": "rs485",
+          "nombre": "RS485",
+          "tipo": "datos",
+          "conector": {
+            "familia": "RJ45"
+          },
+          "nota": "Comunicación RS485, 5 V / 200 mA"
+        },
+        {
+          "id": "temp",
+          "nombre": "RTS",
+          "tipo": "datos",
+          "conector": {
+            "familia": "TERMINAL",
+            "tipo": "RTS"
+          },
+          "nota": "Sensor remoto de temperatura (RTS)"
+        }
+      ],
+      "estados": [
+        {
+          "si": {
+            "no": {
+              "conectado": "pv-p"
+            }
+          },
+          "entonces": {
+            "led": {
+              "pv": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "conectado": "pv-p"
+          },
+          "entonces": {
+            "led": {
+              "pv": "verde"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "pv-p"
+              },
+              {
+                "conectado": "bat-p"
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "pv": "verde-parpadeo-lento"
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "magnitud": "vocEntrada",
+                "op": ">",
+                "valor": 92
+              },
+              {
+                "magnitud": "vocEntrada",
+                "op": "<=",
+                "valor": 100
+              }
+            ]
+          },
+          "entonces": {
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Voc cerca del límite: a 25 °C el máximo es 92 V; en frío no debe pasar de 100 V"
+            }
+          }
+        },
+        {
+          "si": {
+            "magnitud": "vocEntrada",
+            "op": ">",
+            "valor": 100
+          },
+          "entonces": {
+            "led": {
+              "pv": "verde-parpadeo-rapido"
+            },
+            "alarma": {
+              "nivel": "BLOQUEO",
+              "mensaje": "Sobrevoltaje FV: el arreglo supera 100 V Voc y daña el controlador"
+            }
+          }
+        },
+        {
+          "si": {
+            "no": {
+              "conectado": "bat-p"
+            }
+          },
+          "entonces": {
+            "led": {
+              "bat": "apagado"
+            }
+          }
+        },
+        {
+          "si": {
+            "conectado": "bat-p"
+          },
+          "entonces": {
+            "led": {
+              "bat": "verde"
+            },
+            "pantalla": "{voltajeBateria} V"
+          }
+        },
+        {
+          "si": {
+            "no": {
+              "todas": [
+                {
+                  "conectado": "bat-p"
+                },
+                {
+                  "conectado": "out-p"
+                }
+              ]
+            }
+          },
+          "entonces": {
+            "led": {
+              "load": "apagado"
+            },
+            "salida": {
+              "out-p": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "conectado": "bat-p"
+              },
+              {
+                "conectado": "out-p"
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "load": "amarillo"
+            },
+            "salida": {
+              "out-p": true
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "conectado": "bat-p"
+                  },
+                  {
+                    "conectado": "out-p"
+                  }
+                ]
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": "<=",
+                "valor": 16
+              },
+              {
+                "magnitud": "potenciaCarga",
+                "op": ">",
+                "valor": 360
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "load": "rojo"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga en LOAD: más de 30 A (360 W en sistema de 12 V); la salida se corta"
+            },
+            "salida": {
+              "out-p": false
+            }
+          }
+        },
+        {
+          "si": {
+            "todas": [
+              {
+                "todas": [
+                  {
+                    "conectado": "bat-p"
+                  },
+                  {
+                    "conectado": "out-p"
+                  }
+                ]
+              },
+              {
+                "magnitud": "voltajeBateria",
+                "op": ">",
+                "valor": 16
+              },
+              {
+                "magnitud": "potenciaCarga",
+                "op": ">",
+                "valor": 720
+              }
+            ]
+          },
+          "entonces": {
+            "led": {
+              "load": "rojo"
+            },
+            "alarma": {
+              "nivel": "AVISO",
+              "mensaje": "Sobrecarga en LOAD: más de 30 A (720 W en sistema de 24 V); la salida se corta"
+            },
+            "salida": {
+              "out-p": false
+            }
+          }
+        }
+      ]
+    },
     "mppt-40a-voc100-xtra4210n": {
       "id": "mppt-40a-voc100-xtra4210n",
       "modelo": "XTRA4210N",
@@ -9190,6 +10420,198 @@
         }
       ]
     },
+    "panel-bifacial-tipo-n-710w": {
+      "id": "panel-bifacial-tipo-n-710w",
+      "modelo": "LP210*210-M-66-NB-710W (TOPCon tipo N, doble vidrio)",
+      "marca": "Leapton",
+      "sigla": "Panel 710 W",
+      "vista": "panel-fv",
+      "rol": "panel-fv",
+      "potenciaW": 710,
+      "fidelidad": {
+        "fuente": "Hoja Leapton LP210*210-M-66-NB 690–720 W, 2024 V1 (imagenes/_datos/docs/Módulo solar bifacial tipo N 710 W.pdf): STC Pmax 710 W, Voc 48.60 V, Isc 18.57 A, Vmp 40.60 V, Imp 17.49 A, coef. Voc −0.25 %/°C, bifacialidad 80 ± 5 %, celdas de 210 mm, 2384 × 1303 × 33 mm, 37.5 kg, fusible 30 A, 1500 V",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "pv-p",
+                "pv-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#1B222A",
+          "foto": "energia/panel-bifacial-tipo-n-710w.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV + (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "macho"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 40.6,
+          "voc": 48.6,
+          "imax": 18.57,
+          "nota": "STC: Voc 48.6 V, Vmp 40.6 V, Isc 18.57 A, Imp 17.49 A. En serie (Voc ≈ 44.3 V por panel a −10 °C): máx. 2 con XTRA (100 V) y 4 con Tracer8420AN (200 V). Nunca conectar directo a la batería."
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV − (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "hembra"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 40.6,
+          "voc": 48.6,
+          "imax": 18.57,
+          "nota": "Fusible máx. en serie 30 A. 2384 × 1303 × 33 mm, 37.5 kg; voltaje máx. del sistema 1500 V."
+        }
+      ],
+      "estados": []
+    },
+    "panel-epcom-150w-epl15012": {
+      "id": "panel-epcom-150w-epl15012",
+      "modelo": "EPL15012 (policristalino 150 W, 36 celdas)",
+      "marca": "EPCOM POWERLINE",
+      "sigla": "Panel 150 W",
+      "vista": "panel-fv",
+      "rol": "panel-fv",
+      "potenciaW": 150,
+      "fidelidad": {
+        "fuente": "Hoja EPCOM Power Line 150 W (imagenes/_datos/docs/Módulo solar EPCOM Power Line 150 W.pdf) y SYSCOM EPL15012 (imagenes/_datos/docs/Ficha Técnica - EPL15012 _ SYSCOM.pdf): Pmax 150 W, Vmp 18.37 V, Imp 8.17 A, Voc 22.44 V, Isc 8.82 A, coef. Voc −0.31 %/°C, 36 celdas, 1480 × 670 × 30 mm, fusible 10 A, caja IP65/IP67, cable 0.9 m con MC4 · la hoja no trae el peso",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "pv-p",
+                "pv-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#1B222A",
+          "foto": "energia/panel-epcom-150w-epl15012.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV + (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "macho"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 18.37,
+          "voc": 22.44,
+          "imax": 8.82,
+          "nota": "STC: Voc 22.44 V, Vmp 18.37 V, Isc 8.82 A, Imp 8.17 A. En serie (Voc ≈ 20.0 V por panel a −10 °C): máx. 4 con XTRA (100 V) y 9 con Tracer8420AN (200 V). Nunca conectar directo a la batería."
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV − (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "hembra"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 18.37,
+          "voc": 22.44,
+          "imax": 8.82,
+          "nota": "Fusible máx. en serie 10 A. 1480 × 670 × 30 mm; voltaje máx. del sistema 1000 V. Panel de 12 V: sirve para cargar una batería de 12 V con controlador."
+        }
+      ],
+      "estados": []
+    },
+    "panel-flexible-520w-epl52072m10": {
+      "id": "panel-flexible-520w-epl52072m10",
+      "modelo": "EPL520-72M10 (flexible 520 W)",
+      "marca": "EPCOM POWERLINE",
+      "sigla": "Flexible 520 W",
+      "vista": "panel-fv",
+      "rol": "panel-fv",
+      "potenciaW": 520,
+      "fidelidad": {
+        "fuente": "Hoja EPL Series 515–530 W (imagenes/_datos/docs/Módulo solar flexible 520 W.pdf) y manual de usuario EPL52072M10 (imagenes/_datos/docs/manual-usuario-epl52072m10.pdf): Pmax 520 W, Vmp 42.34 V, Imp 12.30 A, Voc 50.20 V, Isc 13.24 A, coef. Voc −0.26 %/°C, 2246 × 1185 × 2.5 mm, 7.9 kg, fusible 20 A, voltaje máx. 1500 V, cable 4 mm² de 400 mm, conector compatible MC4",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "pv-p",
+                "pv-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#1B222A",
+          "foto": "energia/panel-flexible-520w-epl52072m10.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV + (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "macho"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 42.34,
+          "voc": 50.2,
+          "imax": 13.24,
+          "nota": "STC: Voc 50.2 V, Vmp 42.34 V, Isc 13.24 A, Imp 12.3 A. En serie (Voc ≈ 45.6 V por panel a −10 °C): máx. 2 con XTRA (100 V) y 4 con Tracer8420AN (200 V). Nunca conectar directo a la batería."
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV − (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "hembra"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 42.34,
+          "voc": 50.2,
+          "imax": 13.24,
+          "nota": "Fusible máx. en serie 20 A. 2246 × 1185 × 2.5 mm, 7.9 kg, flexible y sin marco; voltaje máx. del sistema 1500 V."
+        }
+      ],
+      "estados": []
+    },
     "panel-longi-hi-mo-x10-540w": {
       "id": "panel-longi-hi-mo-x10-540w",
       "modelo": "LR7-60HVHL-540M (Hi-MO X10 Guardian Light)",
@@ -9249,6 +10671,134 @@
           "voc": 44.88,
           "imax": 15.25,
           "nota": "Fusible máx. en serie 25 A; voltaje máx. del sistema 1500 V. 1990 × 1134 × 30 mm, 16.3 kg; −40 a 85 °C. La ficha SYSCOM llama \"tensión a potencia máxima\" a 44.88 V: es el Voc."
+        }
+      ],
+      "estados": []
+    },
+    "panel-longi-hi-mo-x10-645w-bifacial": {
+      "id": "panel-longi-hi-mo-x10-645w-bifacial",
+      "modelo": "LR8-66HVD-645M (Hi-MO X10 Scientist, bifacial)",
+      "marca": "LONGi",
+      "sigla": "Panel 645 W",
+      "vista": "panel-fv",
+      "rol": "panel-fv",
+      "potenciaW": 645,
+      "fidelidad": {
+        "fuente": "Hoja LONGi LR8-66HVD 640~665M, 20250605 (imagenes/_datos/docs/Módulo solar HI‑MO X10 bifacial 645 W.pdf) y SYSCOM LR866HVD645M (imagenes/_datos/docs/Ficha Técnica - LR866HVD645M _ SYSCOM.pdf): STC Pmax 645 W, Voc 49.62 V, Isc 16.46 A, Vmp 40.88 V, Imp 15.78 A, coef. Voc −0.200 %/°C, bifacialidad 75 ± 5 %, 132 celdas HPBC, 2382 × 1134 × 30 mm, 33.5 kg, fusible 35 A, 1500 V · la ficha SYSCOM dice \"53.7 Vcc\", que no aparece en la hoja de LONGi: se usan los datos de LONGi",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "pv-p",
+                "pv-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#1B222A",
+          "foto": "energia/panel-longi-hi-mo-x10-645w-bifacial.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV + (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "macho"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 40.88,
+          "voc": 49.62,
+          "imax": 16.46,
+          "nota": "STC: Voc 49.62 V, Vmp 40.88 V, Isc 16.46 A, Imp 15.78 A. En serie (Voc ≈ 46.1 V por panel a −10 °C): máx. 2 con XTRA (100 V) y 4 con Tracer8420AN (200 V). Nunca conectar directo a la batería."
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV − (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "hembra"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 40.88,
+          "voc": 49.62,
+          "imax": 16.46,
+          "nota": "Fusible máx. en serie 35 A. 2382 × 1134 × 30 mm, 33.5 kg; voltaje máx. del sistema 1500 V. Bifacial: con 10 % de ganancia trasera la corriente sube a ≈ 18.1 A."
+        }
+      ],
+      "estados": []
+    },
+    "panel-topcon-bifacial-620w": {
+      "id": "panel-topcon-bifacial-620w",
+      "modelo": "ET-NR66TBH620GL (TOPCon tipo N bifacial)",
+      "marca": "ET Solar",
+      "sigla": "Panel 620 W",
+      "vista": "panel-fv",
+      "rol": "panel-fv",
+      "potenciaW": 620,
+      "fidelidad": {
+        "fuente": "Hoja ET Solar ET-NR66TBH605~625GL (imagenes/_datos/docs/ET-NR66TBH605-625GL.pdf) y SYSCOM ETNR66TBH620GL (imagenes/_datos/docs/Ficha Técnica - ETNR66TBH620GL _ SYSCOM.pdf): STC Pmax 620 W, Voc 49.10 V, Vmp 40.82 V, Isc 16.06 A, Imp 15.19 A, coef. Voc −0.22 %/°C, 132 celdas, 2382 × 1134 × 30 mm, 33 kg, fusible 30 A, 1500 V · la tabla de la hoja trae intercambiados los renglones Voc/Vmp e Isc/Imp (pone Voc menor que Vmp); se corrigen con la tabla de ganancia trasera, que sí los da en orden, y con Vmp × Imp = 620 W · los documentos son de ET Solar, no del Leapton LP182*210M66NB620W del inventario",
+        "fecha": "2026-10-22"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": [],
+        "disposicion": {
+          "caras": [
+            {
+              "id": "abajo",
+              "puertos": [
+                "pv-p",
+                "pv-n"
+              ]
+            }
+          ],
+          "colorCarcasa": "#1B222A",
+          "foto": "energia/panel-topcon-bifacial-620w.png"
+        }
+      },
+      "puertos": [
+        {
+          "id": "pv-p",
+          "nombre": "PV + (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "macho"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 40.82,
+          "voc": 49.1,
+          "imax": 16.06,
+          "nota": "STC: Voc 49.1 V, Vmp 40.82 V, Isc 16.06 A, Imp 15.19 A. En serie (Voc ≈ 45.3 V por panel a −10 °C): máx. 2 con XTRA (100 V) y 4 con Tracer8420AN (200 V). Nunca conectar directo a la batería."
+        },
+        {
+          "id": "pv-n",
+          "nombre": "PV − (MC4)",
+          "tipo": "FV",
+          "conector": {
+            "familia": "MC4",
+            "genero": "hembra"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 40.82,
+          "voc": 49.1,
+          "imax": 16.06,
+          "nota": "Fusible máx. en serie 30 A. 2382 × 1134 × 30 mm, 33 kg; voltaje máx. del sistema 1500 V."
         }
       ],
       "estados": []

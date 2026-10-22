@@ -1,0 +1,249 @@
+{
+  "id": "inversor-ipower-800w-ip100011",
+  "modelo": "IP1000-11",
+  "marca": "EPEVER",
+  "sigla": "Inv 800 W",
+  "vista": "inversor",
+  "rol": "inversor",
+  "potenciaW": 800,
+  "fidelidad": {
+    "fuente": "Manual EPEVER IPower IP350/IP1000 (imagenes/_datos/docs/Inversor onda pura 800 W 1,000 W pico.pdf) y SYSCOM IP100011 (imagenes/_datos/docs/Ficha Técnica - IP100011 _ SYSCOM.pdf): entrada 12 V (10.8–16 V, pico < 20 V), salida 110/120 Vca onda senoidal pura, 800 W continuos, 1000 W por 15 min, 1600 W de arranque, consumo sin carga < 0.8 A, USB 5 V / 1 A y RS485 opcionales, postes Φ6 mm, 298.3 × 231.5 × 98.5 mm, 3.9 kg · mismo frente que el IP350-11",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "trabajo",
+        "nombre": "Trabajo (verde)",
+        "colores": [
+          "verde",
+          "verde-parpadeo-lento",
+          "verde-parpadeo-rapido",
+          "apagado"
+        ]
+      },
+      {
+        "id": "averia",
+        "nombre": "Avería (rojo)",
+        "colores": [
+          "rojo",
+          "rojo-parpadeo-lento",
+          "rojo-parpadeo-rapido",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Interruptor ON/OFF",
+      "Interruptor de modo (50/60 Hz y 110/120 V)"
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "izq",
+          "puertos": [
+            "dc-p",
+            "dc-n"
+          ]
+        },
+        {
+          "id": "der",
+          "puertos": [
+            "ac"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#D9DEE4",
+      "foto": "energia/inversor-ipower-800w-ip100011.png"
+    }
+  },
+  "puertos": [
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "bateria",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "+",
+      "v": [
+        10.8,
+        16
+      ],
+      "imax": 100,
+      "nota": "Entrada 12 V (10.8–16 V; pico < 20 V). ~75 A a 800 W. Poste Φ6 mm, cable rojo. Fusible o interruptor entre batería e inversor del doble de la corriente nominal; cable grueso y corto. Conectar con el inversor en OFF."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "bateria",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "borne"
+      },
+      "polaridad": "-",
+      "v": [
+        10.8,
+        16
+      ],
+      "imax": 32,
+      "nota": "Poste Φ6 mm, cable negro. Polaridad invertida funde los fusibles internos y puede dañar el equipo. Tierra física con cable de 4 mm²."
+    },
+    {
+      "id": "ac",
+      "nombre": "Salida 110 Vca",
+      "tipo": "ac",
+      "sentido": "salida",
+      "conector": {
+        "familia": "AC",
+        "tipo": "toma-110"
+      },
+      "v": 110,
+      "imax": 7.3,
+      "nota": "Onda senoidal pura 110 o 120 Vca y 50/60 Hz por interruptor de modo (cambiar solo apagado). 800 W continuos, 1000 W por 15 min, 1600 W de arranque. Inversor aislado: no conectar a la red ni en paralelo con otro inversor. USB 5 V / 1 A opcional."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "conectado": "dc-p"
+        }
+      },
+      "entonces": {
+        "led": {
+          "trabajo": "apagado",
+          "averia": "apagado"
+        },
+        "salida": {
+          "ac": false
+        }
+      }
+    },
+    {
+      "si": {
+        "conectado": "dc-p"
+      },
+      "entonces": {
+        "led": {
+          "trabajo": "verde",
+          "averia": "apagado"
+        },
+        "salida": {
+          "ac": true
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "potenciaCarga",
+        "op": ">",
+        "valor": 800
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Arriba de 800 W continuos: el inversor solo aguanta hasta 1000 W por 15 min"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "potenciaCarga",
+        "op": ">",
+        "valor": 1000
+      },
+      "entonces": {
+        "led": {
+          "averia": "rojo-parpadeo-lento"
+        },
+        "salida": {
+          "ac": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrecarga: con más de 1000 W el inversor suena y apaga la salida; reduce la carga"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": "<",
+            "valor": 10.8
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "trabajo": "verde-parpadeo-lento"
+        },
+        "salida": {
+          "ac": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Bajo voltaje de entrada (< 10.8 V): el inversor suena y apaga la salida; regresa a 12.5 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">",
+            "valor": 16
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "trabajo": "verde-parpadeo-rapido"
+        },
+        "salida": {
+          "ac": false
+        },
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrevoltaje de entrada (> 16 V): el inversor suena y apaga la salida; regresa a 14.5 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "dc-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">=",
+            "valor": 20
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Entrada de 20 V o más daña el inversor de 12 V (¿banco de 24 V?)"
+        }
+      }
+    }
+  ]
+}

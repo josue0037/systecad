@@ -1161,21 +1161,21 @@
   {
     "slug": "panel-topcon-bifacial-620w",
     "categoria": "energia",
-    "marca": "LEAPTON",
-    "modelo_sku": "LP182*210M66NB620W",
-    "descripcion": "LP182*210M66NB620W Módulo Solar Doble Vidrio bifacial / 620 W / 49.75 Vcc , Monocristalino, 132 cel de 182 x 210 MM . TOPCON",
+    "marca": "ET SOLAR",
+    "modelo_sku": "ET-NR66TBH620GL",
+    "descripcion": "ETNR66TBH620GL Módulo Fotovoltaico Bifacial / 620 W / 132 Celdas TOPCon Tipo N / Eficiencia 23% / 49.1 Voc",
     "especificaciones": [
-      "Celdas tipo N con tecnología TOPCon",
-      "Eficiencia del 22.95% con 132 celdas",
-      "Doble vidrio 30 mm marco de aluminio",
-      "Resistente a niebla salina y amoniaco",
-      "Tolerancia 0~+5W con 620W de potencia",
-      "Tecnología MBB para menor pérdida eléctrica"
+      "Celdas tipo N TOPCon, 132 piezas",
+      "Eficiencia del 23.0%",
+      "Voc 49.10 V, Vmp 40.82 V, Isc 16.06 A, Imp 15.19 A",
+      "Doble vidrio de 2 mm, bifacialidad 80 ± 10 %",
+      "2382 x 1134 x 30 mm, 33 kg",
+      "Fusible máximo en serie 30 A"
     ],
-    "nota": "",
+    "nota": "Datos de la hoja de ET Solar ET-NR66TBH620GL (2026-10-22). La foto es del Leapton LP182*210M66NB620W, el modelo que se anotó antes.",
     "imagen_local": "energia/panel-topcon-bifacial-620w.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/243815/portada_0S1000.PNG",
-    "fuente": "https://www.syscom.mx/products/243815"
+    "fuente": "imagenes/_datos/docs/ET-NR66TBH605-625GL.pdf"
   },
   {
     "slug": "base-torre-sba-30",
