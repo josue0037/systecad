@@ -30,6 +30,7 @@ export interface PlanoVista {
   ancho: number; alto: number;
   colorCarcasa: string;
   colorTextoCarcasa: string;
+  colorTapa?: string;
   superficies: SuperficieDecorativa[];
   silueta?: NonNullable<NonNullable<FichaModelo['frente']['disposicion']>['silueta']>;
   carcasa: { x: number; y: number; ancho: number; alto: number };
@@ -47,7 +48,7 @@ export interface PlanoVista {
 
 const FORMA: Record<Puerto['conector']['familia'], FormaPuerto> = {
   TERMINAL: 'borne', RJ45: 'rj45', SFP: 'sfp', 'DC-JACK': 'jack', MC4: 'mc4',
-  'RP-SMA': 'rpsma', N: 'rpsma', AC: 'ac', SC: 'optico', LC: 'optico', USB: 'usb',
+  'RP-SMA': 'rpsma', N: 'rpsma', AC: 'ac', SC: 'optico', LC: 'optico', USB: 'usb', FUSION: 'optico',
 };
 const TAMANO: Record<FormaPuerto, { ancho: number; alto: number }> = {
   borne: { ancho: 19, alto: 19 }, rj45: { ancho: 27, alto: 23 }, sfp: { ancho: 29, alto: 22 },
@@ -65,6 +66,7 @@ const TAMANOS: Partial<Record<PlantillaVista, [number, number]>> = {
   'panel-fv': [220, 330], 'radio-cpe': [270, 290], 'radio-base': [275, 310],
   inversor: [320, 190], cargador: [310, 180], 'inyector-poe': [270, 135],
   olt: [520, 210], odf: [520, 190], switch: [300, 160], antena: [200, 380],
+  'modulo-sfp': [320, 140], splitter: [320, 150], cierre: [520, 190],
 };
 
 function tamano(ficha: FichaModelo): [number, number] | null {
@@ -77,8 +79,10 @@ function tamano(ficha: FichaModelo): [number, number] | null {
       silueta === 'antenas' ? 275 : silueta === 'rack' ? 250 : silueta === 'caja' ? 220 : 180];
   }
   if (ficha.vista === 'radio-cpe' && silueta === 'plato') return [300, 290];
+  if (ficha.vista === 'splitter') return [Math.min(520, Math.max(320, ficha.puertos.length * 40 + 70)), base[1]];
   if (ficha.vista === 'switch') {
     const frontales = ficha.frente.disposicion?.caras.find(c => c.id === 'frente')?.puertos.length ?? ficha.puertos.length;
+    if (frontales > 12) return [520, 230];
     return [Math.max(300, frontales * 38 + 70), base[1]];
   }
   return base;
@@ -174,6 +178,11 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       if (ficha.vista === 'olt' && cara.id === 'frente') centro = { ...centro, y: 90 };
       if (ficha.vista === 'odf' && cara.id === 'frente')
         centro = { x: anchoFrente / 2 + ((i % 12) - 5.5) * 36, y: i < 12 ? 72 : 124 };
+      // Switch de 16 o más puertos: dos filas, como el frente de un equipo de rack
+      if (ficha.vista === 'switch' && cara.id === 'frente' && cara.puertos.length > 12) {
+        const porFila = Math.ceil(cara.puertos.length / 2);
+        centro = { x: anchoFrente / 2 + ((i % porFila) - (porFila - 1) / 2) * 36, y: i < porFila ? 72 : 124 };
+      }
       if (ficha.vista === 'controlador-mppt' && cara.id === 'abajo') {
         const esEnergia = (entrada: string) => entrada.split('|').some(id => /^(pv|bat|out)-[pn]$/.test(id));
         const fila = cara.puertos.filter(entrada => esEnergia(entrada) === esEnergia(grupo));
@@ -201,18 +210,20 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
         : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 103 : 55
       : ficha.vista === 'controlador-mppt' ? 74 : 83,
   }));
+  // En un router de caja el botón va en el lateral derecho solo si la ficha declara ese lateral.
+  const botonLateral = ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' && carasDeclaradas.has('der');
   const botones = ficha.frente.botones.map((etiqueta, i) => ({
     etiqueta: nombreBoton(etiqueta),
-    x: ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? cajaLateral('der').x + 20
+    x: botonLateral ? cajaLateral('der').x + 20
       : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 35 + i * 20
         : carcasa.x + carcasa.ancho / 2 + (i - (ficha.frente.botones.length - 1) / 2) * Math.min(42, (anchoFrente - 35) / ficha.frente.botones.length),
     y: ficha.vista === 'controlador-mppt' ? 184
-      : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? (etiqueta.toLowerCase().includes('mode') ? 72 : 150)
+      : botonLateral ? (etiqueta.toLowerCase().includes('mode') ? 72 : 150)
         : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'rack' ? 165
           : ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'antenas' ? 170
             : ficha.vista.startsWith('radio-') ? alto - 72
               : ficha.vista === 'cargador' ? alto - 60 : ficha.vista === 'inversor' ? alto - 55 : alto - 40,
-    ...(ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' ? { cara: 'der' as Cara } : {}),
+    ...(botonLateral ? { cara: 'der' as Cara } : {}),
   }));
   const mppt = ficha.vista === 'controlador-mppt';
   const pantalla = ficha.frente.pantalla ? {
@@ -222,7 +233,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
   const caras = carasDeclaradas;
   if (ficha.vista === 'router' && ficha.frente.disposicion?.silueta === 'caja' && caras.has('der'))
     carasFisicas.push({ id: 'der', caja: cajaLateral('der'), leyenda: 'LATERAL', tamanoLeyenda: 8 });
-  if ((ficha.vista === 'router' || ficha.vista === 'olt') && caras.has('abajo'))
+  if ((ficha.vista === 'router' || ficha.vista === 'olt' || ficha.vista === 'switch') && caras.has('abajo'))
     carasFisicas.push({ id: 'abajo', caja: { x: 16, y: alto - 70, ancho: ancho - 32, alto: 66 }, leyenda: 'TRASERA', tamanoLeyenda: 8 });
   if (ficha.vista.startsWith('radio-') && caras.has('abajo'))
     carasFisicas.push({ id: 'abajo', caja: { x: 22, y: alto - 49, ancho: ancho - 44, alto: 45 }, leyenda: 'INFERIOR', tamanoLeyenda: 8 });
@@ -280,7 +291,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
       color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
     ...(ficha.vista === 'router' ? [{ id: 'carcasa-router', x: carcasa.x, y: ficha.frente.disposicion?.silueta === 'antenas' ? 65 : carcasa.y + 16,
       ancho: carcasa.ancho, alto: ficha.frente.disposicion?.silueta === 'antenas' ? 150 : carcasa.alto - 30, color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
-    ...(ficha.vista === 'olt' || ficha.vista === 'odf' || ficha.vista === 'switch' ? [{ id: `carcasa-${ficha.vista}`,
+    ...(['olt', 'odf', 'switch', 'modulo-sfp', 'splitter', 'cierre'].includes(ficha.vista) ? [{ id: `carcasa-${ficha.vista}`,
       x: carcasa.x, y: carcasa.y, ancho: carcasa.ancho, alto: carcasa.alto, color: ficha.frente.disposicion?.colorCarcasa ?? '#2F3338' }] : []),
     ...(ficha.vista === 'inversor' ? [{ id: 'carcasa-inversor', x: carcasa.x, y: carcasa.y + 14, ancho: carcasa.ancho, alto: carcasa.alto - 28,
       color: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2' }] : []),
@@ -326,6 +337,7 @@ export function planoVista(ficha: FichaModelo): PlanoVista | null {
     colorCarcasa: ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2',
     colorTextoCarcasa: luminancia(ficha.frente.disposicion?.colorCarcasa ?? '#E9EDF2') > 0.3 ? '#243140' : '#F8FAFC',
     silueta: ficha.frente.disposicion?.silueta,
+    colorTapa: ficha.frente.disposicion?.colorTapa,
     carcasa, carasFisicas, pantalla,
     superficies,
     ...(mppt ? { modulo: { x: 34, y: 56, ancho: ancho - 68, alto: 155 }, franja: { y: 230, alto: 36 },

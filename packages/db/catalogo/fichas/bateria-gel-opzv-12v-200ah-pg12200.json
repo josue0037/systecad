@@ -1,0 +1,105 @@
+{
+  "id": "bateria-gel-opzv-12v-200ah-pg12200",
+  "modelo": "PG12200 (OPzV, gel tubular)",
+  "marca": "EPCOM POWERLINE",
+  "sigla": "GEL 200 Ah",
+  "vista": "bateria",
+  "rol": "bateria",
+  "quimica": "GEL",
+  "fidelidad": {
+    "fuente": "Hoja EPCOM Power Line PG12200 (imagenes/_datos/docs/Batería GEL OPzV 12 V 200 Ah.pdf): 12 V (6 celdas), 200 Ah a 10 h, gel tubular OPzV, terminal cobre M8, 520 × 268 × 223 mm, 72 kg, resistencia interna 5.25 mΩ, carga máx. 40 A, descarga 1000 A (5 s), flotación 13.5–13.7 V, uso cíclico 14.10–14.40 V, desconexión por sobrevoltaje 2.45 V/celda (14.7 V), 20 años de vida de diseño",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "arriba",
+          "puertos": [
+            "t-p",
+            "t-n"
+          ]
+        }
+      ],
+      "colorCarcasa": "#E9E8DE",
+      "colorTapa": "#F2C12E",
+      "foto": "energia/bateria-gel-opzv-12v-200ah-pg12200.png",
+      "silueta": "manijas"
+    }
+  },
+  "puertos": [
+    {
+      "id": "t-p",
+      "nombre": "T +",
+      "tipo": "bateria",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "M8"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "nota": "Terminal cobre M8; 12 V / 200 Ah gel tubular OPzV. Carga en uso cíclico 14.10–14.40 V y flotación 13.5–13.7 V a 20–25 °C; en el controlador elegir el perfil Gel. Corriente máx. de carga 40 A. No mezclar en paralelo con baterías de otra química, capacidad o antigüedad.",
+      "imax": 40
+    },
+    {
+      "id": "t-n",
+      "nombre": "T −",
+      "tipo": "bateria",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "TERMINAL",
+        "tipo": "M8"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "nota": "Terminal cobre M8. 520 × 268 × 223 mm, 72 kg: se mueve entre dos personas. Descarga máx. 1000 A por 5 s; corto circuito 2400 A.",
+      "imax": 40
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "t-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": ">",
+            "valor": 14.7
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sobrecarga: la batería de gel no debe pasar de 14.7 V; programa el controlador en perfil Gel (14.1–14.4 V)"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "t-p"
+          },
+          {
+            "magnitud": "voltajeBateria",
+            "op": "<",
+            "valor": 11.4
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Batería baja: abajo de 1.90 V por celda (11.4 V) la hoja pide desconectar la carga"
+        }
+      }
+    }
+  ]
+}

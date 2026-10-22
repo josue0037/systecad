@@ -1,4 +1,7 @@
 {
+  "antena-plato-25dbi-c060900d021a": {
+    "estado": "EN_REVISION"
+  },
   "antena-sectorial-am-5g19-120": {
     "estado": "EN_REVISION"
   },
@@ -8,7 +11,13 @@
   "bateria-agm-12v-120ah-pl120d12v2": {
     "estado": "EN_REVISION"
   },
+  "bateria-gel-opzv-12v-200ah-pg12200": {
+    "estado": "EN_REVISION"
+  },
   "bateria-lifepo4-12v-100ah-li10012c": {
+    "estado": "EN_REVISION"
+  },
+  "bateria-lifepo4-12v-200ah-li200a12cv": {
     "estado": "EN_REVISION"
   },
   "bloque-distribucion-cd-6": {
@@ -17,13 +26,28 @@
   "cambium-epmp-3000": {
     "estado": "EN_REVISION"
   },
+  "cambium-epmp-3000l": {
+    "estado": "EN_REVISION"
+  },
   "cambium-epmp-force-130": {
+    "estado": "EN_REVISION"
+  },
+  "cambium-epmp-force-4600c": {
     "estado": "EN_REVISION"
   },
   "cambium-epmp-force-4625": {
     "estado": "EN_REVISION"
   },
   "cargador-npb-240-12tb-13-5a": {
+    "estado": "EN_REVISION"
+  },
+  "centro-carga-cd-800v-supresor-pl16acd": {
+    "estado": "EN_REVISION"
+  },
+  "cierre-24f-16scapc-splitter-1x16": {
+    "estado": "EN_REVISION"
+  },
+  "cierre-24f-8scapc-splitter-1x8": {
     "estado": "EN_REVISION"
   },
   "contacto-doble": {
@@ -53,6 +77,9 @@
   "inversor-ipower-280w-ip35011": {
     "estado": "EN_REVISION"
   },
+  "inversor-ipower-800w-ip100011": {
+    "estado": "EN_REVISION"
+  },
   "inversor-onda-pura-450w-nts450": {
     "estado": "EN_REVISION"
   },
@@ -80,6 +107,12 @@
   "linea-cfe": {
     "estado": "EN_REVISION"
   },
+  "mikrotik-ccr2116-12g-4s": {
+    "estado": "EN_REVISION"
+  },
+  "mikrotik-hap-lite-rb941-2nd": {
+    "estado": "EN_REVISION"
+  },
   "mikrotik-hex-s-rb760igs": {
     "estado": "EN_REVISION"
   },
@@ -87,6 +120,12 @@
     "estado": "EN_REVISION"
   },
   "mikrotik-rbgpoe": {
+    "estado": "EN_REVISION"
+  },
+  "modulo-gpon-c-plus-dspmac": {
+    "estado": "EN_REVISION"
+  },
+  "mppt-30a-voc100-xtra3210n": {
     "estado": "EN_REVISION"
   },
   "mppt-40a-voc100-xtra4210n": {
@@ -98,10 +137,37 @@
   "odf-deslizable-1u-24": {
     "estado": "EN_REVISION"
   },
+  "olt-deltastream-1p-ds-p7001-01": {
+    "estado": "EN_REVISION"
+  },
+  "olt-deltastream-4p-ds-p7001-04": {
+    "estado": "EN_REVISION"
+  },
   "olt-deltastream-8p-ds-p7001-08": {
     "estado": "EN_REVISION"
   },
+  "onu-gpon-n300-xn020g3": {
+    "estado": "EN_REVISION"
+  },
+  "onu-xpon-ac1200-xc220g3": {
+    "estado": "EN_REVISION"
+  },
+  "panel-bifacial-tipo-n-710w": {
+    "estado": "EN_REVISION"
+  },
+  "panel-epcom-150w-epl15012": {
+    "estado": "EN_REVISION"
+  },
+  "panel-flexible-520w-epl52072m10": {
+    "estado": "EN_REVISION"
+  },
   "panel-longi-hi-mo-x10-540w": {
+    "estado": "EN_REVISION"
+  },
+  "panel-longi-hi-mo-x10-645w-bifacial": {
+    "estado": "EN_REVISION"
+  },
+  "panel-topcon-bifacial-620w": {
     "estado": "EN_REVISION"
   },
   "regleta-6-tomas": {
@@ -110,7 +176,37 @@
   "router-wisp-tl-wr840n": {
     "estado": "EN_REVISION"
   },
+  "ruijie-rg-eg1510xs-sdwan": {
+    "estado": "EN_REVISION"
+  },
+  "sfp-bidi-1g-3km": {
+    "estado": "EN_REVISION"
+  },
+  "sfp-bidi-1g-5km": {
+    "estado": "EN_REVISION"
+  },
+  "sfp-plus-bidi-10g-1270-1330": {
+    "estado": "EN_REVISION"
+  },
+  "splitter-fbt-1x2-5-95-fusion": {
+    "estado": "EN_REVISION"
+  },
+  "splitter-plc-1x2-50-50-fusion": {
+    "estado": "EN_REVISION"
+  },
+  "splitter-plc-1x8-sc-apc": {
+    "estado": "EN_REVISION"
+  },
+  "switch-16p-tl-sg1016d": {
+    "estado": "EN_REVISION"
+  },
   "switch-8p-metalico-ls108g": {
+    "estado": "EN_REVISION"
+  },
+  "ubiquiti-liteap-ac-120": {
+    "estado": "EN_REVISION"
+  },
+  "ubiquiti-litebeam-5ac-gen2": {
     "estado": "EN_REVISION"
   },
   "ubiquiti-litebeam-m5-23": {
@@ -120,6 +216,9 @@
     "estado": "EN_REVISION"
   },
   "ubiquiti-rocket-5ac-lite": {
+    "estado": "EN_REVISION"
+  },
+  "ubiquiti-uap-ac-lr": {
     "estado": "EN_REVISION"
   }
 }

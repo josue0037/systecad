@@ -78,7 +78,7 @@ const SIN_FUENTE_DE_CARGA = 'Sin fuente de carga: la batería se descarga y deja
 
 const COLORES_LED: Record<string, string> = {
   verde: '#16A34A', rojo: '#DC2626', amarillo: '#EAB308',
-  ambar: '#D97706', naranja: '#EA580C', encendido: '#F8FAFC', apagado: '#64748B',
+  ambar: '#D97706', naranja: '#EA580C', azul: '#2563EB', blanco: '#FFFFFF', encendido: '#F8FAFC', apagado: '#64748B',
 };
 
 export function estadoLed(nombre: string): { color: string; parpadeo: 'no' | 'lento' | 'rapido' } {

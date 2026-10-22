@@ -1,0 +1,64 @@
+{
+  "id": "panel-flexible-520w-epl52072m10",
+  "modelo": "EPL520-72M10 (flexible 520 W)",
+  "marca": "EPCOM POWERLINE",
+  "sigla": "Flexible 520 W",
+  "vista": "panel-fv",
+  "rol": "panel-fv",
+  "potenciaW": 520,
+  "fidelidad": {
+    "fuente": "Hoja EPL Series 515–530 W (imagenes/_datos/docs/Módulo solar flexible 520 W.pdf) y manual de usuario EPL52072M10 (imagenes/_datos/docs/manual-usuario-epl52072m10.pdf): Pmax 520 W, Vmp 42.34 V, Imp 12.30 A, Voc 50.20 V, Isc 13.24 A, coef. Voc −0.26 %/°C, 2246 × 1185 × 2.5 mm, 7.9 kg, fusible 20 A, voltaje máx. 1500 V, cable 4 mm² de 400 mm, conector compatible MC4",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "pv-p",
+            "pv-n"
+          ]
+        }
+      ],
+      "colorCarcasa": "#1B222A",
+      "foto": "energia/panel-flexible-520w-epl52072m10.png"
+    }
+  },
+  "puertos": [
+    {
+      "id": "pv-p",
+      "nombre": "PV + (MC4)",
+      "tipo": "FV",
+      "sentido": "salida",
+      "conector": {
+        "familia": "MC4",
+        "genero": "macho"
+      },
+      "polaridad": "+",
+      "voc": 50.2,
+      "v": 42.34,
+      "imax": 13.24,
+      "nota": "STC: Voc 50.2 V, Vmp 42.34 V, Isc 13.24 A, Imp 12.3 A. En serie (Voc ≈ 45.6 V por panel a −10 °C): máx. 2 con XTRA (100 V) y 4 con Tracer8420AN (200 V). Nunca conectar directo a la batería."
+    },
+    {
+      "id": "pv-n",
+      "nombre": "PV − (MC4)",
+      "tipo": "FV",
+      "sentido": "salida",
+      "conector": {
+        "familia": "MC4",
+        "genero": "hembra"
+      },
+      "polaridad": "-",
+      "voc": 50.2,
+      "v": 42.34,
+      "imax": 13.24,
+      "nota": "Fusible máx. en serie 20 A. 2246 × 1185 × 2.5 mm, 7.9 kg, flexible y sin marco; voltaje máx. del sistema 1500 V."
+    }
+  ],
+  "estados": []
+}

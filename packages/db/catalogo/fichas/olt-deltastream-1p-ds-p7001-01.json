@@ -1,0 +1,178 @@
+{
+  "id": "olt-deltastream-1p-ds-p7001-01",
+  "modelo": "DS-P7001-01 (DeltaStream, 1 puerto GPON)",
+  "marca": "TP-Link",
+  "sigla": "OLT 1 PON",
+  "vista": "olt",
+  "rol": "fibra",
+  "potenciaW": 17.2,
+  "fidelidad": {
+    "fuente": "SYSCOM DS-P7001-01 (imagenes/_datos/docs/Ficha Técnica - DS-P7001-01 _ SYSCOM.pdf) y hoja recopilada de TP-Link (imagenes/_datos/docs/OLT Delta Stream 1 puerto GPON 128 ONUs.pdf): 1 PON en jaula SFP sin módulo (1:128, módulos B+ o C+; el conector depende del módulo), 1 SFP+ 10G, 1 RJ45 2.5G uplink con PoE+ 802.3at de entrada, MGMT, consola, entrada 12 V CD, 17.2 W máx. · el eliminador es 12 V 1.5 A según TP-Link y 12 V 2.4 A según SYSCOM · medidas: 226 × 124 × 44 mm (TP-Link) contra 294 × 140 × 44 mm (SYSCOM); se usa TP-Link · orden de los puertos al frente aprox.",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "pon1",
+            "sfp1",
+            "uplink",
+            "mgmt",
+            "consola"
+          ]
+        },
+        {
+          "id": "abajo",
+          "puertos": [
+            "dc-p|dc-n"
+          ]
+        }
+      ],
+      "colorCarcasa": "#2F3338",
+      "foto": "fibra/olt-deltastream-1p-ds-p7001-01.png",
+      "silueta": "rack"
+    }
+  },
+  "puertos": [
+    {
+      "id": "pon1",
+      "nombre": "PON 1 (jaula SFP)",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP",
+        "tipo": "SFP GPON OLT"
+      },
+      "protocolo": "GPON 2.5G/1.25G",
+      "nota": "Jaula SFP sin módulo: el conector de fibra (SC/UPC o SC/APC) lo pone el módulo GPON B+ o C+ que se instale. Tx 1490 nm / Rx 1310 nm, hasta 1:128 ONUs."
+    },
+    {
+      "id": "sfp1",
+      "nombre": "SFP+ (uplink 10G)",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP"
+      },
+      "protocolo": "10GBase SFP+ (10G/1G)",
+      "nota": "Uplink 10 Gbps hacia el router."
+    },
+    {
+      "id": "uplink",
+      "nombre": "Uplink 2.5G (PoE in)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "at"
+      ],
+      "v": [
+        42.5,
+        57
+      ],
+      "protocolo": "2.5G/1G/100M Base-T",
+      "nota": "Uplink de cobre que también alimenta la OLT con PoE+ 802.3at: es la fuente de respaldo de la entrada de 12 V."
+    },
+    {
+      "id": "mgmt",
+      "nombre": "MGMT",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "nota": "Puerto de administración (fuera de banda)."
+    },
+    {
+      "id": "consola",
+      "nombre": "Consola",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "nota": "Consola serial RJ45."
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC + (12 V)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "nota": "Eliminador externo 12 V CD (1.5 A según TP-Link, 2.4 A según SYSCOM). Con PoE+ en el uplink queda redundante."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "nota": "Polo negativo del mismo jack (exterior del plug)."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "alguna": [
+            {
+              "todas": [
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": ">=",
+                  "valor": 11
+                },
+                {
+                  "magnitud": "voltajeEntrada",
+                  "op": "<=",
+                  "valor": 13
+                }
+              ]
+            },
+            {
+              "magnitud": "poeEntradaV",
+              "op": ">=",
+              "valor": 42.5
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "La OLT no tiene corriente: conecta su eliminador de 12 V o un switch PoE+ 802.3at al uplink."
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "voltajeEntrada",
+        "op": ">",
+        "valor": 13
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Más de 13 V en la entrada CD: la DS-P7001-01 usa un eliminador de 12 V."
+        }
+      }
+    }
+  ]
+}

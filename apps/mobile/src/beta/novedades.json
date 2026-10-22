@@ -1,6 +1,45 @@
 {
   "versiones": [
     {
+      "version": "0.9.0",
+      "fecha": "2026-10-22",
+      "titulo": "Energía y solar nuevos",
+      "resumen": "Llegan 10 equipos de energía: cinco paneles, dos baterías de 200 Ah, un controlador MPPT de 30 A, un inversor de 800 W y una pastilla de protección para la línea de paneles.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Paneles EPCOM 150 W, flexible 520 W, LONGi Hi-MO X10 645 W, TOPCon bifacial 620 W y bifacial tipo N 710 W, con su Voc, Vmp e Isc de hoja." },
+        { "tipo": "nuevo", "texto": "Batería de gel OPzV 12 V 200 Ah y batería LiFePO4 12 V 200 Ah, cada una con su corriente máxima de carga." },
+        { "tipo": "nuevo", "texto": "Controlador EPEVER XTRA3210N (30 A, Voc 100 V) e inversor iPower de 800 W, que se bloquea si le llegan 24 V." },
+        { "tipo": "nuevo", "texto": "Pastilla de CD de 800 V con supresor para poner entre los paneles y el controlador." },
+        { "tipo": "mejora", "texto": "El Voc de los paneles ya se mide a través de la pastilla de protección, así el controlador sigue avisando si el arreglo se pasa." }
+      ]
+    },
+    {
+      "version": "0.8.0",
+      "fecha": "2026-10-22",
+      "titulo": "Radios, antenas y red activa nuevos",
+      "resumen": "Llegan 10 equipos: dos Cambium, la antena plato de 6 GHz, tres Ubiquiti, dos MikroTik, un balanceador Ruijie y un switch de 16 puertos.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Cambium ePMP 3000L (AP 2x2 con PoE de 29 V que acepta 14–30 V) y Force 4600C (6 GHz conectorizado, con SFP+), más la antena plato 2x2 de 25 dBi que lleva el Force 4600C." },
+        { "tipo": "nuevo", "texto": "Ubiquiti LiteBeam 5AC Gen2, LiteAP AC de 120° y UniFi AP AC LR, cada uno con el PoE que pide su hoja." },
+        { "tipo": "nuevo", "texto": "MikroTik hAP lite (5 V por microUSB) y CCR2116-12G-4S+ (13 Gigabit, 4 SFP+ y doble fuente CA)." },
+        { "tipo": "nuevo", "texto": "Ruijie RG-EG209GS (8 Gigabit y 1 SFP, hasta 4 WAN) y switch TP-Link TL-SG1016D de 16 puertos." },
+        { "tipo": "mejora", "texto": "Los switches de 16 puertos o más se dibujan en dos filas, como su frente real." }
+      ]
+    },
+    {
+      "version": "0.7.0",
+      "fecha": "2026-10-22",
+      "titulo": "Red de fibra completa en el catálogo",
+      "resumen": "Llegan 13 equipos de fibra: dos OLT más, dos ONU, cuatro módulos SFP, tres splitters y dos cierres de empalme. Ya puedes dibujar la red desde la OLT hasta la casa del cliente.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "OLT TP-Link DS-P7001-04 (4 PON) y DS-P7001-01 (1 PON, con entrada de 12 V y PoE+ en el uplink)." },
+        { "tipo": "nuevo", "texto": "ONU TP-Link XC220-G3 (AC1200) y XN020-G3v (N300), con su eliminador de 12 V y el puerto PON SC/APC." },
+        { "tipo": "nuevo", "texto": "Módulos SFP: GPON Clase C+ para OLT, SFP+ BiDi 10G de 3 km y SFP BiDi 1G de 3 y 5 km. Entran en el puerto SFP del equipo y enlazan por LC." },
+        { "tipo": "nuevo", "texto": "Splitters PLC 1x8 SC/APC, PLC 1x2 50/50 y FBT 1x2 5/95, y cierres de empalme con splitter 1x8 y 1x16." },
+        { "tipo": "nuevo", "texto": "Los splitters de fusión no tienen conector: si los unes con un puerto SC o LC, el lienzo te recuerda que lleva un pigtail empalmado." }
+      ]
+    },
+    {
       "version": "0.6.0",
       "fecha": "2026-10-21",
       "titulo": "Equipos del site y etiqueta Nuevo en el catálogo",

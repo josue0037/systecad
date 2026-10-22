@@ -1,0 +1,283 @@
+{
+  "id": "switch-16p-tl-sg1016d",
+  "modelo": "TL-SG1016D",
+  "marca": "TP-Link",
+  "sigla": "Switch 16p",
+  "vista": "switch",
+  "rol": "switch",
+  "potenciaW": 10.68,
+  "fidelidad": {
+    "fuente": "TP-Link TL-SG1016D/TL-SG1024D Datasheet (imagenes/_datos/docs/TP-LINK-SG1016D-SWITCH-DATASHEET-INGLES.pdf), Installation Guide V5 (imagenes/_datos/docs/TL-SG1016D_V5_IG.pdf) y SYSCOM (imagenes/_datos/docs/Switch Gigabit no administrable 16 puertos.pdf): 16 puertos 10/100/1000 auto MDI/MDIX, fuente interna 100–240 Vca, 10.68 W máx., 294 × 140 × 44 mm, metálico y sin ventilador, de escritorio o rack de 13\", LEDs Power, 1000 Mbps y Link/Act",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "eth1",
+            "eth2",
+            "eth3",
+            "eth4",
+            "eth5",
+            "eth6",
+            "eth7",
+            "eth8",
+            "eth9",
+            "eth10",
+            "eth11",
+            "eth12",
+            "eth13",
+            "eth14",
+            "eth15",
+            "eth16"
+          ]
+        },
+        {
+          "id": "abajo",
+          "puertos": [
+            "ac"
+          ]
+        }
+      ],
+      "colorCarcasa": "#26292D",
+      "foto": "red-activa/switch-16p-tl-sg1016d.png",
+      "silueta": "rack"
+    }
+  },
+  "puertos": [
+    {
+      "id": "eth1",
+      "nombre": "Puerto 1",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth2",
+      "nombre": "Puerto 2",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth3",
+      "nombre": "Puerto 3",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth4",
+      "nombre": "Puerto 4",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth5",
+      "nombre": "Puerto 5",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth6",
+      "nombre": "Puerto 6",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth7",
+      "nombre": "Puerto 7",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth8",
+      "nombre": "Puerto 8",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth9",
+      "nombre": "Puerto 9",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth10",
+      "nombre": "Puerto 10",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth11",
+      "nombre": "Puerto 11",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth12",
+      "nombre": "Puerto 12",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth13",
+      "nombre": "Puerto 13",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth14",
+      "nombre": "Puerto 14",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth15",
+      "nombre": "Puerto 15",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth16",
+      "nombre": "Puerto 16",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "ac",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        100,
+        240
+      ],
+      "nota": "Fuente interna 100–240 Vca 50/60 Hz; cable de corriente directo, sin eliminador. 10.68 W máx."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "voltajeCA",
+              "op": ">=",
+              "valor": 100
+            },
+            {
+              "magnitud": "voltajeCA",
+              "op": "<=",
+              "valor": 240
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "voltajeCA",
+            "op": ">=",
+            "valor": 100
+          },
+          {
+            "magnitud": "voltajeCA",
+            "op": "<=",
+            "valor": 240
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "verde"
+        }
+      }
+    }
+  ]
+}

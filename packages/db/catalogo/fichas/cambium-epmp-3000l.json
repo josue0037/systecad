@@ -1,0 +1,229 @@
+{
+  "id": "cambium-epmp-3000l",
+  "modelo": "ePMP 3000L FSR AP (5 GHz, 2x2)",
+  "marca": "Cambium Networks",
+  "sigla": "ePMP 3000L",
+  "vista": "radio-base",
+  "rol": "radio",
+  "potenciaW": 12,
+  "fidelidad": {
+    "fuente": "Cambium ePMP 3000L FSR Access Point Data Sheet, 2025 (imagenes/_datos/docs/Cambium_Networks_data_sheet_ePMP-3000L.pdf) y ePMP 3000 Series Data Sheet: 5100–5980 MHz, canales de 20/40/80 MHz, 2x2 MIMO, hasta 64 SMs, 0 a +29 dBm, 2 RP-SMA de sector y 1 RP-SMA de GPS, Ethernet 100/1000, PoE Cambium de 29 V incluido (entrada 30 V nominal, 14–30 V en el conector del radio), 12 W (15 W con calefactor), 84 × 223 × 32 mm, IP67 · la hoja dice C050911A121A y el inventario C050910A121A · LEDs sin documentar: no se dibujan · posición de los conectores aprox.",
+    "fecha": "2026-10-22"
+  },
+  "rf": {
+    "protocolo": "ePMP",
+    "modo": "AP",
+    "frecuenciaMHz": [
+      5100,
+      5980
+    ],
+    "anchosMHz": [
+      20,
+      40,
+      80
+    ],
+    "antena": "conectorizada",
+    "potenciaMaxDbm": 29,
+    "maxSuscriptores": 64
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "arriba",
+          "puertos": [
+            "rf-a",
+            "rf-b"
+          ]
+        },
+        {
+          "id": "abajo",
+          "puertos": [
+            "eth0",
+            "gps"
+          ]
+        }
+      ],
+      "colorCarcasa": "#F2F4F6",
+      "foto": "radios/cambium-epmp-3000l.png",
+      "silueta": "panel"
+    }
+  },
+  "puertos": [
+    {
+      "id": "eth0",
+      "nombre": "Eth (PoE in)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "pasivo-24"
+      ],
+      "v": [
+        14,
+        30
+      ],
+      "vmax": 30,
+      "protocolo": "100/1000 Base-T",
+      "nota": "Fuente PoE Cambium de 29 V incluida; el radio acepta 14–30 V medidos en su conector (con cable largo cuida no bajar de 14 V). Un PoE de 48/56 V o 802.3at no es para este AP. 12 W, hasta 15 W con calefactor. Recomendado: supresor Gigabit de 30 V C000000L065A."
+    },
+    {
+      "id": "rf-a",
+      "nombre": "Sector A",
+      "tipo": "rf",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RP-SMA"
+      },
+      "banda": "5 GHz",
+      "nota": "RP-SMA 50 Ω hacia la antena de sector 2x2 (90° o 120°, C050900D021B) o adaptador TwistPort de RF Elements."
+    },
+    {
+      "id": "rf-b",
+      "nombre": "Sector B",
+      "tipo": "rf",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RP-SMA"
+      },
+      "banda": "5 GHz",
+      "nota": "Segunda cadena de la antena de sector 2x2."
+    },
+    {
+      "id": "gps",
+      "nombre": "GPS",
+      "tipo": "rf",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RP-SMA",
+        "tipo": "gps"
+      },
+      "banda": "GPS",
+      "nota": "RP-SMA para la antena GPS tipo puck opcional (N000900L030A); da la sincronía TDD para reusar frecuencia."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "no": {
+              "magnitud": "poeEntradaV",
+              "op": ">",
+              "valor": 0
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "el ePMP 3000L no enciende: necesita el PoE Cambium de 29–30 V (acepta 14–30 V)"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 0
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<",
+            "valor": 14
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "PoE menor a 14 V: el ePMP 3000L no enciende"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "poeEntradaV",
+        "op": ">",
+        "valor": 30
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "PoE mayor a 30 V: daña el ePMP 3000L"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 14
+          },
+          {
+            "no": {
+              "todas": [
+                {
+                  "conectado": "rf-a"
+                },
+                {
+                  "conectado": "rf-b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Faltan antenas: conecta los 2 puertos de sector antes de transmitir"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "todas": [
+              {
+                "magnitud": "poeEntradaV",
+                "op": ">=",
+                "valor": 14
+              },
+              {
+                "magnitud": "poeEntradaV",
+                "op": "<=",
+                "valor": 30
+              }
+            ]
+          },
+          {
+            "no": {
+              "conectado": "gps"
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "Sin antena GPS: confirma la sincronización del AP (GPS o Cambium Sync); sin sincronía TDD puede interferir con los otros APs de la torre."
+        }
+      }
+    }
+  ]
+}
