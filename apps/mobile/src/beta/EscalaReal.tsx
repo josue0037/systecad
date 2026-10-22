@@ -8,6 +8,7 @@ import {
   type ConexionDiagrama, type Montaje, type Posicion, type PuertoFisico,
 } from "@compuzells/core";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
+import { useZoomGestos } from "../topology-app/utils/useZoomGestos";
 import { useDataStore } from "../topology-app/store/dataStore";
 import type { Connection, Container, ID } from "../topology-app/types";
 import { conductoresOcultos, idsDelCable } from "../topology-app/utils/cablePar";
@@ -66,6 +67,10 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   const [panel, setPanel] = useState<ID | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const vRef = useRef<ScrollView>(null), hRef = useRef<ScrollView>(null);
+  const areaRef = useRef<View>(null);
+  const desplazado = useRef({ x: 0, y: 0 });
+  // punto (en mm) que debe quedar bajo los dedos o el cursor tras un pellizco
+  const anclaZoom = useRef<{ xMm: number; yMm: number; px: number; py: number } | null>(null);
   const angosta = useWindowDimensions().width < 480;
 
   // nombre corto del modelo; dos equipos del mismo modelo se numeran para distinguirlos
@@ -183,6 +188,29 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   const suelo = alto - ABAJO_PX - MARGEN_PX;
   const X = (mm: number) => MARGEN_PX + (mm - izquierda) * k;
   const Y = (mm: number) => suelo - mm * k; // y en mm crece hacia arriba desde el suelo
+
+  // pellizco y Ctrl/⌘ + rueda: zoom solo de esta vista, hacia donde están los dedos o el cursor
+  const kRef = useRef(k);
+  kRef.current = k;
+  const geometria = useRef({ izquierda, suelo });
+  geometria.current = { izquierda, suelo };
+  useZoomGestos(areaRef, (factor, punto) => {
+    const actual = kRef.current, nuevo = Math.min(5, Math.max(0.02, actual * factor));
+    if (nuevo === actual) return;
+    const cx = desplazado.current.x + punto.x, cy = desplazado.current.y + punto.y;
+    anclaZoom.current = { xMm: (cx - MARGEN_PX) / actual + geometria.current.izquierda, yMm: (geometria.current.suelo - cy) / actual, px: punto.x, py: punto.y };
+    setZoom(nuevo);
+  }, escena.estructuras.length > 0);
+  useEffect(() => {
+    const ancla = anclaZoom.current;
+    if (!ancla) return;
+    anclaZoom.current = null;
+    const x = Math.max(0, X(ancla.xMm) - ancla.px), y = Math.max(0, Y(ancla.yMm) - ancla.py);
+    desplazado.current = { x, y };
+    hRef.current?.scrollTo({ x, animated: false });
+    vRef.current?.scrollTo({ y, animated: false });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [k]);
 
   // al llegar con algo resaltado, se desplaza hasta dejarlo al centro
   const centrado = useRef<string | null>(null);
@@ -315,9 +343,11 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
       {hallazgos.length > 0 || sinLugar.length > 0 ? <Text style={{ padding: 8, backgroundColor: "#FEE2E2", color: "#7F1D1D", fontSize: 12 }} numberOfLines={3}>
         {[...hallazgos.map(h => h.mensaje), ...sinLugar.map(e => `${e.nombre} no cabe en ${escena.estructuras.find(l => l.id === e.lugarId)?.nombre}`)].join(" · ")}
       </Text> : null}
-      <View style={{ flex: 1 }} onLayout={medir} testID="escala-real">
-        <ScrollView ref={vRef} style={{ flex: 1 }} contentContainerStyle={{ minHeight: "100%" }}>
-          <ScrollView ref={hRef} horizontal contentContainerStyle={{ minWidth: "100%" }}>
+      <View ref={areaRef} style={{ flex: 1, touchAction: "pan-x pan-y" } as any} onLayout={medir} testID="escala-real">
+        <ScrollView ref={vRef} style={{ flex: 1 }} contentContainerStyle={{ minHeight: "100%" }} scrollEventThrottle={16}
+          onScroll={e => { desplazado.current.y = e.nativeEvent.contentOffset.y; }}>
+          <ScrollView ref={hRef} horizontal contentContainerStyle={{ minWidth: "100%" }} scrollEventThrottle={16}
+            onScroll={e => { desplazado.current.x = e.nativeEvent.contentOffset.x; }}>
             <Svg width={ancho} height={alto}>
               <Line x1={0} y1={suelo} x2={ancho} y2={suelo} stroke="#CBD5E1" strokeWidth={1} />
               {escena.estructuras.map(lugar => {

@@ -48,6 +48,8 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
   // responder por movimiento). Se resta en cada evento para medir desde
   // el origen real de la pulsación.
   const grantDelta = useRef({ dx: 0, dy: 0 });
+  // con dos dedos el gesto es pellizco del lienzo, no arrastre del objeto
+  const multitoque = useRef(false);
 
   // Refs para que el PanResponder (creado una vez) siempre llame a los
   // handlers más recientes sin quedar con valores de la primera renderizada.
@@ -83,9 +85,10 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => captureTap && !bloqueadoRef.current,
-      onMoveShouldSetPanResponder: (_, g) => !bloqueadoRef.current && (Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4),
+      onMoveShouldSetPanResponder: (_, g) => !bloqueadoRef.current && g.numberActiveTouches < 2 && (Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4),
       onPanResponderGrant: (_, g) => {
         dragging.current = false;
+        multitoque.current = false;
         startPos.current = { x: (pan.x as any)._value, y: (pan.y as any)._value };
         grantDelta.current = { dx: g.dx, dy: g.dy };
         // el responder se concedió porque el gesto se movió (robado por
@@ -97,24 +100,36 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
         onDragStartRef.current?.();
       },
       onPanResponderMove: (_, g) => {
+        if (multitoque.current || g.numberActiveTouches > 1) {
+          if (!multitoque.current) { multitoque.current = true; cancelTaps(); pan.setValue({ ...startPos.current }); }
+          return;
+        }
         const tx = g.dx - grantDelta.current.dx;
         const ty = g.dy - grantDelta.current.dy;
         // un arrastre real empieza: marcamos estado y avisamos hacia arriba
         if (!dragging.current && (Math.abs(tx) > 4 || Math.abs(ty) > 4)) {
           dragging.current = true;
         }
-        const nx = startPos.current.x + tx;
-        const ny = startPos.current.y + ty;
+        // el lienzo empieza en (0, 0): más a la izquierda o arriba el objeto se perdería
+        const nx = Math.max(0, startPos.current.x + tx);
+        const ny = Math.max(0, startPos.current.y + ty);
         pan.setValue({ x: nx, y: ny });
         // el hover/resaltado solo importa una vez que el gesto ya es un
         // arrastre real (evita resaltar cajas con un simple tap)
         if (dragging.current) onDragMoveRef.current?.(nx, ny);
       },
       onPanResponderRelease: (evt, g) => {
+        if (multitoque.current) {
+          multitoque.current = false;
+          dragging.current = false;
+          pan.setValue({ ...startPos.current });
+          onDragCancelRef.current?.();
+          return;
+        }
         const tx = g.dx - grantDelta.current.dx;
         const ty = g.dy - grantDelta.current.dy;
-        const nx = startPos.current.x + tx;
-        const ny = startPos.current.y + ty;
+        const nx = Math.max(0, startPos.current.x + tx);
+        const ny = Math.max(0, startPos.current.y + ty);
         const moved = Math.hypot(tx, ty);
         // un micro-movimiento (p. ej. un tap con wobble) se trata como tap
         // para no contener objetos accidentalmente

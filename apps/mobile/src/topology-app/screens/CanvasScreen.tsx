@@ -5,6 +5,7 @@ import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
 import Draggable from "../components/Draggable";
 import FichaDispositivo from "../components/FichaDispositivo";
+import { useZoomGestos } from "../utils/useZoomGestos";
 import NodeCard from "../components/NodeCard";
 import GroupBox from "../components/GroupBox";
 import ActionSheetModal from "../components/ActionSheetModal";
@@ -34,6 +35,9 @@ import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTo
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
+/** Zoom del lienzo: botones, pellizco y Ajustar comparten el mismo rango (10 % a 300 %). */
+const ZOOM_MIN = 0.1;
+const ZOOM_MAX = 3;
 /**
  * En web, dos ScrollView anidados (uno horizontal con otro vertical adentro)
  * hacen que el navegador pinte el ancho completo del lienzo como si fuera
@@ -175,9 +179,23 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   const [pendingFocusId, setPendingFocusId] = useState<ID | null>(null);
   const [navMode, setNavMode] = useState<"edit" | "pan">("edit");
 
-  const handleZoomIn = () => setZoomLevel((v) => Math.min(v + 0.2, 3));
-  const handleZoomOut = () => setZoomLevel((v) => Math.max(v - 0.2, 0.5));
-  const handleZoomReset = () => setZoomLevel(1);
+  const zoomRef = useRef(zoomLevel);
+  zoomRef.current = zoomLevel;
+  // punto del lienzo que debe quedar bajo el dedo o el cursor cuando el zoom termine de aplicarse
+  const anclaZoom = useRef<{ cx: number; cy: number; px: number; py: number } | null>(null);
+  /** Cambia el zoom dejando fijo `punto` del área visible (por omisión, su centro). */
+  const zoomHacia = (nuevo: number, punto?: { x: number; y: number }) => {
+    const actual = zoomRef.current;
+    const z = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, nuevo)) * 1000) / 1000;
+    if (z === actual) return;
+    const p = punto ?? { x: viewSize.current.w / 2, y: viewSize.current.h / 2 };
+    anclaZoom.current = { cx: (scrollOffset.current.x + p.x) / actual, cy: (scrollOffset.current.y + p.y) / actual, px: p.x, py: p.y };
+    zoomRef.current = z;
+    setZoomLevel(z);
+  };
+  const handleZoomIn = () => zoomHacia(zoomRef.current + 0.2);
+  const handleZoomOut = () => zoomHacia(zoomRef.current - 0.2);
+  const handleZoomReset = () => zoomHacia(1);
 
 
   // ---- origen del lienzo en coordenadas de ventana (para los vértices) ----
@@ -228,6 +246,18 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
       desplazarA(Math.max(0, panStart.current.x - gesture.dx), Math.max(0, panStart.current.y - gesture.dy), false);
     },
   })).current;
+  useEffect(() => {
+    const ancla = anclaZoom.current;
+    if (!ancla) return;
+    anclaZoom.current = null;
+    const x = Math.max(0, ancla.cx * zoomLevel - ancla.px), y = Math.max(0, ancla.cy * zoomLevel - ancla.py);
+    scrollOffset.current = { x, y };
+    desplazarA(x, y, false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoomLevel]);
+  // pellizco y Ctrl/⌘ + rueda: zoom solo del lienzo, no de toda la página
+  const viewportRef = useRef<View | null>(null);
+  useZoomGestos(viewportRef, (factor, punto) => zoomHacia(zoomRef.current * factor, punto));
   const clearFocus = useCallback(() => {
     if (focusTimer.current) clearTimeout(focusTimer.current);
     setFocusHighlight(null);
@@ -938,7 +968,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     const right = Math.max(...puntos.map(p => p.x + p.w));
     const bottom = Math.max(...puntos.map(p => p.y + p.h));
     const { w, h } = viewSize.current;
-    const escala = Math.min(1, Math.max(0.1, Math.min((w - 48) / (right - left), (h - 48) / (bottom - top))));
+    const escala = Math.min(1, Math.max(ZOOM_MIN, Math.min((w - 48) / (right - left), (h - 48) / (bottom - top))));
     setSidebarOpen(false);
     setZoomLevel(escala);
     setTimeout(() => {
@@ -1241,8 +1271,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
             <ZoomOut size={15} color="#374151" />
           </TouchableOpacity>
           <View style={styles.zoomDivider} />
-          <TouchableOpacity accessibilityLabel="Restablecer zoom" style={styles.zoomBtn} onPress={handleZoomReset}>
-            <RotateCcw size={14} color="#374151" />
+          <TouchableOpacity accessibilityLabel={`Zoom ${Math.round(zoomLevel * 100)} %. Restablecer a 100 %`} style={styles.zoomPorcentaje} onPress={handleZoomReset} testID="canvas-zoom">
+            {zoomLevel === 1 ? <RotateCcw size={14} color="#374151" /> : <Text style={styles.zoomPorcentajeTexto}>{Math.round(zoomLevel * 100)} %</Text>}
           </TouchableOpacity>
         </View>
         <TouchableOpacity accessibilityLabel="Ajustar toda la topología" style={styles.listBtn} onPress={ajustarTodaTopologia}>
@@ -1266,7 +1296,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
       </Text>}
 
       {/* ---- lienzo ---- */}
-      <View testID="canvas-viewport" style={styles.viewport} onLayout={(e) => {
+      <View testID="canvas-viewport" ref={viewportRef} style={styles.viewport} onLayout={(e) => {
         viewSize.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height };
         setVista(v => v.w === viewSize.current.w && v.h === viewSize.current.h ? v : { ...viewSize.current });
       }}>
@@ -1707,7 +1737,8 @@ const styles = StyleSheet.create({
   // cable tocado: el velo atenúa todo (encima de edificios y equipos, debajo de la tarjeta del cable)
   velo: { position: "absolute", left: 0, top: 0, zIndex: 20, elevation: 20, backgroundColor: "rgba(241,245,249,0.82)" },
   alFrente: { position: "absolute", left: 0, top: 0, zIndex: 21, elevation: 21 },
-  viewport: { flex: 1, minHeight: 0, position: "relative", overflow: "hidden", zIndex: 0 },
+  // pan-x pan-y: un dedo desplaza; el pellizco ya no agranda la página, lo atiende el lienzo
+  viewport: { flex: 1, minHeight: 0, position: "relative", overflow: "hidden", zIndex: 0, touchAction: "pan-x pan-y" } as any,
   topBar: {
     flexShrink: 0,
     flexWrap: "wrap",
@@ -1739,6 +1770,8 @@ const styles = StyleSheet.create({
   zoomCluster: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1.5, borderColor: "#E5E7EB", borderRadius: 16, paddingHorizontal: 6, paddingVertical: 4 },
   zoomBtn: { width: 26, height: 26, alignItems: "center", justifyContent: "center" },
   botonApagado: { opacity: 0.35 },
+  zoomPorcentaje: { minWidth: 26, height: 26, paddingHorizontal: 2, alignItems: "center", justifyContent: "center" },
+  zoomPorcentajeTexto: { fontSize: 11, fontWeight: "700", color: "#374151" },
   zoomDivider: { width: 1, height: 18, backgroundColor: "#E5E7EB" },
   listBtn: { borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
   listBtnText: { color: "#374151", fontWeight: "700", fontSize: 12 },

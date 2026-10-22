@@ -34,6 +34,10 @@ const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
   { id: "feedback", texto: "Feedback", Icono: MessageSquare },
 ];
 
+const textoRecuperados = (n: number) => !n ? "" : n === 1
+  ? " Un elemento estaba fuera del lienzo y se regresó a la vista."
+  : ` ${n} elementos estaban fuera del lienzo y se regresaron a la vista.`;
+
 /** Beta web: lienzo, catálogo y feedback, con la topología guardada en la pestaña. */
 export default function BetaApp() {
   const [listo, setListo] = useState(false);
@@ -96,14 +100,14 @@ export default function BetaApp() {
   const actualizarUsuario = useCallback(() => { pedirUsuario().then(setUsuario); }, []);
 
   useEffect(() => {
-    const { restaurada, almacenamiento } = iniciarSesion();
+    const { restaurada, almacenamiento, recuperados } = iniciarSesion();
     useHistorial.getState().reiniciar();
     setEjemplo(viendoEjemplo());
     if (!almacenamiento) setAviso("Este navegador no permite guardar en la pestaña: si recargas, la topología se pierde.");
     else if (restaurada) {
       // reescribe ya depurado lo que se recuperó, sin las piezas que no pasaron la revisión
       escribirSesion();
-      setAviso("Se recuperó la topología de esta pestaña.");
+      setAviso(`Se recuperó la topología de esta pestaña.${textoRecuperados(recuperados)}`);
     }
     setAvisos(calcularAvisos());
     setListo(true);
@@ -170,9 +174,10 @@ export default function BetaApp() {
       const d = useDataStore.getState();
       const hayAlgo = Object.keys(d.buildings).length + Object.keys(d.containers).length + Object.keys(d.devices).length > 0;
       if (hayAlgo && !confirmar("¿Reemplazar la topología actual con la del archivo? Si no la exportaste, se pierde.")) return;
-      if (!importarLienzo(await elegido.text())) { setAviso("Ese archivo no es un lienzo exportado de Systecad."); return; }
+      const importado = importarLienzo(await elegido.text());
+      if (!importado) { setAviso("Ese archivo no es un lienzo exportado de Systecad."); return; }
       useHistorial.getState().reiniciar();
-      setAviso("Se importó el lienzo.");
+      setAviso(`Se importó el lienzo.${textoRecuperados(importado.recuperados)}`);
     };
     entrada.click();
   };
