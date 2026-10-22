@@ -17,7 +17,6 @@ export function labelConector(conector: Conector): string {
   if (conector.familia === 'MC4') return `MC4 ${conector.genero}`;
   if (conector.familia === 'TERMINAL') return `Terminal ${conector.tipo || 'borne'}`;
   if (conector.familia === 'AC') return 'Toma 110 Vca';
-  if (conector.familia === 'FUSION') return 'empalme por fusión';
   return conector.familia;
 }
 
@@ -90,14 +89,6 @@ export function reglaFuenteAInversor(a: ContextoPuerto, b: ContextoPuerto): Hall
 export function reglaConector(a: ContextoPuerto, b: ContextoPuerto): Hallazgo | null {
   const c1 = a.puerto.conector, c2 = b.puerto.conector;
   if (c1.familia !== c2.familia) {
-    // Una fibra para fusión no lleva conector: se empalma con un pigtail del conector del otro lado.
-    const fusion = [c1, c2].find(c => c.familia === 'FUSION');
-    const otro = fusion === c1 ? c2 : c1;
-    if (fusion && ['SC', 'LC'].includes(otro.familia)) {
-      return hallazgo('AVISO', 'EMPALME_PIGTAIL',
-        `Este extremo va empalmado por fusión: lleva un pigtail ${otro.familia} para llegar al otro puerto.`,
-        `Funde un pigtail ${otro.familia} con el pulido del puerto de destino y protege el empalme en la charola.`);
-    }
     if (a.puerto.tipo === 'FV' && b.puerto.tipo === 'FV' &&
         [c1.familia, c2.familia].includes('MC4') && [c1.familia, c2.familia].includes('TERMINAL')) {
       return hallazgo('AVISO', 'CONECTOR_ADAPTADOR',

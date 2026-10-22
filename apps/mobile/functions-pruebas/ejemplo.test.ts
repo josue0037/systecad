@@ -30,7 +30,7 @@ test('sin bloqueos ni equipos apagados: solo quedan las recomendaciones de insta
   assert.deepEqual(estadoTopologia(Object.values(catalogo.fichas), equipos, cables), { estado: 'operativa', bloqueos: 0, apagados: [] });
   const resultados = validarDiagrama(Object.values(catalogo.fichas), equipos, cables, {});
   const codigos = new Set([...resultados.values()].flatMap(r => r.hallazgos.map(h => h.codigo)));
-  assert.deepEqual([...codigos].sort(), ['BANCO_MPPT', 'CABLE_INVERSOR', 'CONECTOR_ADAPTADOR', 'EMPALME_PIGTAIL']);
+  assert.deepEqual([...codigos].sort(), ['BANCO_MPPT', 'CABLE_INVERSOR', 'CONECTOR_ADAPTADOR']);
 });
 
 test('se arma igual cada vez', () => {

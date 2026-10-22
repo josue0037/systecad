@@ -2,21 +2,21 @@
   {
     "slug": "cierre-24f-16scapc-splitter-1x16",
     "categoria": "fibra",
-    "marca": "FIBERHOME",
-    "modelo_sku": "GFS-16G",
-    "descripcion": "Cierre de Empalme de Fibra Óptica / 24 Fusiones / 16 Puertos Drop / IP65 / -40°C a +85°C / Instalación Poste-Pared-Aérea",
+    "marca": "LINKEDPRO BY EPCOM",
+    "modelo_sku": "LP-FAT16",
+    "descripcion": "LPFAT16 Cierre de Empalme para 24 Fusiones de Fibra Óptica, Interior/Exterior, con 16 Acopladores SC/APC y Splitter 1x16 SC/APC Incluido, IP65",
     "especificaciones": [
-      "Splitter 1x16 SC/APC preinstalado",
-      "16 acopladores SC/APC simplex monomodo",
-      "2 entradas de troncal de 6 a 12 mm",
-      "Protección IP65",
-      "PC+ABS de -40 a +85 °C",
-      "293 x 219 x 84 mm"
+      "Splitters de nivel 2 con conectores SC/APC 1x16",
+      "Cumple con IP65 para máxima protección ambiental",
+      "16 puertos fibra drop para conectividad FTTx",
+      "Rango de temperatura: -40°C a +85°C",
+      "Instalación en poste, pared o aérea",
+      "Puerto para sangrado de fibra integrado"
     ],
-    "nota": "Datos de la hoja de GFS-16G (2026-10-22). La foto es del LP-FAT16 de Linkedpro, el modelo que se anotó antes.",
+    "nota": "",
     "imagen_local": "fibra/cierre-24f-16scapc-splitter-1x16.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/218050/portada_0S1000.PNG",
-    "fuente": "imagenes/_datos/docs/Ficha Técnica - GFS-16G _ SYSCOM.pdf"
+    "fuente": "https://www.syscom.mx/products/218050"
   },
   {
     "slug": "cierre-24f-8scapc-splitter-1x8",
@@ -116,21 +116,21 @@
   {
     "slug": "modulo-gpon-c-plus-dspmac",
     "categoria": "fibra",
-    "marca": "FIBERHOME",
-    "modelo_sku": "FH-PON-GP-20C",
-    "descripcion": "FHPONGP20C Módulo SFP GPON / Clase C+ / Velocidad TX 2.488 Gbit/s / RX 1.244 Gbit/s / Alcance 20 km / Conector SC/PC Simplex",
+    "marca": "TP-LINK",
+    "modelo_sku": "DS-PMAC+",
+    "descripcion": "DSPMAC+ Módulo Óptico GPON C+ / Máximo Spliteo 1:128 / Conector SC/UPC / Distancia Hasta 20 Km.",
     "especificaciones": [
-      "Transceptor SFP GPON de OLT Clase C+",
-      "Tx 1490 nm / Rx 1310 nm",
-      "2.488 Gbit/s de bajada y 1.244 Gbit/s de subida",
-      "Conector SC/PC simplex, fibra monomodo",
-      "Alcance de 20 km con división hasta 1:128",
-      "3.3 V, menos de 1.5 W"
+      "División máxima 1: 128 para alta densidad",
+      "Distancia de operación hasta 20 km",
+      "Velocidad downstream de 2.5 Gbps",
+      "Longitud de onda TX 1490 nm",
+      "Sensibilidad RX de -30 dBm",
+      "Compatibilidad con modelos DS-P7001 y DS-P8000X2"
     ],
-    "nota": "Datos de la hoja de FH-PON-GP-20C (2026-10-22). La foto es del DS-PMAC+ de TP-Link, el modelo que se anotó antes.",
+    "nota": "",
     "imagen_local": "fibra/modulo-gpon-c-plus-dspmac.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/207650/portada_0S1000.PNG",
-    "fuente": "imagenes/_datos/docs/Ficha Técnica - FH-PON-GP-20C _ SYSCOM.pdf"
+    "fuente": "https://www.syscom.mx/products/207650"
   },
   {
     "slug": "odf-deslizable-1u-24",
@@ -212,20 +212,19 @@
     "slug": "onu-gpon-n300-xn020g3",
     "categoria": "fibra",
     "marca": "TP-LINK",
-    "modelo_sku": "XN020-G3v",
-    "descripcion": "ONU/ONT Router GPON / Wi-Fi N 300 Mbps / 2.4 GHz / 1 Puerto GPON SC-APC / 1 Puerto GE + 1 Puerto FE / 1 Puerto POTS FXS / 2 Antenas 5 dBi",
+    "modelo_sku": "XN020-G3",
+    "descripcion": "XN020G3 ONU/ONT - Router GPON WIFI 2.4 GHz N 300Mbps / 1 Puerto PON SC/APC / 1 Puerto LAN 10/100/1000 MBPS / Soporta AgiNet Config - AgiNet ACS (Herramienta de gestión remota)",
     "especificaciones": [
-      "1 puerto GPON SC/APC",
-      "1 LAN Gigabit y 1 LAN Fast Ethernet",
-      "1 puerto FXS para teléfono",
-      "Wi-Fi N300 2.4 GHz con 2 antenas de 5 dBi",
-      "Eliminador 12 V 0.6 A, 7.2 W máx.",
-      "Gestión remota AgiNet"
+      "Puerto GPON SC/APC para fibra óptica",
+      "Velocidad inalámbrica hasta 300 Mbps",
+      "Puerto LAN Gigabit 10/100/1000 Mbps",
+      "2 antenas externas para señal estable",
+      "Gestión remota con AgiNet ACS"
     ],
-    "nota": "Datos de la hoja de XN020-G3v (2026-10-22). La foto es del XN020-G3, el modelo que se anotó antes.",
+    "nota": "",
     "imagen_local": "fibra/onu-gpon-n300-xn020g3.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/203592/portada_0S1000.PNG",
-    "fuente": "imagenes/_datos/docs/Ficha Técnica - XN020-G3V _ SYSCOM.pdf"
+    "fuente": "https://www.syscom.mx/products/203592"
   },
   {
     "slug": "onu-xpon-ac1200-xc220g3",
@@ -248,21 +247,21 @@
   {
     "slug": "sfp-bidi-1g-3km",
     "categoria": "fibra",
-    "marca": "UBIQUITI",
-    "modelo_sku": "UF-SM-1G-S",
-    "descripcion": "UFiber Módulo SFP, transceptor MiniGibic MonoModo 1.25 Gbps, distancia 3km, un conector LC, incluye 2 tranceptores",
+    "marca": "LINKEDPRO BY EPCOM",
+    "modelo_sku": "LP-SFP-BD-1G-3",
+    "descripcion": "LPSFPBD1G3 Transceptores Ópticos Bidireccionales SFP (Mini-Gbic) / Monomodo 1310 & 1550 nm / 1.25 Gbps / 1000BASE-BX / Conector LC/UPC Simplex / DDM / Hasta 3 km / 2 Piezas",
     "especificaciones": [
-      "SFP 1 Gbps para fibra monomodo",
-      "Diseño BiDi con dos longitudes de onda (1310/1550 nm)",
-      "Alcance hasta 3 km",
-      "Consumo de 0.66 W máximo",
-      "Operación de 0 a 70 °C",
-      "Un conector LC; se vende en par"
+      "Conexión en caliente para instalación sin interrupciones",
+      "Compatibilidad con más de 20 marcas líderes en redes",
+      "Transmisión 1.25 Gbps sobre fibra monomodo hasta 3 km",
+      "Diseño dúplex con longitudes de onda 1310/1550 nm",
+      "Soporte DDM para monitoreo en tiempo real",
+      "Conector LC/UPC simplex con baja interferencia EMI"
     ],
-    "nota": "Datos de la hoja de UF-SM-1G-S (2026-10-22). La foto es del LP-SFP-BD-1G-3 de Linkedpro, el modelo que se anotó antes.",
+    "nota": "",
     "imagen_local": "fibra/sfp-bidi-1g-3km.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/215108/portada_0S1000.PNG",
-    "fuente": "imagenes/_datos/docs/Ficha Técnica - UF-SM-1G-S _ SYSCOM.pdf"
+    "fuente": "https://www.syscom.mx/products/215108"
   },
   {
     "slug": "sfp-bidi-1g-5km",
@@ -287,39 +286,39 @@
     "slug": "sfp-plus-bidi-10g-1270-1330",
     "categoria": "fibra",
     "marca": "LINKEDPRO BY EPCOM",
-    "modelo_sku": "LP-IND-SFP-BD-10G-3",
-    "descripcion": "Transceptor Óptico Industrial SFP+ / 10 Gbps / Monomodo 1270/1330 nm / LC/UPC Simplex / Hot-Pluggable / 3 km / 2 Piezas / Rango Industrial -40 a 85°C",
+    "modelo_sku": "LP-SFP-BD-10G-10",
+    "descripcion": "LPSFPBD10G10 Transceptores Ópticos Bidireccionales SFP+ (Mini-Gbic) / Monomodo 1270 & 1330 nm / 10 Gbps / 10GBASE-BX / Conector LC/UPC Simplex / DDM / Hasta 10 km / 2 Piezas",
     "especificaciones": [
-      "10 Gbps BiDi sobre una fibra monomodo",
-      "Longitudes de onda 1270/1330 nm",
-      "Conector LC/UPC simplex",
-      "Alcance hasta 3 km",
-      "DDM y hot-pluggable",
-      "Rango industrial de -40 a 85 °C"
+      "Transceptores hot-pluggable para instalación sin interrupciones",
+      "Compatibilidad con más de 30 marcas líderes en redes",
+      "Transmisión 10 Gbps sobre fibra monomodo hasta 10 km",
+      "Diseño bidireccional con longitudes de onda 1270/1330 nm",
+      "Conector LC/UPC simplex para fácil manejo y conexión",
+      "Soporte DDM para monitoreo en tiempo real de parámetros"
     ],
-    "nota": "Datos de la hoja de LP-IND-SFP-BD-10G-3 (2026-10-22). La foto es del LP-SFP-BD-10G-10 de Linkedpro, el modelo que se anotó antes.",
+    "nota": "",
     "imagen_local": "fibra/sfp-plus-bidi-10g-1270-1330.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/215137/portada_0S1000.PNG",
-    "fuente": "imagenes/_datos/docs/Ficha Técnica - LP-IND-SFP-BD-10G-3 _ SYSCOM.pdf"
+    "fuente": "https://www.syscom.mx/products/215137"
   },
   {
     "slug": "splitter-fbt-1x2-5-95-fusion",
     "categoria": "fibra",
-    "marca": "LINKEDPRO BY EPCOM",
-    "modelo_sku": "LP-FTB-5/95",
-    "descripcion": "Divisor Óptico FBT / 1x2 Desbalanceado / Relación 5/95 / Fusión / 1310-1550 nm / G.657A / -20 a 70°C",
+    "marca": "FIBERHOME",
+    "modelo_sku": "SSC-A-1X2-1310-5/95-0-2.4X25-1M",
+    "descripcion": "SSCA1X213105/9502.4X251M Splitter (Divisor Óptico) Desbalanceado tipo FBT, 1x2, 5/95 para fusión (sin conectores)",
     "especificaciones": [
-      "División 5/95 para derivación o monitoreo",
-      "Para fusión, sin conectores",
-      "1310 a 1550 nm",
-      "Pérdida 12.4–14.0 dB en la rama de 5 %",
-      "Directividad ≤ 55 dB, PDL ≤ 0.15 dB",
-      "Fibra G.657A, -20 a 70 °C"
+      "Tamaño reducido (2.425 mm) para fácil instalación",
+      "Longitud de onda 1300 ~ 1500 nm para redes GPON",
+      "Alta estabilidad y PDL bajo de 0.15 dB",
+      "Relación de división 5/95 para control de atenuación",
+      "Rango ampliado de temperatura -40 ~ +85°C",
+      "Cumple estándares Telcordia GR1209 y GR1221"
     ],
-    "nota": "Datos de la hoja de LP-FTB-5/95 (2026-10-22). La foto es del SSC-A-1X2 de FiberHome, el modelo que se anotó antes.",
+    "nota": "",
     "imagen_local": "fibra/splitter-fbt-1x2-5-95-fusion.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/175708/portada_0S1000.PNG",
-    "fuente": "imagenes/_datos/docs/Ficha Técnica - LP-FTB-5_95 _ SYSCOM.pdf"
+    "fuente": "https://www.syscom.mx/products/175708"
   },
   {
     "slug": "splitter-plc-1x2-50-50-fusion",
@@ -745,20 +744,20 @@
     "slug": "ruijie-rg-eg1510xs-sdwan",
     "categoria": "red-activa",
     "marca": "RUIJIE",
-    "modelo_sku": "RG-EG209GS",
-    "descripcion": "Reyee RG-EG209GS Router multi-WAN administrable en la nube / 8 puertos Gigabit + 1 SFP / hasta 4 WAN",
+    "modelo_sku": "RG-EG1510XS",
+    "descripcion": "RGEG1510XS Router Balanceador con Función SD-WAN, Hasta 9 Servicios de Internet y hasta 1500 clientes con desempeño de 4 Gbps",
     "especificaciones": [
-      "8 puertos 10/100/1000: 1 WAN, 5 LAN y 2 LAN/WAN",
-      "1 puerto SFP 1G LAN/WAN para fibra",
-      "Balanceo de carga y respaldo entre hasta 4 WAN",
-      "Eliminador de 12 V 1.5 A, plug 5.5 x 2.1 mm",
-      "18 W máx.",
-      "202 x 108 x 28 mm"
+      "Balanceo de 9 servicios con doble puerto SFP+",
+      "Throughput de 4 Gbps para alto rendimiento",
+      "Soporta hasta 1,500 usuarios concurrentes",
+      "CPU cuádruple núcleo a 1.8 GHz",
+      "Consumo eficiente de 20W con alimentación universal",
+      "Expansión SATA para almacenamiento local de logs"
     ],
-    "nota": "Datos de la hoja y la guía de instalación del RG-EG209GS (2026-10-22). La foto es del RG-EG1510XS, el modelo que se anotó antes.",
+    "nota": "",
     "imagen_local": "red-activa/ruijie-rg-eg1510xs-sdwan.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/225932/portada_0S1000.PNG",
-    "fuente": "imagenes/_datos/docs/RGEG209GS_Datasheet.pdf"
+    "fuente": "https://www.syscom.mx/products/225932"
   },
   {
     "slug": "switch-16p-tl-sg1016d",
@@ -1161,21 +1160,21 @@
   {
     "slug": "panel-topcon-bifacial-620w",
     "categoria": "energia",
-    "marca": "ET SOLAR",
-    "modelo_sku": "ET-NR66TBH620GL",
-    "descripcion": "ETNR66TBH620GL Módulo Fotovoltaico Bifacial / 620 W / 132 Celdas TOPCon Tipo N / Eficiencia 23% / 49.1 Voc",
+    "marca": "LEAPTON",
+    "modelo_sku": "LP182*210M66NB620W",
+    "descripcion": "LP182*210M66NB620W Módulo Solar Doble Vidrio bifacial / 620 W / 49.75 Vcc , Monocristalino, 132 cel de 182 x 210 MM . TOPCON",
     "especificaciones": [
-      "Celdas tipo N TOPCon, 132 piezas",
-      "Eficiencia del 23.0%",
-      "Voc 49.10 V, Vmp 40.82 V, Isc 16.06 A, Imp 15.19 A",
-      "Doble vidrio de 2 mm, bifacialidad 80 ± 10 %",
-      "2382 x 1134 x 30 mm, 33 kg",
-      "Fusible máximo en serie 30 A"
+      "Celdas tipo N con tecnología TOPCon",
+      "Eficiencia del 22.95% con 132 celdas",
+      "Doble vidrio 30 mm marco de aluminio",
+      "Resistente a niebla salina y amoniaco",
+      "Tolerancia 0~+5W con 620W de potencia",
+      "Tecnología MBB para menor pérdida eléctrica"
     ],
-    "nota": "Datos de la hoja de ET Solar ET-NR66TBH620GL (2026-10-22). La foto es del Leapton LP182*210M66NB620W, el modelo que se anotó antes.",
+    "nota": "",
     "imagen_local": "energia/panel-topcon-bifacial-620w.png",
     "imagen_url": "https://ftp3.syscom.mx/usuarios/fotos/BancoFotografiasSyscom/AI/UPSCALE/243815/portada_0S1000.PNG",
-    "fuente": "imagenes/_datos/docs/ET-NR66TBH605-625GL.pdf"
+    "fuente": "https://www.syscom.mx/products/243815"
   },
   {
     "slug": "base-torre-sba-30",

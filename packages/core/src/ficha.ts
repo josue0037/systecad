@@ -6,7 +6,7 @@ const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga', 'poeEn
 export type Magnitud = z.infer<typeof magnitud>;
 
 const conector: z.ZodType<Conector> = z.object({
-  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45', 'DC-JACK', 'SFP', 'SC', 'LC', 'RP-SMA', 'N', 'USB', 'FUSION']),
+  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45', 'DC-JACK', 'SFP', 'SC', 'LC', 'RP-SMA', 'N', 'USB']),
   genero: z.enum(['macho', 'hembra']).optional(),
   tipo: texto.optional(),
 });
@@ -90,8 +90,6 @@ const disposicion = z.object({
   }).strict()).min(1),
   leds: z.object({ posicion: z.enum(['fila', 'columna-izq', 'arriba']) }).strict().optional(),
   colorCarcasa: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
-  /** Batería: color de la tapa cuando no es el de fábrica de su química. */
-  colorTapa: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   silueta: z.enum(['caja', 'antenas', 'plato', 'panel', 'rejilla', 'rack', 'cable', 'manijas']).optional(),
   contactosCa: z.union([z.literal(1), z.literal(2)]).optional(),
   foto: texto,
@@ -102,7 +100,7 @@ export const FichaModeloSchema = z.object({
   modelo: texto,
   marca: texto.optional(),
   sigla: texto,
-  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'odf', 'onu', 'modulo-sfp', 'splitter', 'cierre', 'antena', 'carga', 'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']),
+  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'odf', 'onu', 'splitter', 'cierre', 'antena', 'carga', 'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']),
   rol,
   potenciaW: z.number().finite().positive().optional(),
   quimica: quimica.optional(),

@@ -103,21 +103,18 @@ function Router({ ficha, plano }: Props) {
 
 function Bateria({ ficha, plano }: Props) {
   const c = plano.carcasa, litio = ficha.quimica === 'LiFePO4';
-  const tapa = plano.colorTapa ?? (litio ? '#A8393F' : '#2C438F');
-  const capacidad = ficha.sigla?.match(/(\d+)\s*Ah/)?.[1];
-  const leyenda = [litio ? 'LiFePO4 12.8 V' : ficha.quimica ?? 'AGM', capacidad && `${capacidad} Ah`].filter(Boolean).join(' · ');
   return <G>
     <Rect x={c.x} y={46} width={c.ancho} height={c.alto - 32} rx={8} fill={plano.colorCarcasa} stroke="#9DA6B0" strokeWidth={2} />
-    <Rect x={c.x} y={39} width={c.ancho} height={33} rx={6} fill={tapa} />
+    <Rect x={c.x} y={39} width={c.ancho} height={33} rx={6} fill={litio ? '#A8393F' : '#2C438F'} />
     {plano.silueta === 'manijas' ? <G>
-      <Path d={`M ${c.x + 23} 42 V 20 H ${c.x + 47} V 42`} fill="none" stroke={tapa} strokeWidth={7} />
-      <Path d={`M ${c.x + c.ancho - 47} 42 V 20 H ${c.x + c.ancho - 23} V 42`} fill="none" stroke={tapa} strokeWidth={7} />
+      <Path d={`M ${c.x + 23} 42 V 20 H ${c.x + 47} V 42`} fill="none" stroke="#2C438F" strokeWidth={7} />
+      <Path d={`M ${c.x + c.ancho - 47} 42 V 20 H ${c.x + c.ancho - 23} V 42`} fill="none" stroke="#2C438F" strokeWidth={7} />
     </G> : <Path d={`M ${c.x + 32} 39 Q ${plano.ancho / 2} 3 ${c.x + c.ancho - 32} 39`} fill="none" stroke={litio ? '#D5B7B6' : '#343943'} strokeWidth={8} />}
     <Rect x={c.x + 15} y={88} width={c.ancho - 30} height={72} rx={4} fill="#FBFCFD" />
     {litio && <Path d={`M ${c.x + c.ancho - 76} 160 L ${c.x + c.ancho - 16} 88 H ${c.x + c.ancho - 16} V 160 Z`} fill="#E26742" opacity={0.85} />}
     <SvgText x={c.x + 27} y={113} fontWeight="800" fontSize={18} fill={T.tinta}>{ficha.marca ?? ''}</SvgText>
     <SvgText x={c.x + 27} y={136} fontWeight="800" fontSize={14} fill={litio ? '#C4473B' : '#253E87'}>{titulo(ficha.modelo, 20)}</SvgText>
-    <SvgText x={c.x + 27} y={151} fontSize={9} fill={T.tinta}>{leyenda}</SvgText>
+    <SvgText x={c.x + 27} y={151} fontSize={9} fill={T.tinta}>{litio ? 'LiFePO4 12.8 V · 100 Ah' : `AGM · ${ficha.modelo.includes('120') ? '120' : '100'} Ah`}</SvgText>
     <Puertos plano={plano} />
   </G>;
 }
@@ -247,8 +244,7 @@ export default function CuerpoEquipo(props: Props) {
     case 'inversor': cuerpo = <Inversor {...props} />; break;
     case 'cargador': cuerpo = <Cargador {...props} />; break;
     case 'inyector-poe': cuerpo = <Inyector {...props} />; break;
-    case 'olt': case 'odf': case 'switch': case 'modulo-sfp': case 'splitter': case 'cierre':
-      cuerpo = <EquipoRack {...props} />; break;
+    case 'olt': case 'odf': case 'switch': cuerpo = <EquipoRack {...props} />; break;
     case 'antena': cuerpo = <Antena {...props} />; break;
     case 'linea-ca': case 'linea-cd': case 'toma': case 'eliminador':
     case 'inyector-fuente': case 'convertidor-cd': cuerpo = <Alimentacion {...props} />; break;

@@ -98,8 +98,8 @@ test('los puertos y LED del equipo quedan sobre una carcasa o una cara física u
   }
 });
 
-test('las 74 fichas tienen plano con todos sus puertos y anclas únicas', () => {
-  expect(todas).toHaveLength(74);
+test('las 41 fichas tienen plano con todos sus puertos y anclas únicas', () => {
+  expect(todas).toHaveLength(41);
   for (const f of todas) {
     const plano = planoVista(f);
     expect(plano).not.toBeNull();
@@ -111,8 +111,7 @@ test('las 74 fichas tienen plano con todos sus puertos y anclas únicas', () => 
     expect(dentro(plano!)).toBe(true);
     for (const cara of f.frente.disposicion?.caras ?? []) {
       const orden = plano!.puertos.filter(p => p.cara === cara.id).sort((a, b) =>
-        cara.id === 'izq' || cara.id === 'der' || f.vista === 'controlador-mppt' || f.vista === 'odf' ||
-        (f.vista === 'switch' && cara.puertos.length > 12)
+        cara.id === 'izq' || cara.id === 'der' || f.vista === 'controlador-mppt' || f.vista === 'odf'
           ? (a.y + a.alto / 2) - (b.y + b.alto / 2) || a.x - b.x : a.x - b.x).map(p => p.id);
       expect(orden).toEqual(cara.puertos.flatMap(grupo => grupo.split('|')));
     }
