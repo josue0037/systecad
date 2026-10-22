@@ -19,6 +19,13 @@ const PANELES: Lugar = { edificio: NODO_TORRE, contenedor: "paneles" };
 const ENERGIA: Lugar = { edificio: NODO_ENERGIA, contenedor: "energia" };
 const RED: Lugar = { edificio: NODO_RED, contenedor: "red" };
 const FIBRA: Lugar = { edificio: NODO_RED, contenedor: "fibra" };
+const TORRE_2: Lugar = { edificio: NODO_TORRE, contenedor: "torre-2" };
+const PANELES_A: Lugar = { edificio: NODO_ENERGIA, contenedor: "paneles-a" };
+const PANELES_B: Lugar = { edificio: NODO_ENERGIA, contenedor: "paneles-b" };
+const PANELES_C: Lugar = { edificio: NODO_ENERGIA, contenedor: "paneles-c" };
+const ENERGIA_2: Lugar = { edificio: NODO_ENERGIA, contenedor: "energia-2" };
+const GEL: Lugar = { edificio: NODO_ENERGIA, contenedor: "gabinete-gel" };
+const RED_2: Lugar = { edificio: NODO_RED, contenedor: "red-2" };
 
 const EDIFICIOS: { id: string; nombre: string; indicaciones: string; x: number; y: number }[] = [
   { id: NODO_TORRE, nombre: "Ejemplo · Nodo solar: torre", indicaciones: "Paneles y radios del nodo.", x: 40, y: 40 },
@@ -34,6 +41,13 @@ const CONTENEDORES: { id: string; edificio: string; nombre: string; tipo: string
   { id: "energia", edificio: NODO_ENERGIA, nombre: "Rack de energía", tipo: "ct_rack" },
   { id: "red", edificio: NODO_RED, nombre: "Gabinete de red", tipo: "ct_gabinete" },
   { id: "fibra", edificio: NODO_RED, nombre: "Rack de fibra", tipo: "ct_rack" },
+  { id: "torre-2", edificio: NODO_TORRE, nombre: "Torre 2", tipo: "ct_torre" },
+  { id: "paneles-a", edificio: NODO_ENERGIA, nombre: "Soporte 645 W + 620 W", tipo: "ct_soporte" },
+  { id: "paneles-b", edificio: NODO_ENERGIA, nombre: "Soporte 710 W + 150 W", tipo: "ct_soporte" },
+  { id: "paneles-c", edificio: NODO_ENERGIA, nombre: "Soporte 520 W flexible", tipo: "ct_soporte" },
+  { id: "energia-2", edificio: NODO_ENERGIA, nombre: "Rack de energía 2", tipo: "ct_rack" },
+  { id: "gabinete-gel", edificio: NODO_ENERGIA, nombre: "Gabinete del sistema de gel", tipo: "ct_gabinete" },
+  { id: "red-2", edificio: NODO_RED, nombre: "Gabinete de red 2", tipo: "ct_gabinete" },
 ];
 
 const EQUIPOS: Equipo[] = [
@@ -61,20 +75,21 @@ const EQUIPOS: Equipo[] = [
   // Sistemas solares 3, 4 y 5: cada panel nuevo con su propio XTRA3210N (el XTRA limita la potencia si el panel
   // pasa de 390 W a 12 V). Cada banco recibe a lo más la corriente de carga que acepta: litio 80 A (dos XTRA de
   // 30 A) y gel 40 A (uno). El litio 1 alimenta el inversor de 800 W, que da la corriente del núcleo nuevo.
-  // Van sueltos en el edificio de energía: el rack y el soporte de paneles ya van llenos.
-  { id: "panel-645", modelo: "panel-longi-hi-mo-x10-645w-bifacial", en: { edificio: NODO_ENERGIA } },
-  { id: "proteccion-fv", modelo: "centro-carga-cd-800v-supresor-pl16acd", en: { edificio: NODO_ENERGIA }, nota: "Pastilla y supresor entre el panel y el controlador" },
-  { id: "xtra-645", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "lifepo4" } },
-  { id: "panel-520", modelo: "panel-flexible-520w-epl52072m10", en: { edificio: NODO_ENERGIA } },
-  { id: "xtra-520", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "gel" } },
-  { id: "panel-150", modelo: "panel-epcom-150w-epl15012", en: { edificio: NODO_ENERGIA } },
-  { id: "xtra-150", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "lifepo4" } },
+  // Paneles en tres soportes más; controladores e inversor en un segundo rack (el del gel, en su gabinete).
+  // Las baterías van en el piso, como las otras.
+  { id: "panel-645", modelo: "panel-longi-hi-mo-x10-645w-bifacial", en: PANELES_A },
+  { id: "proteccion-fv", modelo: "centro-carga-cd-800v-supresor-pl16acd", en: ENERGIA_2, nota: "Pastilla y supresor entre el panel y el controlador" },
+  { id: "xtra-645", modelo: "mppt-30a-voc100-xtra3210n", en: ENERGIA_2, ajustes: { perfilBateria: "lifepo4" } },
+  { id: "panel-520", modelo: "panel-flexible-520w-epl52072m10", en: PANELES_C },
+  { id: "xtra-520", modelo: "mppt-30a-voc100-xtra3210n", en: GEL, ajustes: { perfilBateria: "gel" } },
+  { id: "panel-150", modelo: "panel-epcom-150w-epl15012", en: PANELES_B },
+  { id: "xtra-150", modelo: "mppt-30a-voc100-xtra3210n", en: ENERGIA_2, ajustes: { perfilBateria: "lifepo4" } },
   { id: "litio-200", modelo: "bateria-lifepo4-12v-200ah-li200a12cv", en: { edificio: NODO_ENERGIA } },
-  { id: "inv-800", modelo: "inversor-ipower-800w-ip100011", en: { edificio: NODO_ENERGIA } },
-  { id: "panel-710", modelo: "panel-bifacial-tipo-n-710w", en: { edificio: NODO_ENERGIA } },
-  { id: "xtra-710", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "lifepo4" } },
-  { id: "panel-620", modelo: "panel-topcon-bifacial-620w", en: { edificio: NODO_ENERGIA } },
-  { id: "xtra-620", modelo: "mppt-30a-voc100-xtra3210n", en: { edificio: NODO_ENERGIA }, ajustes: { perfilBateria: "lifepo4" } },
+  { id: "inv-800", modelo: "inversor-ipower-800w-ip100011", en: ENERGIA_2 },
+  { id: "panel-710", modelo: "panel-bifacial-tipo-n-710w", en: PANELES_B },
+  { id: "xtra-710", modelo: "mppt-30a-voc100-xtra3210n", en: ENERGIA_2, ajustes: { perfilBateria: "lifepo4" } },
+  { id: "panel-620", modelo: "panel-topcon-bifacial-620w", en: PANELES_A },
+  { id: "xtra-620", modelo: "mppt-30a-voc100-xtra3210n", en: ENERGIA_2, ajustes: { perfilBateria: "lifepo4" } },
   { id: "gel-200", modelo: "bateria-gel-opzv-12v-200ah-pg12200", en: { edificio: NODO_ENERGIA } },
   { id: "litio-200-b", modelo: "bateria-lifepo4-12v-200ah-li200a12cv", en: { edificio: NODO_ENERGIA } },
   // Red: regleta, inyectores y routers
@@ -99,20 +114,20 @@ const EQUIPOS: Equipo[] = [
   { id: "elim-olt1", modelo: "eliminador-cd-generico", en: FIBRA, ajustes: { voltaje: "12", corriente: "1.5" } },
   { id: "olt1", modelo: "olt-deltastream-1p-ds-p7001-01", en: FIBRA, nota: "OLT chica para las dos casas" },
   // Núcleo nuevo: CCR2116 y switch de 16 en el rack de fibra; el gabinete y la torre ya van llenos, así que el
-  // balanceador, los inyectores y los radios nuevos quedan sueltos en su edificio
-  { id: "regleta-3", modelo: "regleta-6-tomas", en: { edificio: NODO_RED } },
+  // balanceador y los inyectores van en un segundo gabinete y los radios nuevos en una segunda torre
+  { id: "regleta-3", modelo: "regleta-6-tomas", en: RED_2 },
   { id: "ccr", modelo: "mikrotik-ccr2116-12g-4s", en: FIBRA, nota: "Router de núcleo" },
   { id: "sw16", modelo: "switch-16p-tl-sg1016d", en: FIBRA },
-  { id: "elim-ruijie", modelo: "eliminador-cd-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "12", corriente: "1.5" } },
-  { id: "ruijie", modelo: "ruijie-rg-eg1510xs-sdwan", en: { edificio: NODO_RED }, nota: "Balanceador de los proveedores" },
-  { id: "iny-3000l", modelo: "inyector-poe-fuente-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "24", corriente: "1" } },
-  { id: "iny-4600c", modelo: "inyector-poe-fuente-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "56", corriente: "1" } },
-  { id: "iny-liteap", modelo: "inyector-poe-fuente-generico", en: { edificio: NODO_RED }, ajustes: { voltaje: "24", corriente: "0.5" } },
+  { id: "elim-ruijie", modelo: "eliminador-cd-generico", en: RED_2, ajustes: { voltaje: "12", corriente: "1.5" } },
+  { id: "ruijie", modelo: "ruijie-rg-eg1510xs-sdwan", en: RED_2, nota: "Balanceador de los proveedores" },
+  { id: "iny-3000l", modelo: "inyector-poe-fuente-generico", en: RED_2, ajustes: { voltaje: "24", corriente: "1" } },
+  { id: "iny-4600c", modelo: "inyector-poe-fuente-generico", en: RED_2, ajustes: { voltaje: "56", corriente: "1" } },
+  { id: "iny-liteap", modelo: "inyector-poe-fuente-generico", en: RED_2, ajustes: { voltaje: "24", corriente: "0.5" } },
   { id: "epmp3000l", modelo: "cambium-epmp-3000l", en: TORRE, nota: "AP 2x2 para un sector chico" },
-  { id: "sectorial-2", modelo: "antena-sectorial-am-5g19-120", en: { edificio: NODO_TORRE }, nota: "Sector 2x2 del ePMP 3000L" },
-  { id: "force4600c", modelo: "cambium-epmp-force-4600c", en: { edificio: NODO_TORRE }, nota: "Enlace de 6 GHz con antena plato" },
-  { id: "plato", modelo: "antena-plato-25dbi-c060900d021a", en: { edificio: NODO_TORRE } },
-  { id: "liteap", modelo: "ubiquiti-liteap-ac-120", en: { edificio: NODO_TORRE }, nota: "AP de 120° para la Casa B" },
+  { id: "sectorial-2", modelo: "antena-sectorial-am-5g19-120", en: TORRE_2, nota: "Sector 2x2 del ePMP 3000L" },
+  { id: "force4600c", modelo: "cambium-epmp-force-4600c", en: TORRE_2, nota: "Enlace de 6 GHz con antena plato" },
+  { id: "plato", modelo: "antena-plato-25dbi-c060900d021a", en: TORRE_2 },
+  { id: "liteap", modelo: "ubiquiti-liteap-ac-120", en: TORRE_2, nota: "AP de 120° para la Casa B" },
   // Módulos: cada enlace BiDi lleva una pareja (uno en cada punta) unida por una sola fibra LC
   { id: "sfp10g-a", modelo: "sfp-plus-bidi-10g-1270-1330", en: { edificio: NODO_RED } },
   { id: "sfp10g-b", modelo: "sfp-plus-bidi-10g-1270-1330", en: { edificio: NODO_RED } },

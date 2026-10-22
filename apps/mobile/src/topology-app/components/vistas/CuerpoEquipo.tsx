@@ -103,14 +103,15 @@ function Router({ ficha, plano }: Props) {
 
 function Bateria({ ficha, plano }: Props) {
   const c = plano.carcasa, litio = ficha.quimica === 'LiFePO4';
+  const tapa = plano.colorTapa ?? (litio ? '#A8393F' : '#2C438F');
   const capacidad = ficha.sigla?.match(/(\d+)\s*Ah/)?.[1];
   const leyenda = [litio ? 'LiFePO4 12.8 V' : ficha.quimica ?? 'AGM', capacidad && `${capacidad} Ah`].filter(Boolean).join(' · ');
   return <G>
     <Rect x={c.x} y={46} width={c.ancho} height={c.alto - 32} rx={8} fill={plano.colorCarcasa} stroke="#9DA6B0" strokeWidth={2} />
-    <Rect x={c.x} y={39} width={c.ancho} height={33} rx={6} fill={litio ? '#A8393F' : '#2C438F'} />
+    <Rect x={c.x} y={39} width={c.ancho} height={33} rx={6} fill={tapa} />
     {plano.silueta === 'manijas' ? <G>
-      <Path d={`M ${c.x + 23} 42 V 20 H ${c.x + 47} V 42`} fill="none" stroke="#2C438F" strokeWidth={7} />
-      <Path d={`M ${c.x + c.ancho - 47} 42 V 20 H ${c.x + c.ancho - 23} V 42`} fill="none" stroke="#2C438F" strokeWidth={7} />
+      <Path d={`M ${c.x + 23} 42 V 20 H ${c.x + 47} V 42`} fill="none" stroke={tapa} strokeWidth={7} />
+      <Path d={`M ${c.x + c.ancho - 47} 42 V 20 H ${c.x + c.ancho - 23} V 42`} fill="none" stroke={tapa} strokeWidth={7} />
     </G> : <Path d={`M ${c.x + 32} 39 Q ${plano.ancho / 2} 3 ${c.x + c.ancho - 32} 39`} fill="none" stroke={litio ? '#D5B7B6' : '#343943'} strokeWidth={8} />}
     <Rect x={c.x + 15} y={88} width={c.ancho - 30} height={72} rx={4} fill="#FBFCFD" />
     {litio && <Path d={`M ${c.x + c.ancho - 76} 160 L ${c.x + c.ancho - 16} 88 H ${c.x + c.ancho - 16} V 160 Z`} fill="#E26742" opacity={0.85} />}

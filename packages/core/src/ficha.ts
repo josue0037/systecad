@@ -90,6 +90,8 @@ const disposicion = z.object({
   }).strict()).min(1),
   leds: z.object({ posicion: z.enum(['fila', 'columna-izq', 'arriba']) }).strict().optional(),
   colorCarcasa: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  /** Batería: color de la tapa cuando no es el de fábrica de su química. */
+  colorTapa: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   silueta: z.enum(['caja', 'antenas', 'plato', 'panel', 'rejilla', 'rack', 'cable', 'manijas']).optional(),
   contactosCa: z.union([z.literal(1), z.literal(2)]).optional(),
   foto: texto,
