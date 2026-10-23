@@ -1,0 +1,58 @@
+{
+  "id": "eliminador-ls108g-5v-0-6a",
+  "modelo": "Eliminador LS108G 5 V 0.6 A",
+  "marca": "TP-Link",
+  "sigla": "5 V",
+  "vista": "eliminador",
+  "rol": "eliminador",
+  "potenciaW": 3,
+  "fidelidad": {
+    "fuente": "Eliminador de fábrica según la ficha del equipo (LS108G): TP-Link LiteWave LS108G Datasheet (imagenes/_datos/docs/LS108G.pdf) y SYSCOM 174578 (imagenes/_datos/docs/Ficha Técnica - LS108G _ SYSCOM.pdf)",
+    "fecha": "2026-10-23"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        100,
+        240
+      ]
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "+",
+      "v": 5,
+      "imax": 0.6
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "-",
+      "v": 5,
+      "imax": 0.6
+    }
+  ],
+  "estados": []
+}

@@ -1,8 +1,9 @@
-import React from "react";
-import { Image, Linking, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect } from "react";
+import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Box, Cable, Building2, ExternalLink, X } from "lucide-react-native";
 import { describirAlimentacion, type FichaModelo } from "@compuzells/core";
 import type { Building, Container, DeviceInstance, DeviceModel } from "../types";
+import { HOJA } from "./estilosHoja";
 
 /** Lo que se muestra: un equipo o una caja (contenedor o edificio) con lo que tiene dentro. */
 export type Detalle =
@@ -16,6 +17,11 @@ interface Props {
   onConexiones?: () => void;
   /** Abre el contenedor (solo contenedores). */
   onAbrir?: () => void;
+  /**
+   * hoja: sube desde abajo con velo (teléfono). lateral: panel a la derecha del lienzo (escritorio).
+   * flotante: el mismo panel encima del lienzo, sin velo (pantallas medianas).
+   */
+  modo?: "hoja" | "lateral" | "flotante";
 }
 
 /** Paneles, baterías y controladores son la fuente misma; sin entrada de energía (splitter, ODF, antena) no hay nada que explicar. */
@@ -24,7 +30,15 @@ const seAlimenta = (ficha: FichaModelo) => !["panel-fv", "bateria", "controlador
     ficha.puertos.some(p => p.sentido === "entrada" && ["carga-cd", "bateria", "ac", "poe-in"].includes(p.tipo)));
 
 /** Hoja de solo lectura con los datos de un equipo o de una caja: sirve en el ejemplo y desde "Detalles". */
-export default function DetalleEquipo({ detalle, onClose, onConexiones, onAbrir }: Props) {
+export default function DetalleEquipo({ modo = "hoja", ...props }: Props) {
+  if (!props.detalle) return null;
+  return modo === "hoja" ? <HojaDetalle {...props} /> : <PanelDetalle {...props} flotante={modo === "flotante"} />;
+}
+
+const tituloDe = (detalle: Detalle) => detalle.tipo === "equipo"
+  ? detalle.modelo?.name ?? detalle.ficha?.modelo ?? "Equipo" : detalle.caja.name;
+
+function HojaDetalle({ detalle, onClose, onConexiones, onAbrir }: Props) {
   if (!detalle) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -32,8 +46,7 @@ export default function DetalleEquipo({ detalle, onClose, onConexiones, onAbrir 
         <TouchableOpacity style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Cerrar detalles" />
         <View style={styles.hoja} testID="detalle-equipo">
           <View style={styles.encabezado}>
-            <Text style={styles.titulo} numberOfLines={2}>{detalle.tipo === "equipo"
-              ? detalle.modelo?.name ?? detalle.ficha?.modelo ?? "Equipo" : detalle.caja.name}</Text>
+            <Text style={styles.titulo} numberOfLines={2}>{tituloDe(detalle)}</Text>
             <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Cerrar" style={styles.cerrar} testID="detalle-cerrar">
               <X size={18} color="#374151" />
             </TouchableOpacity>
@@ -48,12 +61,37 @@ export default function DetalleEquipo({ detalle, onClose, onConexiones, onAbrir 
   );
 }
 
-function ContenidoEquipo({ d, onConexiones }: { d: Extract<Detalle, { tipo: "equipo" }>; onConexiones?: () => void }) {
+/** En escritorio: panel junto al lienzo sin velo, como el del "!"; sigue al equipo que se toque y Esc lo cierra. */
+function PanelDetalle({ detalle, onClose, onConexiones, onAbrir, flotante }: Props & { flotante: boolean }) {
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } };
+    document.addEventListener("keydown", tecla);
+    return () => document.removeEventListener("keydown", tecla);
+  }, [onClose]);
+  if (!detalle) return null;
+  return <View style={[styles.panel, flotante && styles.flotante]} testID="detalle-equipo"
+    accessibilityRole={"complementary" as any} accessibilityLabel={`Detalles de ${tituloDe(detalle)}`}>
+    <View style={styles.encabezadoPanel}>
+      <Text style={styles.titulo} numberOfLines={2}>{tituloDe(detalle)}</Text>
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Cerrar detalles (Esc)" testID="detalle-cerrar"
+        style={({ hovered, focused }: any) => [styles.cerrarPanel, (hovered || focused) && styles.cerrarActivo]}>
+        <X size={18} color={HOJA.tinta2} />
+      </Pressable>
+    </View>
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+      {detalle.tipo === "equipo" ? <ContenidoEquipo d={detalle} onConexiones={onConexiones} alto={200} />
+        : <ContenidoCaja d={detalle} onAbrir={onAbrir} />}
+    </ScrollView>
+  </View>;
+}
+
+function ContenidoEquipo({ d, onConexiones, alto }: { d: Extract<Detalle, { tipo: "equipo" }>; onConexiones?: () => void; alto?: number }) {
   const { modelo, ficha, equipo } = d;
   const ayuda = ficha && seAlimenta(ficha) ? describirAlimentacion(ficha, equipo.ajustes) : undefined;
   const fuente = modelo?.source ?? ficha?.fidelidad.fuente;
   return <>
-    {modelo?.photo ? <Image source={{ uri: modelo.photo }} style={styles.foto} resizeMode="contain" accessibilityIgnoresInvertColors /> : null}
+    {modelo?.photo ? <Image source={{ uri: modelo.photo }} style={[styles.foto, alto ? { height: alto } : null]} resizeMode="contain" accessibilityIgnoresInvertColors /> : null}
     <Text style={styles.sub}>{[modelo?.brand ?? ficha?.marca, modelo?.model ?? ficha?.modelo].filter(Boolean).join(" · ")}</Text>
     {onConexiones ? <TouchableOpacity onPress={onConexiones} accessibilityRole="button" style={styles.boton} testID="detalle-conexiones">
       <Cable size={16} color="#1D4ED8" /><Text style={styles.botonTexto}>Conexiones ({d.cables})</Text>
@@ -105,6 +143,12 @@ const styles = StyleSheet.create({
   encabezado: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
   titulo: { flex: 1, fontSize: 16, fontWeight: "800", color: "#111827" },
   cerrar: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  panel: { width: 400, maxWidth: "42%", backgroundColor: HOJA.fondo, borderLeftWidth: 1, borderLeftColor: HOJA.borde, minHeight: 0 },
+  flotante: { position: "absolute", top: 8, right: 8, bottom: 8, maxWidth: "70%", borderWidth: 1, borderColor: HOJA.borde, borderRadius: HOJA.radio, overflow: "hidden", zIndex: 30,
+    shadowColor: "#0F172A", shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  encabezadoPanel: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: HOJA.borde },
+  cerrarPanel: { width: 34, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", cursor: "pointer" } as any,
+  cerrarActivo: { backgroundColor: HOJA.gris },
   foto: { width: "100%", height: 160, borderRadius: 10, backgroundColor: "#fff" },
   sub: { color: "#6B7280", fontSize: 13 },
   caja: { backgroundColor: "#fff", borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", padding: 12, gap: 6 },

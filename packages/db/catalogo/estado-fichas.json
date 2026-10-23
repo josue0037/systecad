@@ -62,13 +62,31 @@
   "eliminador-cd-generico": {
     "estado": "EN_REVISION"
   },
+  "eliminador-ds-p7001-01-12v-1-5a": {
+    "estado": "EN_REVISION"
+  },
+  "eliminador-hap-lite-5v-0-7a": {
+    "estado": "EN_REVISION"
+  },
   "eliminador-hex-s-24v-1-2a": {
+    "estado": "EN_REVISION"
+  },
+  "eliminador-ls108g-5v-0-6a": {
     "estado": "EN_REVISION"
   },
   "eliminador-rb4011-24v-1-5a": {
     "estado": "EN_REVISION"
   },
+  "eliminador-rg-eg209gs-12v-1-5a": {
+    "estado": "EN_REVISION"
+  },
   "eliminador-tl-wr840n-9v-0-6a": {
+    "estado": "EN_REVISION"
+  },
+  "eliminador-xc220-g3-12v-1a": {
+    "estado": "EN_REVISION"
+  },
+  "eliminador-xn020-g3v-12v-0-6a": {
     "estado": "EN_REVISION"
   },
   "inversor-contactos-12v-300w": {

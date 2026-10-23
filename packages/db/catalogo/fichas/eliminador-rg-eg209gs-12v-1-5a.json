@@ -1,0 +1,60 @@
+{
+  "id": "eliminador-rg-eg209gs-12v-1-5a",
+  "modelo": "Eliminador RG-EG209GS 12 V 1.5 A",
+  "marca": "Ruijie",
+  "sigla": "12 V",
+  "vista": "eliminador",
+  "rol": "eliminador",
+  "potenciaW": 18,
+  "fidelidad": {
+    "fuente": "Eliminador de fábrica según la ficha del equipo (Reyee RG-EG209GS (router multi-WAN, 9 puertos)): Ruijie Reyee RG-EG209GS Datasheet (imagenes/_datos/docs/RGEG209GS_Datasheet.pdf) y Hardware Installation and Reference Guide V1.3, 2025 (imagenes/_datos/docs/Router balanceador SD‑WAN 9 WAN 4 Gbps.pdf)",
+    "fecha": "2026-10-23"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        100,
+        240
+      ]
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "imax": 1.5
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "imax": 1.5
+    }
+  ],
+  "estados": []
+}

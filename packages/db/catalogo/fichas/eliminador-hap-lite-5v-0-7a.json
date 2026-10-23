@@ -1,0 +1,60 @@
+{
+  "id": "eliminador-hap-lite-5v-0-7a",
+  "modelo": "Eliminador hAP lite (RB941-2nD) 5 V 0.7 A",
+  "marca": "MikroTik",
+  "sigla": "5 V",
+  "vista": "eliminador",
+  "rol": "eliminador",
+  "potenciaW": 3.5,
+  "fidelidad": {
+    "fuente": "Eliminador de fábrica según la ficha del equipo (hAP lite (RB941-2nD)): MikroTik hAP lite brochure (imagenes/_datos/docs/MikroTik hAP Lite.pdf) y guía rápida SYSCOM de la serie hAP/mAP lite (imagenes/_datos/docs/Manual Serie hAP_mAP lite.pdf)",
+    "fecha": "2026-10-23"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        100,
+        240
+      ]
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "micro-USB 5 V"
+      },
+      "polaridad": "+",
+      "v": 5,
+      "imax": 0.7
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "micro-USB 5 V"
+      },
+      "polaridad": "-",
+      "v": 5,
+      "imax": 0.7
+    }
+  ],
+  "estados": []
+}
