@@ -19,6 +19,7 @@ import { useHistorial } from "../store/historial";
 import GuideOverlay from "../components/GuideOverlay";
 import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/ConnectionsLayer";
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
+import DetalleEquipo, { type Detalle } from "../components/DetalleEquipo";
 import RightCatalogOverlay from "../components/RightCatalogOverlay";
 import FocusRing from "../components/FocusRing";
 import SalidasContenedor from "../components/SalidasContenedor";
@@ -78,9 +79,11 @@ const SEPARACION_AMBOS = 120;
  * `contenedorId`, de donde se viene), con el cable resaltado. Un extremo fuera de contenedor se dibuja suelto.
  * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, soloLectura = false, contenedorId, ambosDe, cableInicial, onAbrirContenedor, onSalida, pantallaCompleta = false, onPantallaCompleta }: {
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, pantallaCompleta = false, onPantallaCompleta }: {
   onIrCatalogo?: () => void; onVerCompatibles?: () => void; onAyuda?: () => void; soloLectura?: boolean;
   contenedorId?: ID | null; ambosDe?: ID | null; cableInicial?: ID | null; onAbrirContenedor?: (id: ID) => void; onSalida?: (connectionId: ID) => void;
+  /** Equipo que se centra y resalta al llegar (Volver al origen). */
+  focoInicial?: ID | null;
   /** Sin barras: solo el lienzo, con Ajustar y Salir flotando arriba a la derecha. */
   pantallaCompleta?: boolean; onPantallaCompleta?: (activa: boolean) => void;
 }) {
@@ -162,6 +165,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
 
   // ---- menú de acciones de un objeto (sacar al lienzo / editar) ----
   const [objectMenu, setObjectMenu] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
+  // hoja de solo lectura con los datos de un equipo o una caja (en el ejemplo, al tocarlos; en tu topología, con Detalles)
+  const [detalleDe, setDetalleDe] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
 
   // al empezar a arrastrar un elemento, cerramos el menú abierto: el gesto
   // es "mover", no "abrir opciones", y el tap retrasado del clic previo no
@@ -393,6 +398,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
       if (!desplazamientoPrevio.current) desplazamientoPrevio.current = { ...scrollOffset.current, zoom: zoomLevel };
       setZoomLevel(1);
       setTimeout(() => desplazarA(0, 0, false), 0);
+      // los equipos anidados se miden después de dibujarse: se espera un poco antes de centrar
+      if (focoInicial) setTimeout(() => setPendingFocusId(focoInicial), 250);
     } else if (desplazamientoPrevio.current) {
       const previo = desplazamientoPrevio.current;
       desplazamientoPrevio.current = null;
@@ -400,7 +407,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
       setTimeout(() => desplazarA(previo.x, previo.y, false), 50);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contenedorId, ambosDe, cableInicial]);
+  }, [contenedorId, ambosDe, cableInicial, focoInicial]);
   const topLevelContainers = containersList.filter((c) => !c.buildingId);
   const topLevelDevices = devicesList.filter((d) => !d.containerId && !d.buildingId);
   const isEmptyCanvas = buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0;
@@ -592,7 +599,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   };
 
   const handleDeviceSingleTap = (id: ID) => {
-    if (navMode === "pan" || soloLectura) return; // Bloquear interacción en modo manita
+    if (navMode === "pan") return; // Bloquear interacción en modo manita
+    if (soloLectura) { setCableSel(null); setDetalleDe({ type: "device", id }); return; }
     if (connectMode) {
       connectTapDevice(id);
       return;
@@ -685,6 +693,26 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     return false;
   })();
 
+  const detalle: Detalle | null = (() => {
+    if (!detalleDe) return null;
+    if (detalleDe.type === "device") {
+      const equipo = devices[detalleDe.id];
+      if (!equipo) return null;
+      return { tipo: "equipo", equipo, modelo: deviceModels[equipo.modelId], ficha: fichas[equipo.modelId],
+        cables: cablesVisibles.filter(c => c.sourceDeviceId === equipo.id || c.targetDeviceId === equipo.id).length };
+    }
+    const esEdificio = detalleDe.type === "building";
+    const caja = esEdificio ? buildings[detalleDe.id] : containers[detalleDe.id];
+    if (!caja) return null;
+    const nombreEquipo = (d: { modelId: ID }) => deviceModels[d.modelId]?.name ?? fichas[d.modelId]?.modelo ?? "Equipo";
+    const dentro = esEdificio
+      ? [...containersList.filter(c => c.buildingId === caja.id).map(c => c.name),
+        ...devicesList.filter(d => d.buildingId === caja.id && !d.containerId).map(nombreEquipo)]
+      : devicesList.filter(d => d.containerId === caja.id).map(nombreEquipo);
+    return { tipo: "caja", caja, esEdificio, dentro,
+      tipoCaja: esEdificio ? "Edificio" : containerTypes.find(t => t.id === (caja as Container).typeId)?.label };
+  })();
+
   const objectMenuActions = objectMenu
     ? [
         ...(objectMenu.type === "device"
@@ -696,6 +724,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
                 ).length})`,
                 onPress: () => setConnectionsModal({ deviceId: objectMenu.id }),
               },
+              { icon: "info" as const, label: "Detalles", onPress: () => { setDetalleDe({ type: "device", id: objectMenu.id }); setObjectMenu(null); } },
             ]
           : []),
         ...(objectMenuIsNested
@@ -1072,7 +1101,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
         subtitle={type?.label}
         accentColor="#7C3AED"
         onEdit={soloLectura ? undefined : () => setContainerForm({ visible: true, id: c.id })}
-        onHeaderSingleTap={soloLectura ? undefined : () => setObjectMenu({ type: "container", id: c.id })}
+        onHeaderSingleTap={soloLectura ? () => setDetalleDe({ type: "container", id: c.id }) : () => setObjectMenu({ type: "container", id: c.id })}
         onAdd={soloLectura ? undefined : () => setDeviceForm({ visible: true, at: { x: c.x, y: c.y, buildingId: c.buildingId, containerId: c.id } })}
         onAbrir={onAbrirContenedor && !enContenedor ? () => onAbrirContenedor(c.id) : undefined}
         bloqueado={soloLectura}
@@ -1104,7 +1133,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
         subtitle="Edificio"
         accentColor="#1D4ED8"
         onEdit={soloLectura ? undefined : () => setBuildingForm({ visible: true, id: b.id })}
-        onHeaderSingleTap={soloLectura ? undefined : () => setObjectMenu({ type: "building", id: b.id })}
+        onHeaderSingleTap={soloLectura ? () => setDetalleDe({ type: "building", id: b.id }) : () => setObjectMenu({ type: "building", id: b.id })}
         onAdd={soloLectura ? undefined : () => setBuildingAddMenu({ visible: true, buildingId: b.id })}
         bloqueado={soloLectura}
         addLabel="agregar"
@@ -1168,7 +1197,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   } else if (statusMessage) {
     helpText = statusMessage;
   } else if (soloLectura) {
-    helpText = "Desliza para recorrer el lienzo · Toca un borne o un cable para ver sus datos";
+    helpText = "Desliza para recorrer el lienzo · Toca un equipo, un borne o un cable para ver sus datos";
   } else if (pendingSource) {
     helpText = "Toca el dispositivo destino…";
   } else if (pendingPort) {
@@ -1673,11 +1702,15 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         createBetween={connectionForm.between}
         onClose={() => setConnectionForm({ visible: false })}
       />
+      <DetalleEquipo detalle={detalle} onClose={() => setDetalleDe(null)}
+        onConexiones={detalleDe?.type === "device" ? () => { setConnectionsModal({ deviceId: detalleDe.id }); setDetalleDe(null); } : undefined}
+        onAbrir={detalleDe?.type === "container" && onAbrirContenedor && !enContenedor
+          ? () => { onAbrirContenedor(detalleDe.id); setDetalleDe(null); } : undefined} />
       <DeviceConnectionsModal
         visible={!!connectionsModal}
         deviceId={connectionsModal?.deviceId ?? null}
         onClose={() => setConnectionsModal(null)}
-        onEditConnection={(connId) => {
+        onEditConnection={soloLectura ? undefined : (connId) => {
           setConnectionsModal(null);
           setConnectionForm({ visible: true, id: connId });
         }}

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LogOut, MessageSquare, Ruler, Share2, Sparkles, Undo2 } from "lucide-react-native";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MessageSquare, Ruler, Share2, Sparkles, Undo2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -26,7 +26,7 @@ import { ACTUAL, sinLeer, useActualizacion } from "./novedades";
 
 type Pestana = "lienzo" | "escala" | "catalogo" | "feedback";
 /** Dónde está el técnico: la pestaña y, en Lienzo, el contenedor abierto; en Escala real, lo resaltado. */
-interface Lugar { pestana: Pestana; contenedor?: ID | null; cable?: ID | null; ambos?: ID | null }
+interface Lugar { pestana: Pestana; contenedor?: ID | null; cable?: ID | null; ambos?: ID | null; foco?: ID | null }
 const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
   { id: "lienzo", texto: "Lienzo", Icono: Share2 },
   { id: "escala", texto: "Escala real", Icono: Ruler },
@@ -49,11 +49,26 @@ export default function BetaApp() {
   // cada salto entre vistas (abrir contenedor, ir a escala real) se apila para el botón Volver
   const [pila, setPila] = useState<Lugar[]>([]);
   const pestana = lugar.pestana;
-  const setPestana = (p: Pestana) => { setPila([]); setLugar({ pestana: p }); };
+  // contenedor y equipo de donde salió el cable que se siguió: "Volver al origen" regresa directo ahí
+  const [origen, setOrigen] = useState<{ contenedor: ID; equipo: ID } | null>(null);
+  const setPestana = (p: Pestana) => { setPila([]); setOrigen(null); setLugar({ pestana: p }); };
   const ir = (nuevo: Lugar) => { setPila(previos => [...previos, lugar]); setLugar(nuevo); };
+  const seguirSalida = (cable: ID) => {
+    const c = connections[cable], contenedor = lugar.contenedor;
+    const equipo = c && contenedor ? [c.sourceDeviceId, c.targetDeviceId].find(id => devices[id]?.containerId === contenedor) : undefined;
+    if (!origen && contenedor && equipo) setOrigen({ contenedor, equipo });
+    ir({ pestana: "lienzo", contenedor, ambos: cable });
+  };
+  const volverAlOrigen = () => {
+    if (!origen) return;
+    setPila([]);
+    setLugar({ pestana: "lienzo", contenedor: origen.contenedor, foco: origen.equipo });
+    setOrigen(null);
+  };
   const volver = () => {
     const previo = pila[pila.length - 1];
-    if (!previo) { setLugar({ pestana }); return; }
+    if (!previo) { setOrigen(null); setLugar({ pestana }); return; }
+    if (pila.length === 1) setOrigen(null);
     setPila(pila.slice(0, -1));
     setLugar(previo);
   };
@@ -64,6 +79,9 @@ export default function BetaApp() {
     const d = id ? devices[id] : undefined;
     return d?.containerId && containers[d.containerId] ? containers[d.containerId].name : (d ? catalogoBeta.fichas[d.modelId]?.modelo : undefined) ?? "Equipo";
   };
+  const nombreEquipo = (id: ID) => { const d = devices[id]; return (d ? catalogoBeta.fichas[d.modelId]?.modelo : undefined) ?? "el equipo"; };
+  // el botón sobra donde ya se está en el origen (dentro del contenedor, sin seguir un cable)
+  const verOrigen = !!origen && (pestana !== "lienzo" || !!lugar.ambos || lugar.contenedor !== origen.contenedor);
   const nombreAmbos = (id: ID) => { const c = connections[id]; return c ? `${nombreExtremo(c.sourceDeviceId)} ⇄ ${nombreExtremo(c.targetDeviceId)}` : "Ambos extremos"; };
   const nombreLugar = (l: Lugar) => l.pestana === "escala" ? "Escala real"
     : l.ambos ? nombreAmbos(l.ambos)
@@ -294,6 +312,13 @@ export default function BetaApp() {
           <ChevronLeft size={16} color="#3730A3" />
           <Text style={{ color: "#3730A3", fontWeight: "700" }} numberOfLines={1}>{angosta ? "Volver" : `Volver a ${nombreLugar(pila[pila.length - 1] ?? { pestana })}`}</Text>
         </TouchableOpacity>
+        {verOrigen && origen ? <TouchableOpacity onPress={volverAlOrigen} accessibilityRole="button" testID="beta-volver-origen"
+          accessibilityLabel={`Volver al origen: ${nombreEquipo(origen.equipo)} en ${containers[origen.contenedor]?.name ?? "el contenedor"}`}
+          style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, paddingHorizontal: 10, borderRadius: 8, backgroundColor: "#3730A3" }}>
+          <LocateFixed size={16} color="#fff" />
+          {angosta ? null : <Text style={{ color: "#fff", fontWeight: "700", maxWidth: 260 }} numberOfLines={1}>
+            Volver a {nombreEquipo(origen.equipo)} en {containers[origen.contenedor]?.name ?? "el contenedor"}</Text>}
+        </TouchableOpacity> : null}
         <Text style={{ flex: 1, color: "#3730A3", fontSize: 13 }} numberOfLines={1}>
           {pestana === "lienzo" && lugar.ambos ? nombreAmbos(lugar.ambos)
             : pestana === "lienzo" && lugar.contenedor ? `Dentro de ${containers[lugar.contenedor]?.name ?? "el contenedor"}`
@@ -320,7 +345,8 @@ export default function BetaApp() {
             contenedorId={pestana === "lienzo" ? lugar.contenedor : null} ambosDe={pestana === "lienzo" ? lugar.ambos : null} cableInicial={lugar.cable}
             pantallaCompleta={completa} onPantallaCompleta={setPantallaCompleta}
             onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id })}
-            onSalida={id => ir({ pestana: "lienzo", contenedor: lugar.contenedor, ambos: id })} />
+            focoInicial={pestana === "lienzo" ? lugar.foco : null}
+            onSalida={seguirSalida} />
         </View>
       </View>
       {pestana === "escala" ? <View style={{ flex: 1, minHeight: 0 }}>

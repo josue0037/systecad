@@ -9,7 +9,8 @@ interface Props {
   visible: boolean;
   deviceId: ID | null;
   onClose: () => void;
-  onEditConnection: (connectionId: ID) => void;
+  /** Sin él (lienzo de ejemplo) la lista es solo para ver. */
+  onEditConnection?: (connectionId: ID) => void;
   /** cerrar el panel y resaltar el cable en el lienzo */
   onVerEnLienzo: (connectionId: ID) => void;
 }
@@ -103,9 +104,9 @@ export default function DeviceConnectionsModal({ visible, deviceId, onClose, onE
                   <TouchableOpacity style={styles.editBtn} onPress={() => onVerEnLienzo(c.id)}>
                     <Text style={styles.editText}>Ver en lienzo</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.editBtn} onPress={() => onEditConnection(c.id)}>
+                  {onEditConnection ? <TouchableOpacity style={styles.editBtn} onPress={() => onEditConnection(c.id)}>
                     <Text style={styles.editText}>Editar</Text>
-                  </TouchableOpacity>
+                  </TouchableOpacity> : null}
                 </View>
               </View>
             );

@@ -1,15 +1,16 @@
 import React from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Cable, CircleArrowOutUpRight, Pencil, Plus, Server, Building2, Trash2 } from "lucide-react-native";
+import { Cable, CircleArrowOutUpRight, Info, Pencil, Plus, Server, Building2, Trash2 } from "lucide-react-native";
 
 interface Action {
   label: string;
-  icon?: "connections" | "release" | "edit" | "addContainer" | "addDevice" | "building" | "delete";
+  icon?: "connections" | "info" | "release" | "edit" | "addContainer" | "addDevice" | "building" | "delete";
   onPress: () => void;
 }
 
 const actionIcons = {
   connections: Cable,
+  info: Info,
   release: CircleArrowOutUpRight,
   edit: Pencil,
   addContainer: Server,

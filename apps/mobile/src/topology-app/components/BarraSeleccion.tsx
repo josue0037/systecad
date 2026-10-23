@@ -1,15 +1,15 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Cable, CircleArrowOutUpRight, Pencil, Trash2, X } from "lucide-react-native";
+import { Cable, CircleArrowOutUpRight, Info, Pencil, Trash2, X } from "lucide-react-native";
 
 interface Accion {
   label: string;
-  icon?: "connections" | "release" | "edit" | "delete";
+  icon?: "connections" | "info" | "release" | "edit" | "delete";
   peligro?: boolean;
   onPress: () => void;
 }
 
-const iconos = { connections: Cable, release: CircleArrowOutUpRight, edit: Pencil, delete: Trash2 };
+const iconos = { connections: Cable, info: Info, release: CircleArrowOutUpRight, edit: Pencil, delete: Trash2 };
 
 interface Props {
   x: number;
