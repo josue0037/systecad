@@ -1,6 +1,19 @@
 {
   "versiones": [
     {
+      "version": "0.10.0",
+      "fecha": "2026-10-23",
+      "titulo": "Detalles de cada equipo y Volver al origen",
+      "resumen": "Toca un equipo en el ejemplo, o usa Detalles en tu topología, para ver sus datos sin editarlo. Al seguir un cable que sale de un contenedor, un botón te regresa al equipo de donde salió.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "En el ejemplo, tocar un equipo abre sus detalles: foto, especificaciones, cómo se alimenta, puertos, conexiones y la liga a la ficha del proveedor." },
+        { "tipo": "nuevo", "texto": "En el ejemplo, tocar el encabezado de un contenedor o edificio muestra qué tiene dentro y, en un contenedor, el botón para abrirlo." },
+        { "tipo": "nuevo", "texto": "En tu topología, la barra del equipo seleccionado tiene el botón Detalles, con la misma hoja." },
+        { "tipo": "nuevo", "texto": "Volver al origen: al seguir un cable que sale de un contenedor, regresa directo a ese contenedor y resalta el equipo de donde salió el cable." },
+        { "tipo": "mejora", "texto": "En el ejemplo, la lista de conexiones de un equipo ya no ofrece Editar." }
+      ]
+    },
+    {
       "version": "0.9.1",
       "fecha": "2026-10-22",
       "titulo": "Zoom con dos dedos y lienzo sin pérdidas",
