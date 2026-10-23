@@ -3359,7 +3359,16 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Apaga el radio antes de trabajar frente a su antena.",
+            "fuente": "Guía rápida de la serie ePMP (Force 130)"
+          }
+        ]
+      }
     },
     "cambium-epmp-force-4600c": {
       "id": "cambium-epmp-force-4600c",
@@ -3874,7 +3883,16 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Apaga el radio antes de trabajar frente a su antena.",
+            "fuente": "Guía rápida de la serie ePMP (Force 130)"
+          }
+        ]
+      }
     },
     "cargador-npb-240-12tb-13-5a": {
       "id": "cargador-npb-240-12tb-13-5a",
@@ -6572,7 +6590,18 @@
           "poe": "pasivo-56"
         }
       ],
-      "estados": []
+      "estados": [],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Usa solo el adaptador PoE de Cambium indicado para este radio.",
+            "porQue": "Cada radio ePMP pide su propio voltaje de PoE; otro adaptador puede no encenderlo o dañarlo.",
+            "peligro": "sobrecarga",
+            "fuente": "Guía rápida de la serie ePMP (Force 130)"
+          }
+        ]
+      }
     },
     "inyector-cambium-force130-24v": {
       "id": "inyector-cambium-force130-24v",
@@ -6626,7 +6655,18 @@
           "poe": "pasivo-24"
         }
       ],
-      "estados": []
+      "estados": [],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Usa solo el adaptador PoE de Cambium indicado para este radio.",
+            "porQue": "Cada radio ePMP pide su propio voltaje de PoE; otro adaptador puede no encenderlo o dañarlo.",
+            "peligro": "sobrecarga",
+            "fuente": "Guía rápida de la serie ePMP (Force 130)"
+          }
+        ]
+      }
     },
     "inyector-cambium-force4625-56v": {
       "id": "inyector-cambium-force4625-56v",
@@ -6680,7 +6720,18 @@
           "poe": "pasivo-56"
         }
       ],
-      "estados": []
+      "estados": [],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Usa solo el adaptador PoE de Cambium indicado para este radio.",
+            "porQue": "Cada radio ePMP pide su propio voltaje de PoE; otro adaptador puede no encenderlo o dañarlo.",
+            "peligro": "sobrecarga",
+            "fuente": "Guía rápida de la serie ePMP (Force 130)"
+          }
+        ]
+      }
     },
     "inyector-litebeam-m5-24v-0-2a": {
       "id": "inyector-litebeam-m5-24v-0-2a",
@@ -6735,7 +6786,30 @@
           "poe": "pasivo-24"
         }
       ],
-      "estados": []
+      "estados": [],
+      "instalacion": {
+        "ordenConexion": [
+          [
+            "poe-out"
+          ],
+          [
+            "lan-in"
+          ],
+          [
+            "ac-in"
+          ]
+        ],
+        "ordenDesconexion": "inverso",
+        "fuenteOrden": "Guía rápida LiteBeam M5",
+        "notas": [
+          {
+            "fase": "conectar",
+            "texto": "Usa cable blindado; la tierra va por el contacto aterrizado del adaptador.",
+            "peligro": "descarga",
+            "fuente": "Guía rápida LiteBeam M5"
+          }
+        ]
+      }
     },
     "inyector-poe-fuente-generico": {
       "id": "inyector-poe-fuente-generico",
@@ -6888,7 +6962,30 @@
           "poe": "pasivo-24"
         }
       ],
-      "estados": []
+      "estados": [],
+      "instalacion": {
+        "ordenConexion": [
+          [
+            "poe-out"
+          ],
+          [
+            "lan-in"
+          ],
+          [
+            "ac-in"
+          ]
+        ],
+        "ordenDesconexion": "inverso",
+        "fuenteOrden": "Guía rápida PowerBeam M2",
+        "notas": [
+          {
+            "fase": "conectar",
+            "texto": "Usa cable blindado; la tierra va por el contacto aterrizado del adaptador.",
+            "peligro": "descarga",
+            "fuente": "Guía rápida PowerBeam M2"
+          }
+        ]
+      }
     },
     "linea-cd-bateria-solar": {
       "id": "linea-cd-bateria-solar",
@@ -7929,7 +8026,21 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "conectar",
+            "texto": "Si lo alimentas por PoE en ether1 (12 a 57 V), no conectes también el eliminador al jack.",
+            "fuente": "Guía rápida hEX S (doc. 50619)"
+          },
+          {
+            "fase": "conectar",
+            "texto": "Con PoE 802.3af/at se recomienda no aterrizar el hEX S.",
+            "fuente": "Guía rápida hEX S (doc. 50619)"
+          }
+        ]
+      }
     },
     "mikrotik-rb4011igs-rm": {
       "id": "mikrotik-rb4011igs-rm",
@@ -8295,7 +8406,22 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "conectar",
+            "texto": "El PoE de entrada (pasivo, 18 a 57 V) va solo en el puerto 1; el puerto 10 da PoE de salida.",
+            "fuente": "Hoja de datos RB4011iGS+RM"
+          },
+          {
+            "fase": "conectar",
+            "texto": "Con PoE de salida el RB4011 consume hasta 33 W: cuéntalo en el consumo del inversor o de la batería.",
+            "peligro": "sobrecarga",
+            "fuente": "Hoja de datos RB4011iGS+RM"
+          }
+        ]
+      }
     },
     "mikrotik-rbgpoe": {
       "id": "mikrotik-rbgpoe",
@@ -14740,7 +14866,16 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "conectar",
+            "texto": "Primero el cable del radio al puerto POE del adaptador, después la red al LAN y al final la corriente. Usa cable blindado.",
+            "fuente": "Guía rápida UniFi AC LR"
+          }
+        ]
+      }
     }
   }
 }

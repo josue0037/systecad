@@ -129,6 +129,8 @@ export interface Connection {
   targetDeviceId: ID;
   targetPort?: string;
   physicalLabel?: string;
+  /** Cuándo se dibujó (ms): el "!" avisa si se conectó fuera del orden del manual. */
+  creadoEn?: number;
 }
 
 /** El diagrama de topología es la "hoja" completa: agrupa todo lo que hay

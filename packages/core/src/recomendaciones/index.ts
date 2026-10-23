@@ -3,6 +3,7 @@ import type { Rol } from '../reglas/tipos';
 import { calcularMagnitudes, type ConexionDiagrama, type DispositivoDiagrama } from '../reglas/magnitudes';
 import { resolverEnergia } from '../reglas/energia';
 import { validarConexion } from '../reglas/motor';
+import { cablesMaximos } from '../reglas/ocupacion';
 
 type Puerto = FichaModelo['puertos'][number];
 export type FaseRecomendacion = 'preparar' | 'conectar' | 'energizar' | 'desconectar';
@@ -10,6 +11,9 @@ export type FaseRecomendacion = 'preparar' | 'conectar' | 'energizar' | 'descone
 export type EstadoPaso = 'hecho' | 'pendiente' | 'revisar' | 'info';
 
 export interface EquipoRecomendacion extends DispositivoDiagrama { nombre?: string }
+/** `creadoEn` (ms) dice en qué orden se dibujaron los cables; los lienzos viejos no lo tienen. */
+export interface ConexionRecomendacion extends ConexionDiagrama { creadoEn?: number }
+export interface BorneRecomendado { equipo: string; puerto: string }
 export interface PasoRecomendado {
   id: string;
   fase: FaseRecomendacion;
@@ -19,10 +23,15 @@ export interface PasoRecomendado {
   fuente?: string;
   estado: EstadoPaso;
   equipos: string[];
-  /** Bornes que une el paso, para resaltarlos en el lienzo. */
-  puertos?: { equipo: string; puerto: string }[];
-  /** Al quitar este equipo, estos se quedan sin energía. */
+  /** Bornes del equipo del paso, para resaltarlos en el lienzo. */
+  puertos?: BorneRecomendado[];
+  /** Bornes libres del otro lado (un equipo del lienzo que sirve), cuando el cable aún falta. */
+  destinos?: BorneRecomendado[];
+  /** Se conectó antes que un paso anterior del mismo equipo: solo avisa. */
+  fueraDeOrden?: boolean;
+  /** Al quitar este equipo, estos se quedan sin energía (nombres y, para marcarlos en el lienzo, ids). */
   sinEnergia?: string[];
+  sinEnergiaIds?: string[];
 }
 export interface Recomendaciones { pasos: PasoRecomendado[]; pendientes: number; vacio: boolean }
 
@@ -35,7 +44,7 @@ const PLANTILLAS: Partial<Record<Rol, { tipos: Puerto['tipo'][]; fuente: string 
   'controlador-mppt': { tipos: ['bateria', 'carga-cd', 'FV'], fuente: 'Orden común de los controladores MPPT (este modelo aún no tiene manual en la app)' },
   inversor: { tipos: ['bateria', 'ac'], fuente: 'Orden común de los inversores (este modelo aún no tiene manual en la app)' },
   cargador: { tipos: ['bateria', 'ac'], fuente: 'Orden común de los cargadores (este modelo aún no tiene manual en la app)' },
-  'inyector-fuente': { tipos: ['poe-out', 'datos', 'ac'], fuente: 'Guías rápidas de PowerBeam M2, LiteBeam M5 y UniFi AC LR' },
+  'inyector-fuente': { tipos: ['poe-out', 'datos', 'ac'], fuente: 'Orden común de los adaptadores PoE (guías rápidas de Ubiquiti)' },
 };
 
 const POR_QUE: Partial<Record<Puerto['tipo'], string>> = {
@@ -58,12 +67,12 @@ const tieneEnergia = (e?: { origen?: unknown; voltajeCA?: number; voltajeEntrada
  * energizar y en qué orden desconectar, con la fuente del manual de cada paso.
  * No bloquea nada: solo dice el orden y marca lo que ya está hecho.
  */
-export function recomendar(catalogo: FichaModelo[], dispositivos: EquipoRecomendacion[], conexiones: ConexionDiagrama[]): Recomendaciones {
+export function recomendar(catalogo: FichaModelo[], dispositivos: EquipoRecomendacion[], conexiones: ConexionRecomendacion[]): Recomendaciones {
   const fichas = new Map(catalogo.map(f => [f.id, f]));
   const equipos: Equipo[] = dispositivos.flatMap(d => { const ficha = fichas.get(d.modeloId); return ficha ? [{ ...d, ficha }] : []; });
   const porId = new Map(equipos.map(e => [e.id, e]));
   const nombre = (e: Equipo) => e.nombre?.trim() || e.ficha.modelo;
-  const vecinos = new Map<string, { equipo: Equipo; puerto: Puerto; conexion: ConexionDiagrama }[]>();
+  const vecinos = new Map<string, { equipo: Equipo; puerto: Puerto; conexion: ConexionRecomendacion }[]>();
   for (const c of conexiones) {
     const a = porId.get(c.desde), b = porId.get(c.hacia);
     const pa = a?.ficha.puertos.find(p => p.id === c.puertoDesde), pb = b?.ficha.puertos.find(p => p.id === c.puertoHacia);
@@ -119,12 +128,14 @@ export function recomendar(catalogo: FichaModelo[], dispositivos: EquipoRecomend
       fuente: 'Manual EPEVER XTRA-N, 2.4 · Manual EPEVER Tracer AN, 2.5' });
   }
   const conOrden = ordenados(ORDEN_CONECTAR);
-  for (const e of conOrden) for (const nota of e.ficha.instalacion?.notas ?? []) if (nota.fase === 'preparar') agregarNota(e, 'preparar', nota);
-  for (const e of deRol('bateria')) for (const nota of e.ficha.instalacion?.notas ?? []) if (nota.fase === 'preparar') agregarNota(e, 'preparar', nota);
+  // las notas de los demás equipos (baterías, radios, routers) van después de las de quien marca el orden
+  const resto = equipos.filter(e => !conOrden.includes(e)).sort((a, b) => Number(b.ficha.rol === 'bateria') - Number(a.ficha.rol === 'bateria'));
+  for (const e of [...conOrden, ...resto]) for (const nota of e.ficha.instalacion?.notas ?? []) if (nota.fase === 'preparar') agregarNota(e, 'preparar', nota);
 
   // ---- conectar ----
   for (const e of conOrden) {
     const inst = e.ficha.instalacion;
+    const hechos: { paso: PasoRecomendado; etiqueta: string; primero?: number; falta: boolean }[] = [];
     for (const [n, grupo] of grupos(e).entries()) {
       const tipo = grupo.puertos[0].tipo, sentido = grupo.puertos[0].sentido;
       const conectados = grupo.puertos.flatMap(p => vecinos.get(`${e.id}:${p.id}`) ?? []);
@@ -181,18 +192,32 @@ export function recomendar(catalogo: FichaModelo[], dispositivos: EquipoRecomend
             : `En serie, la suma del Voc de los paneles no debe pasar ${vmax} V.`);
         }
       }
-      pasos.push(paso(`${e.id}-${n}`, 'conectar', texto, extras, porQue, tipo === 'FV' ? 'voltaje-fv' : undefined, fuentes, estado, e, grupo.puertos, conectados));
+      const nuevo = paso(`${e.id}-${n}`, 'conectar', texto, extras, porQue, tipo === 'FV' ? 'voltaje-fv' : undefined, fuentes, estado, e, grupo.puertos, conectados);
+      if (!completo && candidatos.length) nuevo.destinos = destinosDe(e, grupo.puertos, candidatos, vecinos);
+      const fechas = conectados.map(v => v.conexion.creadoEn).filter((t): t is number => typeof t === 'number');
+      hechos.push({ paso: nuevo, etiqueta: etiqueta(grupo.puertos), primero: fechas.length ? Math.min(...fechas) : undefined,
+        falta: !completo && !contraparte.opcional });
+      pasos.push(nuevo);
       if (tipo === 'bateria' && e.ficha.rol === 'controlador-mppt') {
         const perfil = pasoPerfil(e, otros, deRol('bateria'), nombre);
-        if (perfil) pasos.push(perfil);
+        if (perfil) {
+          const { ajuste, opcion, ...pasoDePerfil } = perfil;
+          pasos.push(pasoDePerfil);
+          // en campo se programa con la batería ya puesta, pero el lienzo bloquea ese cable si el perfil no coincide
+          if (pasoDePerfil.estado === 'pendiente' && nuevo.estado === 'pendiente' && ajuste) {
+            nuevo.texto += ` En el lienzo, antes cambia su ${ajuste} a «${opcion}» (toca dos veces el controlador): con otro perfil el cable queda bloqueado.`;
+          }
+        }
         // lo que dice el manual de la batería se lee junto al paso que la conecta
         const baterias = otros.filter(o => o.ficha.rol === 'bateria');
         for (const b of baterias.length ? baterias : contraparte.candidatos) notasBateria(b);
       }
     }
+    marcarFueraDeOrden(hechos);
     for (const nota of inst?.notas ?? []) if (nota.fase === 'conectar') agregarNota(e, 'conectar', nota);
   }
   for (const b of deRol('bateria')) notasBateria(b);
+  for (const e of resto) if (e.ficha.rol !== 'bateria') for (const nota of e.ficha.instalacion?.notas ?? []) if (nota.fase === 'conectar') agregarNota(e, 'conectar', nota);
 
   // ---- energizar ----
   for (const e of conOrden) {
@@ -205,12 +230,16 @@ export function recomendar(catalogo: FichaModelo[], dispositivos: EquipoRecomend
   for (const e of ordenados(ORDEN_DESCONECTAR)) {
     const sinEsteEquipo = conexiones.filter(c => c.desde !== e.id && c.hacia !== e.id);
     const energiaDespues = resolverEnergia(catalogo, dispositivos, sinEsteEquipo).equipos;
-    const sinEnergia = equipos.filter(o => o !== e && tieneEnergia(energiaAntes.get(o.id)) && !tieneEnergia(energiaDespues.get(o.id))).map(nombre);
+    // sin controlador o cargador la batería solo deja de cargarse: lo demás sigue encendido mientras le dure la carga
+    const soloCarga = e.ficha.rol === 'controlador-mppt' || e.ficha.rol === 'cargador';
+    const apagados = soloCarga ? [] : equipos.filter(o => o !== e && tieneEnergia(energiaAntes.get(o.id)) && !tieneEnergia(energiaDespues.get(o.id)));
+    const sinEnergia = apagados.map(nombre), sinEnergiaIds = apagados.map(o => o.id);
     const apagado = e.ficha.instalacion?.apagado;
     const quitar = [...grupos(e)].reverse().filter(g => g.puertos.some(p => vecinos.has(`${e.id}:${p.id}`)));
     if (!apagado && !quitar.length) continue;
     const textos = [...(apagado?.pasos ?? []), ...(quitar.length ? [`Quita en este orden: ${quitar.map(g => etiqueta(g.puertos)).join(', ')}.`] : [])];
-    pasos.push({ id: `desconectar-${e.id}`, fase: 'desconectar', estado: 'info', equipos: [e.id], sinEnergia,
+    pasos.push({ id: `desconectar-${e.id}`, fase: 'desconectar', estado: 'info', equipos: [e.id], sinEnergia, sinEnergiaIds,
+      peligro: soloCarga && deRol('bateria').length ? 'descarga' : undefined,
       texto: `${nombre(e)}: ${textos.join(' ')}`,
       porQue: quitar.length > 1 ? 'Se desconecta al revés de como se conectó: lo último que entró es lo primero que sale.' : undefined,
       fuente: [...new Set([apagado?.fuente, quitar[0]?.fuente].filter((f): f is string => !!f))].join(' · ') || undefined });
@@ -218,6 +247,40 @@ export function recomendar(catalogo: FichaModelo[], dispositivos: EquipoRecomend
 
   const pendientes = pasos.filter(p => p.fase === 'conectar' && (p.estado === 'pendiente' || p.estado === 'revisar')).length;
   return { pasos, pendientes, vacio: equipos.length === 0 };
+}
+
+/**
+ * Un grupo que ya tiene cable cuando uno anterior del mismo equipo falta, o se dibujó antes que él,
+ * se marca fuera de orden. Solo avisa: el cable sigue contando como hecho.
+ */
+function marcarFueraDeOrden(grupos: { paso: PasoRecomendado; etiqueta: string; primero?: number; falta: boolean }[]) {
+  for (const [j, tarde] of grupos.entries()) {
+    if (tarde.paso.estado === 'info' || tarde.paso.equipos.length < 2) continue;
+    const antes = grupos.slice(0, j).find(g => g.falta
+      || (g.primero !== undefined && tarde.primero !== undefined && tarde.primero < g.primero));
+    if (!antes) continue;
+    tarde.paso.fueraDeOrden = true;
+    tarde.paso.texto += ` Lo conectaste antes que ${antes.etiqueta}: en campo, primero va ${antes.etiqueta}.`;
+  }
+}
+
+/** Bornes libres de un equipo candidato que encajan con el grupo: mismo tipo (o su pareja) y misma polaridad. */
+function destinosDe(e: Equipo, puertos: Puerto[], candidatos: Equipo[], vecinos: Map<string, unknown[]>): BorneRecomendado[] | undefined {
+  const pareja = (p: Puerto) => (q: Puerto) => {
+    const tipo = p.tipo === 'poe-out' ? q.tipo === 'poe-in' : p.tipo === 'datos' ? q.tipo === 'datos' : q.tipo === p.tipo;
+    const sentido = p.sentido === 'bidireccional' || q.sentido === 'bidireccional' || p.sentido !== q.sentido;
+    return tipo && sentido && (!p.polaridad || q.polaridad === p.polaridad);
+  };
+  for (const c of candidatos) {
+    if (c === e) continue;
+    // el borne de una batería admite varias zapatas: sigue libre aunque ya tenga cable
+    const libres = c.ficha.puertos.filter(q => (vecinos.get(`${c.id}:${q.id}`)?.length ?? 0) < cablesMaximos(c.ficha, q));
+    // un par + y − necesita los dos; varias tomas iguales, con una basta
+    const necesarios = puertos.some(p => p.polaridad) ? puertos : puertos.slice(0, 1);
+    const elegidos = necesarios.map(p => libres.find(pareja(p)));
+    if (elegidos.every(Boolean)) return elegidos.map(q => ({ equipo: c.id, puerto: q!.id }));
+  }
+  return undefined;
 }
 
 function paso(id: string, fase: FaseRecomendacion, texto: string, extras: string[], porQue: string | undefined, peligro: Peligro | undefined,
@@ -246,7 +309,7 @@ function contraparteDe(e: Equipo, tipo: Puerto['tipo'], sentido: Puerto['sentido
 }
 
 /** El controlador se programa con la química de su batería antes de que lleguen los paneles. */
-function pasoPerfil(e: Equipo, conectadas: Equipo[], baterias: Equipo[], nombre: (e: Equipo) => string): PasoRecomendado | undefined {
+function pasoPerfil(e: Equipo, conectadas: Equipo[], baterias: Equipo[], nombre: (e: Equipo) => string): (PasoRecomendado & { ajuste?: string; opcion?: string }) | undefined {
   const ajuste = e.ficha.ajustes?.find(a => a.opciones.some(o => o.quimicas?.length));
   const bateria = conectadas.find(o => o.ficha.rol === 'bateria' && o.ficha.quimica) ?? baterias.find(o => o.ficha.quimica);
   const quimica = bateria?.ficha.quimica;
@@ -257,6 +320,6 @@ function pasoPerfil(e: Equipo, conectadas: Equipo[], baterias: Equipo[], nombre:
   const base = { id: `${e.id}-perfil`, fase: 'conectar' as const, fuente, equipos: [e.id, bateria.id],
     porQue: 'Cada química se carga a otro voltaje: con el perfil equivocado la batería no se llena o se daña.' };
   if (!opcion) return { ...base, estado: 'revisar', peligro: 'sobrecarga', texto: `${nombre(e)} no tiene perfil para baterías ${quimica}.` };
-  return { ...base, estado: actual === opcion.valor ? 'hecho' : 'pendiente',
+  return { ...base, ajuste: ajuste.nombre, opcion: opcion.etiqueta, estado: actual === opcion.valor ? 'hecho' : 'pendiente',
     texto: `Programa ${nombre(e)} en perfil «${opcion.etiqueta}» (${nombre(bateria)}) antes de conectar los paneles.` };
 }

@@ -168,5 +168,14 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "notas": [
+      {
+        "fase": "preparar",
+        "texto": "Apaga el radio antes de trabajar frente a su antena.",
+        "fuente": "Guía rápida de la serie ePMP (Force 130)"
+      }
+    ]
+  }
 }

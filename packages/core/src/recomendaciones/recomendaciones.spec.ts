@@ -94,9 +94,12 @@ describe('recomendar', () => {
     const inversor = r.pasos.find(p => p.id === 'desconectar-INV')!;
     expect(inversor.texto).toContain('Apaga las cargas');
     expect(inversor.sinEnergia).toEqual(expect.arrayContaining(['REG', 'ELIM', 'HEX']));
+    expect(inversor.sinEnergiaIds).toEqual(expect.arrayContaining(['REG', 'ELIM', 'HEX']));
     const ids = r.pasos.filter(p => p.fase === 'desconectar').map(p => p.id);
     expect(ids.indexOf('desconectar-INV')).toBeLessThan(ids.indexOf('desconectar-XTRA'));
     expect(r.pasos.find(p => p.id === 'desconectar-XTRA')!.texto).toContain('PV, BAT');
+    // quitar el controlador solo deja de cargar la batería: nada se apaga en ese momento
+    expect(r.pasos.find(p => p.id === 'desconectar-XTRA')).toMatchObject({ sinEnergia: [], peligro: 'descarga' });
   });
 
   it('las notas de un mismo modelo salen una vez', () => {
@@ -104,5 +107,36 @@ describe('recomendar', () => {
     const notas = recomendar(catalogo, dos, []).pasos.filter(p => p.texto.startsWith('Deja abiertos'));
     expect(notas).toHaveLength(1);
     expect(notas[0].equipos).toEqual(['X1', 'X2']);
+  });
+
+  it('un paso pendiente señala los bornes libres del otro lado', () => {
+    const r = recomendar(catalogo, equipos, []);
+    expect(r.pasos.find(p => p.id === 'XTRA-0')!.destinos).toEqual([{ equipo: 'BAT', puerto: 't-p' }, { equipo: 'BAT', puerto: 't-n' }]);
+    expect(r.pasos.find(p => p.id === 'INY-0')!.destinos).toEqual([{ equipo: 'LB', puerto: 'eth0' }]);
+    const hecho = recomendar(catalogo, equipos, par('BAT', 't', 'XTRA', 'bat'));
+    expect(hecho.pasos.find(p => p.id === 'XTRA-0')!.destinos).toBeUndefined();
+  });
+
+  it('paneles antes que la batería: fuera de orden, aunque el lienzo no tenga fechas', () => {
+    const r = recomendar(catalogo, equipos, par('P1', 'pv', 'XTRA', 'pv'));
+    const paneles = r.pasos.find(p => p.id === 'XTRA-2')!;
+    expect(paneles.fueraDeOrden).toBe(true);
+    expect(paneles.estado).toBe('hecho');
+    expect(paneles.texto).toContain('primero va BAT');
+  });
+
+  it('con fechas: la batería dibujada después de los paneles también se avisa', () => {
+    const fecha = (cs: ConexionDiagrama[], t: number) => cs.map(x => ({ ...x, creadoEn: t }));
+    const r = recomendar(catalogo, equipos, [...fecha(par('P1', 'pv', 'XTRA', 'pv'), 1), ...fecha(par('BAT', 't', 'XTRA', 'bat'), 2)]);
+    expect(r.pasos.find(p => p.id === 'XTRA-2')!.fueraDeOrden).toBe(true);
+    const enOrden = recomendar(catalogo, equipos, [...fecha(par('BAT', 't', 'XTRA', 'bat'), 1), ...fecha(par('P1', 'pv', 'XTRA', 'pv'), 2)]);
+    expect(enOrden.pasos.some(p => p.fueraDeOrden)).toBe(false);
+  });
+
+  it('notas de red y PoE: adaptador de Ubiquiti, hEX S y Cambium', () => {
+    const r = recomendar(catalogo, [...equipos, e('F130', 'cambium-epmp-force-130'), e('IC', 'inyector-cambium-force130-24v')], []);
+    expect(r.pasos.find(p => p.id === 'INY-0')!.fuente).toBe('Guía rápida LiteBeam M5');
+    expect(r.pasos.some(p => p.texto.includes('no conectes también el eliminador') && p.equipos.includes('HEX'))).toBe(true);
+    expect(r.pasos.some(p => p.fase === 'preparar' && p.texto.includes('adaptador PoE de Cambium'))).toBe(true);
   });
 });

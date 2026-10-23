@@ -8,6 +8,10 @@ interface Props {
   datos: Datos;
   onClose: () => void;
   onVerEjemplo?: () => void;
+  /** Guía en el lienzo: resalta los bornes del paso que sigue y avanza sola. */
+  onGuia?: () => void;
+  /** Marca en el lienzo qué se queda sin energía al quitar el equipo de un paso de "Antes de desconectar". */
+  onSimular?: (paso: PasoRecomendado) => void;
 }
 
 export const SECCIONES: { fase: FaseRecomendacion; titulo: string }[] = [
@@ -36,8 +40,15 @@ export const ESTADOS: Record<EstadoPaso, { marca: string; color: string; fondo: 
   info: { marca: "•", color: "#1D4ED8", fondo: "#EFF6FF", texto: "" },
 };
 
+/** "¿Qué pasa si lo quito?": abre la simulación en el lienzo. */
+export function BotonSimular({ paso, onPress }: { paso: PasoRecomendado; onPress: () => void }) {
+  return <TouchableOpacity onPress={onPress} accessibilityRole="button" style={styles.simular} testID={`simular-${paso.id}`}>
+    <Text style={styles.simularTexto}>¿Qué pasa si lo quito?</Text>
+  </TouchableOpacity>;
+}
+
 /** Hoja del botón "!": el orden para conectar y desconectar lo que hay en el lienzo, según los manuales. */
-export default function Recomendaciones({ visible, datos, onClose, onVerEjemplo }: Props) {
+export default function Recomendaciones({ visible, datos, onClose, onVerEjemplo, onGuia, onSimular }: Props) {
   const conexiones = datos.pasos.filter(p => p.fase === "conectar" && p.estado !== "info");
   const hechas = conexiones.filter(p => p.estado === "hecho").length;
   return (
@@ -59,17 +70,21 @@ export default function Recomendaciones({ visible, datos, onClose, onVerEjemplo 
                 <Text style={styles.botonTexto}>Ver ejemplo</Text>
               </TouchableOpacity> : null}
             </View> : !datos.pasos.length ? <View style={styles.caja}>
-              <Text style={styles.linea}>Por ahora las recomendaciones cubren el sistema solar, los inversores, los cargadores y los inyectores PoE. Agrega alguno de esos equipos para ver sus pasos.</Text>
+              <Text style={styles.linea}>Por ahora las recomendaciones cubren el sistema solar, los inversores, los cargadores y los adaptadores PoE, más las notas de los radios y routers que tienen manual en la app. Agrega alguno de esos equipos para ver sus pasos.</Text>
             </View> : <>
               {conexiones.length ? <Text style={styles.progreso} testID="recomendaciones-progreso">
                 {hechas} de {conexiones.length} pasos de conexión listos
               </Text> : null}
+              {onGuia && datos.pendientes ? <TouchableOpacity onPress={() => { onClose(); onGuia(); }} accessibilityRole="button" style={styles.botonGuia} testID="recomendaciones-guia">
+                <Text style={styles.botonGuiaTexto}>Guíame en el lienzo</Text>
+              </TouchableOpacity> : null}
               {SECCIONES.map(s => {
                 const pasos = datos.pasos.filter(p => p.fase === s.fase);
                 if (!pasos.length) return null;
                 return <View key={s.fase} style={{ gap: 8 }} testID={`recomendaciones-${s.fase}`}>
                   <Text style={styles.seccion}>{s.titulo}</Text>
-                  {numerar(pasos, s.fase).map(([p, numero]) => <Paso key={p.id} paso={p} numero={numero} />)}
+                  {numerar(pasos, s.fase).map(([p, numero]) => <Paso key={p.id} paso={p} numero={numero}
+                    onSimular={onSimular && s.fase === "desconectar" ? () => { onClose(); onSimular(p); } : undefined} />)}
                 </View>;
               })}
             </>}
@@ -81,7 +96,7 @@ export default function Recomendaciones({ visible, datos, onClose, onVerEjemplo 
   );
 }
 
-function Paso({ paso, numero }: { paso: PasoRecomendado; numero?: number }) {
+function Paso({ paso, numero, onSimular }: { paso: PasoRecomendado; numero?: number; onSimular?: () => void }) {
   const [abierto, setAbierto] = useState(false);
   const estado = ESTADOS[paso.estado];
   const peligro = paso.peligro ? PELIGROS[paso.peligro] : undefined;
@@ -100,6 +115,8 @@ function Paso({ paso, numero }: { paso: PasoRecomendado; numero?: number }) {
           <Text style={styles.porQueTexto}>¿Por qué?</Text><Flecha size={14} color="#1D4ED8" />
         </TouchableOpacity> : null}
         {abierto && paso.porQue ? <Text style={styles.explicacion}>{paso.porQue}</Text> : null}
+        {paso.fueraDeOrden ? <Text style={styles.fueraDeOrden} testID={`fuera-de-orden-${paso.id}`}>Fuera de orden</Text> : null}
+        {onSimular ? <BotonSimular paso={paso} onPress={onSimular} /> : null}
         {paso.fuente ? <Text style={styles.fuente}>Fuente: {paso.fuente}</Text> : null}
       </View>
     </View>
@@ -128,6 +145,11 @@ const styles = StyleSheet.create({
   explicacion: { color: "#374151", fontSize: 13, backgroundColor: "#EFF6FF", padding: 8, borderRadius: 6 },
   fuente: { color: "#6B7280", fontSize: 12 },
   aviso: { color: "#6B7280", fontSize: 12, textAlign: "center" },
+  botonGuia: { minHeight: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#1D4ED8" },
+  botonGuiaTexto: { color: "#fff", fontWeight: "800" },
+  simular: { alignSelf: "flex-start", minHeight: 32, justifyContent: "center", paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#FCA5A5", backgroundColor: "#FEF2F2" },
+  simularTexto: { color: "#B91C1C", fontWeight: "700", fontSize: 13 },
+  fueraDeOrden: { alignSelf: "flex-start", fontSize: 11, fontWeight: "800", color: "#B45309", backgroundColor: "#FEF3C7", paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, overflow: "hidden" },
   boton: { minHeight: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#FCD34D", backgroundColor: "#FEF3C7" },
   botonTexto: { color: "#B45309", fontWeight: "700" },
 });

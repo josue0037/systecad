@@ -12,6 +12,10 @@ interface Props {
   flotante?: boolean;
   onClose: () => void;
   onVerEjemplo?: () => void;
+  onGuia?: () => void;
+  /** Guía activa: el botón cambia a "Guiando…". */
+  guiando?: boolean;
+  onSimular?: (paso: PasoRecomendado) => void;
 }
 
 const PESTANAS: Record<FaseRecomendacion, string> = { preparar: "Antes", conectar: "Conectar", energizar: "Energizar", desconectar: "Desconectar" };
@@ -35,7 +39,7 @@ export function ChipPeligro({ peligro }: { peligro: Peligro }) {
 }
 
 /** El "!" en escritorio: panel a la derecha del lienzo, sin velo, para seguir conectando con los pasos a la vista. */
-export default function PanelRecomendaciones({ datos, flotante, onClose, onVerEjemplo }: Props) {
+export default function PanelRecomendaciones({ datos, flotante, onClose, onVerEjemplo, onGuia, guiando, onSimular }: Props) {
   const conexiones = datos.pasos.filter(p => p.fase === "conectar" && p.estado !== "info");
   const hechas = conexiones.filter(p => p.estado === "hecho").length;
   const actual = conexiones.find(p => p.estado !== "hecho")?.id;
@@ -86,6 +90,10 @@ export default function PanelRecomendaciones({ datos, flotante, onClose, onVerEj
         <View style={styles.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: conexiones.length, now: hechas }}>
           <View style={[styles.barraLlena, { width: `${(hechas / conexiones.length) * 100}%` }]} />
         </View>
+        {onGuia && datos.pendientes ? <Pressable onPress={onGuia} accessibilityRole="button" accessibilityState={{ selected: !!guiando }} testID="recomendaciones-guia"
+          style={({ hovered, focused }: any) => [styles.guia, guiando && styles.guiaActiva, (hovered || focused) && !guiando && styles.guiaHover]}>
+          <Text style={[styles.guiaTexto, guiando && styles.guiaTextoActiva]}>{guiando ? "Guiando en el lienzo…" : "Guíame en el lienzo"}</Text>
+        </Pressable> : null}
       </View> : null}
       {secciones.length > 1 ? <View style={styles.pestanas} accessibilityRole="tablist">
         {secciones.map(s => {
@@ -109,8 +117,9 @@ export default function PanelRecomendaciones({ datos, flotante, onClose, onVerEj
           <Text style={styles.botonTexto}>Ver ejemplo</Text>
         </Pressable> : null}
       </View> : !datos.pasos.length ? <View style={styles.caja}>
-        <Text style={styles.texto}>Por ahora las recomendaciones cubren el sistema solar, los inversores, los cargadores y los inyectores PoE. Agrega alguno de esos equipos para ver sus pasos.</Text>
+        <Text style={styles.texto}>Por ahora las recomendaciones cubren el sistema solar, los inversores, los cargadores y los adaptadores PoE, más las notas de los radios y routers que tienen manual en la app. Agrega alguno de esos equipos para ver sus pasos.</Text>
       </View> : secciones.map(s => <Seccion key={s.fase} fase={s.fase} titulo={s.titulo} pasos={s.pasos} actual={actual}
+        onSimular={onSimular && s.fase === "desconectar" ? onSimular : undefined}
         onLayout={y => { posiciones.current[s.fase] = y; }}
         onLayoutActual={y => {
           // al abrir, el scroll llega al primer paso pendiente
@@ -123,14 +132,16 @@ export default function PanelRecomendaciones({ datos, flotante, onClose, onVerEj
   </View>;
 }
 
-function Seccion({ fase, titulo, pasos, actual, onLayout, onLayoutActual }: {
-  fase: FaseRecomendacion; titulo: string; pasos: PasoRecomendado[]; actual?: string;
+function Seccion({ fase, titulo, pasos, actual, onLayout, onLayoutActual, onSimular }: {
+  fase: FaseRecomendacion; titulo: string; pasos: PasoRecomendado[]; actual?: string; onSimular?: (paso: PasoRecomendado) => void;
   onLayout: (y: number) => void; onLayoutActual: (y: number) => void;
 }) {
   // solo se pliegan los hechos: lo pendiente y lo que hay que revisar siempre queda a la vista
   const [verHechos, setVerHechos] = useState(false);
   const filas = numerar(pasos, fase);
-  const hechos = filas.filter(([p]) => p.estado === "hecho").length;
+  // un paso hecho fuera de orden no se pliega: es justo lo que hay que ver
+  const plegable = (p: PasoRecomendado) => p.estado === "hecho" && !p.fueraDeOrden;
+  const hechos = filas.filter(([p]) => plegable(p)).length;
   const yRef = useRef(0);
   return <View style={{ gap: 6 }} testID={`recomendaciones-${fase}`} onLayout={e => { yRef.current = e.nativeEvent.layout.y; onLayout(yRef.current); }}>
     <Text style={styles.seccion} accessibilityRole="header">{titulo}</Text>
@@ -139,9 +150,9 @@ function Seccion({ fase, titulo, pasos, actual, onLayout, onLayoutActual }: {
       <Text style={styles.hechosTexto}>✓ {hechos} pasos hechos</Text>
       <Text style={styles.hechosAccion}>{verHechos ? "Ocultar" : "Ver"}</Text>
     </Pressable> : null}
-    {filas.map(([p, numero]) => hechos > 1 && !verHechos && p.estado === "hecho" ? null
+    {filas.map(([p, numero]) => hechos > 1 && !verHechos && plegable(p) ? null
       : p.estado === "info" && !numero ? <Nota key={p.id} paso={p} colgada={fase === "conectar"} />
-      : <Paso key={p.id} paso={p} numero={numero} actual={p.id === actual}
+      : <Paso key={p.id} paso={p} numero={numero} actual={p.id === actual} onSimular={onSimular ? () => onSimular(p) : undefined}
         onLayout={p.id === actual ? y => onLayoutActual(yRef.current + y) : undefined} />)}
   </View>;
 }
@@ -159,7 +170,7 @@ function PorQue({ paso }: { paso: PasoRecomendado }) {
   </>;
 }
 
-function Paso({ paso, numero, actual, onLayout }: { paso: PasoRecomendado; numero?: number; actual: boolean; onLayout?: (y: number) => void }) {
+function Paso({ paso, numero, actual, onLayout, onSimular }: { paso: PasoRecomendado; numero?: number; actual: boolean; onLayout?: (y: number) => void; onSimular?: () => void }) {
   const estado = ESTADOS[paso.estado];
   const hecho = paso.estado === "hecho", revisar = paso.estado === "revisar";
   return <View focusable={web} testID={`paso-${paso.id}`} onLayout={onLayout ? e => onLayout(e.nativeEvent.layout.y) : undefined}
@@ -172,7 +183,12 @@ function Paso({ paso, numero, actual, onLayout }: { paso: PasoRecomendado; numer
       {paso.peligro ? <ChipPeligro peligro={paso.peligro} /> : null}
       <Text style={[styles.texto, hecho && { color: HOJA.tinta3 }]}>{paso.texto}</Text>
       {paso.sinEnergia?.length ? <Text style={styles.sinEnergia}>Se quedan sin energía: {paso.sinEnergia.join(", ")}.</Text> : null}
+      {paso.fueraDeOrden ? <Text style={styles.fueraDeOrden} testID={`fuera-de-orden-${paso.id}`}>Fuera de orden</Text> : null}
       <PorQue paso={paso} />
+      {onSimular ? <Pressable onPress={onSimular} accessibilityRole="button" testID={`simular-${paso.id}`}
+        style={({ hovered, focused }: any) => [styles.simular, (hovered || focused) && styles.simularHover]}>
+        <Text style={styles.simularTexto}>¿Qué pasa si lo quito?</Text>
+      </Pressable> : null}
       {paso.fuente ? <Text style={styles.fuente}>{paso.fuente}</Text> : null}
     </View>
     {revisar ? <Text style={styles.etiquetaRevisar}>Revisar</Text> : actual ? <Text style={styles.etiquetaActual}>Sigue</Text> : null}
@@ -238,6 +254,15 @@ const styles = StyleSheet.create({
   hechosHover: { backgroundColor: "#D1FAE5" },
   hechosTexto: { color: "#047857", fontWeight: "700", fontSize: 13 },
   hechosAccion: { color: "#047857", fontSize: 12, fontWeight: "600" },
+  guia: { minHeight: 36, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: HOJA.azul, cursor: "pointer" } as any,
+  guiaHover: { backgroundColor: "#1E40AF" },
+  guiaActiva: { backgroundColor: "#DBEAFE" },
+  guiaTexto: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  guiaTextoActiva: { color: HOJA.azul },
+  fueraDeOrden: { alignSelf: "flex-start", fontSize: 11, fontWeight: "800", color: "#B45309", backgroundColor: "#FEF3C7", paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, overflow: "hidden" },
+  simular: { alignSelf: "flex-start", minHeight: 30, justifyContent: "center", paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#FCA5A5", backgroundColor: "#FEF2F2", cursor: "pointer" } as any,
+  simularHover: { backgroundColor: "#FEE2E2" },
+  simularTexto: { color: "#B91C1C", fontWeight: "700", fontSize: 13 },
   aviso: { color: HOJA.tinta3, fontSize: 12, textAlign: "center", lineHeight: 17 },
   boton: { minHeight: 40, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#FCD34D", backgroundColor: "#FEF3C7", cursor: "pointer" } as any,
   botonTexto: { color: "#B45309", fontWeight: "700" },
