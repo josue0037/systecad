@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, Image } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, TextInput } from "react-native";
 import FormModal from "../components/FormModal";
 import LabeledInput from "../components/LabeledInput";
 import CatalogPicker from "../components/CatalogPicker";
@@ -18,6 +18,7 @@ import { Plus, Search, X } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import { buscarModelos, calcularPresupuestos, describirAlimentacion, FichaModeloSchema, resolverEnergia, type FichaModelo } from "@compuzells/core";
 import { obtenerFicha } from "../../lib/fichas";
+import ImagePreview from "../components/ImagePreview";
 
 /** Nombre corto del modelo para el selector: marca y modelo si existen, no la descripción larga del proveedor. */
 const nombreCorto = (m: DeviceModel) => (m.model ? `${m.brand ?? ""} ${m.model}`.trim() : m.name);
@@ -52,7 +53,7 @@ function FotoModelo({ modelo }: { modelo?: DeviceModel }) {
   return (
     <View style={styles.fotoFija} testID="foto-modelo">
       {modelo?.photo
-        ? <Image accessibilityLabel={`Foto de ${nombreCorto(modelo)}`} source={{ uri: modelo.photo }} style={styles.foto} resizeMode="contain" />
+        ? <ImagePreview accessibilityLabel={`Foto de ${nombreCorto(modelo)}`} uri={modelo.photo} imageStyle={styles.foto} resizeMode="contain" compact />
         : <View style={[styles.foto, styles.fotoVacia]}><TopologyIcon name={modelo?.icon ?? "cable"} size={36} color="#94A3B8" /></View>}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={styles.fotoNombre} numberOfLines={2}>{modelo ? nombreCorto(modelo) : "Elige un modelo"}</Text>
@@ -470,7 +471,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
       <Text style={styles.hint}>Fotos del equipo físico que está en esta ubicación. Son propias de cada dispositivo; la foto del catálogo es solo de referencia.</Text>
       {photos.map((p) => (
         <View key={p.id} style={styles.instancePhotoRow}>
-          <Image source={{ uri: p.uri }} style={styles.instancePhoto} resizeMode="cover" accessibilityLabel="Foto de la instancia" />
+          <ImagePreview accessibilityLabel="Foto de la instancia" uri={p.uri} imageStyle={styles.instancePhoto} resizeMode="cover" compact />
           <TouchableOpacity disabled={pickingPhoto} onPress={() => setPhotos(photos.filter((x) => x.id !== p.id))} style={styles.removeBtn}>
             <Text style={{ color: "#DC2626", fontSize: 15 }}>Quitar</Text>
           </TouchableOpacity>

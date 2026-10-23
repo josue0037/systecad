@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, Image, StyleSheet, ScrollView, Alert } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Photo } from "../types";
 import { genId } from "../utils/id";
 import { comprimirSiNecesario } from "../utils/image";
+import ImagePreview from "./ImagePreview";
 
 interface Props {
   label?: string;
@@ -55,7 +56,7 @@ export default function PhotoPicker({ label = "Fotos", photos, onChange, multipl
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {photos.map((p) => (
           <TouchableOpacity key={p.id} onLongPress={() => remove(p.id)} style={styles.thumbWrap}>
-            <Image source={{ uri: p.uri }} style={styles.thumb} />
+            <ImagePreview accessibilityLabel="Foto" uri={p.uri} imageStyle={styles.thumb} compact />
           </TouchableOpacity>
         ))}
         <TouchableOpacity accessibilityLabel="Agregar foto" style={styles.addBtn} onPress={pick}>
