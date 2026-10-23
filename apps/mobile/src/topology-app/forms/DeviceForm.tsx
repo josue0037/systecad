@@ -29,7 +29,8 @@ interface Props {
   createAt?: { x: number; y: number; buildingId?: ID; containerId?: ID };
   /** acceso directo al Catálogo general (solo si el anfitrión lo provee) */
   onIrCatalogo?: () => void;
-  onCreated?: (id: ID) => void;
+  /** Equipo recién creado y, si llegó con él, su eliminador (para acomodarlos juntos). */
+  onCreated?: (id: ID, eliminadorId?: ID) => void;
 }
 
 const STATUS_OPTIONS: { id: DeviceStatus; label: string; color: string }[] = [
@@ -278,8 +279,8 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
       const created = addDevice(data);
       updateDevice(created.id, { photos, config, ports });
       // un router de un solo jack llega con su eliminador de fábrica ya conectado
-      agregarEliminador(created.id);
-      onCreated?.(created.id);
+      const eliminadorId = agregarEliminador(created.id);
+      onCreated?.(created.id, eliminadorId);
     }
     onClose();
   };

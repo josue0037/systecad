@@ -5,9 +5,9 @@
   "sigla": "Switch 8p",
   "vista": "switch",
   "rol": "switch",
-  "potenciaW": 3.99,
+  "potenciaW": 3,
   "fidelidad": {
-    "fuente": "TP-Link LiteWave LS108G Datasheet (imagenes/_datos/docs/LS108G.pdf) y SYSCOM 174578 (imagenes/_datos/docs/Ficha Técnica - LS108G _ SYSCOM.pdf): 8 puertos Gigabit, carcasa metálica, eliminador externo 5 V 0.6 A, 3.99 W máx., LED de encendido y Link/Act en cada puerto",
+    "fuente": "TP-Link LiteWave LS108G Datasheet (imagenes/_datos/docs/LS108G.pdf) y SYSCOM 174578 (imagenes/_datos/docs/Ficha Técnica - LS108G _ SYSCOM.pdf): 8 puertos Gigabit, carcasa metálica, eliminador externo 5 V 0.6 A, 3.99 W máx., LED de encendido y Link/Act en cada puerto · los 3.99 W de la hoja se miden en el contacto (220 V) e incluyen la pérdida del eliminador; del lado CD el switch no puede tomar más de lo que da su eliminador de 5 V 0.6 A (3 W), por eso la ficha usa 3 W",
     "fecha": "2026-10-21"
   },
   "frente": {

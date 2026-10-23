@@ -35,7 +35,7 @@ import DiagramSettingsForm from "../forms/DiagramSettingsForm";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
-import { Building, Connection, Container, ID } from "../types";
+import { Building, Connection, Container, DeviceInstance, ID } from "../types";
 import { calcularMagnitudes, recomendar, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
 
 const CANVAS_W = 2400;
@@ -182,6 +182,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     setTimeout(() => botonRecom.current?.focus?.(), 0);
   }, []);
   const [detalleDe, setDetalleDe] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
+  // en escritorio Detalles y el "!" comparten el lado derecho: abrir uno cierra el otro
+  const abrirDetalle = useCallback((d: { type: "device" | "container" | "building"; id: ID }) => {
+    setDetalleDe(d);
+    if (panelRecom) setRecomendacionesAbiertas(false);
+  }, [panelRecom]);
+  useEffect(() => { if (panelRecom && recomendacionesAbiertas) setDetalleDe(null); }, [panelRecom, recomendacionesAbiertas]);
+  // con el panel de Detalles abierto, tocar otro equipo o caja cambia lo que muestra
+  const seguirDetalle = (d: { type: "device" | "container" | "building"; id: ID }) => { if (panelRecom && detalleDe) setDetalleDe(d); };
+  const enDetalle = (id: ID) => panelRecom && detalleDe?.type === "device" && detalleDe.id === id;
 
   // al empezar a arrastrar un elemento, cerramos el menú abierto: el gesto
   // es "mover", no "abrir opciones", y el tap retrasado del clic previo no
@@ -636,7 +645,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
 
   const handleDeviceSingleTap = (id: ID) => {
     if (navMode === "pan") return; // Bloquear interacción en modo manita
-    if (soloLectura) { setCableSel(null); setDetalleDe({ type: "device", id }); return; }
+    if (soloLectura) { setCableSel(null); abrirDetalle({ type: "device", id }); return; }
     if (connectMode) {
       connectTapDevice(id);
       return;
@@ -647,6 +656,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     // un tap selecciona el equipo y muestra su barra flotante (no bloquea el lienzo)
     setPendingPort(null);
     setObjectMenu({ type: "device", id });
+    seguirDetalle({ type: "device", id });
   };
 
   const handleDeviceDoubleTap = (id: ID) => {
@@ -753,6 +763,14 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
       tipoCaja: esEdificio ? "Edificio" : containerTypes.find(t => t.id === (caja as Container).typeId)?.label };
   })();
 
+  const cerrarDetalle = useCallback(() => setDetalleDe(null), []);
+  const detalleProps = {
+    detalle, onClose: cerrarDetalle,
+    onConexiones: detalleDe?.type === "device" ? () => { setConnectionsModal({ deviceId: detalleDe.id }); setDetalleDe(null); } : undefined,
+    onAbrir: detalleDe?.type === "container" && onAbrirContenedor && !enContenedor
+      ? () => { onAbrirContenedor(detalleDe.id); setDetalleDe(null); } : undefined,
+  };
+
   const objectMenuActions = objectMenu
     ? [
         ...(objectMenu.type === "device"
@@ -764,7 +782,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                 ).length})`,
                 onPress: () => setConnectionsModal({ deviceId: objectMenu.id }),
               },
-              { icon: "info" as const, label: "Detalles", onPress: () => { setDetalleDe({ type: "device", id: objectMenu.id }); setObjectMenu(null); } },
+              { icon: "info" as const, label: "Detalles", onPress: () => { abrirDetalle({ type: "device", id: objectMenu.id }); setObjectMenu(null); } },
             ]
           : []),
         ...(objectMenuIsNested
@@ -1045,19 +1063,24 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     }, 80);
   };
 
-  const colocarNuevoEquipo = (id: ID) => {
+  // el equipo y su eliminador se acomodan como un bloque para que no queden separados
+  const colocarNuevoEquipo = (id: ID, eliminadorId?: ID) => {
     const actual = useDataStore.getState();
     const nuevo = actual.devices[id];
     if (!nuevo || nuevo.buildingId || nuevo.containerId) { setPendingFocusId(id); return; }
-    const plano = fichas[nuevo.modelId] ? planoVista(fichas[nuevo.modelId]) : null;
-    const w = plano?.ancho ?? 300, h = plano?.alto ?? 180;
+    const medida = (d: DeviceInstance) => {
+      const p = fichas[d.modelId] ? planoVista(fichas[d.modelId]) : null;
+      return { w: p?.ancho ?? 300, h: p?.alto ?? 180 };
+    };
+    const eliminador = eliminadorId ? actual.devices[eliminadorId] : undefined;
+    const propio = medida(nuevo), delEliminador = eliminador ? medida(eliminador) : undefined;
+    const w = eliminador && delEliminador ? Math.max(propio.w, eliminador.x - nuevo.x + delEliminador.w) : propio.w;
+    const h = eliminador && delEliminador ? Math.max(propio.h, eliminador.y - nuevo.y + delEliminador.h) : propio.h;
     const ocupados = [
       ...Object.values(actual.buildings).map(b => ({ x: b.x, y: b.y, w: boxSizes.current[b.id]?.width ?? 400, h: boxSizes.current[b.id]?.height ?? 300 })),
       ...Object.values(actual.containers).filter(c => !c.buildingId).map(c => ({ x: c.x, y: c.y, w: boxSizes.current[c.id]?.width ?? 350, h: boxSizes.current[c.id]?.height ?? 240 })),
-      ...Object.values(actual.devices).filter(d => d.id !== id && !d.buildingId && !d.containerId).map(d => {
-        const p = fichas[d.modelId] ? planoVista(fichas[d.modelId]) : null;
-        return { x: d.x, y: d.y, w: p?.ancho ?? 300, h: p?.alto ?? 180 };
-      }),
+      ...Object.values(actual.devices).filter(d => d.id !== id && d.id !== eliminadorId && !d.buildingId && !d.containerId)
+        .map(d => ({ x: d.x, y: d.y, ...medida(d) })),
     ];
     let pos = { x: nuevo.x, y: nuevo.y };
     for (let i = 0; i < 100; i++) {
@@ -1065,7 +1088,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
       if (libre) break;
       pos = { x: nuevo.x + ((i + 1) % 4) * (w + 48), y: nuevo.y + Math.floor((i + 1) / 4) * (h + 48) };
     }
-    if (pos.x !== nuevo.x || pos.y !== nuevo.y) updateDevice(id, pos);
+    if (pos.x !== nuevo.x || pos.y !== nuevo.y) {
+      updateDevice(id, pos);
+      if (eliminador) updateDevice(eliminador.id, { x: eliminador.x + pos.x - nuevo.x, y: eliminador.y + pos.y - nuevo.y });
+    }
     setPendingFocusId(id);
   };
 
@@ -1101,7 +1127,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     const ficha = fichas[d.modelId];
     if (ficha && conFicha) return <View key={d.id} ref={node => { nestedRefs.current[d.id] = node; }}
       onLayout={e => { medirAnidados(); medirReal(d.modelId)(e); }}>
-      <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
+      <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
         onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
         onPortPress={puerto => tocarPuerto(d.id, puerto)}
         onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
@@ -1116,7 +1142,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         title={model?.name ?? "Dispositivo"}
         subtitle={d.status !== "operativo" ? d.status : model?.brand}
         color={STATUS_COLOR[d.status]}
-        selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
+        selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
         onPress={() => handleDeviceSingleTap(d.id)}
         onDoublePress={() => handleDeviceDoubleTap(d.id)}
       />
@@ -1145,7 +1171,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         subtitle={type?.label}
         accentColor="#7C3AED"
         onEdit={soloLectura ? undefined : () => setContainerForm({ visible: true, id: c.id })}
-        onHeaderSingleTap={soloLectura ? () => setDetalleDe({ type: "container", id: c.id }) : () => setObjectMenu({ type: "container", id: c.id })}
+        onHeaderSingleTap={soloLectura ? () => abrirDetalle({ type: "container", id: c.id }) : () => { setObjectMenu({ type: "container", id: c.id }); seguirDetalle({ type: "container", id: c.id }); }}
         onAdd={soloLectura ? undefined : () => setDeviceForm({ visible: true, at: { x: c.x, y: c.y, buildingId: c.buildingId, containerId: c.id } })}
         onAbrir={onAbrirContenedor && !enContenedor ? () => onAbrirContenedor(c.id) : undefined}
         bloqueado={soloLectura}
@@ -1178,7 +1204,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         subtitle="Edificio"
         accentColor="#1D4ED8"
         onEdit={soloLectura ? undefined : () => setBuildingForm({ visible: true, id: b.id })}
-        onHeaderSingleTap={soloLectura ? () => setDetalleDe({ type: "building", id: b.id }) : () => setObjectMenu({ type: "building", id: b.id })}
+        onHeaderSingleTap={soloLectura ? () => abrirDetalle({ type: "building", id: b.id }) : () => { setObjectMenu({ type: "building", id: b.id }); seguirDetalle({ type: "building", id: b.id }); }}
         onAdd={soloLectura ? undefined : () => setBuildingAddMenu({ visible: true, buildingId: b.id })}
         bloqueado={soloLectura}
         addLabel="agregar"
@@ -1449,7 +1475,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                 onDragMove={handleDeviceDragMove} onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
                 onDragCancel={clearDrag} onDragStart={closeObjectMenuOnDrag} captureTap={false} zIndex={2} bloqueado={soloLectura}>
                 <View onLayout={medirReal(d.modelId)}>
-                <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
+                <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
                   onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
                   onPortPress={puerto => tocarPuerto(d.id, puerto)}
         onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
@@ -1467,7 +1493,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                     title={model?.name ?? "Dispositivo"}
                     subtitle={d.status !== "operativo" ? d.status : model?.brand}
                     color={STATUS_COLOR[d.status]}
-                    selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
+                    selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
                     onMove={(x, y) => moveDevice(d.id, x, y)}
                     onTap={() => handleDeviceSingleTap(d.id)}
                     onDoubleTap={() => handleDeviceDoubleTap(d.id)}
@@ -1612,9 +1638,11 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
       )}
       {recomendaciones && panelRecom && !panelAlLado && recomendacionesAbiertas
         ? <PanelRecomendaciones flotante datos={recomendaciones} onClose={cerrarRecomendaciones} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
+      {panelRecom && !panelAlLado ? <DetalleEquipo {...detalleProps} modo="flotante" /> : null}
       </View>
       {recomendaciones && panelAlLado && recomendacionesAbiertas
         ? <PanelRecomendaciones datos={recomendaciones} onClose={cerrarRecomendaciones} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
+      {panelAlLado ? <DetalleEquipo {...detalleProps} modo="lateral" /> : null}
       </View>
 
       <AddMenu
@@ -1766,10 +1794,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
       />
       {recomendaciones && !panelRecom ? <Recomendaciones visible={recomendacionesAbiertas} datos={recomendaciones} onClose={() => setRecomendacionesAbiertas(false)}
         onVerEjemplo={onVerEjemplo} /> : null}
-      <DetalleEquipo detalle={detalle} onClose={() => setDetalleDe(null)}
-        onConexiones={detalleDe?.type === "device" ? () => { setConnectionsModal({ deviceId: detalleDe.id }); setDetalleDe(null); } : undefined}
-        onAbrir={detalleDe?.type === "container" && onAbrirContenedor && !enContenedor
-          ? () => { onAbrirContenedor(detalleDe.id); setDetalleDe(null); } : undefined} />
+      {!panelRecom ? <DetalleEquipo {...detalleProps} /> : null}
       <DeviceConnectionsModal
         visible={!!connectionsModal}
         deviceId={connectionsModal?.deviceId ?? null}

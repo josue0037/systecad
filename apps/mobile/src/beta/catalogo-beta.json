@@ -433,6 +433,36 @@
       "fichaEstado": "EN_REVISION",
       "generico": true
     },
+    "eliminador-ds-p7001-01-12v-1-5a": {
+      "id": "eliminador-ds-p7001-01-12v-1-5a",
+      "slug": "eliminador-ds-p7001-01-12v-1-5a",
+      "name": "Eliminador DS-P7001-01 12 V 1.5 A",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "TP-Link",
+      "model": "Eliminador DS-P7001-01 12 V 1.5 A",
+      "specifications": [],
+      "source": "Eliminador de fábrica según la ficha del equipo (DS-P7001-01 (DeltaStream, 1 puerto GPON)): SYSCOM DS-P7001-01 (imagenes/_datos/docs/Ficha Técnica - DS-P7001-01 _ SYSCOM.pdf) y hoja recopilada de TP-Link (imagenes/_datos/docs/OLT Delta Stream 1 puerto GPON 128 ONUs.pdf) · TP-Link indica 1.5 A y SYSCOM 2.4 A; se usa TP-Link como en la ficha de la OLT",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-23"
+    },
+    "eliminador-hap-lite-5v-0-7a": {
+      "id": "eliminador-hap-lite-5v-0-7a",
+      "slug": "eliminador-hap-lite-5v-0-7a",
+      "name": "Eliminador hAP lite (RB941-2nD) 5 V 0.7 A",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "MikroTik",
+      "model": "Eliminador hAP lite (RB941-2nD) 5 V 0.7 A",
+      "specifications": [],
+      "source": "Eliminador de fábrica según la ficha del equipo (hAP lite (RB941-2nD)): MikroTik hAP lite brochure (imagenes/_datos/docs/MikroTik hAP Lite.pdf) y guía rápida SYSCOM de la serie hAP/mAP lite (imagenes/_datos/docs/Manual Serie hAP_mAP lite.pdf)",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-23"
+    },
     "eliminador-hex-s-24v-1-2a": {
       "id": "eliminador-hex-s-24v-1-2a",
       "slug": "eliminador-hex-s-24v-1-2a",
@@ -446,6 +476,21 @@
       "mvp": true,
       "fichaEstado": "EN_REVISION",
       "generico": false
+    },
+    "eliminador-ls108g-5v-0-6a": {
+      "id": "eliminador-ls108g-5v-0-6a",
+      "slug": "eliminador-ls108g-5v-0-6a",
+      "name": "Eliminador LS108G 5 V 0.6 A",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "TP-Link",
+      "model": "Eliminador LS108G 5 V 0.6 A",
+      "specifications": [],
+      "source": "Eliminador de fábrica según la ficha del equipo (LS108G): TP-Link LiteWave LS108G Datasheet (imagenes/_datos/docs/LS108G.pdf) y SYSCOM 174578 (imagenes/_datos/docs/Ficha Técnica - LS108G _ SYSCOM.pdf)",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-23"
     },
     "eliminador-rb4011-24v-1-5a": {
       "id": "eliminador-rb4011-24v-1-5a",
@@ -461,6 +506,21 @@
       "fichaEstado": "EN_REVISION",
       "generico": false
     },
+    "eliminador-rg-eg209gs-12v-1-5a": {
+      "id": "eliminador-rg-eg209gs-12v-1-5a",
+      "slug": "eliminador-rg-eg209gs-12v-1-5a",
+      "name": "Eliminador RG-EG209GS 12 V 1.5 A",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "Ruijie",
+      "model": "Eliminador RG-EG209GS 12 V 1.5 A",
+      "specifications": [],
+      "source": "Eliminador de fábrica según la ficha del equipo (Reyee RG-EG209GS (router multi-WAN, 9 puertos)): Ruijie Reyee RG-EG209GS Datasheet (imagenes/_datos/docs/RGEG209GS_Datasheet.pdf) y Hardware Installation and Reference Guide V1.3, 2025 (imagenes/_datos/docs/Router balanceador SD‑WAN 9 WAN 4 Gbps.pdf)",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-23"
+    },
     "eliminador-tl-wr840n-9v-0-6a": {
       "id": "eliminador-tl-wr840n-9v-0-6a",
       "slug": "eliminador-tl-wr840n-9v-0-6a",
@@ -474,6 +534,36 @@
       "mvp": true,
       "fichaEstado": "EN_REVISION",
       "generico": false
+    },
+    "eliminador-xc220-g3-12v-1a": {
+      "id": "eliminador-xc220-g3-12v-1a",
+      "slug": "eliminador-xc220-g3-12v-1a",
+      "name": "Eliminador XC220-G3 12 V 1 A",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "TP-Link",
+      "model": "Eliminador XC220-G3 12 V 1 A",
+      "specifications": [],
+      "source": "Eliminador de fábrica según la ficha del equipo (XC220-G3 (ONU XPON, Wi-Fi AC1200)): TP-Link XC220-G3 Datasheet (imagenes/_datos/docs/ONU ONT XPON Wi‑Fi AC1200.pdf) y SYSCOM XC220G3 (imagenes/_datos/docs/Ficha Técnica - XC220G3 _ SYSCOM.pdf)",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-23"
+    },
+    "eliminador-xn020-g3v-12v-0-6a": {
+      "id": "eliminador-xn020-g3v-12v-0-6a",
+      "slug": "eliminador-xn020-g3v-12v-0-6a",
+      "name": "Eliminador XN020-G3v 12 V 0.6 A",
+      "classificationId": "cat-alimentacion-electrica",
+      "typeId": "cat-alimentacion-electrica--eliminador",
+      "brand": "TP-Link",
+      "model": "Eliminador XN020-G3v 12 V 0.6 A",
+      "specifications": [],
+      "source": "Eliminador de fábrica según la ficha del equipo (XN020-G3v (ONU GPON, Wi-Fi N300, VoIP)): TP-Link XN020-G3v Datasheet (imagenes/_datos/docs/ONUONT GPON Wi‑Fi N300 AgiNet.pdf) y SYSCOM XN020-G3V (imagenes/_datos/docs/Ficha Técnica - XN020-G3V _ SYSCOM.pdf)",
+      "mvp": true,
+      "fichaEstado": "EN_REVISION",
+      "generico": false,
+      "nuevaDesde": "2026-10-23"
     },
     "inversor-contactos-12v-300w": {
       "id": "inversor-contactos-12v-300w",
@@ -4846,6 +4936,126 @@
       ],
       "estados": []
     },
+    "eliminador-ds-p7001-01-12v-1-5a": {
+      "id": "eliminador-ds-p7001-01-12v-1-5a",
+      "modelo": "Eliminador DS-P7001-01 12 V 1.5 A",
+      "marca": "TP-Link",
+      "sigla": "12 V",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "potenciaW": 18,
+      "fidelidad": {
+        "fuente": "Eliminador de fábrica según la ficha del equipo (DS-P7001-01 (DeltaStream, 1 puerto GPON)): SYSCOM DS-P7001-01 (imagenes/_datos/docs/Ficha Técnica - DS-P7001-01 _ SYSCOM.pdf) y hoja recopilada de TP-Link (imagenes/_datos/docs/OLT Delta Stream 1 puerto GPON 128 ONUs.pdf) · TP-Link indica 1.5 A y SYSCOM 2.4 A; se usa TP-Link como en la ficha de la OLT",
+        "fecha": "2026-10-23"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 12,
+          "imax": 1.5
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 12,
+          "imax": 1.5
+        }
+      ],
+      "estados": []
+    },
+    "eliminador-hap-lite-5v-0-7a": {
+      "id": "eliminador-hap-lite-5v-0-7a",
+      "modelo": "Eliminador hAP lite (RB941-2nD) 5 V 0.7 A",
+      "marca": "MikroTik",
+      "sigla": "5 V",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "potenciaW": 3.5,
+      "fidelidad": {
+        "fuente": "Eliminador de fábrica según la ficha del equipo (hAP lite (RB941-2nD)): MikroTik hAP lite brochure (imagenes/_datos/docs/MikroTik hAP Lite.pdf) y guía rápida SYSCOM de la serie hAP/mAP lite (imagenes/_datos/docs/Manual Serie hAP_mAP lite.pdf)",
+        "fecha": "2026-10-23"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "micro-USB 5 V"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 5,
+          "imax": 0.7
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "micro-USB 5 V"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 5,
+          "imax": 0.7
+        }
+      ],
+      "estados": []
+    },
     "eliminador-hex-s-24v-1-2a": {
       "id": "eliminador-hex-s-24v-1-2a",
       "modelo": "Eliminador hEX S (RB760iGS) 24 V 1.2 A",
@@ -4900,6 +5110,64 @@
           "polaridad": "-",
           "v": 24,
           "imax": 1.2
+        }
+      ],
+      "estados": []
+    },
+    "eliminador-ls108g-5v-0-6a": {
+      "id": "eliminador-ls108g-5v-0-6a",
+      "modelo": "Eliminador LS108G 5 V 0.6 A",
+      "marca": "TP-Link",
+      "sigla": "5 V",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "potenciaW": 3,
+      "fidelidad": {
+        "fuente": "Eliminador de fábrica según la ficha del equipo (LS108G): TP-Link LiteWave LS108G Datasheet (imagenes/_datos/docs/LS108G.pdf) y SYSCOM 174578 (imagenes/_datos/docs/Ficha Técnica - LS108G _ SYSCOM.pdf)",
+        "fecha": "2026-10-23"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 5,
+          "imax": 0.6
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 5,
+          "imax": 0.6
         }
       ],
       "estados": []
@@ -4962,6 +5230,66 @@
       ],
       "estados": []
     },
+    "eliminador-rg-eg209gs-12v-1-5a": {
+      "id": "eliminador-rg-eg209gs-12v-1-5a",
+      "modelo": "Eliminador RG-EG209GS 12 V 1.5 A",
+      "marca": "Ruijie",
+      "sigla": "12 V",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "potenciaW": 18,
+      "fidelidad": {
+        "fuente": "Eliminador de fábrica según la ficha del equipo (Reyee RG-EG209GS (router multi-WAN, 9 puertos)): Ruijie Reyee RG-EG209GS Datasheet (imagenes/_datos/docs/RGEG209GS_Datasheet.pdf) y Hardware Installation and Reference Guide V1.3, 2025 (imagenes/_datos/docs/Router balanceador SD‑WAN 9 WAN 4 Gbps.pdf)",
+        "fecha": "2026-10-23"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 12,
+          "imax": 1.5
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 12,
+          "imax": 1.5
+        }
+      ],
+      "estados": []
+    },
     "eliminador-tl-wr840n-9v-0-6a": {
       "id": "eliminador-tl-wr840n-9v-0-6a",
       "modelo": "Eliminador TL-WR840N v6 9 V 0.6 A",
@@ -5015,6 +5343,126 @@
           "sentido": "salida",
           "polaridad": "-",
           "v": 9,
+          "imax": 0.6
+        }
+      ],
+      "estados": []
+    },
+    "eliminador-xc220-g3-12v-1a": {
+      "id": "eliminador-xc220-g3-12v-1a",
+      "modelo": "Eliminador XC220-G3 12 V 1 A",
+      "marca": "TP-Link",
+      "sigla": "12 V",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "potenciaW": 12,
+      "fidelidad": {
+        "fuente": "Eliminador de fábrica según la ficha del equipo (XC220-G3 (ONU XPON, Wi-Fi AC1200)): TP-Link XC220-G3 Datasheet (imagenes/_datos/docs/ONU ONT XPON Wi‑Fi AC1200.pdf) y SYSCOM XC220G3 (imagenes/_datos/docs/Ficha Técnica - XC220G3 _ SYSCOM.pdf)",
+        "fecha": "2026-10-23"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 12,
+          "imax": 1
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 12,
+          "imax": 1
+        }
+      ],
+      "estados": []
+    },
+    "eliminador-xn020-g3v-12v-0-6a": {
+      "id": "eliminador-xn020-g3v-12v-0-6a",
+      "modelo": "Eliminador XN020-G3v 12 V 0.6 A",
+      "marca": "TP-Link",
+      "sigla": "12 V",
+      "vista": "eliminador",
+      "rol": "eliminador",
+      "potenciaW": 7.2,
+      "fidelidad": {
+        "fuente": "Eliminador de fábrica según la ficha del equipo (XN020-G3v (ONU GPON, Wi-Fi N300, VoIP)): TP-Link XN020-G3v Datasheet (imagenes/_datos/docs/ONUONT GPON Wi‑Fi N300 AgiNet.pdf) y SYSCOM XN020-G3V (imagenes/_datos/docs/Ficha Técnica - XN020-G3V _ SYSCOM.pdf)",
+        "fecha": "2026-10-23"
+      },
+      "frente": {
+        "pantalla": false,
+        "leds": [],
+        "botones": []
+      },
+      "puertos": [
+        {
+          "id": "ac-in",
+          "nombre": "Entrada CA",
+          "tipo": "ac",
+          "conector": {
+            "familia": "AC"
+          },
+          "sentido": "entrada",
+          "v": [
+            100,
+            240
+          ]
+        },
+        {
+          "id": "dc-p",
+          "nombre": "DC +",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "salida",
+          "polaridad": "+",
+          "v": 12,
+          "imax": 0.6
+        },
+        {
+          "id": "dc-n",
+          "nombre": "DC −",
+          "tipo": "carga-cd",
+          "conector": {
+            "familia": "DC-JACK",
+            "tipo": "5.5x2.1 centro +"
+          },
+          "sentido": "salida",
+          "polaridad": "-",
+          "v": 12,
           "imax": 0.6
         }
       ],
@@ -12545,9 +12993,9 @@
       "sigla": "Switch 8p",
       "vista": "switch",
       "rol": "switch",
-      "potenciaW": 3.99,
+      "potenciaW": 3,
       "fidelidad": {
-        "fuente": "TP-Link LiteWave LS108G Datasheet (imagenes/_datos/docs/LS108G.pdf) y SYSCOM 174578 (imagenes/_datos/docs/Ficha Técnica - LS108G _ SYSCOM.pdf): 8 puertos Gigabit, carcasa metálica, eliminador externo 5 V 0.6 A, 3.99 W máx., LED de encendido y Link/Act en cada puerto",
+        "fuente": "TP-Link LiteWave LS108G Datasheet (imagenes/_datos/docs/LS108G.pdf) y SYSCOM 174578 (imagenes/_datos/docs/Ficha Técnica - LS108G _ SYSCOM.pdf): 8 puertos Gigabit, carcasa metálica, eliminador externo 5 V 0.6 A, 3.99 W máx., LED de encendido y Link/Act en cada puerto · los 3.99 W de la hoja se miden en el contacto (220 V) e incluyen la pérdida del eliminador; del lado CD el switch no puede tomar más de lo que da su eliminador de 5 V 0.6 A (3 W), por eso la ficha usa 3 W",
         "fecha": "2026-10-21"
       },
       "frente": {
