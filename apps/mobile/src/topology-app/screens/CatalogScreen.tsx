@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { apiFetch } from '../../lib/api';
 import { useAuthStore } from '../../store/auth-store';
@@ -8,6 +8,7 @@ import FichaEditor from '../components/FichaEditor';
 import LabeledInput from '../components/LabeledInput';
 import SimplePicker from '../components/SimplePicker';
 import { TopologyIcon } from '../components/TopologyIcon';
+import ImagePreview from '../components/ImagePreview';
 import { comprimirSiNecesario } from '../utils/image';
 import { CatalogEntry, DeviceModel } from '../types';
 
@@ -124,7 +125,7 @@ const photo = await comprimirSiNecesario(`data:${mime};base64,${asset.base64}`);
         const category = catalog.classifications.find(c => c.id === model.classificationId);
         const type = catalog.deviceTypesByClassification[model.classificationId]?.find(t => t.id === model.typeId);
         return <TouchableOpacity key={model.id} testID={`catalog-model-${model.id}`} disabled={!canEdit} accessibilityLabel={`Editar ${model.name}`} onPress={() => openModel(model)} style={styles.model}>
-          <View style={styles.modelHeading}>{model.photo ? <Image accessibilityLabel={`Foto de ${model.name}`} source={{ uri: model.photo }} style={styles.photo} resizeMode="contain" /> : null}<TopologyIcon name={model.icon ?? type?.icon ?? category?.icon} size={28} /><Text style={[styles.bold, { flex: 1 }]}>{model.name}</Text>{canEdit && <Text style={styles.link}>Editar</Text>}</View>
+          <View style={styles.modelHeading}>{model.photo ? <ImagePreview accessibilityLabel={`Foto de ${model.name}`} uri={model.photo} imageStyle={styles.photo} compact /> : null}<TopologyIcon name={model.icon ?? type?.icon ?? category?.icon} size={28} /><Text style={[styles.bold, { flex: 1 }]}>{model.name}</Text>{canEdit && <Text style={styles.link}>Editar</Text>}</View>
           <Text style={styles.muted}>{category?.label} · {type?.label}</Text>
           <View style={styles.iconRow}><Text style={styles.estado}>{model.fichaEstado === 'VALIDADA' ? 'Validada' : model.fichaEstado === 'EN_REVISION' ? 'En revisión' : 'Borrador'}</Text>{model.mvp && <Text style={styles.estado}>MVP</Text>}
             <TouchableOpacity testID={`catalog-ficha-${model.id}`} accessibilityLabel={`Ver ficha de ${model.name}`} onPress={() => setFichaModelo(model)}><Text style={styles.link}>Ver ficha</Text></TouchableOpacity>
@@ -143,7 +144,7 @@ const photo = await comprimirSiNecesario(`data:${mime};base64,${asset.base64}`);
       <SimplePicker label="Tipo" noneLabel="Seleccionar tipo" options={catalog.deviceTypesByClassification[draft.classificationId] ?? []} value={draft.typeId} onChange={id => patch({ typeId: id ?? '' })} />
       <Text style={styles.label}>Icono</Text><IconPicker inherit value={draft.icon} onChange={icon => patch({ icon })} />
       <Text style={styles.label}>Foto del dispositivo</Text>
-      {!!draft.photo && <Image accessibilityLabel="Vista previa de la foto" source={{ uri: draft.photo }} style={styles.preview} resizeMode="contain" />}
+      {!!draft.photo && <ImagePreview accessibilityLabel="Vista previa de la foto" uri={draft.photo} imageStyle={styles.preview} />}
       <View style={styles.iconRow}><TouchableOpacity disabled={busy} style={styles.chip} onPress={() => void pickPhoto()}><Text style={styles.link}>Subir foto</Text></TouchableOpacity>{!!draft.photo && <TouchableOpacity style={styles.chip} onPress={() => patch({ photo: '' })}><Text>Quitar foto</Text></TouchableOpacity>}</View>
       <LabeledInput label="Marca" value={draft.brand} onChangeText={brand => patch({ brand })} />
       <LabeledInput label="Modelo" value={draft.model} onChangeText={model => patch({ model })} />

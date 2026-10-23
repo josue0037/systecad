@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useDoubleTap } from "../utils/useDoubleTap";
 import { TopologyIcon } from "./TopologyIcon";
+import ImagePreview from "./ImagePreview";
 
 interface Props {
   icon: string;
@@ -36,7 +37,7 @@ export default function NodeCard({ photo, icon, title, subtitle, color, selected
 
   const card = (
     <>
-      {!!photo && <Image accessibilityLabel={`Foto de ${title}`} source={{ uri: photo }} style={{ width: 72, height: 44, marginBottom: 4 }} resizeMode="contain" />}
+      {!!photo && <ImagePreview accessibilityLabel={`Foto de ${title}`} uri={photo} imageStyle={{ width: 72, height: 44 }} compact />}
       <TopologyIcon name={icon} size={20} color={color} />
       <Text style={styles.title} numberOfLines={1}>
         {title}
