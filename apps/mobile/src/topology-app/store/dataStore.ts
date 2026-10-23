@@ -220,7 +220,7 @@ export const useDataStore = create<DataState>()(
         set((s) => ({ buildings: { ...s.buildings, [id]: { ...s.buildings[id], x, y } } })),
 
       addConnection: (c) => {
-        const connection: Connection = { ...c, id: genId("conn") };
+        const connection: Connection = { creadoEn: Date.now(), ...c, id: genId("conn") };
         set((s) => ({ connections: { ...s.connections, [connection.id]: connection } }));
         return connection;
       },

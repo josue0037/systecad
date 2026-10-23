@@ -22,6 +22,8 @@ import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
 import DetalleEquipo, { type Detalle } from "../components/DetalleEquipo";
 import Recomendaciones from "../components/Recomendaciones";
 import PanelRecomendaciones from "../components/PanelRecomendaciones";
+import { BarraGuia, BornesGuia, MarcasSinEnergia } from "../components/GuiaConexion";
+import { numerar } from "../components/Recomendaciones";
 import RotuloFijo from "../components/RotuloFijo";
 import { nivelDetalle, ZOOM_CERCA } from "../utils/nivelDetalle";
 import RightCatalogOverlay from "../components/RightCatalogOverlay";
@@ -36,7 +38,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
 import { Building, Connection, Container, DeviceInstance, ID } from "../types";
-import { calcularMagnitudes, recomendar, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
+import { calcularMagnitudes, recomendar, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type PasoRecomendado, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
@@ -379,7 +381,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   })), [devices, fichas]);
   const conexionesCore = useMemo(() => Object.values(connections)
     .filter(c => fichas[devices[c.sourceDeviceId]?.modelId] && fichas[devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort)
-    .map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort! })),
+    .map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort!, creadoEn: c.creadoEn })),
     [connections, devices, fichas]);
   // Entre dos jacks el cable se ve como uno solo: su conductor negativo no se dibuja aparte.
   const cablesVisibles = useMemo(() => {
@@ -401,6 +403,17 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     });
     return recomendar(modelosCore, nombrados, conexionesCore);
   }, [conRecomendaciones, modelosCore, equiposCore, conexionesCore, fichas]);
+  // "Guíame en el lienzo": sigue el primer paso de conexión que falta y avanza solo al dibujar su cable
+  const [guia, setGuia] = useState(false);
+  const [simulacion, setSimulacion] = useState<PasoRecomendado | null>(null);
+  // "Centrar" alterna entre el equipo del paso y el del otro lado
+  const vistaGuia = useRef(0);
+  const pasoGuia = useMemo(() => {
+    if (!guia || !recomendaciones) return null;
+    const conectar = numerar(recomendaciones.pasos.filter(p => p.fase === "conectar"), "conectar");
+    const fila = conectar.find(([p]) => p.estado === "pendiente" || p.estado === "revisar");
+    return fila ? { paso: fila[0], numero: fila[1] } : null;
+  }, [guia, recomendaciones]);
   const magnitudesEnergia = useMemo(() => calcularMagnitudes(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topologia = useMemo(() => estadoTopologia(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
@@ -1000,6 +1013,37 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     return getAnchorPos(id);
   };
 
+  // la guía lleva la vista al equipo de cada paso nuevo; la simulación, al equipo que se quita
+  const equipoGuia = pasoGuia?.paso.equipos[0];
+  useEffect(() => {
+    if (guia && equipoGuia && devices[equipoGuia]) { focusOnCanvas("device", equipoGuia); vistaGuia.current = 1; }
+  }, [guia, pasoGuia?.paso.id]);
+  useEffect(() => {
+    if (simulacion && devices[simulacion.equipos[0]]) focusOnCanvas("device", simulacion.equipos[0]);
+  }, [simulacion?.id]);
+  // en el teléfono no caben los dos equipos: al tocar un borne del paso, la vista salta al otro lado
+  const destinoGuia = pasoGuia?.paso.destinos?.[0]?.equipo;
+  useEffect(() => {
+    if (!compact || !guia || !pendingPort || !destinoGuia) return;
+    if (pasoGuia?.paso.puertos?.some(b => b.equipo === pendingPort.deviceId && b.puerto === pendingPort.puerto.id)) {
+      focusOnCanvas("device", destinoGuia);
+      vistaGuia.current = 0;
+    }
+  }, [pendingPort]);
+  const centrarGuia = () => {
+    if (!pasoGuia) return;
+    const lados = [pasoGuia.paso.equipos[0], destinoGuia].filter((id): id is string => !!id && !!devices[id]);
+    if (!lados.length) return;
+    focusOnCanvas("device", lados[vistaGuia.current % lados.length]);
+    vistaGuia.current += 1;
+  };
+  const posicionEquipo = (id: ID) => {
+    const d = devices[id];
+    return d?.containerId || d?.buildingId ? nestedOrigins[id] ?? null : getAnchorPos(id);
+  };
+  const empezarGuia = () => { setSimulacion(null); setGuia(true); };
+  const simular = (paso: PasoRecomendado) => { setGuia(false); setSimulacion(paso); };
+
   const focusOnCanvas = (kind: "building" | "container" | "device" | "connection", id: ID) => {
     let anchor: { x: number; y: number } | null = null;
     if (kind === "connection") {
@@ -1399,6 +1443,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         </ScrollView>
       </View>}
 
+      {guia && recomendaciones ? (pasoGuia
+        ? <BarraGuia testID="guia" titulo={`${pasoGuia.numero ? `Paso ${pasoGuia.numero}` : "Sigue"} · ${pasoGuia.paso.destinos ? "une los bornes que laten" : "haz esto"}`}
+          texto={pasoGuia.paso.texto} onVer={centrarGuia} onCerrar={() => setGuia(false)} />
+        : <BarraGuia testID="guia" listo titulo="Todas las conexiones están listas" texto="Sigue con Energizar en el ! cuando vayas a encender." onCerrar={() => setGuia(false)} />) : null}
+      {simulacion ? <BarraGuia testID="simulacion" titulo={`Si quitas ${simulacion.texto.split(":")[0]}`}
+        texto={simulacion.sinEnergia?.length ? `Se quedan sin energía: ${simulacion.sinEnergia.join(", ")}.`
+          : simulacion.peligro === "descarga" ? "La batería deja de cargarse: lo demás sigue encendido hasta que se descargue."
+          : "Ningún otro equipo se queda sin energía."}
+        onVer={() => focusOnCanvas("device", simulacion.equipos[0])} onCerrar={() => setSimulacion(null)} /> : null}
       {(((!compact || showHelp) && !pantallaCompleta) || draggingKind || statusMessage || connectMode || pendingPort) && <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
         {helpText}
       </Text>}
@@ -1599,6 +1652,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
               pending={pendingPort ? { deviceId: pendingPort.deviceId, portId: pendingPort.puerto.id } : null}
             />
 
+            {pasoGuia ? <BornesGuia paso={pasoGuia.paso} anclaPuerto={anclaPuerto} zoom={zoomLevel} /> : null}
+            {simulacion ? <MarcasSinEnergia quitado={simulacion.equipos[0]} apagados={simulacion.sinEnergiaIds ?? []} posicion={posicionEquipo} zoom={zoomLevel} /> : null}
+
             {focusHighlight && focusHighlight.kind !== "connection" && (() => {
               const a = focusAnchor(focusHighlight.kind, focusHighlight.id);
               if (!a) return null;
@@ -1637,11 +1693,11 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         />
       )}
       {recomendaciones && panelRecom && !panelAlLado && recomendacionesAbiertas
-        ? <PanelRecomendaciones flotante datos={recomendaciones} onClose={cerrarRecomendaciones} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
+        ? <PanelRecomendaciones flotante datos={recomendaciones} onClose={cerrarRecomendaciones} onGuia={soloLectura ? undefined : empezarGuia} guiando={guia} onSimular={simular} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
       {panelRecom && !panelAlLado ? <DetalleEquipo {...detalleProps} modo="flotante" /> : null}
       </View>
       {recomendaciones && panelAlLado && recomendacionesAbiertas
-        ? <PanelRecomendaciones datos={recomendaciones} onClose={cerrarRecomendaciones} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
+        ? <PanelRecomendaciones datos={recomendaciones} onClose={cerrarRecomendaciones} onGuia={soloLectura ? undefined : empezarGuia} guiando={guia} onSimular={simular} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
       {panelAlLado ? <DetalleEquipo {...detalleProps} modo="lateral" /> : null}
       </View>
 
@@ -1792,7 +1848,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         createBetween={connectionForm.between}
         onClose={() => setConnectionForm({ visible: false })}
       />
-      {recomendaciones && !panelRecom ? <Recomendaciones visible={recomendacionesAbiertas} datos={recomendaciones} onClose={() => setRecomendacionesAbiertas(false)}
+      {recomendaciones && !panelRecom ? <Recomendaciones visible={recomendacionesAbiertas} datos={recomendaciones} onClose={() => setRecomendacionesAbiertas(false)} onGuia={soloLectura ? undefined : empezarGuia} onSimular={simular}
         onVerEjemplo={onVerEjemplo} /> : null}
       {!panelRecom ? <DetalleEquipo {...detalleProps} /> : null}
       <DeviceConnectionsModal

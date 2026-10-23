@@ -180,5 +180,14 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "notas": [
+      {
+        "fase": "conectar",
+        "texto": "Primero el cable del radio al puerto POE del adaptador, después la red al LAN y al final la corriente. Usa cable blindado.",
+        "fuente": "Guía rápida UniFi AC LR"
+      }
+    ]
+  }
 }

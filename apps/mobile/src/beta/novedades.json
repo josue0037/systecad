@@ -1,6 +1,34 @@
 {
   "versiones": [
     {
+      "version": "0.14.0",
+      "fecha": "2026-10-23",
+      "titulo": "El ! te guía cable por cable",
+      "resumen": "Con «Guíame en el lienzo» los bornes del paso que sigue laten en el lienzo y la guía avanza sola al dibujar cada cable. También puedes ver qué se apaga si quitas un equipo.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "Guíame en el lienzo: una barra arriba dice el paso que sigue; laten en ámbar los bornes del equipo y en verde los libres del otro lado. Al dibujar el cable pasa sola al siguiente. En el teléfono, al tocar el primer borne la vista salta al otro equipo, y Centrar alterna entre los dos."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "¿Qué pasa si lo quito?: en Antes de desconectar, marca en el lienzo el equipo que quitas y los que se quedan sin energía. Quitar el controlador o el cargador solo deja de cargar la batería."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Fuera de orden: si conectas los paneles antes que la batería, el paso lo dice aunque el cable esté bien. Solo avisa, nunca bloquea."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Notas de los manuales de red y PoE: adaptadores de PowerBeam M2 y LiteBeam M5 (radio, LAN y la corriente al final), PoE de Cambium, ePMP Force, UniFi AC LR, hEX S y RB4011."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Si el controlador tiene otro perfil de batería, el paso de la batería avisa que primero hay que cambiarlo en el lienzo, porque con otro perfil el cable queda bloqueado."
+        }
+      ]
+    },
+    {
       "version": "0.13.0",
       "fecha": "2026-10-23",
       "titulo": "Cada equipo con su eliminador y Detalles al lado en la laptop",

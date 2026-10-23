@@ -50,5 +50,16 @@
       "poe": "pasivo-56"
     }
   ],
-  "estados": []
+  "estados": [],
+  "instalacion": {
+    "notas": [
+      {
+        "fase": "preparar",
+        "texto": "Usa solo el adaptador PoE de Cambium indicado para este radio.",
+        "porQue": "Cada radio ePMP pide su propio voltaje de PoE; otro adaptador puede no encenderlo o dañarlo.",
+        "peligro": "sobrecarga",
+        "fuente": "Guía rápida de la serie ePMP (Force 130)"
+      }
+    ]
+  }
 }

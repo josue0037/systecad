@@ -362,5 +362,20 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "notas": [
+      {
+        "fase": "conectar",
+        "texto": "El PoE de entrada (pasivo, 18 a 57 V) va solo en el puerto 1; el puerto 10 da PoE de salida.",
+        "fuente": "Hoja de datos RB4011iGS+RM"
+      },
+      {
+        "fase": "conectar",
+        "texto": "Con PoE de salida el RB4011 consume hasta 33 W: cuéntalo en el consumo del inversor o de la batería.",
+        "peligro": "sobrecarga",
+        "fuente": "Hoja de datos RB4011iGS+RM"
+      }
+    ]
+  }
 }
