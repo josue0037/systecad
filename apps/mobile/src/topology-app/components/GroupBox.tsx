@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity, LayoutChangeEvent } from "rea
 import Draggable from "./Draggable";
 import { useDoubleTap } from "../utils/useDoubleTap";
 import { TopologyIcon } from "./TopologyIcon";
+import RotuloFijo from "./RotuloFijo";
+import { ZOOM_CERCA } from "../utils/nivelDetalle";
 
 interface Props {
   icon: string;
@@ -35,9 +37,11 @@ interface Props {
   onDragCancel?: () => void;
   /** solo para ver: la caja no se arrastra */
   bloqueado?: boolean;
+  /** Zoom del lienzo: al alejar, el nombre de la caja se muestra en tamaño fijo encima. */
+  zoom?: number;
 }
 
-function Content({ icon, title, subtitle, accentColor, onHeaderPress, onAdd, onAbrir, addLabel, children, emptyLabel, highlighted, highlightHint, onMeasure }: Omit<Props, "x" | "y" | "onMove" | "onDragMove" | "onDrop" | "onHeaderSingleTap" | "onEdit" | "onDragStart" | "onDragCancel"> & { onHeaderPress?: (x: number, y: number) => void }) {
+function Content({ icon, title, subtitle, accentColor, onHeaderPress, onAdd, onAbrir, addLabel, children, emptyLabel, highlighted, highlightHint, onMeasure, zoom = 1 }: Omit<Props, "x" | "y" | "onMove" | "onDragMove" | "onDrop" | "onHeaderSingleTap" | "onEdit" | "onDragStart" | "onDragCancel"> & { onHeaderPress?: (x: number, y: number) => void }) {
   const hasChildren = !!children && React.Children.count(children) > 0;
 
   const handleLayout = (e: LayoutChangeEvent) => {
@@ -91,6 +95,7 @@ function Content({ icon, title, subtitle, accentColor, onHeaderPress, onAdd, onA
       <View style={styles.childrenWrap}>
         {hasChildren ? children : <Text style={styles.empty}>{emptyLabel}</Text>}
       </View>
+      {zoom < ZOOM_CERCA ? <RotuloFijo texto={title} zoom={zoom} color={accentColor} testID={`rotulo-caja-${title}`} /> : null}
     </View>
   );
 }

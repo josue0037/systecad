@@ -1,6 +1,19 @@
 {
   "versiones": [
     {
+      "version": "0.12.0",
+      "fecha": "2026-10-23",
+      "titulo": "Detalle al alejar y el ! junto al lienzo",
+      "resumen": "Al alejar el zoom hasta 20 % en el teléfono y 30 % en la laptop, cada equipo sigue dibujado con sus puertos, los cables llegan a su puerto y los nombres se leen. En la laptop, el ! abre un panel al lado del lienzo.",
+      "detalle": [
+        { "tipo": "mejora", "texto": "Antes, abajo de 60 % los equipos se volvían tarjetas simples y los cables se juntaban en el centro. Ahora la ficha se dibuja hasta 20 % en el teléfono y 30 % en la laptop, y cada cable sigue llegando a su puerto." },
+        { "tipo": "mejora", "texto": "Al alejar, el nombre de cada equipo, rack y edificio mide lo mismo en pantalla, y los cables no bajan de 2.5 px para que se distingan sus colores." },
+        { "tipo": "mejora", "texto": "Lejos, un toque sobre un puerto selecciona el equipo, porque el puerto ya es muy chico para el dedo. Los cables tienen un área de toque más ancha." },
+        { "tipo": "mejora", "texto": "En la laptop, el ! abre un panel a la derecha sin oscurecer el lienzo: puedes seguir conectando con los pasos a la vista. Tiene pestañas por fase, barra de progreso y los pasos hechos plegados." },
+        { "tipo": "mejora", "texto": "Los peligros ahora son etiquetas de color (Corto, Sobrecarga, Polaridad, Voltaje FV, Láser). Esc cierra el panel y las flechas ↑ ↓ pasan de paso en paso." }
+      ]
+    },
+    {
       "version": "0.11.0",
       "fecha": "2026-10-23",
       "titulo": "Botón ! para saber cómo conectar",

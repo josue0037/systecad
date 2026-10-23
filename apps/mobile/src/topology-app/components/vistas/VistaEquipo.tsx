@@ -20,6 +20,8 @@ interface Props {
   /** pulsación larga sobre un puerto: ver sus datos */
   onPortLongPress?: (puerto: Puerto) => void;
   onPortLayout?: (id: string, punto: { x: number; y: number }) => void;
+  /** Al alejar no hay áreas de toque por puerto: el toque cae en el cuerpo y selecciona el equipo. */
+  simplificada?: boolean;
 }
 
 const BORDE = 2;
@@ -36,7 +38,7 @@ function LedVista({ x, y, valor, nombre }: { x: number; y: number; valor: string
 
 /** Equipo dibujado de frente como el real, con sus bornes y puertos en su
  *  posición física. Los puertos son tocables y anclan los cables. */
-export default function VistaEquipo({ ficha, plano, estado, selected, onPress, onDoublePress, onPortPress, onPortLongPress, onPortLayout }: Props) {
+export default function VistaEquipo({ ficha, plano, estado, selected, onPress, onDoublePress, onPortPress, onPortLongPress, onPortLayout, simplificada }: Props) {
   const [tocar] = useDoubleTap({ onSingleTap: () => onPress?.(), onDoubleTap: () => onDoublePress?.() });
   const origenY = BORDE + ENCABEZADO;
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function VistaEquipo({ ficha, plano, estado, selected, onPress, o
         </Svg>
       </Pressable>
       {plano.leds.map(l => <LedVista key={l.id} x={l.x} y={l.y} nombre={l.nombre} valor={estado?.leds[l.id] ?? 'apagado'} />)}
-      {plano.puertos.map(p => {
+      {simplificada ? null : plano.puertos.map(p => {
         const puerto = porId.get(p.id);
         return puerto && <Pressable key={p.id} hitSlop={4} accessibilityRole="button"
           accessibilityLabel={`Puerto ${puerto.nombre}, ${puerto.id}`}

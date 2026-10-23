@@ -5,6 +5,8 @@ import { agruparPuertos, estadoLed, planoVista, type FichaModelo } from '@compuz
 import { useDoubleTap } from '../utils/useDoubleTap';
 import { useParpadeo } from '../utils/useParpadeo';
 import VistaEquipo, { type EstadoEquipo } from './vistas/VistaEquipo';
+import RotuloFijo from './RotuloFijo';
+import { ZOOM_CERCA } from '../utils/nivelDetalle';
 
 type Puerto = FichaModelo['puertos'][number];
 type Estado = EstadoEquipo;
@@ -20,6 +22,11 @@ interface Props {
   /** pulsación larga sobre un puerto: ver sus datos */
   onPortLongPress?: (puerto: Puerto) => void;
   onPortLayout?: (id: string, punto: { x: number; y: number }) => void;
+  /** Zoom del lienzo: al alejar se agrega el rótulo de tamaño fijo. */
+  zoom?: number;
+  /** Al alejar los puertos no se tocan uno por uno: el toque selecciona el equipo. */
+  simplificada?: boolean;
+  rotulo?: { texto: string; detalle?: string };
 }
 
 const encabezado = (rol: FichaModelo['rol']) =>
@@ -37,11 +44,17 @@ function Luz({ nombre, valor }: { nombre: string; valor: string }) {
 
 export default function FichaDispositivo(props: Props) {
   const plano = useMemo(() => planoVista(props.ficha), [props.ficha]);
-  return plano ? <VistaEquipo {...props} plano={plano} /> : <FichaGenerica {...props} />;
+  const cuerpo = plano ? <VistaEquipo {...props} plano={plano} /> : <FichaGenerica {...props} />;
+  const { zoom = 1, rotulo } = props;
+  if (!rotulo || zoom >= ZOOM_CERCA) return cuerpo;
+  return <View>
+    {cuerpo}
+    <RotuloFijo texto={rotulo.texto} detalle={rotulo.detalle} zoom={zoom} ancho={plano ? plano.ancho : 220} testID={`rotulo-${props.ficha.id}`} />
+  </View>;
 }
 
 /** Tarjeta genérica para las familias que aún no tienen vista dibujada. */
-function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPortPress, onPortLongPress, onPortLayout }: Props) {
+function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPortPress, onPortLongPress, onPortLayout, simplificada }: Props) {
   const [tocarHeader] = useDoubleTap({ onSingleTap: () => onPress?.(), onDoubleTap: () => onDoublePress?.() });
   const zonas = agruparPuertos(ficha);
   const zonasLayout = useRef<Record<string, Caja>>({});
@@ -52,7 +65,7 @@ function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPort
   };
   const alMedir = (e: LayoutChangeEvent): Caja => e.nativeEvent.layout;
   const renderZona = (zona: keyof typeof zonas, titulo: string) => zonas[zona].length ? (
-    <View key={zona} style={styles.zona} onLayout={e => {
+    <View key={zona} style={styles.zona} pointerEvents={simplificada ? 'none' : 'auto'} onLayout={e => {
       zonasLayout.current[zona] = alMedir(e);
       zonas[zona].forEach(p => emitir(zona, p.id));
     }}>
