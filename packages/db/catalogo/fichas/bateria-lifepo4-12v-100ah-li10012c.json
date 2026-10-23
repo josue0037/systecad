@@ -98,5 +98,21 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "notas": [
+      {
+        "fase": "preparar",
+        "texto": "Pon un fusible entre cada serie de baterías de litio.",
+        "peligro": "corto",
+        "fuente": "Manual EPCOM LiFePO4, §3"
+      },
+      {
+        "fase": "conectar",
+        "texto": "La corriente de carga no debe pasar 30 A, la máxima de la ficha de la batería.",
+        "peligro": "sobrecarga",
+        "fuente": "Manual EPCOM LiFePO4, §4"
+      }
+    ]
+  }
 }

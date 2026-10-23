@@ -94,7 +94,7 @@ export default function BetaApp() {
   const [ejemplo, setEjemplo] = useState(false);
   const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
-  // un solo tutorial: el de la beta (el botón ? del lienzo también lo abre)
+  // un solo tutorial: el de la beta (encabezado en escritorio, Más en el móvil); en el lienzo va el ! de recomendaciones
   const [tutorial, setTutorial] = useState(() => !useUiStore.getState().tutorialBetaVisto);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Novedades: lo no leído se calcula contra la última versión que el técnico abrió
@@ -341,7 +341,7 @@ export default function BetaApp() {
           <Text style={{ color: "#1E3A8A" }}>{guiaPoe}  Cerrar</Text>
         </TouchableOpacity> : null}
         <View style={{ flex: 1 }}>
-          <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} onAyuda={() => setTutorial(true)} soloLectura={ejemplo}
+          <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} conRecomendaciones onVerEjemplo={ejemplo ? undefined : verEjemplo} soloLectura={ejemplo}
             contenedorId={pestana === "lienzo" ? lugar.contenedor : null} ambosDe={pestana === "lienzo" ? lugar.ambos : null} cableInicial={lugar.cable}
             pantallaCompleta={completa} onPantallaCompleta={setPantallaCompleta}
             onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id })}

@@ -305,5 +305,35 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "ordenConexion": [
+      [
+        "bat-p",
+        "bat-n"
+      ],
+      [
+        "pv-p",
+        "pv-n"
+      ]
+    ],
+    "ordenDesconexion": "inverso",
+    "fuenteOrden": "Manual EPEVER Tracer AN, Paso 3",
+    "encendido": {
+      "pasos": [
+        "Cierra primero el fusible de la batería.",
+        "Cuando la pantalla encienda, cierra el interruptor de los paneles."
+      ],
+      "fuente": "Manual EPEVER Tracer AN, Paso 6"
+    },
+    "notas": [
+      {
+        "fase": "preparar",
+        "texto": "Revisa dos veces la polaridad de la batería antes de apretar los bornes del Tracer.",
+        "porQue": "El Tracer AN no tiene protección contra polaridad invertida en la batería: si se invierte, el controlador se daña.",
+        "peligro": "polaridad",
+        "fuente": "Manual EPEVER Tracer AN, 2.5"
+      }
+    ]
+  }
 }

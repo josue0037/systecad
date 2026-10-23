@@ -2201,7 +2201,23 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Pon un fusible entre cada serie de baterías de litio.",
+            "peligro": "corto",
+            "fuente": "Manual EPCOM LiFePO4, §3"
+          },
+          {
+            "fase": "conectar",
+            "texto": "La corriente de carga no debe pasar 30 A, la máxima de la ficha de la batería.",
+            "peligro": "sobrecarga",
+            "fuente": "Manual EPCOM LiFePO4, §4"
+          }
+        ]
+      }
     },
     "bateria-lifepo4-12v-200ah-li200a12cv": {
       "id": "bateria-lifepo4-12v-200ah-li200a12cv",
@@ -2304,7 +2320,23 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Pon un fusible entre cada serie de baterías de litio.",
+            "peligro": "corto",
+            "fuente": "Manual EPCOM LiFePO4, §3"
+          },
+          {
+            "fase": "conectar",
+            "texto": "La corriente de carga no debe pasar 80 A, la máxima de la ficha de la batería.",
+            "peligro": "sobrecarga",
+            "fuente": "Manual EPCOM LiFePO4, §4"
+          }
+        ]
+      }
     },
     "bloque-distribucion-cd-6": {
       "id": "bloque-distribucion-cd-6",
@@ -3976,7 +4008,34 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "ordenConexion": [
+          [
+            "out-p",
+            "out-n"
+          ],
+          [
+            "ac"
+          ]
+        ],
+        "ordenDesconexion": "inverso",
+        "fuenteOrden": "Manual MEAN WELL NPP/NPB, 3.2",
+        "apagado": {
+          "pasos": [
+            "Quita primero la CA y después la batería."
+          ],
+          "fuente": "Manual MEAN WELL NPP/NPB, 3.2"
+        },
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "El cargador va en OFF antes de conectar o desconectar la batería.",
+            "peligro": "corto",
+            "fuente": "Manual MEAN WELL NPP/NPB, instrucciones de seguridad"
+          }
+        ]
+      }
     },
     "centro-carga-cd-800v-supresor-pl16acd": {
       "id": "centro-carga-cd-800v-supresor-pl16acd",
@@ -5286,7 +5345,59 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "ordenConexion": [
+          [
+            "dc-p",
+            "dc-n"
+          ],
+          [
+            "ac"
+          ]
+        ],
+        "ordenDesconexion": "inverso",
+        "fuenteOrden": "Manual EPEVER IPower, Instalación, pasos 1 a 4",
+        "encendido": {
+          "pasos": [
+            "Cierra el fusible de la batería y enciende el inversor.",
+            "Enciende las cargas una por una, primero la de mayor arranque."
+          ],
+          "fuente": "Manual EPEVER IPower, Instalación, pasos 5 y 6"
+        },
+        "apagado": {
+          "pasos": [
+            "Apaga las cargas y después el inversor.",
+            "Abre el fusible de la batería antes de quitar cables."
+          ],
+          "fuente": "Manual EPEVER IPower, Instalación (al revés)"
+        },
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Inversor en OFF y fusible entre batería e inversor abierto antes de conectar + rojo y − negro.",
+            "peligro": "corto",
+            "fuente": "Manual EPEVER IPower, Instalación, pasos 1 y 2"
+          },
+          {
+            "fase": "conectar",
+            "texto": "Aterriza el inversor con cable de 4 mm².",
+            "fuente": "Manual EPEVER IPower, Instalación, paso 3"
+          },
+          {
+            "fase": "conectar",
+            "texto": "El fusible de la batería vale el doble de la corriente de entrada nominal y el cable a la batería mide menos de 3 m.",
+            "peligro": "sobrecarga",
+            "fuente": "Manual EPEVER IPower, Precauciones"
+          },
+          {
+            "fase": "conectar",
+            "texto": "No conectes un cargador a la entrada, ni la salida a la red CFE, ni inversores en serie o en paralelo.",
+            "peligro": "corto",
+            "fuente": "Manual EPEVER IPower, Precauciones"
+          }
+        ]
+      }
     },
     "inversor-ipower-800w-ip100011": {
       "id": "inversor-ipower-800w-ip100011",
@@ -5535,7 +5646,59 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "ordenConexion": [
+          [
+            "dc-p",
+            "dc-n"
+          ],
+          [
+            "ac"
+          ]
+        ],
+        "ordenDesconexion": "inverso",
+        "fuenteOrden": "Manual EPEVER IPower, Instalación, pasos 1 a 4",
+        "encendido": {
+          "pasos": [
+            "Cierra el fusible de la batería y enciende el inversor.",
+            "Enciende las cargas una por una, primero la de mayor arranque."
+          ],
+          "fuente": "Manual EPEVER IPower, Instalación, pasos 5 y 6"
+        },
+        "apagado": {
+          "pasos": [
+            "Apaga las cargas y después el inversor.",
+            "Abre el fusible de la batería antes de quitar cables."
+          ],
+          "fuente": "Manual EPEVER IPower, Instalación (al revés)"
+        },
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Inversor en OFF y fusible entre batería e inversor abierto antes de conectar + rojo y − negro.",
+            "peligro": "corto",
+            "fuente": "Manual EPEVER IPower, Instalación, pasos 1 y 2"
+          },
+          {
+            "fase": "conectar",
+            "texto": "Aterriza el inversor con cable de 4 mm².",
+            "fuente": "Manual EPEVER IPower, Instalación, paso 3"
+          },
+          {
+            "fase": "conectar",
+            "texto": "El fusible de la batería vale el doble de la corriente de entrada nominal y el cable a la batería mide menos de 3 m.",
+            "peligro": "sobrecarga",
+            "fuente": "Manual EPEVER IPower, Precauciones"
+          },
+          {
+            "fase": "conectar",
+            "texto": "No conectes un cargador a la entrada, ni la salida a la red CFE, ni inversores en serie o en paralelo.",
+            "peligro": "corto",
+            "fuente": "Manual EPEVER IPower, Precauciones"
+          }
+        ]
+      }
     },
     "inversor-onda-pura-450w-nts450": {
       "id": "inversor-onda-pura-450w-nts450",
@@ -5880,7 +6043,34 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "ordenConexion": [
+          [
+            "dc-p",
+            "dc-n"
+          ],
+          [
+            "ac"
+          ]
+        ],
+        "ordenDesconexion": "inverso",
+        "fuenteOrden": "Manual MEAN WELL NTS, 3.3",
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Apaga el NTS antes de conectar la batería.",
+            "peligro": "corto",
+            "fuente": "Manual MEAN WELL NTS, 3.3"
+          },
+          {
+            "fase": "conectar",
+            "texto": "Revisa la polaridad de la batería: si se invierte, se abre el fusible interno del NTS.",
+            "peligro": "polaridad",
+            "fuente": "Manual MEAN WELL NTS, 3.3"
+          }
+        ]
+      }
     },
     "inyector-cambium-epmp3000-56v": {
       "id": "inyector-cambium-epmp3000-56v",
@@ -8341,7 +8531,59 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "ordenConexion": [
+          [
+            "bat-p",
+            "bat-n"
+          ],
+          [
+            "out-p",
+            "out-n"
+          ],
+          [
+            "pv-p",
+            "pv-n"
+          ]
+        ],
+        "ordenDesconexion": "inverso",
+        "fuenteOrden": "Manual EPEVER XTRA-N, Paso 2",
+        "fusible": {
+          "puertos": [
+            "bat-p"
+          ],
+          "factor": [
+            1.25,
+            2
+          ],
+          "distanciaMaxMm": 150,
+          "fuente": "Manual EPEVER XTRA-N, Paso 2"
+        },
+        "encendido": {
+          "pasos": [
+            "Cierra el fusible de la batería y espera el LED de batería en verde.",
+            "Después cierra el fusible de la carga y el interruptor de los paneles."
+          ],
+          "fuente": "Manual EPEVER XTRA-N, Paso 5"
+        },
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Deja abiertos los fusibles y el interruptor mientras cableas, y revisa que + y − estén bien.",
+            "porQue": "Así ningún cable tiene energía mientras lo aprietas.",
+            "peligro": "corto",
+            "fuente": "Manual EPEVER XTRA-N, Paso 2"
+          },
+          {
+            "fase": "conectar",
+            "texto": "El inversor va directo a la batería, nunca a la salida LOAD del controlador.",
+            "porQue": "La salida LOAD solo aguanta la corriente nominal del controlador; el arranque del inversor la rebasa.",
+            "peligro": "sobrecarga",
+            "fuente": "Manual EPEVER XTRA-N, Paso 2"
+          }
+        ]
+      }
     },
     "mppt-40a-voc100-xtra4210n": {
       "id": "mppt-40a-voc100-xtra4210n",
@@ -8806,7 +9048,59 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "ordenConexion": [
+          [
+            "bat-p",
+            "bat-n"
+          ],
+          [
+            "out-p",
+            "out-n"
+          ],
+          [
+            "pv-p",
+            "pv-n"
+          ]
+        ],
+        "ordenDesconexion": "inverso",
+        "fuenteOrden": "Manual EPEVER XTRA-N, Paso 2",
+        "fusible": {
+          "puertos": [
+            "bat-p"
+          ],
+          "factor": [
+            1.25,
+            2
+          ],
+          "distanciaMaxMm": 150,
+          "fuente": "Manual EPEVER XTRA-N, Paso 2"
+        },
+        "encendido": {
+          "pasos": [
+            "Cierra el fusible de la batería y espera el LED de batería en verde.",
+            "Después cierra el fusible de la carga y el interruptor de los paneles."
+          ],
+          "fuente": "Manual EPEVER XTRA-N, Paso 5"
+        },
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Deja abiertos los fusibles y el interruptor mientras cableas, y revisa que + y − estén bien.",
+            "porQue": "Así ningún cable tiene energía mientras lo aprietas.",
+            "peligro": "corto",
+            "fuente": "Manual EPEVER XTRA-N, Paso 2"
+          },
+          {
+            "fase": "conectar",
+            "texto": "El inversor va directo a la batería, nunca a la salida LOAD del controlador.",
+            "porQue": "La salida LOAD solo aguanta la corriente nominal del controlador; el arranque del inversor la rebasa.",
+            "peligro": "sobrecarga",
+            "fuente": "Manual EPEVER XTRA-N, Paso 2"
+          }
+        ]
+      }
     },
     "mppt-80a-voc200-tracer8420an": {
       "id": "mppt-80a-voc200-tracer8420an",
@@ -9115,7 +9409,37 @@
             }
           }
         }
-      ]
+      ],
+      "instalacion": {
+        "ordenConexion": [
+          [
+            "bat-p",
+            "bat-n"
+          ],
+          [
+            "pv-p",
+            "pv-n"
+          ]
+        ],
+        "ordenDesconexion": "inverso",
+        "fuenteOrden": "Manual EPEVER Tracer AN, Paso 3",
+        "encendido": {
+          "pasos": [
+            "Cierra primero el fusible de la batería.",
+            "Cuando la pantalla encienda, cierra el interruptor de los paneles."
+          ],
+          "fuente": "Manual EPEVER Tracer AN, Paso 6"
+        },
+        "notas": [
+          {
+            "fase": "preparar",
+            "texto": "Revisa dos veces la polaridad de la batería antes de apretar los bornes del Tracer.",
+            "porQue": "El Tracer AN no tiene protección contra polaridad invertida en la batería: si se invierte, el controlador se daña.",
+            "peligro": "polaridad",
+            "fuente": "Manual EPEVER Tracer AN, 2.5"
+          }
+        ]
+      }
     },
     "odf-deslizable-1u-24": {
       "id": "odf-deslizable-1u-24",

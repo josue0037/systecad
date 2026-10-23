@@ -1,6 +1,38 @@
 {
   "versiones": [
     {
+      "version": "0.11.0",
+      "fecha": "2026-10-23",
+      "titulo": "Botón ! para saber cómo conectar",
+      "resumen": "El ! del lienzo dice por dónde empezar a conectar los equipos que tienes, cómo energizar y en qué orden desconectar, con la fuente del manual de cada paso.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "El ! ocupa el lugar del ? del lienzo. Su globo cuenta los pasos de conexión que faltan. El tutorial sigue en el ? del encabezado y, en el teléfono, en Más."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Por dónde empezar: en los controladores XTRA-N primero la batería, después la carga y al final los paneles; en el Tracer AN, batería y paneles. Cada paso se marca ✓ cuando el cable ya está en el lienzo."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Cada paso tiene ¿Por qué? y la fuente: manuales EPEVER XTRA-N, Tracer AN e IPower, MEAN WELL NTS y NPB, y el de las baterías LiFePO4 de EPCOM."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Cálculos de la ficha: el fusible de batería del XTRA4210N (50 a 80 A a no más de 15 cm) y el Voc de los paneles contra el máximo del controlador."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Antes de desconectar: el orden inverso para cada equipo y qué equipos se quedan sin energía si lo quitas."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Avisa si el inversor está en la salida LOAD del controlador o si falta programar el perfil de la batería. Solo avisa, nunca bloquea."
+        }
+      ]
+    },
+    {
       "version": "0.10.1",
       "fecha": "2026-10-23",
       "titulo": "Buscador al agregar un dispositivo",
