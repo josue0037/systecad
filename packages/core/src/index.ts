@@ -13,3 +13,4 @@ export * from './ficha';
 export * from './alimentacion-ayuda';
 export * from './vista';
 export * from './fisica';
+export * from './buscar-modelos';
