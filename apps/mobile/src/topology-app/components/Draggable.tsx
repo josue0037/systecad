@@ -25,6 +25,8 @@ interface Props {
   zIndex?: number;
   /** Las cajas tienen hijos pulsables; ellos deben recibir el tap inicial. */
   captureTap?: boolean;
+  /** Solo para ver (lienzo de ejemplo): no se arrastra, pero los taps siguen funcionando. */
+  bloqueado?: boolean;
 }
 
 /** Da posicionamiento absoluto + arrastre + tap/doble tap a cualquier
@@ -37,7 +39,7 @@ interface Props {
  *  que arrastrar un elemento que tiene un hijo pulsable (p. ej. el
  *  encabezado de una caja con su propio TouchableOpacity) no se confunda
  *  con un tap y abra menús sin querer. */
-export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStart, onDragMove, onDrop, onDragCancel, children, zIndex, captureTap = true }: Props) {
+export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStart, onDragMove, onDrop, onDragCancel, children, zIndex, captureTap = true, bloqueado = false }: Props) {
   const pan = useRef(new Animated.ValueXY({ x, y })).current;
   const dragging = useRef(false);
   const startPos = useRef({ x, y });
@@ -46,6 +48,8 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
   // responder por movimiento). Se resta en cada evento para medir desde
   // el origen real de la pulsación.
   const grantDelta = useRef({ dx: 0, dy: 0 });
+  // con dos dedos el gesto es pellizco del lienzo, no arrastre del objeto
+  const multitoque = useRef(false);
 
   // Refs para que el PanResponder (creado una vez) siempre llame a los
   // handlers más recientes sin quedar con valores de la primera renderizada.
@@ -63,6 +67,8 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
   onDragMoveRef.current = onDragMove;
   onDropRef.current = onDrop;
   onDragCancelRef.current = onDragCancel;
+  const bloqueadoRef = useRef(bloqueado);
+  bloqueadoRef.current = bloqueado;
 
   // Si la posición cambia desde el store (ej. se contiene dentro de una caja)
   // sin arrastre activo, sincronizamos el valor animado.
@@ -78,10 +84,11 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
 
   const panResponder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => captureTap,
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4,
+      onStartShouldSetPanResponder: () => captureTap && !bloqueadoRef.current,
+      onMoveShouldSetPanResponder: (_, g) => !bloqueadoRef.current && g.numberActiveTouches < 2 && (Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4),
       onPanResponderGrant: (_, g) => {
         dragging.current = false;
+        multitoque.current = false;
         startPos.current = { x: (pan.x as any)._value, y: (pan.y as any)._value };
         grantDelta.current = { dx: g.dx, dy: g.dy };
         // el responder se concedió porque el gesto se movió (robado por
@@ -93,24 +100,36 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
         onDragStartRef.current?.();
       },
       onPanResponderMove: (_, g) => {
+        if (multitoque.current || g.numberActiveTouches > 1) {
+          if (!multitoque.current) { multitoque.current = true; cancelTaps(); pan.setValue({ ...startPos.current }); }
+          return;
+        }
         const tx = g.dx - grantDelta.current.dx;
         const ty = g.dy - grantDelta.current.dy;
         // un arrastre real empieza: marcamos estado y avisamos hacia arriba
         if (!dragging.current && (Math.abs(tx) > 4 || Math.abs(ty) > 4)) {
           dragging.current = true;
         }
-        const nx = startPos.current.x + tx;
-        const ny = startPos.current.y + ty;
+        // el lienzo empieza en (0, 0): más a la izquierda o arriba el objeto se perdería
+        const nx = Math.max(0, startPos.current.x + tx);
+        const ny = Math.max(0, startPos.current.y + ty);
         pan.setValue({ x: nx, y: ny });
         // el hover/resaltado solo importa una vez que el gesto ya es un
         // arrastre real (evita resaltar cajas con un simple tap)
         if (dragging.current) onDragMoveRef.current?.(nx, ny);
       },
       onPanResponderRelease: (evt, g) => {
+        if (multitoque.current) {
+          multitoque.current = false;
+          dragging.current = false;
+          pan.setValue({ ...startPos.current });
+          onDragCancelRef.current?.();
+          return;
+        }
         const tx = g.dx - grantDelta.current.dx;
         const ty = g.dy - grantDelta.current.dy;
-        const nx = startPos.current.x + tx;
-        const ny = startPos.current.y + ty;
+        const nx = Math.max(0, startPos.current.x + tx);
+        const ny = Math.max(0, startPos.current.y + ty);
         const moved = Math.hypot(tx, ty);
         // un micro-movimiento (p. ej. un tap con wobble) se trata como tap
         // para no contener objetos accidentalmente
@@ -136,7 +155,7 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
 
   return (
     <Animated.View
-      style={[styles.wrap, { transform: pan.getTranslateTransform(), zIndex }]}
+      style={[styles.wrap, bloqueado && styles.fijo, { transform: pan.getTranslateTransform(), zIndex }]}
       {...panResponder.panHandlers}
     >
       {children}
@@ -147,5 +166,9 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
 const styles = StyleSheet.create({
   // userSelect evita que el navegador seleccione el texto/icono del hijo
   // al pulsarlo, cosa que "roba" el gesto e impide arrastrar el elemento.
-  wrap: { position: "absolute", userSelect: "none" } as any,
+  // touchAction none: en el teléfono el navegador no toma el gesto como
+  // desplazamiento del lienzo (eso cancelaba el arrastre y el objeto regresaba)
+  wrap: { position: "absolute", userSelect: "none", touchAction: "none" } as any,
+  // Bloqueado no se arrastra: el dedo desplaza el lienzo como en cualquier página.
+  fijo: { touchAction: "pan-x pan-y" } as any,
 });

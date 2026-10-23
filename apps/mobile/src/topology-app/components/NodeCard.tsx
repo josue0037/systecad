@@ -17,6 +17,8 @@ interface Props {
   onDoublePress?: () => void;
   onLongPress?: () => void;
   width?: number;
+  /** alto fijo: al alejar el zoom la tarjeta ocupa lo mismo que el equipo dibujado */
+  height?: number;
   /** false: tarjeta puramente visual, sin responder propio (se usa dentro de
    *  un <Draggable>, que ya maneja tap/doble tap/arrastre). Por defecto true. */
   interactive?: boolean;
@@ -29,7 +31,7 @@ interface Props {
  *  del padre. La edición se abre con doble tap para evitar aperturas
  *  accidentales; en el dispositivo suelto (interactive=false) son el
  *  <Draggable> y el <CanvasNode> quienes gestionan los gestos. */
-export default function NodeCard({ photo, icon, title, subtitle, color, selected, onPress, onDoublePress, onLongPress, width = 108, interactive = true }: Props) {
+export default function NodeCard({ photo, icon, title, subtitle, color, selected, onPress, onDoublePress, onLongPress, width = 108, height, interactive = true }: Props) {
   const [triggerTap] = useDoubleTap({
     onSingleTap: onPress,
     onDoubleTap: () => onDoublePress?.(),
@@ -51,7 +53,7 @@ export default function NodeCard({ photo, icon, title, subtitle, color, selected
   );
 
   if (!interactive) {
-    return <View style={[styles.node, { width, borderColor: color }, selected && styles.selected]}>{card}</View>;
+    return <View style={[styles.node, { width, borderColor: color }, height ? { height, justifyContent: "center" } : null, selected && styles.selected]}>{card}</View>;
   }
 
   return (
@@ -59,7 +61,7 @@ export default function NodeCard({ photo, icon, title, subtitle, color, selected
       activeOpacity={0.8}
       onPress={(e) => triggerTap(e.nativeEvent.pageX, e.nativeEvent.pageY)}
       onLongPress={onLongPress}
-      style={[styles.node, { width, borderColor: color }, selected && styles.selected]}
+      style={[styles.node, { width, borderColor: color }, height ? { height, justifyContent: "center" } : null, selected && styles.selected]}
     >
       {card}
     </TouchableOpacity>

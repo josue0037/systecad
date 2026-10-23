@@ -1,0 +1,185 @@
+{
+  "id": "onu-gpon-n300-xn020g3",
+  "modelo": "XN020-G3v (ONU GPON, Wi-Fi N300, VoIP)",
+  "marca": "TP-Link",
+  "sigla": "ONU N300",
+  "vista": "router",
+  "rol": "fibra",
+  "potenciaW": 7.2,
+  "fidelidad": {
+    "fuente": "TP-Link XN020-G3v Datasheet (imagenes/_datos/docs/ONUONT GPON Wi‑Fi N300 AgiNet.pdf) y SYSCOM XN020-G3V (imagenes/_datos/docs/Ficha Técnica - XN020-G3V _ SYSCOM.pdf): 1 PON SC/APC GPON, 1 LAN Gigabit, 1 LAN Fast Ethernet, 1 FXS (RJ11) para teléfono, Wi-Fi N300 2.4 GHz con 2 antenas de 5 dBi, eliminador 12 V 0.6 A, 7.2 W máx., 181 × 125 × 36 mm · el puerto FXS no se dibuja: el lienzo aún no tiene conector RJ11 · el inventario lo anota como XN020-G3 con 1 GE; los documentos son de la XN020-G3v · orden de los puertos atrás aprox.",
+    "fecha": "2026-10-22"
+  },
+  "rf": {
+    "protocolo": "Wi-Fi 802.11n (N300)",
+    "modo": "AP",
+    "frecuenciaMHz": [
+      2412,
+      2472
+    ],
+    "antena": "integrada",
+    "gananciaDbi": 5,
+    "compatibleCon": [
+      "Clientes Wi-Fi 2.4 GHz (b/g/n)"
+    ]
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Power",
+      "Reset",
+      "WPS/Wi-Fi"
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "pon",
+            "lan1",
+            "lan2",
+            "dc-p|dc-n"
+          ]
+        }
+      ],
+      "colorCarcasa": "#F5F5F3",
+      "foto": "fibra/onu-gpon-n300-xn020g3.png",
+      "silueta": "antenas",
+      "leds": {
+        "posicion": "arriba"
+      }
+    }
+  },
+  "puertos": [
+    {
+      "id": "pon",
+      "nombre": "PON (SC/APC)",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SC"
+      },
+      "pulido": "APC",
+      "protocolo": "GPON",
+      "nota": "GPON G.984: 2.488 Gbps de bajada, 1.244 Gbps de subida."
+    },
+    {
+      "id": "lan1",
+      "nombre": "LAN 1 (GE)",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "lan2",
+      "nombre": "LAN 2 (FE)",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100 Base-T"
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC + (12 V)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "nota": "Eliminador 12 V CD 0.6 A incluido. Consumo máx. 7.2 W."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "nota": "Polo negativo del mismo jack (exterior del plug)."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "voltajeEntrada",
+              "op": ">=",
+              "valor": 11
+            },
+            {
+              "magnitud": "voltajeEntrada",
+              "op": "<=",
+              "valor": 13
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "voltajeEntrada",
+            "op": ">=",
+            "valor": 11
+          },
+          {
+            "magnitud": "voltajeEntrada",
+            "op": "<=",
+            "valor": 13
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "voltajeEntrada",
+        "op": ">",
+        "valor": 13
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Más de 13 V en la entrada: la XN020-G3v usa un eliminador de 12 V."
+        }
+      }
+    }
+  ]
+}

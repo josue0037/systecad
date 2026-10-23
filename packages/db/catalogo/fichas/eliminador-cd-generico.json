@@ -61,6 +61,10 @@
       "defecto": "9",
       "opciones": [
         {
+          "valor": "5",
+          "etiqueta": "5 V"
+        },
+        {
           "valor": "9",
           "etiqueta": "9 V"
         },

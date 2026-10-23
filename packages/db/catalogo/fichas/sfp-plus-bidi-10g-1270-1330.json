@@ -1,0 +1,59 @@
+{
+  "id": "sfp-plus-bidi-10g-1270-1330",
+  "modelo": "LP-IND-SFP-BD-10G-3 (SFP+ BiDi 10G, 3 km, industrial)",
+  "marca": "Linkedpro by Epcom",
+  "sigla": "SFP+ BiDi 10G",
+  "vista": "modulo-sfp",
+  "rol": "fibra",
+  "potenciaW": 1.2,
+  "fidelidad": {
+    "fuente": "SYSCOM LP-IND-SFP-BD-10G-3 (imagenes/_datos/docs/Ficha Técnica - LP-IND-SFP-BD-10G-3 _ SYSCOM.pdf) y hoja Linkedpro (imagenes/_datos/docs/SFP+ bidireccional 10G WDM 1270 1330, LC UPC, 3 km.pdf): SFP+ 10 Gbps BiDi 1270/1330 nm, LC/UPC simplex, 3 km, DDM, −40 a 85 °C, 3.3 V 350 mA, se vende en par",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "sfp",
+            "fibra"
+          ]
+        }
+      ],
+      "colorCarcasa": "#B8BDC4",
+      "foto": "fibra/sfp-plus-bidi-10g-1270-1330.png",
+      "silueta": "caja"
+    }
+  },
+  "puertos": [
+    {
+      "id": "sfp",
+      "nombre": "SFP+ (al equipo)",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP",
+        "tipo": "SFP+ 10G"
+      },
+      "protocolo": "10GBASE-BX",
+      "nota": "Entra en un puerto SFP+ (10G). Hot-pluggable."
+    },
+    {
+      "id": "fibra",
+      "nombre": "LC/UPC",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "LC"
+      },
+      "pulido": "UPC",
+      "protocolo": "10 Gbps BiDi",
+      "nota": "Una sola fibra monomodo. Va en pareja: un lado transmite a 1270 nm y recibe a 1330 nm, el otro al revés."
+    }
+  ],
+  "estados": []
+}

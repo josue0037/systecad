@@ -1,0 +1,203 @@
+{
+  "id": "ubiquiti-litebeam-5ac-gen2",
+  "modelo": "LiteBeam 5AC Gen2 (LBE-5AC-Gen2), 23 dBi",
+  "marca": "Ubiquiti",
+  "sigla": "LiteBeam AC",
+  "vista": "radio-cpe",
+  "rol": "radio",
+  "potenciaW": 7,
+  "fidelidad": {
+    "fuente": "Ubiquiti LiteBeam 5AC Gen2 Datasheet (imagenes/_datos/docs/LiteBeam airMAX AC GEN2, 23 dBi.pdf): 5150–5875 MHz, 23 dBi, 25 dBm, canales de 10–80 MHz en PtP y 10–40 MHz en PtMP, radio de administración Wi-Fi 2.4 GHz, 1 puerto 10/100/1000, PoE pasivo 24 V ± 10 % (pares 4,5+ / 7,8 −) con adaptador Gigabit de 24 V 0.3 A incluido, 7 W, LEDs Power y Ethernet, 358 × 272 × 272.5 mm · color de los LEDs no documentado",
+    "fecha": "2026-10-22"
+  },
+  "rf": {
+    "protocolo": "airMAX",
+    "modo": "AP/SM",
+    "frecuenciaMHz": [
+      5150,
+      5875
+    ],
+    "anchosMHz": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      80
+    ],
+    "antena": "integrada",
+    "gananciaDbi": 23,
+    "potenciaMaxDbm": 25,
+    "compatibleCon": [
+      "airMAX AC (5 GHz)",
+      "airMAX M (5 GHz) en modo mixto de airOS 8"
+    ]
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "encendido",
+          "apagado"
+        ]
+      },
+      {
+        "id": "lan",
+        "nombre": "Ethernet",
+        "colores": [
+          "encendido",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Reset"
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "eth0"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#F3F4F5",
+      "foto": "radios/ubiquiti-litebeam-5ac-gen2.png",
+      "silueta": "plato"
+    }
+  },
+  "puertos": [
+    {
+      "id": "eth0",
+      "nombre": "Eth (PoE in)",
+      "tipo": "poe-in",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "poe": [
+        "pasivo-24"
+      ],
+      "v": [
+        21.6,
+        26.4
+      ],
+      "vmax": 26.4,
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "PoE pasivo 24 V ± 10 % con el adaptador Gigabit de 24 V 0.3 A incluido (802.3af/at no lo alimenta). 7 W."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "poeEntradaV",
+              "op": ">=",
+              "valor": 21.6
+            },
+            {
+              "magnitud": "poeEntradaV",
+              "op": "<=",
+              "valor": 26.4
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado",
+          "lan": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">=",
+            "valor": 21.6
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<=",
+            "valor": 26.4
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "encendido",
+          "lan": "encendido"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "conectado": "eth0"
+          },
+          {
+            "no": {
+              "magnitud": "poeEntradaV",
+              "op": ">",
+              "valor": 0
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "el LiteBeam no enciende: necesita PoE pasivo de 24 V"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "poeEntradaV",
+            "op": ">",
+            "valor": 0
+          },
+          {
+            "magnitud": "poeEntradaV",
+            "op": "<",
+            "valor": 21.6
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "PoE menor a 21.6 V: el LiteBeam no enciende"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "poeEntradaV",
+        "op": ">",
+        "valor": 26.4
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "PoE mayor a 26.4 V: daña el LiteBeam"
+        }
+      }
+    }
+  ]
+}

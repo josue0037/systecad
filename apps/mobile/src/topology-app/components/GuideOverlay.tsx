@@ -13,7 +13,7 @@ const STEPS: Step[] = [
   {
     icon: "building",
     title: "Crea tu topología",
-    text: "Da doble tap en el lienzo en blanco para agregar un edificio, un contenedor o un dispositivo.",
+    text: "Da doble tap o deja presionado el lienzo en blanco para agregar un edificio, un contenedor o un dispositivo.",
   },
   {
     icon: "wrench",

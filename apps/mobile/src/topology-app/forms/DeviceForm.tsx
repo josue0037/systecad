@@ -5,16 +5,19 @@ import LabeledInput from "../components/LabeledInput";
 import CatalogPicker from "../components/CatalogPicker";
 import SimplePicker from "../components/SimplePicker";
 import ConfirmDialog from "../components/ConfirmDialog";
+import InsigniaNueva from "../components/InsigniaNueva";
+import { useUiStore } from "../store/uiStore";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { DeviceConfigField, DeviceInstance, DeviceModel, DevicePort, DeviceStatus, ID } from "../types";
 import { genId } from "../utils/id";
+import { agregarEliminador } from "../utils/eliminador";
 import { comprimirSiNecesario } from "../utils/image";
 import { TopologyIcon } from "../components/TopologyIcon";
-import { Plus } from "lucide-react-native";
+import { Plus, Search, X } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
-import { calcularPresupuestos, describirAlimentacion, FichaModeloSchema, resolverEnergia, type FichaModelo } from "@compuzells/core";
-import { apiFetch } from "../../lib/api";
+import { buscarModelos, calcularPresupuestos, describirAlimentacion, FichaModeloSchema, resolverEnergia, type FichaModelo } from "@compuzells/core";
+import { obtenerFicha } from "../../lib/fichas";
 import ImagePreview from "../components/ImagePreview";
 
 /** Nombre corto del modelo para el selector: marca y modelo si existen, no la descripción larga del proveedor. */
@@ -27,7 +30,8 @@ interface Props {
   createAt?: { x: number; y: number; buildingId?: ID; containerId?: ID };
   /** acceso directo al Catálogo general (solo si el anfitrión lo provee) */
   onIrCatalogo?: () => void;
-  onCreated?: (id: ID) => void;
+  /** Equipo recién creado y, si llegó con él, su eliminador (para acomodarlos juntos). */
+  onCreated?: (id: ID, eliminadorId?: ID) => void;
 }
 
 const STATUS_OPTIONS: { id: DeviceStatus; label: string; color: string }[] = [
@@ -42,6 +46,22 @@ const GRUPOS_ALIMENTACION: Record<string, string> = {
   toma: 'Contactos y distribución', eliminador: 'Eliminadores CA a CD',
   'inyector-fuente': 'Inyectores PoE con fuente', 'convertidor-cd': 'Convertidores CD',
 };
+
+/** Foto del modelo elegido, fija arriba del formulario: se sigue viendo al
+ *  desplazarse por la lista de modelos y cambia al tocar otro. */
+function FotoModelo({ modelo }: { modelo?: DeviceModel }) {
+  return (
+    <View style={styles.fotoFija} testID="foto-modelo">
+      {modelo?.photo
+        ? <ImagePreview accessibilityLabel={`Foto de ${nombreCorto(modelo)}`} uri={modelo.photo} imageStyle={styles.foto} resizeMode="contain" compact />
+        : <View style={[styles.foto, styles.fotoVacia]}><TopologyIcon name={modelo?.icon ?? "cable"} size={36} color="#94A3B8" /></View>}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.fotoNombre} numberOfLines={2}>{modelo ? nombreCorto(modelo) : "Elige un modelo"}</Text>
+        <Text style={styles.hint} numberOfLines={2}>{!modelo ? "Toca un modelo de la lista para ver su foto." : modelo.photo ? "Foto de referencia del catálogo." : "Este modelo aún no tiene foto."}</Text>
+      </View>
+    </View>
+  );
+}
 
 export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrCatalogo, onCreated }: Props) {
   const device = useDataStore((s) => (deviceId ? s.devices[deviceId] : undefined));
@@ -58,10 +78,13 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
   const addConfigFieldKey = useCatalogStore((s) => s.addConfigFieldKey);
   const portTypes = useCatalogStore((s) => s.portTypes);
   const fichasCatalogo = useCatalogStore((s) => s.fichas);
+  const clasificaciones = useCatalogStore((s) => s.classifications);
   const addPortType = useCatalogStore((s) => s.addPortType);
 
   // --- selección / creación de modelo (atributos compartidos) ---
   const [modelId, setModelId] = useState<string | undefined>(undefined);
+  const fichasVistas = useUiStore((s) => s.fichasVistas);
+  const marcarFichaVista = useUiStore((s) => s.marcarFichaVista);
 
   // --- atributos de instancia ---
   const [serialNumber, setSerialNumber] = useState("");
@@ -118,13 +141,30 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 
   // Por defecto solo los equipos MVP: los que ya tienen ficha y vista de conexiones.
   const [soloMvp, setSoloMvp] = useState(true);
+  const [buscar, setBuscar] = useState("");
   const todosModelos = useMemo(() => Object.values(deviceModels), [deviceModels]);
   const totalMvp = useMemo(() => todosModelos.filter((m) => m.mvp).length, [todosModelos]);
   const modelOptions = useMemo(
     () => (soloMvp ? todosModelos.filter((m) => m.mvp || m.id === modelId) : todosModelos),
     [todosModelos, soloMvp, modelId]
   );
+  // la búsqueda recorre todo el catálogo, aunque esté marcado "Con vista de conexiones"
+  const resultados = useMemo(() => {
+    if (!buscar.trim()) return null;
+    const etiqueta = new Map(clasificaciones.map((c) => [c.id, c.label]));
+    return buscarModelos(todosModelos.map((m) => {
+      const rol = fichasCatalogo[m.id]?.rol;
+      return { ...m, extra: `${etiqueta.get(m.classificationId) ?? ""} ${rol ? GRUPOS_ALIMENTACION[rol] ?? "" : ""}` };
+    }), buscar).map((m) => deviceModels[m.id]);
+  }, [buscar, todosModelos, clasificaciones, fichasCatalogo, deviceModels]);
+  // un solo resultado: se elige solo, para que "Guardar" no se quede con el modelo de antes
+  useEffect(() => {
+    const unico = resultados?.length === 1 ? resultados[0] : undefined;
+    if (unico && unico.id !== modelId) { setModelId(unico.id); setAjustes({}); setError(undefined); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultados]);
   const modelGroups = useMemo(() => {
+    if (resultados) return resultados.length ? [[`Resultados (${resultados.length})`, resultados] as [string, DeviceModel[]]] : [];
     const grupos = new Map<string, DeviceModel[]>();
     for (const item of modelOptions) {
       const rol = fichasCatalogo[item.id]?.rol;
@@ -132,7 +172,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
       grupos.set(nombre, [...(grupos.get(nombre) ?? []), item]);
     }
     return [...grupos];
-  }, [modelOptions, fichasCatalogo]);
+  }, [modelOptions, fichasCatalogo, resultados]);
   const ayudaAlimentacion = useMemo(() => modelId && fichasCatalogo[modelId]
     ? describirAlimentacion(fichasCatalogo[modelId], ajustes) : undefined, [modelId, fichasCatalogo, ajustes]);
   const resumenElectrico = useMemo(() => {
@@ -156,6 +196,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 
   useEffect(() => {
     if (!visible) return;
+    setBuscar("");
     if (device) {
       setModelId(device.modelId);
       setSerialNumber(device.serialNumber ?? "");
@@ -196,8 +237,8 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     setAjustesDisponibles([]);
     setCargandoFicha(true);
     setFalloFicha(false);
-    void apiFetch<{ ficha: unknown }>(`/catalogo-general/modelos/${encodeURIComponent(modelId)}/ficha`)
-      .then(({ ficha }) => {
+    void obtenerFicha(modelId)
+      .then((ficha) => {
         if (!active) return;
         const parsed = FichaModeloSchema.safeParse(ficha);
         setAjustesDisponibles(parsed.success ? parsed.data.ajustes ?? [] : []);
@@ -238,7 +279,9 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     } else {
       const created = addDevice(data);
       updateDevice(created.id, { photos, config, ports });
-      onCreated?.(created.id);
+      // un router de un solo jack llega con su eliminador de fábrica ya conectado
+      const eliminadorId = agregarEliminador(created.id);
+      onCreated?.(created.id, eliminadorId);
     }
     onClose();
   };
@@ -262,11 +305,35 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 
   return (
     <>
-      <FormModal visible={visible} title={deviceId ? "Editar dispositivo" : "Nuevo dispositivo"} onClose={onClose} onSave={save} onDelete={deviceId ? () => setConfirmingDelete(true) : undefined}>
+      <FormModal visible={visible} title={deviceId ? "Editar dispositivo" : "Nuevo dispositivo"} onClose={onClose} onSave={save} onDelete={deviceId ? () => setConfirmingDelete(true) : undefined}
+        fijo={<FotoModelo modelo={modelId ? deviceModels[modelId] : undefined} />}>
         {!!error && <Text style={styles.formError}>{error}</Text>}
         {/* ---------- Modelo (atributos compartidos) ---------- */}
       <Text style={styles.section}>Modelo de dispositivo</Text>
-      <View style={styles.filtroRow}>
+      <View style={styles.buscarCaja}>
+        <Search size={16} color="#64748B" />
+        <TextInput
+          value={buscar}
+          onChangeText={setBuscar}
+          placeholder="Buscar por nombre, marca o modelo"
+          placeholderTextColor="#94A3B8"
+          accessibilityLabel="Buscar modelo de dispositivo"
+          testID="buscar-modelo"
+          autoCorrect={false}
+          autoCapitalize="none"
+          returnKeyType="search"
+          style={styles.buscarInput}
+        />
+        {buscar ? (
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Borrar búsqueda" onPress={() => setBuscar("")} style={styles.buscarBorrar}>
+            <X size={16} color="#475569" />
+          </TouchableOpacity>
+        ) : null}
+      </View>
+      {resultados && !resultados.length ? (
+        <Text style={styles.sinResultados}>No hay modelos con «{buscar.trim()}». Revisa cómo se escribe o busca solo la marca o el modelo.</Text>
+      ) : null}
+      {resultados ? null : <View style={styles.filtroRow}>
         {([
           [true, `Con vista de conexiones (${totalMvp})`],
           [false, `Todo el catálogo (${todosModelos.length})`],
@@ -281,7 +348,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
             <Text style={soloMvp === valor ? styles.filtroTextoActivo : styles.filtroTexto}>{texto}</Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </View>}
       {modelGroups.map(([grupo, opciones]) => (
         <View key={grupo}>
           <Text style={styles.section}>{grupo}</Text>
@@ -290,7 +357,10 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
             <TouchableOpacity
               key={item.id}
               style={[styles.modelChip, item.id === modelId && styles.modelChipSelected]}
-              onPress={() => { if (item.id !== modelId) { setModelId(item.id); setAjustes({}); setError(undefined); } }}
+              onPress={() => {
+                if (item.nuevaDesde) marcarFichaVista(item.id);
+                if (item.id !== modelId) { setModelId(item.id); setAjustes({}); setError(undefined); }
+              }}
               accessibilityLabel={item.name}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -298,6 +368,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
                 <Text numberOfLines={1} style={item.id === modelId ? styles.modelChipTextSelected : styles.modelChipText}>
                   {nombreCorto(item)}
                 </Text>
+                {item.nuevaDesde && !fichasVistas.includes(item.id) ? <InsigniaNueva /> : null}
               </View>
             </TouchableOpacity>
           ))}
@@ -319,12 +390,6 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
           </TouchableOpacity>
         )}
       </View>
-      {modelId && deviceModels[modelId]?.photo && (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 }}>
-          <ImagePreview accessibilityLabel="Foto de referencia del catálogo" uri={deviceModels[modelId].photo!} imageStyle={{ width: 120, height: 90 }} />
-          <Text style={[styles.hint, { flex: 1 }]}>Foto de referencia del catálogo, compartida por todos los equipos del modelo.</Text>
-        </View>
-      )}
 
       {/* ---------- Instancia ---------- */}
       <Text style={styles.section}>Datos de esta instancia</Text>
@@ -530,11 +595,20 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 }
 
 const styles = StyleSheet.create({
+  fotoFija: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  foto: { width: 140, height: 110, borderRadius: 8, backgroundColor: "#F8FAFC" },
+  fotoVacia: { alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#E5E7EB", borderStyle: "dashed" },
+  fotoNombre: { fontSize: 15, fontWeight: "800", color: "#111827" },
   puertoFisico: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: "#FFF" },
   puertoOcupado: { borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
   puertoId: { fontSize: 12, fontWeight: "700", color: "#1E293B", fontFamily: "monospace" },
   puertoEstado: { fontSize: 10, color: "#64748B" },
   modelGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
+  buscarCaja: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 10, paddingLeft: 12, backgroundColor: "#fff", marginBottom: 10, minHeight: 44 },
+  // 16 px: en el iPhone una letra menor hace que el navegador agrande la página al tocar el campo
+  buscarInput: { flex: 1, fontSize: 16, color: "#111827", paddingVertical: 10 },
+  buscarBorrar: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  sinResultados: { fontSize: 13, color: "#64748B", marginBottom: 10 },
   filtroRow: { flexDirection: "row", gap: 6, marginBottom: 8, flexWrap: "wrap" },
   filtroChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#FFF" },
   filtroChipActivo: { backgroundColor: "#1E3A5F", borderColor: "#1E3A5F" },

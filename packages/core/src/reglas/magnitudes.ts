@@ -96,10 +96,40 @@ export function calcularMagnitudes(
     return valor;
   }
 
+  /** Protección FV en medio (pastilla de CD): entra por pv-p/pv-n y sale por out-p/out-n sin cambiar el voltaje. */
+  const esPasoFv = (id: string) => equipos.get(id)?.puertos.some(p => p.id === 'out-p' && p.tipo === 'FV') ?? false;
+  /** Voc del arreglo en la entrada FV: suma los paneles encadenados en serie (− de uno al + del siguiente). */
+  function vocArreglo(equipoId: string, visitados = new Set<string>()): number | undefined {
+    let mayor: number | undefined;
+    visitados.add(equipoId);
+    for (const inicio of vecinos.get(`${equipoId}:pv-p`) ?? []) {
+      if (inicio.puertoId === 'out-p' && esPasoFv(inicio.equipoId) && !visitados.has(inicio.equipoId)) {
+        const voc = vocArreglo(inicio.equipoId, visitados);
+        if (voc !== undefined) mayor = Math.max(mayor ?? 0, voc);
+        continue;
+      }
+      const vistos = new Set<string>();
+      let actual: { equipoId: string; puertoId: string } | undefined = inicio;
+      let suma = 0;
+      while (actual && actual.puertoId === 'pv-p' && equipos.get(actual.equipoId)?.rol === 'panel-fv' && !vistos.has(actual.equipoId)) {
+        vistos.add(actual.equipoId);
+        const panel: string = actual.equipoId;
+        suma += equipos.get(panel)?.puertos.find(p => p.id === 'pv-p')?.voc ?? 0;
+        actual = (vecinos.get(`${panel}:pv-n`) ?? []).find(v => v.puertoId === 'pv-p' && equipos.get(v.equipoId)?.rol === 'panel-fv');
+      }
+      if (suma > 0) mayor = Math.max(mayor ?? 0, suma);
+    }
+    return mayor;
+  }
+
   const resultados = new Map<string, MagnitudesDiagrama>();
   for (const equipo of dispositivos) {
     const modelo = equipos.get(equipo.id);
     const magnitudes: MagnitudesDiagrama = { ...entradas[equipo.id] };
+    if (modelo?.puertos.some(p => p.id === 'pv-p' && p.tipo === 'FV' && p.sentido === 'entrada')) {
+      const voc = vocArreglo(equipo.id);
+      if (voc !== undefined) magnitudes.vocEntrada ??= Number(voc.toFixed(2));
+    }
     const v = voltaje(equipo.id);
     if (v !== undefined && modelo?.rol !== 'bateria') magnitudes.voltajeEntrada = v;
     if (modelo?.rol === 'bateria' && v !== undefined) magnitudes.voltajeBateria = v;

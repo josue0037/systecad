@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Tipos y pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generar cliente Prisma
+        run: pnpm --filter @compuzells/db db:generate
+      - name: Compilar paquetes compartidos
+        run: |
+          pnpm --filter @compuzells/core build
+          pnpm --filter @compuzells/db build
+      - name: Tipos
+        run: |
+          pnpm --filter @compuzells/core typecheck
+          pnpm --filter @compuzells/db typecheck
+          pnpm --filter @compuzells/api typecheck
+          pnpm --filter mobile typecheck
+      - name: Reglas y catálogo de fichas
+        run: pnpm --filter @compuzells/core test
+      - name: Importador del catálogo
+        run: pnpm --filter @compuzells/db catalogo:test
+      - name: Catálogo de la beta al día con las fichas
+        run: pnpm --filter @compuzells/db catalogo:beta --check
+      - name: Funciones de la beta (feedback y validaciones)
+        run: pnpm --filter mobile test:funciones
+      - name: API
+        run: pnpm --filter @compuzells/api test
+
+  dependencias:
+    name: Auditoría de dependencias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Informativa por ahora: hay vulnerabilidades heredadas de herramientas de
+      # desarrollo (expo, jest) que se corrigen en un cambio aparte. Deja un
+      # aviso en el PR en lugar de marcar el chequeo en rojo.
+      - name: pnpm audit
+        run: |
+          if ! pnpm audit --audit-level high; then
+            echo "::warning title=Dependencias::pnpm audit encontró vulnerabilidades altas o críticas; ver el log de este paso."
+          fi

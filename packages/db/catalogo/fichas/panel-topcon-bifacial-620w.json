@@ -1,0 +1,64 @@
+{
+  "id": "panel-topcon-bifacial-620w",
+  "modelo": "ET-NR66TBH620GL (TOPCon tipo N bifacial)",
+  "marca": "ET Solar",
+  "sigla": "Panel 620 W",
+  "vista": "panel-fv",
+  "rol": "panel-fv",
+  "potenciaW": 620,
+  "fidelidad": {
+    "fuente": "Hoja ET Solar ET-NR66TBH605~625GL (imagenes/_datos/docs/ET-NR66TBH605-625GL.pdf) y SYSCOM ETNR66TBH620GL (imagenes/_datos/docs/Ficha Técnica - ETNR66TBH620GL _ SYSCOM.pdf): STC Pmax 620 W, Voc 49.10 V, Vmp 40.82 V, Isc 16.06 A, Imp 15.19 A, coef. Voc −0.22 %/°C, 132 celdas, 2382 × 1134 × 30 mm, 33 kg, fusible 30 A, 1500 V · la tabla de la hoja trae intercambiados los renglones Voc/Vmp e Isc/Imp (pone Voc menor que Vmp); se corrigen con la tabla de ganancia trasera, que sí los da en orden, y con Vmp × Imp = 620 W · los documentos son de ET Solar, no del Leapton LP182*210M66NB620W del inventario",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "pv-p",
+            "pv-n"
+          ]
+        }
+      ],
+      "colorCarcasa": "#1B222A",
+      "foto": "energia/panel-topcon-bifacial-620w.png"
+    }
+  },
+  "puertos": [
+    {
+      "id": "pv-p",
+      "nombre": "PV + (MC4)",
+      "tipo": "FV",
+      "sentido": "salida",
+      "conector": {
+        "familia": "MC4",
+        "genero": "macho"
+      },
+      "polaridad": "+",
+      "voc": 49.1,
+      "v": 40.82,
+      "imax": 16.06,
+      "nota": "STC: Voc 49.1 V, Vmp 40.82 V, Isc 16.06 A, Imp 15.19 A. En serie (Voc ≈ 45.3 V por panel a −10 °C): máx. 2 con XTRA (100 V) y 4 con Tracer8420AN (200 V). Nunca conectar directo a la batería."
+    },
+    {
+      "id": "pv-n",
+      "nombre": "PV − (MC4)",
+      "tipo": "FV",
+      "sentido": "salida",
+      "conector": {
+        "familia": "MC4",
+        "genero": "hembra"
+      },
+      "polaridad": "-",
+      "voc": 49.1,
+      "v": 40.82,
+      "imax": 16.06,
+      "nota": "Fusible máx. en serie 30 A. 2382 × 1134 × 30 mm, 33 kg; voltaje máx. del sistema 1500 V."
+    }
+  ],
+  "estados": []
+}

@@ -98,8 +98,8 @@ test('los puertos y LED del equipo quedan sobre una carcasa o una cara física u
   }
 });
 
-test('las 36 fichas tienen plano con todos sus puertos y anclas únicas', () => {
-  expect(todas).toHaveLength(36);
+test('las 80 fichas tienen plano con todos sus puertos y anclas únicas', () => {
+  expect(todas).toHaveLength(80);
   for (const f of todas) {
     const plano = planoVista(f);
     expect(plano).not.toBeNull();
@@ -111,7 +111,8 @@ test('las 36 fichas tienen plano con todos sus puertos y anclas únicas', () => 
     expect(dentro(plano!)).toBe(true);
     for (const cara of f.frente.disposicion?.caras ?? []) {
       const orden = plano!.puertos.filter(p => p.cara === cara.id).sort((a, b) =>
-        cara.id === 'izq' || cara.id === 'der' || f.vista === 'controlador-mppt'
+        cara.id === 'izq' || cara.id === 'der' || f.vista === 'controlador-mppt' || f.vista === 'odf' ||
+        (f.vista === 'switch' && cara.puertos.length > 12)
           ? (a.y + a.alto / 2) - (b.y + b.alto / 2) || a.x - b.x : a.x - b.x).map(p => p.id);
       expect(orden).toEqual(cara.puertos.flatMap(grupo => grupo.split('|')));
     }
@@ -199,7 +200,17 @@ test('el respaldo del hEX S sobre carcasa clara usa texto oscuro y deja libre la
 
 test('familia sin plantilla retorna null y rótulos se abrevian', () => {
   const f = ficha('bateria-agm-12v-100ah-pl100d12v2');
-  expect(planoVista({ ...f, vista: 'olt' })).toBeNull();
+  expect(planoVista({ ...f, vista: 'onu' })).toBeNull();
   expect(rotuloCorto('PV +')).toBe('PV');
   expect(rotuloCorto('Contacto seco LOAD', 7)).toBe('Contac…');
+});
+
+test('fibra del site: la OLT tiene 8 PON SC/UPC y el ODF 24 SC/APC en dos filas de 12', () => {
+  const olt = planoVista(ficha('olt-deltastream-8p-ds-p7001-08'))!;
+  const pon = olt.puertos.filter(p => p.id.startsWith('pon'));
+  expect(pon).toHaveLength(8);
+  expect(pon.every(p => p.forma === 'optico' && p.pulido === 'UPC')).toBe(true);
+  const odf = planoVista(ficha('odf-deslizable-1u-24'))!;
+  expect(odf.puertos.every(p => p.forma === 'optico' && p.pulido === 'APC')).toBe(true);
+  expect(new Set(odf.puertos.map(p => p.ancla.y)).size).toBe(2);
 });

@@ -1,0 +1,79 @@
+{
+  "id": "antena-sectorial-am-5g19-120",
+  "modelo": "AM-5G19-120 (airMAX Sector 5 GHz, 120°, 19 dBi)",
+  "marca": "Ubiquiti",
+  "sigla": "Sector 120°",
+  "vista": "antena",
+  "rol": "antena",
+  "fidelidad": {
+    "fuente": "Ubiquiti airMAX Sector Antennas Datasheet y Quick Start Guide AM-5G19-120 (imagenes/_datos/docs) y SYSCOM 10413: 5.15–5.85 GHz, 18.6–19.1 dBi, 123° H/V, polarización lineal doble, 700 × 135 × 73 mm, 5.9 kg, montaje para Rocket y jumpers RF a prueba de agua incluidos · el tipo del conector de la antena no viene en la hoja: se dibuja el extremo RP-SMA del jumper que va al Rocket",
+    "fecha": "2026-10-21"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "abajo",
+          "puertos": [
+            "rf-v",
+            "rf-h"
+          ]
+        }
+      ],
+      "colorCarcasa": "#F3F4F5",
+      "foto": "antenas-rf/antena-sectorial-am-5g19-120.png",
+      "silueta": "panel"
+    }
+  },
+  "puertos": [
+    {
+      "id": "rf-v",
+      "nombre": "RF polarización 1",
+      "tipo": "rf",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RP-SMA"
+      },
+      "banda": "5 GHz",
+      "nota": "Polarización lineal 1; jumper RF incluido hacia Chain 0 del Rocket."
+    },
+    {
+      "id": "rf-h",
+      "nombre": "RF polarización 2",
+      "tipo": "rf",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RP-SMA"
+      },
+      "banda": "5 GHz",
+      "nota": "Polarización lineal 2; jumper RF incluido hacia Chain 1 del Rocket."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "alguna": [
+          {
+            "no": {
+              "conectado": "rf-v"
+            }
+          },
+          {
+            "no": {
+              "conectado": "rf-h"
+            }
+          }
+        ]
+      },
+      "entonces": {
+        "alarma": {
+          "nivel": "AVISO",
+          "mensaje": "La antena necesita sus dos jumpers RF al Rocket (una polarización por cadena)."
+        }
+      }
+    }
+  ]
+}

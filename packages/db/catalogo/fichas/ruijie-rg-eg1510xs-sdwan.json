@@ -1,0 +1,239 @@
+{
+  "id": "ruijie-rg-eg1510xs-sdwan",
+  "modelo": "Reyee RG-EG209GS (router multi-WAN, 9 puertos)",
+  "marca": "Ruijie",
+  "sigla": "RG-EG209GS",
+  "vista": "router",
+  "rol": "router",
+  "potenciaW": 18,
+  "fidelidad": {
+    "fuente": "Ruijie Reyee RG-EG209GS Datasheet (imagenes/_datos/docs/RGEG209GS_Datasheet.pdf) y Hardware Installation and Reference Guide V1.3, 2025 (imagenes/_datos/docs/Router balanceador SD‑WAN 9 WAN 4 Gbps.pdf): 8 puertos 10/100/1000 (1 WAN fijo, 5 LAN fijos, 2 LAN/WAN) y 1 SFP 1G LAN/WAN, hasta 4 WAN, eliminador de 12 V 1.5 A con plug 5.5 × 2.1 mm, 18 W máx., 202 × 108 × 28 mm, LED de sistema, botón Reset · los dos documentos son del RG-EG209GS, no del RG-EG1510XS del inventario (9 WAN, 4 Gbps): la ficha sigue a los documentos · orden de los puertos aprox.",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "sys",
+        "nombre": "Sistema",
+        "colores": [
+          "encendido",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [
+      "Reset"
+    ],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "dc-p|dc-n",
+            "lan1",
+            "lan2",
+            "lan3",
+            "lan4",
+            "lan5",
+            "lw1",
+            "lw2",
+            "wan",
+            "sfp1"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#2B2F33",
+      "foto": "red-activa/ruijie-rg-eg1510xs-sdwan.png",
+      "silueta": "caja"
+    }
+  },
+  "puertos": [
+    {
+      "id": "dc-p",
+      "nombre": "DC + (12 V)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "nota": "Eliminador de 12 V 1.5 A incluido, plug 5.5 × 2.1 mm. 18 W máx."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "nota": "Polo negativo de la misma entrada."
+    },
+    {
+      "id": "lan1",
+      "nombre": "LAN 1",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "lan2",
+      "nombre": "LAN 2",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "lan3",
+      "nombre": "LAN 3",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "lan4",
+      "nombre": "LAN 4",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "lan5",
+      "nombre": "LAN 5",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "lw1",
+      "nombre": "LAN/WAN 1",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "Se configura como LAN o como WAN adicional."
+    },
+    {
+      "id": "lw2",
+      "nombre": "LAN/WAN 2",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "Se configura como LAN o como WAN adicional."
+    },
+    {
+      "id": "wan",
+      "nombre": "WAN",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T",
+      "nota": "WAN fijo: va el módem o el enlace del proveedor."
+    },
+    {
+      "id": "sfp1",
+      "nombre": "SFP LAN/WAN",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP",
+        "tipo": "SFP 1.25G"
+      },
+      "protocolo": "100Base-FX/1000Base-X",
+      "nota": "SFP 1G que se configura como LAN o WAN, para meter fibra."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "voltajeEntrada",
+              "op": ">=",
+              "valor": 11
+            },
+            {
+              "magnitud": "voltajeEntrada",
+              "op": "<=",
+              "valor": 13
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "sys": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "voltajeEntrada",
+            "op": ">=",
+            "valor": 11
+          },
+          {
+            "magnitud": "voltajeEntrada",
+            "op": "<=",
+            "valor": 13
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "sys": "encendido"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "voltajeEntrada",
+        "op": ">",
+        "valor": 13
+      },
+      "entonces": {
+        "led": {
+          "sys": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Más de 13 V en la entrada: el RG-EG209GS usa un eliminador de 12 V."
+        }
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import {
   TopologyDiagram,
 } from "../types";
 import { genId } from "../utils/id";
+import { acomodarPendientes } from "../utils/montaje";
 
 interface DataState {
   diagram: TopologyDiagram;
@@ -54,6 +55,11 @@ interface DataState {
   releaseContainer: (id: ID) => void;
 
   // --- diagrama ---
+  /** Da lugar a escala a los equipos del contenedor que no lo tienen. */
+  acomodarContenedor: (id: ID) => void;
+  /** Guarda de una vez el lugar a escala de varios equipos (un solo paso para deshacer). */
+  fijarMontajes: (lugares: Record<ID, NonNullable<DeviceInstance["montaje"]>>) => void;
+
   updateDiagramMeta: (patch: Partial<TopologyDiagram>) => void;
   recomputeDiagramStatus: () => void;
 }
@@ -125,8 +131,16 @@ export const useDataStore = create<DataState>()(
         set((s) => ({ containers: { ...s.containers, [container.id]: container } }));
         return container;
       },
-      updateContainer: (id, patch) =>
-        set((s) => ({ containers: { ...s.containers, [id]: { ...s.containers[id], ...patch } } })),
+      updateContainer: (id, patch) => {
+        const previo = get().containers[id];
+        set((s) => ({ containers: { ...s.containers, [id]: { ...s.containers[id], ...patch } } }));
+        // otra estructura (o tipo) cambia los lugares: se acomoda todo de nuevo
+        if (previo && (patch.estructura !== undefined && patch.estructura !== previo.estructura || patch.typeId !== undefined && patch.typeId !== previo.typeId)) {
+          set((s) => ({ devices: Object.fromEntries(Object.entries(s.devices).map(([k, d]) =>
+            [k, d.containerId === id ? { ...d, montaje: undefined } : d])) }));
+          get().acomodarContenedor(id);
+        }
+      },
       deleteContainer: (id, mode) => {
         const s = get();
         const childDevices = Object.values(s.devices).filter((d) => d.containerId === id);
@@ -139,6 +153,7 @@ export const useDataStore = create<DataState>()(
               devices[d.id] = {
                 ...d,
                 containerId: undefined,
+                montaje: undefined,
                 // se reparten alrededor del contenedor para no quedar encimados
                 x: d.x + i * 30,
                 y: d.y + i * 30,
@@ -172,11 +187,17 @@ export const useDataStore = create<DataState>()(
       addDevice: (d) => {
         const device: DeviceInstance = { ...d, id: genId("dev"), photos: [], config: d.config ?? [] };
         set((s) => ({ devices: { ...s.devices, [device.id]: device } }));
+        if (device.containerId) get().acomodarContenedor(device.containerId);
         get().recomputeDiagramStatus();
-        return device;
+        return get().devices[device.id];
       },
       updateDevice: (id, patch) => {
-        set((s) => ({ devices: { ...s.devices, [id]: { ...s.devices[id], ...patch } } }));
+        const previo = get().devices[id];
+        // al cambiar de contenedor su lugar anterior ya no sirve
+        const cambia = "containerId" in patch && patch.containerId !== previo?.containerId && !("montaje" in patch);
+        set((s) => ({ devices: { ...s.devices, [id]: { ...s.devices[id], ...patch, ...(cambia ? { montaje: undefined } : {}) } } }));
+        const contenedor = get().devices[id]?.containerId;
+        if (cambia && contenedor) get().acomodarContenedor(contenedor);
         get().recomputeDiagramStatus();
       },
       deleteDevice: (id) => {
@@ -199,7 +220,7 @@ export const useDataStore = create<DataState>()(
         set((s) => ({ buildings: { ...s.buildings, [id]: { ...s.buildings[id], x, y } } })),
 
       addConnection: (c) => {
-        const connection: Connection = { ...c, id: genId("conn") };
+        const connection: Connection = { creadoEn: Date.now(), ...c, id: genId("conn") };
         set((s) => ({ connections: { ...s.connections, [connection.id]: connection } }));
         return connection;
       },
@@ -241,6 +262,7 @@ export const useDataStore = create<DataState>()(
             ...d,
             containerId: undefined,
             buildingId: undefined,
+            montaje: undefined,
             x: px + 120 + j * 40,
             y: py + 20 + j * 40,
           };
@@ -271,6 +293,19 @@ export const useDataStore = create<DataState>()(
           },
         }));
       },
+
+      acomodarContenedor: (id) => {
+        const c = get().containers[id];
+        if (!c) return;
+        const lugares = acomodarPendientes(c, get().devices);
+        if (!Object.keys(lugares).length) return;
+        set((s) => ({ devices: Object.fromEntries(Object.entries(s.devices).map(([k, d]) =>
+          [k, lugares[k] ? { ...d, montaje: lugares[k] } : d])) }));
+      },
+
+      fijarMontajes: (lugares) =>
+        set((s) => ({ devices: Object.fromEntries(Object.entries(s.devices).map(([k, d]) =>
+          [k, lugares[k] ? { ...d, montaje: lugares[k] } : d])) })),
 
       updateDiagramMeta: (patch) => set((s) => ({ diagram: { ...s.diagram, ...patch } })),
 

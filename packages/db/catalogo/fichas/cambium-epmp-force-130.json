@@ -74,7 +74,7 @@
         "pasivo-24"
       ],
       "v": 24,
-      "vmax": 30,
+      "vmax": 28,
       "protocolo": "10/100 Base-T",
       "nota": "Solo PoE pasivo de 24 V (fuente Cambium incluida). Consumo 8 W máx., 5 W típico. Cable Cat5e para exterior."
     }
@@ -168,5 +168,14 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "notas": [
+      {
+        "fase": "preparar",
+        "texto": "Apaga el radio antes de trabajar frente a su antena.",
+        "fuente": "Guía rápida de la serie ePMP (Force 130)"
+      }
+    ]
+  }
 }

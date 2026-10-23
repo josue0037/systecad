@@ -71,7 +71,10 @@
         "tipo": "borne"
       },
       "polaridad": "+",
-      "v": 12,
+      "v": [
+        10.8,
+        16
+      ],
       "imax": 32,
       "nota": "Entrada 12 V (10.8–16 V; pico < 32 V). ~26 A a 280 W. Poste Φ6 mm, cable rojo. Fusible o interruptor entre batería e inversor del doble de la corriente nominal; cable < 3 m. Conectar con el inversor en OFF."
     },
@@ -85,7 +88,10 @@
         "tipo": "borne"
       },
       "polaridad": "-",
-      "v": 12,
+      "v": [
+        10.8,
+        16
+      ],
       "imax": 32,
       "nota": "Poste Φ6 mm, cable negro. Polaridad invertida funde los fusibles internos y puede dañar el equipo. Tierra física con cable de 4 mm²."
     },
@@ -238,5 +244,57 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "ordenConexion": [
+      [
+        "dc-p",
+        "dc-n"
+      ],
+      [
+        "ac"
+      ]
+    ],
+    "ordenDesconexion": "inverso",
+    "fuenteOrden": "Manual EPEVER IPower, Instalación, pasos 1 a 4",
+    "encendido": {
+      "pasos": [
+        "Cierra el fusible de la batería y enciende el inversor.",
+        "Enciende las cargas una por una, primero la de mayor arranque."
+      ],
+      "fuente": "Manual EPEVER IPower, Instalación, pasos 5 y 6"
+    },
+    "apagado": {
+      "pasos": [
+        "Apaga las cargas y después el inversor.",
+        "Abre el fusible de la batería antes de quitar cables."
+      ],
+      "fuente": "Manual EPEVER IPower, Instalación (al revés)"
+    },
+    "notas": [
+      {
+        "fase": "preparar",
+        "texto": "Inversor en OFF y fusible entre batería e inversor abierto antes de conectar + rojo y − negro.",
+        "peligro": "corto",
+        "fuente": "Manual EPEVER IPower, Instalación, pasos 1 y 2"
+      },
+      {
+        "fase": "conectar",
+        "texto": "Aterriza el inversor con cable de 4 mm².",
+        "fuente": "Manual EPEVER IPower, Instalación, paso 3"
+      },
+      {
+        "fase": "conectar",
+        "texto": "El fusible de la batería vale el doble de la corriente de entrada nominal y el cable a la batería mide menos de 3 m.",
+        "peligro": "sobrecarga",
+        "fuente": "Manual EPEVER IPower, Precauciones"
+      },
+      {
+        "fase": "conectar",
+        "texto": "No conectes un cargador a la entrada, ni la salida a la red CFE, ni inversores en serie o en paralelo.",
+        "peligro": "corto",
+        "fuente": "Manual EPEVER IPower, Precauciones"
+      }
+    ]
+  }
 }

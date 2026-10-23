@@ -103,18 +103,21 @@ function Router({ ficha, plano }: Props) {
 
 function Bateria({ ficha, plano }: Props) {
   const c = plano.carcasa, litio = ficha.quimica === 'LiFePO4';
+  const tapa = plano.colorTapa ?? (litio ? '#A8393F' : '#2C438F');
+  const capacidad = ficha.sigla?.match(/(\d+)\s*Ah/)?.[1];
+  const leyenda = [litio ? 'LiFePO4 12.8 V' : ficha.quimica ?? 'AGM', capacidad && `${capacidad} Ah`].filter(Boolean).join(' · ');
   return <G>
     <Rect x={c.x} y={46} width={c.ancho} height={c.alto - 32} rx={8} fill={plano.colorCarcasa} stroke="#9DA6B0" strokeWidth={2} />
-    <Rect x={c.x} y={39} width={c.ancho} height={33} rx={6} fill={litio ? '#A8393F' : '#2C438F'} />
+    <Rect x={c.x} y={39} width={c.ancho} height={33} rx={6} fill={tapa} />
     {plano.silueta === 'manijas' ? <G>
-      <Path d={`M ${c.x + 23} 42 V 20 H ${c.x + 47} V 42`} fill="none" stroke="#2C438F" strokeWidth={7} />
-      <Path d={`M ${c.x + c.ancho - 47} 42 V 20 H ${c.x + c.ancho - 23} V 42`} fill="none" stroke="#2C438F" strokeWidth={7} />
+      <Path d={`M ${c.x + 23} 42 V 20 H ${c.x + 47} V 42`} fill="none" stroke={tapa} strokeWidth={7} />
+      <Path d={`M ${c.x + c.ancho - 47} 42 V 20 H ${c.x + c.ancho - 23} V 42`} fill="none" stroke={tapa} strokeWidth={7} />
     </G> : <Path d={`M ${c.x + 32} 39 Q ${plano.ancho / 2} 3 ${c.x + c.ancho - 32} 39`} fill="none" stroke={litio ? '#D5B7B6' : '#343943'} strokeWidth={8} />}
     <Rect x={c.x + 15} y={88} width={c.ancho - 30} height={72} rx={4} fill="#FBFCFD" />
     {litio && <Path d={`M ${c.x + c.ancho - 76} 160 L ${c.x + c.ancho - 16} 88 H ${c.x + c.ancho - 16} V 160 Z`} fill="#E26742" opacity={0.85} />}
     <SvgText x={c.x + 27} y={113} fontWeight="800" fontSize={18} fill={T.tinta}>{ficha.marca ?? ''}</SvgText>
     <SvgText x={c.x + 27} y={136} fontWeight="800" fontSize={14} fill={litio ? '#C4473B' : '#253E87'}>{titulo(ficha.modelo, 20)}</SvgText>
-    <SvgText x={c.x + 27} y={151} fontSize={9} fill={T.tinta}>{litio ? 'LiFePO4 12.8 V · 100 Ah' : `AGM · ${ficha.modelo.includes('120') ? '120' : '100'} Ah`}</SvgText>
+    <SvgText x={c.x + 27} y={151} fontSize={9} fill={T.tinta}>{leyenda}</SvgText>
     <Puertos plano={plano} />
   </G>;
 }
@@ -188,6 +191,32 @@ function Inyector({ plano }: Props) {
   </G>;
 }
 
+/** OLT, ODF y switch: caja metálica oscura; las de rack llevan orejas a los lados. */
+function EquipoRack({ ficha, plano }: Props) {
+  const c = plano.carcasa, rack = plano.silueta === 'rack';
+  return <G>
+    {rack && <G>
+      <Rect x={4} y={c.y + 6} width={c.x - 2} height={c.alto - 12} rx={2} fill="#9CA3AF" stroke="#6B7280" />
+      <Rect x={c.x + c.ancho - 2} y={c.y + 6} width={plano.ancho - c.x - c.ancho - 2} height={c.alto - 12} rx={2} fill="#9CA3AF" stroke="#6B7280" />
+    </G>}
+    <Rect x={c.x} y={c.y} width={c.ancho} height={c.alto} rx={rack ? 4 : 10} fill={plano.colorCarcasa} stroke="#111317" strokeWidth={2} />
+    <SvgText x={c.x + 12} y={c.y + 18} fontSize={11} fontWeight="800" fill={plano.colorTextoCarcasa}>{ficha.marca ?? ''}</SvgText>
+    <SvgText x={c.x + c.ancho - 12} y={c.y + 18} textAnchor="end" fontSize={10} fontWeight="700" fill={plano.colorTextoCarcasa}>{titulo(ficha.sigla, 16)}</SvgText>
+    <Puertos plano={plano} />
+  </G>;
+}
+
+/** Antena de panel vertical (sectorial): radomo claro con sus jumpers abajo. */
+function Antena({ ficha, plano }: Props) {
+  const c = plano.carcasa;
+  return <G>
+    <Rect x={c.x + 20} y={c.y} width={c.ancho - 40} height={c.alto - 40} rx={14} fill={plano.colorCarcasa} stroke="#C3CBD0" strokeWidth={2} />
+    <Line x1={plano.ancho / 2} y1={c.y + 30} x2={plano.ancho / 2} y2={c.y + c.alto - 70} stroke="#D7DDE2" strokeWidth={2} />
+    <SvgText x={plano.ancho / 2} y={c.y + 24} textAnchor="middle" fontSize={11} fontWeight="800" fill="#87949F">{ficha.marca ?? ''}</SvgText>
+    <Puertos plano={plano} />
+  </G>;
+}
+
 function Alimentacion({ ficha, plano, pantalla }: Props) {
   const c = plano.carcasa;
   const linea = ficha.rol === 'linea-ca' || ficha.rol === 'linea-cd';
@@ -218,6 +247,9 @@ export default function CuerpoEquipo(props: Props) {
     case 'inversor': cuerpo = <Inversor {...props} />; break;
     case 'cargador': cuerpo = <Cargador {...props} />; break;
     case 'inyector-poe': cuerpo = <Inyector {...props} />; break;
+    case 'olt': case 'odf': case 'switch': case 'modulo-sfp': case 'splitter': case 'cierre':
+      cuerpo = <EquipoRack {...props} />; break;
+    case 'antena': cuerpo = <Antena {...props} />; break;
     case 'linea-ca': case 'linea-cd': case 'toma': case 'eliminador':
     case 'inyector-fuente': case 'convertidor-cd': cuerpo = <Alimentacion {...props} />; break;
     default: cuerpo = <G />;

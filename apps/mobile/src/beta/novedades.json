@@ -1,0 +1,188 @@
+{
+  "versiones": [
+    {
+      "version": "0.14.0",
+      "fecha": "2026-10-23",
+      "titulo": "El ! te guía cable por cable",
+      "resumen": "Con «Guíame en el lienzo» los bornes del paso que sigue laten en el lienzo y la guía avanza sola al dibujar cada cable. También puedes ver qué se apaga si quitas un equipo.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "Guíame en el lienzo: una barra arriba dice el paso que sigue; laten en ámbar los bornes del equipo y en verde los libres del otro lado. Al dibujar el cable pasa sola al siguiente. En el teléfono, al tocar el primer borne la vista salta al otro equipo, y Centrar alterna entre los dos."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "¿Qué pasa si lo quito?: en Antes de desconectar, marca en el lienzo el equipo que quitas y los que se quedan sin energía. Quitar el controlador o el cargador solo deja de cargar la batería."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Fuera de orden: si conectas los paneles antes que la batería, el paso lo dice aunque el cable esté bien. Solo avisa, nunca bloquea."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Notas de los manuales de red y PoE: adaptadores de PowerBeam M2 y LiteBeam M5 (radio, LAN y la corriente al final), PoE de Cambium, ePMP Force, UniFi AC LR, hEX S y RB4011."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Si el controlador tiene otro perfil de batería, el paso de la batería avisa que primero hay que cambiarlo en el lienzo, porque con otro perfil el cable queda bloqueado."
+        }
+      ]
+    },
+    {
+      "version": "0.13.0",
+      "fecha": "2026-10-23",
+      "titulo": "Cada equipo con su eliminador y Detalles al lado en la laptop",
+      "resumen": "Seis equipos que se alimentan con eliminador ya llegan al lienzo con él conectado. En la laptop, Detalles se abre en un panel a la derecha sin tapar el lienzo.",
+      "detalle": [
+        { "tipo": "mejora", "texto": "Llegan con su eliminador de fábrica ya conectado: hAP lite (5 V), switch LS108G (5 V), ONU XN020-G3v y XC220-G3 (12 V), OLT DS-P7001-01 (12 V) y Ruijie RG-EG209GS (12 V)." },
+        { "tipo": "mejora", "texto": "Si el lugar donde agregas el equipo está ocupado, el equipo y su eliminador se mueven juntos y ya no quedan separados." },
+        { "tipo": "mejora", "texto": "En la laptop, Detalles es un panel a la derecha como el del !, sin oscurecer el lienzo. Con el panel abierto, al tocar otro equipo, rack o edificio, el panel cambia a ese elemento. Esc lo cierra." },
+        { "tipo": "mejora", "texto": "Detalles y el ! usan el mismo lado de la pantalla: al abrir uno se cierra el otro. En el teléfono, Detalles sigue siendo la hoja de abajo." }
+      ]
+    },
+    {
+      "version": "0.12.0",
+      "fecha": "2026-10-23",
+      "titulo": "Detalle al alejar y el ! junto al lienzo",
+      "resumen": "Al alejar el zoom hasta 20 % en el teléfono y 30 % en la laptop, cada equipo sigue dibujado con sus puertos, los cables llegan a su puerto y los nombres se leen. En la laptop, el ! abre un panel al lado del lienzo.",
+      "detalle": [
+        { "tipo": "mejora", "texto": "Antes, abajo de 60 % los equipos se volvían tarjetas simples y los cables se juntaban en el centro. Ahora la ficha se dibuja hasta 20 % en el teléfono y 30 % en la laptop, y cada cable sigue llegando a su puerto." },
+        { "tipo": "mejora", "texto": "Al alejar, el nombre de cada equipo, rack y edificio mide lo mismo en pantalla, y los cables no bajan de 2.5 px para que se distingan sus colores." },
+        { "tipo": "mejora", "texto": "Lejos, un toque sobre un puerto selecciona el equipo, porque el puerto ya es muy chico para el dedo. Los cables tienen un área de toque más ancha." },
+        { "tipo": "mejora", "texto": "En la laptop, el ! abre un panel a la derecha sin oscurecer el lienzo: puedes seguir conectando con los pasos a la vista. Tiene pestañas por fase, barra de progreso y los pasos hechos plegados." },
+        { "tipo": "mejora", "texto": "Los peligros ahora son etiquetas de color (Corto, Sobrecarga, Polaridad, Voltaje FV, Láser). Esc cierra el panel y las flechas ↑ ↓ pasan de paso en paso." }
+      ]
+    },
+    {
+      "version": "0.11.0",
+      "fecha": "2026-10-23",
+      "titulo": "Botón ! para saber cómo conectar",
+      "resumen": "El ! del lienzo dice por dónde empezar a conectar los equipos que tienes, cómo energizar y en qué orden desconectar, con la fuente del manual de cada paso.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "El ! ocupa el lugar del ? del lienzo. Su globo cuenta los pasos de conexión que faltan. El tutorial sigue en el ? del encabezado y, en el teléfono, en Más."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Por dónde empezar: en los controladores XTRA-N primero la batería, después la carga y al final los paneles; en el Tracer AN, batería y paneles. Cada paso se marca ✓ cuando el cable ya está en el lienzo."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Cada paso tiene ¿Por qué? y la fuente: manuales EPEVER XTRA-N, Tracer AN e IPower, MEAN WELL NTS y NPB, y el de las baterías LiFePO4 de EPCOM."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Cálculos de la ficha: el fusible de batería del XTRA4210N (50 a 80 A a no más de 15 cm) y el Voc de los paneles contra el máximo del controlador."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Antes de desconectar: el orden inverso para cada equipo y qué equipos se quedan sin energía si lo quitas."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Avisa si el inversor está en la salida LOAD del controlador o si falta programar el perfil de la batería. Solo avisa, nunca bloquea."
+        }
+      ]
+    },
+    {
+      "version": "0.10.1",
+      "fecha": "2026-10-23",
+      "titulo": "Buscador al agregar un dispositivo",
+      "resumen": "Al agregar un dispositivo ya puedes escribir el nombre, la marca o el modelo para encontrarlo, en vez de recorrer toda la lista.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "En Nuevo dispositivo hay un buscador arriba de los modelos. Busca en todo el catálogo por nombre, marca, modelo o clasificación, sin importar acentos ni mayúsculas, y puedes combinar palabras, por ejemplo \"ubiquiti 5ac\"." },
+        { "tipo": "mejora", "texto": "Si la búsqueda deja un solo modelo, queda elegido y su foto aparece arriba, listo para Guardar." }
+      ]
+    },
+    {
+      "version": "0.10.0",
+      "fecha": "2026-10-23",
+      "titulo": "Detalles de cada equipo y Volver al origen",
+      "resumen": "Toca un equipo en el ejemplo, o usa Detalles en tu topología, para ver sus datos sin editarlo. Al seguir un cable que sale de un contenedor, un botón te regresa al equipo de donde salió.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "En el ejemplo, tocar un equipo abre sus detalles: foto, especificaciones, cómo se alimenta, puertos, conexiones y la liga a la ficha del proveedor." },
+        { "tipo": "nuevo", "texto": "En el ejemplo, tocar el encabezado de un contenedor o edificio muestra qué tiene dentro y, en un contenedor, el botón para abrirlo." },
+        { "tipo": "nuevo", "texto": "En tu topología, la barra del equipo seleccionado tiene el botón Detalles, con la misma hoja." },
+        { "tipo": "nuevo", "texto": "Volver al origen: al seguir un cable que sale de un contenedor, regresa directo a ese contenedor y resalta el equipo de donde salió el cable." },
+        { "tipo": "mejora", "texto": "En el ejemplo, la lista de conexiones de un equipo ya no ofrece Editar." }
+      ]
+    },
+    {
+      "version": "0.9.1",
+      "fecha": "2026-10-22",
+      "titulo": "Zoom con dos dedos y lienzo sin pérdidas",
+      "resumen": "Pellizca con dos dedos, o usa el touchpad o Ctrl + rueda, para acercar o alejar solo el lienzo. Ya no se pierden equipos fuera del borde.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Zoom con pellizco en el teléfono y en el touchpad, o con Ctrl/⌘ + rueda, solo en el lienzo y en Escala real. Acerca hacia donde están los dedos o el cursor, y la página ya no se agranda." },
+        { "tipo": "mejora", "texto": "El zoom del lienzo va de 10 % a 300 % para todo: botones, pellizco y Ajustar. Junto a los botones se ve el porcentaje; tócalo para volver a 100 %." },
+        { "tipo": "correccion", "texto": "Un equipo, contenedor o edificio arrastrado a la izquierda o arriba se queda en el borde del lienzo, en vez de perderse." },
+        { "tipo": "correccion", "texto": "Si un lienzo guardado o importado tenía elementos fuera del borde, se regresan a la vista sin mover el acomodo y aparece un aviso." }
+      ]
+    },
+    {
+      "version": "0.9.0",
+      "fecha": "2026-10-22",
+      "titulo": "Energía y solar nuevos",
+      "resumen": "Llegan 10 equipos de energía: cinco paneles, dos baterías de 200 Ah, un controlador MPPT de 30 A, un inversor de 800 W y una pastilla de protección para la línea de paneles.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Paneles EPCOM 150 W, flexible 520 W, LONGi Hi-MO X10 645 W, TOPCon bifacial 620 W y bifacial tipo N 710 W, con su Voc, Vmp e Isc de hoja." },
+        { "tipo": "nuevo", "texto": "Batería de gel OPzV 12 V 200 Ah y batería LiFePO4 12 V 200 Ah, cada una con su corriente máxima de carga." },
+        { "tipo": "nuevo", "texto": "Controlador EPEVER XTRA3210N (30 A, Voc 100 V) e inversor iPower de 800 W, que se bloquea si le llegan 24 V." },
+        { "tipo": "nuevo", "texto": "Pastilla de CD de 800 V con supresor para poner entre los paneles y el controlador." },
+        { "tipo": "mejora", "texto": "El Voc de los paneles ya se mide a través de la pastilla de protección, así el controlador sigue avisando si el arreglo se pasa." }
+      ]
+    },
+    {
+      "version": "0.8.0",
+      "fecha": "2026-10-22",
+      "titulo": "Radios, antenas y red activa nuevos",
+      "resumen": "Llegan 10 equipos: dos Cambium, la antena plato de 6 GHz, tres Ubiquiti, dos MikroTik, un balanceador Ruijie y un switch de 16 puertos.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Cambium ePMP 3000L (AP 2x2 con PoE de 29 V que acepta 14–30 V) y Force 4600C (6 GHz conectorizado, con SFP+), más la antena plato 2x2 de 25 dBi que lleva el Force 4600C." },
+        { "tipo": "nuevo", "texto": "Ubiquiti LiteBeam 5AC Gen2, LiteAP AC de 120° y UniFi AP AC LR, cada uno con el PoE que pide su hoja." },
+        { "tipo": "nuevo", "texto": "MikroTik hAP lite (5 V por microUSB) y CCR2116-12G-4S+ (13 Gigabit, 4 SFP+ y doble fuente CA)." },
+        { "tipo": "nuevo", "texto": "Ruijie RG-EG209GS (8 Gigabit y 1 SFP, hasta 4 WAN) y switch TP-Link TL-SG1016D de 16 puertos." },
+        { "tipo": "mejora", "texto": "Los switches de 16 puertos o más se dibujan en dos filas, como su frente real." }
+      ]
+    },
+    {
+      "version": "0.7.0",
+      "fecha": "2026-10-22",
+      "titulo": "Red de fibra completa en el catálogo",
+      "resumen": "Llegan 13 equipos de fibra: dos OLT más, dos ONU, cuatro módulos SFP, tres splitters y dos cierres de empalme. Ya puedes dibujar la red desde la OLT hasta la casa del cliente.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "OLT TP-Link DS-P7001-04 (4 PON) y DS-P7001-01 (1 PON, con entrada de 12 V y PoE+ en el uplink)." },
+        { "tipo": "nuevo", "texto": "ONU TP-Link XC220-G3 (AC1200) y XN020-G3v (N300), con su eliminador de 12 V y el puerto PON SC/APC." },
+        { "tipo": "nuevo", "texto": "Módulos SFP: GPON Clase C+ para OLT, SFP+ BiDi 10G de 3 km y SFP BiDi 1G de 3 y 5 km. Entran en el puerto SFP del equipo y enlazan por LC." },
+        { "tipo": "nuevo", "texto": "Splitters PLC 1x8 SC/APC, PLC 1x2 50/50 y FBT 1x2 5/95, y cierres de empalme con splitter 1x8 y 1x16." },
+        { "tipo": "nuevo", "texto": "Los splitters de fusión no tienen conector: si los unes con un puerto SC o LC, el lienzo te recuerda que lleva un pigtail empalmado." }
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "fecha": "2026-10-21",
+      "titulo": "Equipos del site y etiqueta Nuevo en el catálogo",
+      "resumen": "Llegan al catálogo la OLT, el ODF, el switch LS108G, el Rocket 5AC Lite y la antena sectorial. Las fichas recién agregadas llevan la etiqueta Nuevo hasta que las abres.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Fichas nuevas: OLT TP-Link DS-P7001-08, ODF de 24 puertos SC/APC, switch TP-Link LS108G, Ubiquiti Rocket 5AC Lite y antena sectorial AM-5G19-120, con sus medidas para la Escala real." },
+        { "tipo": "nuevo", "texto": "Los puertos de fibra muestran su pulido por color: azul para UPC y verde para APC." },
+        { "tipo": "nuevo", "texto": "La etiqueta Nuevo aparece en el Catálogo y en Agregar dispositivo. Se quita cuando abres la ficha o eliges ese modelo. En el Catálogo, el filtro Nuevas las junta." },
+        { "tipo": "mejora", "texto": "El ejemplo suma un rack de fibra con la OLT, el ODF y el switch, y la antena sectorial con su Rocket en la torre." },
+        { "tipo": "mejora", "texto": "El eliminador genérico ahora ofrece 5 V." }
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "fecha": "2026-10-21",
+      "titulo": "Novedades dentro de la app",
+      "resumen": "Ahora ves aquí qué cambió en cada versión y, si se publica una nueva mientras trabajas, te avisamos para que recargues sin perder tu topología.",
+      "detalle": [
+        { "tipo": "nuevo", "texto": "Apartado Novedades: en la computadora es el botón del destello arriba; en el teléfono está en el botón Más. Un punto azul indica que hay algo que no has leído." },
+        { "tipo": "nuevo", "texto": "Si se publica una versión nueva con la app abierta, aparece un aviso con su resumen, el botón Ver más detalles y el botón Recargar. La app nunca se recarga sola." },
+        { "tipo": "mejora", "texto": "Al recargar, la topología de la pestaña se conserva. Si la versión nueva no puede abrirla, el aviso te pide exportarla antes con Archivo." },
+        { "tipo": "mejora", "texto": "El feedback lleva la versión y el código de publicación, para saber exactamente dónde se encontró cada problema." }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform, Modal, useWindowDimensions } from "react-native";
-import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2 } from "lucide-react-native";
+import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2, Maximize, Minimize2 } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
 import Draggable from "../components/Draggable";
 import FichaDispositivo from "../components/FichaDispositivo";
+import { useZoomGestos } from "../utils/useZoomGestos";
 import NodeCard from "../components/NodeCard";
 import GroupBox from "../components/GroupBox";
 import ActionSheetModal from "../components/ActionSheetModal";
@@ -18,8 +19,16 @@ import { useHistorial } from "../store/historial";
 import GuideOverlay from "../components/GuideOverlay";
 import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/ConnectionsLayer";
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
+import DetalleEquipo, { type Detalle } from "../components/DetalleEquipo";
+import Recomendaciones from "../components/Recomendaciones";
+import PanelRecomendaciones from "../components/PanelRecomendaciones";
+import { BarraGuia, BornesGuia, MarcasSinEnergia } from "../components/GuiaConexion";
+import { numerar } from "../components/Recomendaciones";
+import RotuloFijo from "../components/RotuloFijo";
+import { nivelDetalle, ZOOM_CERCA } from "../utils/nivelDetalle";
 import RightCatalogOverlay from "../components/RightCatalogOverlay";
 import FocusRing from "../components/FocusRing";
+import SalidasContenedor from "../components/SalidasContenedor";
 import BuildingForm from "../forms/BuildingForm";
 import ContainerForm from "../forms/ContainerForm";
 import DeviceForm from "../forms/DeviceForm";
@@ -28,11 +37,21 @@ import DiagramSettingsForm from "../forms/DiagramSettingsForm";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
-import { Building, Container, ID } from "../types";
-import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
+import { Building, Connection, Container, DeviceInstance, ID } from "../types";
+import { calcularMagnitudes, recomendar, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type PasoRecomendado, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
+/** Zoom del lienzo: botones, pellizco y Ajustar comparten el mismo rango (10 % a 300 %). */
+const ZOOM_MIN = 0.1;
+const ZOOM_MAX = 3;
+/**
+ * En web, dos ScrollView anidados (uno horizontal con otro vertical adentro)
+ * hacen que el navegador pinte el ancho completo del lienzo como si fuera
+ * visible: en teléfonos eso agota la memoria de video (rayas y trabones).
+ * Un solo contenedor con desplazamiento en ambos ejes pinta solo lo que se ve.
+ */
+const SCROLL_UNICO = Platform.OS === "web";
 
 const STATUS_COLOR: Record<string, string> = {
   operativo: "#16A34A",
@@ -46,10 +65,43 @@ type HoverTarget = { id: ID; kind: "building" | "container" } | null;
 const DEFAULT_HELP =
   "Tap en un equipo: seleccionar · Tap en un borne: empezar cable · Mantén presionado un borne: ver datos · Doble tap: editar o crear";
 
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrCatalogo?: () => void; onVerCompatibles?: () => void }) {
+/** Cuánto hay que dejar presionado el lienzo vacío para abrir el menú de agregar. */
+const PRESION_LARGA_MS = 500;
+/** Tras abrir el menú (o soltar el dedo), cuánto tiempo ignora toques. */
+const MENU_BLOQUEO_MS = 400;
+/** Dentro de un contenedor, su caja va en esta esquina y deja a la derecha sitio para los cables que salen. */
+const ORIGEN_CONTENEDOR = 40;
+const ANCHO_SALIDAS = 360;
+/** En "ambos contenedores", espacio entre las dos cajas para que el cable corra entre ellas. */
+const SEPARACION_AMBOS = 120;
+
+/**
+ * `conRecomendaciones`: el ! de recomendaciones ocupa el lugar del ? (la beta ya tiene su tutorial en el
+ * encabezado). Sin él, el ? abre la guía propia del lienzo.
+ * `onVerEjemplo`: botón Ver ejemplo en las recomendaciones cuando el lienzo está vacío.
+ * `soloLectura`: lienzo de ejemplo. Se desplaza, se hace zoom y se tocan bornes y cables para ver sus datos,
+ * pero nada se arrastra, conecta, agrega ni edita.
+ * `contenedorId`: vista "dentro del contenedor". Solo se dibujan ese contenedor, sus equipos y los cables
+ * entre ellos; los que van hacia afuera terminan en una etiqueta que llama a `onSalida`.
+ * `ambosDe`: vista "ambos contenedores" de ese cable: el contenedor de cada extremo, uno sobre otro (primero
+ * `contenedorId`, de donde se viene), con el cable resaltado. Un extremo fuera de contenedor se dibuja suelto.
+ * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
+ */
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta }: {
+  onIrCatalogo?: () => void; onVerCompatibles?: () => void; conRecomendaciones?: boolean; onVerEjemplo?: () => void; soloLectura?: boolean;
+  contenedorId?: ID | null; ambosDe?: ID | null; cableInicial?: ID | null; onAbrirContenedor?: (id: ID) => void; onSalida?: (connectionId: ID) => void;
+  /** Equipo que se centra y resalta al llegar (Volver al origen). */
+  focoInicial?: ID | null;
+  /** Sin barras: solo el lienzo, con Ajustar y Salir flotando arriba a la derecha. */
+  pantallaCompleta?: boolean; onPantallaCompleta?: (activa: boolean) => void;
+}) {
   const { width: windowWidth } = useWindowDimensions();
   const compact = windowWidth <= 600;
+  // el "!" en escritorio es un panel junto al lienzo; entre 600 y 900 px flota encima sin velo
+  const panelRecom = windowWidth > 600, panelAlLado = windowWidth > 900;
   const [showHelp, setShowHelp] = useState(false);
+  // en el móvil las insignias de estado son un punto de color; al tocarlas se ve el texto completo
+  const [estadosAbiertos, setEstadosAbiertos] = useState(false);
   const diagram = useDataStore((s) => s.diagram);
   const buildings = useDataStore((s) => s.buildings);
   const containers = useDataStore((s) => s.containers);
@@ -77,10 +129,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   const guideSeen = useUiStore((s) => s.guideSeen);
   const dismissGuide = useUiStore((s) => s.dismissGuide);
 
-  // ---- menú de doble tap (crear algo suelto en el lienzo) ----
-  const [menu, setMenu] = useState<{ visible: boolean; x: number; y: number; canvasX: number; canvasY: number }>(
-    { visible: false, x: 0, y: 0, canvasX: 0, canvasY: 0 });
+  // ---- menú de doble tap o presión larga (crear algo suelto en el lienzo) ----
+  // bloqueadoHasta: el menú ignora toques hasta ese momento. En el teléfono, el
+  // navegador manda un "clic" al soltar el dedo y caería sobre la primera
+  // opción del menú, que se abre justo bajo el dedo.
+  const [menu, setMenu] = useState<{ visible: boolean; x: number; y: number; canvasX: number; canvasY: number; bloqueadoHasta: number }>(
+    { visible: false, x: 0, y: 0, canvasX: 0, canvasY: 0, bloqueadoHasta: 0 });
   const lastTap = useRef<{ time: number; x: number; y: number } | null>(null);
+  const presion = useRef<{ timer: ReturnType<typeof setTimeout> | null; pageX: number; pageY: number; abrio: boolean } | null>(null);
+  useEffect(() => () => { if (presion.current?.timer) clearTimeout(presion.current.timer); }, []);
 
   // ---- menú "+" de un edificio (contenedor o dispositivo dentro de él) ----
   const [buildingAddMenu, setBuildingAddMenu] = useState<{ visible: boolean; buildingId?: ID }>({ visible: false });
@@ -99,6 +156,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   const [pendingPort, setPendingPort] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
   const [borrarEquipo, setBorrarEquipo] = useState<ID | null>(null);
   const [cableSel, setCableSel] = useState<ID | null>(null);
+  // el primer toque resalta el cable; el segundo, sobre el mismo cable, abre su tarjeta
+  const [burbuja, setBurbuja] = useState(false);
   const [portInfo, setPortInfo] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
   const [validationBubble, setValidationBubble] = useState<Resultado | null>(null);
   const [portAnchors, setPortAnchors] = useState<Record<string, { x: number; y: number }>>({});
@@ -106,7 +165,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   const nestedRefs = useRef<Record<ID, View | null>>({});
 
   // ---- guía de bienvenida ----
-  const [showGuide, setShowGuide] = useState(() => !guideSeen);
+  const [showGuide, setShowGuide] = useState(() => !conRecomendaciones && !guideSeen);
 
   // ---- arrastre con contención: tamaños medidos + objetivo resaltado ----
   const boxSizes = useRef<Record<ID, { width: number; height: number }>>({});
@@ -116,6 +175,24 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
 
   // ---- menú de acciones de un objeto (sacar al lienzo / editar) ----
   const [objectMenu, setObjectMenu] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
+  // hoja de solo lectura con los datos de un equipo o una caja (en el ejemplo, al tocarlos; en tu topología, con Detalles)
+  const [recomendacionesAbiertas, setRecomendacionesAbiertas] = useState(false);
+  const botonRecom = useRef<any>(null);
+  // al cerrar el panel el foco regresa al "!" para seguir con el teclado
+  const cerrarRecomendaciones = useCallback(() => {
+    setRecomendacionesAbiertas(false);
+    setTimeout(() => botonRecom.current?.focus?.(), 0);
+  }, []);
+  const [detalleDe, setDetalleDe] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
+  // en escritorio Detalles y el "!" comparten el lado derecho: abrir uno cierra el otro
+  const abrirDetalle = useCallback((d: { type: "device" | "container" | "building"; id: ID }) => {
+    setDetalleDe(d);
+    if (panelRecom) setRecomendacionesAbiertas(false);
+  }, [panelRecom]);
+  useEffect(() => { if (panelRecom && recomendacionesAbiertas) setDetalleDe(null); }, [panelRecom, recomendacionesAbiertas]);
+  // con el panel de Detalles abierto, tocar otro equipo o caja cambia lo que muestra
+  const seguirDetalle = (d: { type: "device" | "container" | "building"; id: ID }) => { if (panelRecom && detalleDe) setDetalleDe(d); };
+  const enDetalle = (id: ID) => panelRecom && detalleDe?.type === "device" && detalleDe.id === id;
 
   // al empezar a arrastrar un elemento, cerramos el menú abierto: el gesto
   // es "mover", no "abrir opciones", y el tap retrasado del clic previo no
@@ -133,9 +210,30 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   const [pendingFocusId, setPendingFocusId] = useState<ID | null>(null);
   const [navMode, setNavMode] = useState<"edit" | "pan">("edit");
 
-  const handleZoomIn = () => setZoomLevel((v) => Math.min(v + 0.2, 3));
-  const handleZoomOut = () => setZoomLevel((v) => Math.max(v - 0.2, 0.5));
-  const handleZoomReset = () => setZoomLevel(1);
+  const zoomRef = useRef(zoomLevel);
+  zoomRef.current = zoomLevel;
+  // nivel de detalle: se decide cuando el zoom se queda quieto, para no cambiar de dibujo a media gesto
+  const [nivel, setNivel] = useState(() => nivelDetalle(1, compact));
+  useEffect(() => {
+    const t = setTimeout(() => setNivel(nivelDetalle(zoomLevel, compact)), 160);
+    return () => clearTimeout(t);
+  }, [zoomLevel, compact]);
+  const conFicha = nivel !== "lejos", simplificada = nivel === "medio";
+  // punto del lienzo que debe quedar bajo el dedo o el cursor cuando el zoom termine de aplicarse
+  const anclaZoom = useRef<{ cx: number; cy: number; px: number; py: number } | null>(null);
+  /** Cambia el zoom dejando fijo `punto` del área visible (por omisión, su centro). */
+  const zoomHacia = (nuevo: number, punto?: { x: number; y: number }) => {
+    const actual = zoomRef.current;
+    const z = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, nuevo)) * 1000) / 1000;
+    if (z === actual) return;
+    const p = punto ?? { x: viewSize.current.w / 2, y: viewSize.current.h / 2 };
+    anclaZoom.current = { cx: (scrollOffset.current.x + p.x) / actual, cy: (scrollOffset.current.y + p.y) / actual, px: p.x, py: p.y };
+    zoomRef.current = z;
+    setZoomLevel(z);
+  };
+  const handleZoomIn = () => zoomHacia(zoomRef.current + 0.2);
+  const handleZoomOut = () => zoomHacia(zoomRef.current - 0.2);
+  const handleZoomReset = () => zoomHacia(1);
 
 
   // ---- origen del lienzo en coordenadas de ventana (para los vértices) ----
@@ -168,17 +266,36 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   const focusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hScrollRef = useRef<ScrollView | null>(null);
   const vScrollRef = useRef<ScrollView | null>(null);
+  /** Lleva el lienzo a (x, y). En web hay un solo ScrollView con los dos ejes; en nativo, uno por eje. */
+  const desplazarA = (x: number, y: number, animated: boolean) => {
+    if (SCROLL_UNICO) { vScrollRef.current?.scrollTo({ x, y, animated }); return; }
+    hScrollRef.current?.scrollTo({ x, animated });
+    vScrollRef.current?.scrollTo({ y, animated });
+  };
   const viewSize = useRef({ w: 800, h: 600 });
+  const [vista, setVista] = useState({ w: 800, h: 600 });
+  const [medidas, setMedidas] = useState(0);
   const scrollOffset = useRef({ x: 0, y: 0 });
   const panStart = useRef({ x: 0, y: 0 });
   const panResponder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onPanResponderGrant: () => { panStart.current = { ...scrollOffset.current }; },
     onPanResponderMove: (_, gesture) => {
-      hScrollRef.current?.scrollTo({ x: Math.max(0, panStart.current.x - gesture.dx), animated: false });
-      vScrollRef.current?.scrollTo({ y: Math.max(0, panStart.current.y - gesture.dy), animated: false });
+      desplazarA(Math.max(0, panStart.current.x - gesture.dx), Math.max(0, panStart.current.y - gesture.dy), false);
     },
   })).current;
+  useEffect(() => {
+    const ancla = anclaZoom.current;
+    if (!ancla) return;
+    anclaZoom.current = null;
+    const x = Math.max(0, ancla.cx * zoomLevel - ancla.px), y = Math.max(0, ancla.cy * zoomLevel - ancla.py);
+    scrollOffset.current = { x, y };
+    desplazarA(x, y, false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoomLevel]);
+  // pellizco y Ctrl/⌘ + rueda: zoom solo del lienzo, no de toda la página
+  const viewportRef = useRef<View | null>(null);
+  useZoomGestos(viewportRef, (factor, punto) => zoomHacia(zoomRef.current * factor, punto));
   const clearFocus = useCallback(() => {
     if (focusTimer.current) clearTimeout(focusTimer.current);
     setFocusHighlight(null);
@@ -264,7 +381,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   })), [devices, fichas]);
   const conexionesCore = useMemo(() => Object.values(connections)
     .filter(c => fichas[devices[c.sourceDeviceId]?.modelId] && fichas[devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort)
-    .map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort! })),
+    .map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort!, creadoEn: c.creadoEn })),
     [connections, devices, fichas]);
   // Entre dos jacks el cable se ve como uno solo: su conductor negativo no se dibuja aparte.
   const cablesVisibles = useMemo(() => {
@@ -272,9 +389,83 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     return Object.values(connections).filter(c => !ocultos.has(c.id));
   }, [connections, devices, fichas]);
   const resultados = useMemo(() => validarDiagrama(modelosCore, equiposCore, conexionesCore, {}), [modelosCore, equiposCore, conexionesCore]);
+  // el ! cuenta lo pendiente en todo momento; con varios equipos del mismo modelo se numeran para distinguirlos
+  const recomendaciones = useMemo(() => {
+    if (!conRecomendaciones) return null;
+    const vistos = new Map<string, number>();
+    const total = new Map<string, number>();
+    for (const e of equiposCore) total.set(e.modeloId, (total.get(e.modeloId) ?? 0) + 1);
+    const nombrados = equiposCore.map(e => {
+      const n = (vistos.get(e.modeloId) ?? 0) + 1;
+      vistos.set(e.modeloId, n);
+      const modelo = fichas[e.modeloId].modelo.replace(/\s*\(.*\)\s*/g, " ").trim();
+      return { ...e, nombre: (total.get(e.modeloId) ?? 0) > 1 ? `${modelo} ${n}` : modelo };
+    });
+    return recomendar(modelosCore, nombrados, conexionesCore);
+  }, [conRecomendaciones, modelosCore, equiposCore, conexionesCore, fichas]);
+  // "Guíame en el lienzo": sigue el primer paso de conexión que falta y avanza solo al dibujar su cable
+  const [guia, setGuia] = useState(false);
+  const [simulacion, setSimulacion] = useState<PasoRecomendado | null>(null);
+  // "Centrar" alterna entre el equipo del paso y el del otro lado
+  const vistaGuia = useRef(0);
+  const pasoGuia = useMemo(() => {
+    if (!guia || !recomendaciones) return null;
+    const conectar = numerar(recomendaciones.pasos.filter(p => p.fase === "conectar"), "conectar");
+    const fila = conectar.find(([p]) => p.estado === "pendiente" || p.estado === "revisar");
+    return fila ? { paso: fila[0], numero: fila[1] } : null;
+  }, [guia, recomendaciones]);
   const magnitudesEnergia = useMemo(() => calcularMagnitudes(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topologia = useMemo(() => estadoTopologia(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
+  // contenedores y equipos sueltos que se ven cuando no es el lienzo completo
+  // en Ambos contenedores solo se ven los dos extremos del cable; lo demás de cada contenedor sale como etiqueta
+  const { cajasVista, sueltosVista, extremosVista } = useMemo(() => {
+    const cable = ambosDe ? connections[ambosDe] : undefined;
+    if (!cable) return { cajasVista: contenedorId && containers[contenedorId] ? [containers[contenedorId]] : [], sueltosVista: [] as ID[], extremosVista: null };
+    const extremos = [cable.sourceDeviceId, cable.targetDeviceId];
+    if (contenedorId && devices[extremos[1]]?.containerId === contenedorId) extremos.reverse();
+    const cajas: Container[] = [], sueltos: ID[] = [];
+    for (const e of extremos) {
+      const c = devices[e]?.containerId ? containers[devices[e].containerId!] : undefined;
+      if (c) { if (!cajas.includes(c)) cajas.push(c); } else if (devices[e]) sueltos.push(e);
+    }
+    return { cajasVista: cajas, sueltosVista: sueltos, extremosVista: extremos };
+  }, [ambosDe, contenedorId, connections, containers, devices]);
+  const enContenedor = cajasVista.length + sueltosVista.length > 0;
+  const dentro = (deviceId: ID) => enContenedor &&
+    (extremosVista ? extremosVista.includes(deviceId) : cajasVista.some(c => c.id === devices[deviceId]?.containerId));
+  // dentro de un contenedor se dibujan solo los cables entre sus equipos; los que salen van aparte
+  const cablesDibujados = useMemo(() => enContenedor
+    ? cablesVisibles.filter(c => dentro(c.sourceDeviceId) && dentro(c.targetDeviceId)) : cablesVisibles,
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [cablesVisibles, cajasVista, extremosVista, devices]);
+  const salidas = useMemo(() => enContenedor
+    ? cablesVisibles.filter(c => dentro(c.sourceDeviceId) !== dentro(c.targetDeviceId)) : [],
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [cablesVisibles, cajasVista, extremosVista, devices]);
+  const [cajaContenedor, setCajaContenedor] = useState({ w: 350, h: 240 });
+  // al entrar a un contenedor se ve desde su esquina; al volver, el lienzo queda donde estaba
+  const desplazamientoPrevio = useRef<{ x: number; y: number; zoom: number } | null>(null);
+  useEffect(() => {
+    setObjectMenu(null);
+    setPendingPort(null);
+    setBurbuja(false);
+    setCableSel(contenedorId || ambosDe ? ambosDe ?? cableInicial ?? null : null);
+    if (contenedorId || ambosDe) {
+      // a zoom completo se ven puertos y cables, que es a lo que se entra
+      if (!desplazamientoPrevio.current) desplazamientoPrevio.current = { ...scrollOffset.current, zoom: zoomLevel };
+      setZoomLevel(1);
+      setTimeout(() => desplazarA(0, 0, false), 0);
+      // los equipos anidados se miden después de dibujarse: se espera un poco antes de centrar
+      if (focoInicial) setTimeout(() => setPendingFocusId(focoInicial), 250);
+    } else if (desplazamientoPrevio.current) {
+      const previo = desplazamientoPrevio.current;
+      desplazamientoPrevio.current = null;
+      setZoomLevel(previo.zoom);
+      setTimeout(() => desplazarA(previo.x, previo.y, false), 50);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contenedorId, ambosDe, cableInicial, focoInicial]);
   const topLevelContainers = containersList.filter((c) => !c.buildingId);
   const topLevelDevices = devicesList.filter((d) => !d.containerId && !d.buildingId);
   const isEmptyCanvas = buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0;
@@ -298,6 +489,17 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
 
   const tocarPuerto = (deviceId: ID, tocado: FichaModelo['puertos'][number]) => {
     if (navMode === 'pan') return;
+    if (soloLectura) {
+      // en el ejemplo, tocar un borne resalta su cable; si no tiene cable (o ya está resaltado) muestra sus datos
+      const f = fichas[devices[deviceId]?.modelId];
+      const principal = f ? poloPrincipalDeJack(f, tocado) : tocado;
+      const ids = new Set([tocado.id, principal.id]);
+      const cable = cablesVisibles.find(c => (c.sourceDeviceId === deviceId && ids.has(c.sourcePort ?? "")) ||
+        (c.targetDeviceId === deviceId && ids.has(c.targetPort ?? "")));
+      if (cable && cable.id !== cableSel) { setObjectMenu(null); setBurbuja(false); setCableSel(cable.id); return; }
+      setPortInfo({ deviceId, puerto: principal });
+      return;
+    }
     // El jack es un solo punto: da igual cuál de sus polos recibió el toque.
     const fichaTocada = fichas[devices[deviceId]?.modelId];
     // Con un plug en la mano, un toque que cae en otro puerto del equipo va a su única entrada CD:
@@ -309,7 +511,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
       setObjectMenu(null);
       const extremo = { deviceId, portId: puerto.id };
       const ocupado = hallazgoOcupacion(connections, devices, fichas, extremo, extremo);
-      if (ocupado) { setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] }); return; }
+      if (ocupado) {
+        // un borne que ya no admite otro cable resalta el que tiene, como en el ejemplo
+        const ids = new Set([tocado.id, puerto.id]);
+        const cable = cablesVisibles.find(c => (c.sourceDeviceId === deviceId && ids.has(c.sourcePort ?? "")) ||
+          (c.targetDeviceId === deviceId && ids.has(c.targetPort ?? "")));
+        if (cable) { setBurbuja(cable.id === cableSel); setCableSel(cable.id); return; }
+        setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] });
+        return;
+      }
       setPendingPort({ deviceId, puerto });
       return;
     }
@@ -326,6 +536,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
         { deviceId: origenId, portId: pa.id }, { deviceId, portId: pb.id });
       if (ocupado) { terminar(); setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [ocupado] }); return; }
     }
+    // Cada cable entre baterías puede verse bien solo; juntos pueden cerrar un lazo en corto.
+    const corto = validarCortocircuito(modelosCore, equiposCore, conexionesCore, ...conductores.map(([pa, pb], i) =>
+      ({ id: `nuevo-${i}`, desde: origenId, puertoDesde: pa.id, hacia: deviceId, puertoHacia: pb.id })));
+    if (corto) { terminar(); setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [corto] }); return; }
     const revisados = conductores.map(([pa, pb]) => validarConexion(
       { modelo: a, puerto: pa, equipoId: origenId, ajustes: devices[origenId]?.ajustes },
       { modelo: b, puerto: pb, equipoId: deviceId, ajustes: devices[deviceId]?.ajustes }));
@@ -346,12 +560,12 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     setRecienCreada(nuevas[0].id);
   };
 
-  // Al terminar un cable, anticipar si el equipo queda sin alimentación PoE (QA-06):
+  // Al terminar un cable, anticipar si el equipo queda sin alimentación PoE (QA-06) o si la serie de paneles rebasa el Voc:
   // la regla necesita el diagrama completo, así que se mira en el siguiente cálculo.
   const [recienCreada, setRecienCreada] = useState<ID | null>(null);
   useEffect(() => {
     if (!recienCreada) return;
-    const poe = resultados.get(recienCreada)?.hallazgos.filter(h => h.codigo.startsWith('POE_')) ?? [];
+    const poe = resultados.get(recienCreada)?.hallazgos.filter(h => h.codigo.startsWith('POE_') || h.codigo === 'VOC_EXCEDIDO') ?? [];
     setRecienCreada(null);
     if (!poe.length) return;
     setValidationBubble(prev => {
@@ -360,22 +574,70 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     });
   }, [recienCreada, resultados]);
 
+  const aLienzo = (pageX: number, pageY: number) => ({ x: (pageX - canvasOrigin.x) / zoomLevel, y: (pageY - canvasOrigin.y) / zoomLevel });
+
+  const soltarPresion = () => {
+    const p = presion.current;
+    presion.current = null;
+    if (p?.timer) clearTimeout(p.timer);
+    return p;
+  };
+
+  // dejar presionado el lienzo vacío abre el mismo menú que el doble tap
+  const inicioPresion = (evt: GestureResponderEvent) => {
+    soltarPresion();
+    if (soloLectura || enContenedor || navMode === "pan" || (evt.nativeEvent.touches?.length ?? 0) > 1) return;
+    const { pageX, pageY } = evt.nativeEvent;
+    const p: NonNullable<typeof presion.current> = { timer: null, pageX, pageY, abrio: false };
+    p.timer = setTimeout(() => {
+      p.timer = null;
+      p.abrio = true;
+      lastTap.current = null;
+      const { x, y } = aLienzo(pageX, pageY);
+      // el dedo sigue abajo: el menú no acepta toques hasta que lo suelte
+      setMenu({ visible: true, x: pageX, y: pageY, canvasX: x, canvasY: y, bloqueadoHasta: Date.now() + 10000 });
+    }, PRESION_LARGA_MS);
+    presion.current = p;
+  };
+
+  const moverPresion = (evt: GestureResponderEvent) => {
+    const p = presion.current;
+    if (!p?.timer) return;
+    const { pageX, pageY } = evt.nativeEvent;
+    if (Math.hypot(pageX - p.pageX, pageY - p.pageY) > 10 || (evt.nativeEvent.touches?.length ?? 0) > 1) soltarPresion();
+  };
+
+  /** El gesto terminó sin tap (scroll o pellizco): si ya abrió el menú, se desbloquea. */
+  const cortarPresion = () => {
+    if (soltarPresion()?.abrio) setMenu((m) => ({ ...m, bloqueadoHasta: Date.now() + MENU_BLOQUEO_MS }));
+  };
+
+  const buscarCable = useRef<((p: { x: number; y: number }, preferido?: string | null) => string | null) | null>(null);
   const handleBackgroundPress = (evt: GestureResponderEvent) => {
+    if (soltarPresion()?.abrio) {
+      setMenu((m) => ({ ...m, bloqueadoHasta: Date.now() + MENU_BLOQUEO_MS }));
+      return;
+    }
     if (navMode === "pan") return;
+    const { pageX, pageY } = evt.nativeEvent;
+    const locationX = (pageX - canvasOrigin.x) / zoomLevel;
+    const locationY = (pageY - canvasOrigin.y) / zoomLevel;
+    // En el ejemplo el toque cruza los edificios, y con un cable resaltado cruza el velo: si cae sobre un cable, es ese cable.
+    const cable = buscarCable.current?.({ x: locationX, y: locationY }, cableSel);
+    if (cable) { handlePressConnection(cable); return; }
     // tocar el lienzo vacío quita la selección y cancela un cable a medio hacer
     setObjectMenu(null);
     setPendingPort(null);
     setCableSel(null);
-    const { pageX, pageY } = evt.nativeEvent;
-    const locationX = (pageX - canvasOrigin.x) / zoomLevel;
-    const locationY = (pageY - canvasOrigin.y) / zoomLevel;
+    // dentro de un contenedor se agrega con su botón +: lo creado afuera no se vería
+    if (soloLectura || enContenedor) return;
     const now = Date.now();
     if (
       lastTap.current &&
       now - lastTap.current.time < 300 &&
       Math.hypot(locationX - lastTap.current.x, locationY - lastTap.current.y) < 30
     ) {
-      setMenu({ visible: true, x: pageX, y: pageY, canvasX: locationX, canvasY: locationY });
+      setMenu({ visible: true, x: pageX, y: pageY, canvasX: locationX, canvasY: locationY, bloqueadoHasta: now + MENU_BLOQUEO_MS });
       lastTap.current = null;
     } else {
       lastTap.current = { time: now, x: locationX, y: locationY };
@@ -396,6 +658,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
 
   const handleDeviceSingleTap = (id: ID) => {
     if (navMode === "pan") return; // Bloquear interacción en modo manita
+    if (soloLectura) { setCableSel(null); abrirDetalle({ type: "device", id }); return; }
     if (connectMode) {
       connectTapDevice(id);
       return;
@@ -406,9 +669,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     // un tap selecciona el equipo y muestra su barra flotante (no bloquea el lienzo)
     setPendingPort(null);
     setObjectMenu({ type: "device", id });
+    seguirDetalle({ type: "device", id });
   };
 
   const handleDeviceDoubleTap = (id: ID) => {
+    if (soloLectura) return;
     if (connectMode) {
       connectTapDevice(id);
       return;
@@ -416,6 +681,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     setDeviceForm({ visible: true, id });
   };
 
+  /** Rótulo de tamaño fijo de un equipo al alejar: marca y modelo, y su estado si no está operativo. */
+  const rotuloDe = (id: ID) => ({ texto: deviceLabel(id), detalle: devices[id] && devices[id].status !== "operativo" ? devices[id].status : undefined });
+  const rotuloTarjeta = (id: ID, modelId: ID) => zoomLevel < ZOOM_CERCA
+    ? <RotuloFijo {...rotuloDe(id)} zoom={zoomLevel} ancho={tamanoCompacto(modelId).width ?? 108} testID={`rotulo-${id}`} /> : null;
   const deviceLabel = (id: ID) => {
     const d = devices[id];
     const m = d ? deviceModels[d.modelId] : undefined;
@@ -437,10 +706,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     );
   };
 
-  // tocar un cable lo selecciona: se resalta y muestra de dónde a dónde va (QA-03)
+  // tocar un cable lo resalta con sus dos equipos; tocarlo otra vez muestra de dónde a dónde va (QA-03)
   const handlePressConnection = (id: ID) => {
     setObjectMenu(null);
     setPendingPort(null);
+    setBurbuja(cableSel === id);
     setCableSel(id);
   };
 
@@ -486,6 +756,34 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     return false;
   })();
 
+  const detalle: Detalle | null = (() => {
+    if (!detalleDe) return null;
+    if (detalleDe.type === "device") {
+      const equipo = devices[detalleDe.id];
+      if (!equipo) return null;
+      return { tipo: "equipo", equipo, modelo: deviceModels[equipo.modelId], ficha: fichas[equipo.modelId],
+        cables: cablesVisibles.filter(c => c.sourceDeviceId === equipo.id || c.targetDeviceId === equipo.id).length };
+    }
+    const esEdificio = detalleDe.type === "building";
+    const caja = esEdificio ? buildings[detalleDe.id] : containers[detalleDe.id];
+    if (!caja) return null;
+    const nombreEquipo = (d: { modelId: ID }) => deviceModels[d.modelId]?.name ?? fichas[d.modelId]?.modelo ?? "Equipo";
+    const dentro = esEdificio
+      ? [...containersList.filter(c => c.buildingId === caja.id).map(c => c.name),
+        ...devicesList.filter(d => d.buildingId === caja.id && !d.containerId).map(nombreEquipo)]
+      : devicesList.filter(d => d.containerId === caja.id).map(nombreEquipo);
+    return { tipo: "caja", caja, esEdificio, dentro,
+      tipoCaja: esEdificio ? "Edificio" : containerTypes.find(t => t.id === (caja as Container).typeId)?.label };
+  })();
+
+  const cerrarDetalle = useCallback(() => setDetalleDe(null), []);
+  const detalleProps = {
+    detalle, onClose: cerrarDetalle,
+    onConexiones: detalleDe?.type === "device" ? () => { setConnectionsModal({ deviceId: detalleDe.id }); setDetalleDe(null); } : undefined,
+    onAbrir: detalleDe?.type === "container" && onAbrirContenedor && !enContenedor
+      ? () => { onAbrirContenedor(detalleDe.id); setDetalleDe(null); } : undefined,
+  };
+
   const objectMenuActions = objectMenu
     ? [
         ...(objectMenu.type === "device"
@@ -497,6 +795,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
                 ).length})`,
                 onPress: () => setConnectionsModal({ deviceId: objectMenu.id }),
               },
+              { icon: "info" as const, label: "Detalles", onPress: () => { abrirDetalle({ type: "device", id: objectMenu.id }); setObjectMenu(null); } },
             ]
           : []),
         ...(objectMenuIsNested
@@ -530,7 +829,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
 
   // ---- geometría de las cajas (edificios/contenedores sueltos) ----
   const trackBox = (id: ID) => (w: number, h: number) => {
+    const antes = boxSizes.current[id];
     boxSizes.current[id] = { width: w, height: h };
+    // el tamaño del lienzo depende de lo que miden las cajas: se recalcula solo si cambió de verdad
+    if (!antes || Math.abs(antes.width - w) > 8 || Math.abs(antes.height - h) > 8) setMedidas(n => n + 1);
   };
 
   const inRect = (px: number, py: number, x: number, y: number, w: number, h: number, pad = 10) =>
@@ -647,26 +949,37 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
   // ---- Posición ancla para dibujar una conexión ----
   /** Punto del lienzo donde llega un cable al puerto de una ficha dibujada. */
   const anclaPuerto = (deviceId: ID, puertoId: string) => {
-    if (zoomLevel < 0.6 || !fichas[devices[deviceId]?.modelId]) return null;
+    if (!conFicha || !fichas[devices[deviceId]?.modelId]) return null;
     const local = portAnchors[`${deviceId}:${puertoId}`];
     const d = devices[deviceId];
     const pos = d?.containerId || d?.buildingId ? nestedOrigins[deviceId] : getAnchorPos(deviceId);
     return local && pos ? { x: pos.x + local.x, y: pos.y + local.y } : null;
   };
 
-  // El lienzo crece si hay objetos más allá de 2400 px; si no, no se podría desplazar hasta ellos (QA-04).
+  // El lienzo mide lo que ocupa el dibujo más un margen para seguir agregando, y al menos lo que se ve.
+  // Antes medía 2400 × 2400 fijo: en teléfonos esa superficie agotaba la memoria de video.
+  // Crece si hay objetos lejos; si no, no se podría desplazar hasta ellos (QA-04).
   const lienzo = useMemo(() => {
-    const puntos = [...Object.values(devices), ...Object.values(containers), ...Object.values(buildings)];
-    const margen = 700;
+    const margen = soloLectura ? 40 : 600; // solo para ver: no hace falta espacio para agregar
+    const cajas = enContenedor ? [{ x: ORIGEN_CONTENEDOR, y: ORIGEN_CONTENEDOR, w: cajaContenedor.w + ANCHO_SALIDAS, h: cajaContenedor.h + 40 * salidas.length }] : [
+      ...Object.values(buildings).map(b => ({ x: b.x, y: b.y, w: boxSizes.current[b.id]?.width ?? 400, h: boxSizes.current[b.id]?.height ?? 300 })),
+      ...Object.values(containers).filter(c => !c.buildingId).map(c => ({ x: c.x, y: c.y, w: boxSizes.current[c.id]?.width ?? 350, h: boxSizes.current[c.id]?.height ?? 240 })),
+      ...Object.values(devices).filter(d => !d.buildingId && !d.containerId).map(d => {
+        const plano = fichas[d.modelId] ? planoVista(fichas[d.modelId]) : null;
+        return { x: d.x, y: d.y, w: (plano?.ancho ?? 300) + 20, h: (plano?.alto ?? 180) + 60 };
+      }),
+    ];
     return {
-      w: Math.max(CANVAS_W, ...puntos.map((o) => (o.x ?? 0) + margen)),
-      h: Math.max(CANVAS_H, ...puntos.map((o) => (o.y ?? 0) + margen)),
+      w: Math.ceil(Math.max(vista.w / zoomLevel, CANVAS_W / 2, ...cajas.map(o => o.x + o.w + margen))),
+      h: Math.ceil(Math.max(vista.h / zoomLevel, CANVAS_H / 2, ...cajas.map(o => o.y + o.h + margen))),
     };
-  }, [devices, containers, buildings]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [devices, containers, buildings, fichas, vista, zoomLevel, medidas, soloLectura, enContenedor, cajaContenedor, salidas.length]);
 
   const getAnchorPos = (deviceId: ID) => {
     const d = devices[deviceId];
     if (!d) return null;
+    if (enContenedor) return dentro(deviceId) ? nestedOrigins[deviceId] ?? { x: ORIGEN_CONTENEDOR, y: ORIGEN_CONTENEDOR } : null;
     if (!d.containerId && !d.buildingId) return { x: d.x, y: d.y };
     if (d.containerId) {
       const c = containers[d.containerId];
@@ -700,6 +1013,37 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     return getAnchorPos(id);
   };
 
+  // la guía lleva la vista al equipo de cada paso nuevo; la simulación, al equipo que se quita
+  const equipoGuia = pasoGuia?.paso.equipos[0];
+  useEffect(() => {
+    if (guia && equipoGuia && devices[equipoGuia]) { focusOnCanvas("device", equipoGuia); vistaGuia.current = 1; }
+  }, [guia, pasoGuia?.paso.id]);
+  useEffect(() => {
+    if (simulacion && devices[simulacion.equipos[0]]) focusOnCanvas("device", simulacion.equipos[0]);
+  }, [simulacion?.id]);
+  // en el teléfono no caben los dos equipos: al tocar un borne del paso, la vista salta al otro lado
+  const destinoGuia = pasoGuia?.paso.destinos?.[0]?.equipo;
+  useEffect(() => {
+    if (!compact || !guia || !pendingPort || !destinoGuia) return;
+    if (pasoGuia?.paso.puertos?.some(b => b.equipo === pendingPort.deviceId && b.puerto === pendingPort.puerto.id)) {
+      focusOnCanvas("device", destinoGuia);
+      vistaGuia.current = 0;
+    }
+  }, [pendingPort]);
+  const centrarGuia = () => {
+    if (!pasoGuia) return;
+    const lados = [pasoGuia.paso.equipos[0], destinoGuia].filter((id): id is string => !!id && !!devices[id]);
+    if (!lados.length) return;
+    focusOnCanvas("device", lados[vistaGuia.current % lados.length]);
+    vistaGuia.current += 1;
+  };
+  const posicionEquipo = (id: ID) => {
+    const d = devices[id];
+    return d?.containerId || d?.buildingId ? nestedOrigins[id] ?? null : getAnchorPos(id);
+  };
+  const empezarGuia = () => { setSimulacion(null); setGuia(true); };
+  const simular = (paso: PasoRecomendado) => { setGuia(false); setSimulacion(paso); };
+
   const focusOnCanvas = (kind: "building" | "container" | "device" | "connection", id: ID) => {
     let anchor: { x: number; y: number } | null = null;
     if (kind === "connection") {
@@ -718,7 +1062,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     setSidebarOpen(false);
     const vh = viewSize.current.h;
     // centrar el equipo completo (QA-04): una vista dibujada mide cientos de px, no la tarjeta de 80 × 60
-    const plano = kind === "device" && zoomLevel >= 0.6 ? (() => {
+    const plano = kind === "device" && conFicha ? (() => {
       const f = fichas[devices[id]?.modelId];
       return f ? planoVista(f) : null;
     })() : null;
@@ -726,15 +1070,22 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     // sin tope superior propio: un equipo puede estar más allá de CANVAS_W/H y el ScrollView ya limita al contenido real
     const tx = Math.max(0, (anchor.x + medio.x) * zoomLevel - vw / 2);
     const ty = Math.max(0, (anchor.y + medio.y) * zoomLevel - vh / 2);
-    hScrollRef.current?.scrollTo({ x: tx, animated: true });
-    vScrollRef.current?.scrollTo({ y: ty, animated: true });
+    desplazarA(tx, ty, true);
     if (focusTimer.current) clearTimeout(focusTimer.current);
     setFocusHighlight({ kind, id, nonce: Date.now() });
     focusTimer.current = setTimeout(() => setFocusHighlight(null), 2800);
   };
 
+  // en Ambos contenedores el cable puede quedar lejos de la esquina: se centra cuando ya se midieron los puertos
+  useEffect(() => {
+    if (!ambosDe) return;
+    const timer = setTimeout(() => focusOnCanvas("connection", ambosDe), 400);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ambosDe]);
+
   const ajustarTodaTopologia = () => {
-    const puntos = [
+    const puntos = enContenedor ? [{ x: ORIGEN_CONTENEDOR, y: ORIGEN_CONTENEDOR, w: cajaContenedor.w + ANCHO_SALIDAS, h: cajaContenedor.h }] : [
       ...buildingsList.map(b => ({ x: b.x, y: b.y, w: boxSizes.current[b.id]?.width ?? 400, h: boxSizes.current[b.id]?.height ?? 300 })),
       ...topLevelContainers.map(c => ({ x: c.x, y: c.y, w: boxSizes.current[c.id]?.width ?? 350, h: boxSizes.current[c.id]?.height ?? 240 })),
       ...topLevelDevices.map(d => {
@@ -748,28 +1099,32 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     const right = Math.max(...puntos.map(p => p.x + p.w));
     const bottom = Math.max(...puntos.map(p => p.y + p.h));
     const { w, h } = viewSize.current;
-    const escala = Math.min(1, Math.max(0.1, Math.min((w - 48) / (right - left), (h - 48) / (bottom - top))));
+    const escala = Math.min(1, Math.max(ZOOM_MIN, Math.min((w - 48) / (right - left), (h - 48) / (bottom - top))));
     setSidebarOpen(false);
     setZoomLevel(escala);
     setTimeout(() => {
-      hScrollRef.current?.scrollTo({ x: Math.max(0, (left + right) * escala / 2 - w / 2), animated: true });
-      vScrollRef.current?.scrollTo({ y: Math.max(0, (top + bottom) * escala / 2 - h / 2), animated: true });
+      desplazarA(Math.max(0, (left + right) * escala / 2 - w / 2), Math.max(0, (top + bottom) * escala / 2 - h / 2), true);
     }, 80);
   };
 
-  const colocarNuevoEquipo = (id: ID) => {
+  // el equipo y su eliminador se acomodan como un bloque para que no queden separados
+  const colocarNuevoEquipo = (id: ID, eliminadorId?: ID) => {
     const actual = useDataStore.getState();
     const nuevo = actual.devices[id];
     if (!nuevo || nuevo.buildingId || nuevo.containerId) { setPendingFocusId(id); return; }
-    const plano = fichas[nuevo.modelId] ? planoVista(fichas[nuevo.modelId]) : null;
-    const w = plano?.ancho ?? 300, h = plano?.alto ?? 180;
+    const medida = (d: DeviceInstance) => {
+      const p = fichas[d.modelId] ? planoVista(fichas[d.modelId]) : null;
+      return { w: p?.ancho ?? 300, h: p?.alto ?? 180 };
+    };
+    const eliminador = eliminadorId ? actual.devices[eliminadorId] : undefined;
+    const propio = medida(nuevo), delEliminador = eliminador ? medida(eliminador) : undefined;
+    const w = eliminador && delEliminador ? Math.max(propio.w, eliminador.x - nuevo.x + delEliminador.w) : propio.w;
+    const h = eliminador && delEliminador ? Math.max(propio.h, eliminador.y - nuevo.y + delEliminador.h) : propio.h;
     const ocupados = [
       ...Object.values(actual.buildings).map(b => ({ x: b.x, y: b.y, w: boxSizes.current[b.id]?.width ?? 400, h: boxSizes.current[b.id]?.height ?? 300 })),
       ...Object.values(actual.containers).filter(c => !c.buildingId).map(c => ({ x: c.x, y: c.y, w: boxSizes.current[c.id]?.width ?? 350, h: boxSizes.current[c.id]?.height ?? 240 })),
-      ...Object.values(actual.devices).filter(d => d.id !== id && !d.buildingId && !d.containerId).map(d => {
-        const p = fichas[d.modelId] ? planoVista(fichas[d.modelId]) : null;
-        return { x: d.x, y: d.y, w: p?.ancho ?? 300, h: p?.alto ?? 180 };
-      }),
+      ...Object.values(actual.devices).filter(d => d.id !== id && d.id !== eliminadorId && !d.buildingId && !d.containerId)
+        .map(d => ({ x: d.x, y: d.y, ...medida(d) })),
     ];
     let pos = { x: nuevo.x, y: nuevo.y };
     for (let i = 0; i < 100; i++) {
@@ -777,7 +1132,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
       if (libre) break;
       pos = { x: nuevo.x + ((i + 1) % 4) * (w + 48), y: nuevo.y + Math.floor((i + 1) / 4) * (h + 48) };
     }
-    if (pos.x !== nuevo.x || pos.y !== nuevo.y) updateDevice(id, pos);
+    if (pos.x !== nuevo.x || pos.y !== nuevo.y) {
+      updateDevice(id, pos);
+      if (eliminador) updateDevice(eliminador.id, { x: eliminador.x + pos.x - nuevo.x, y: eliminador.y + pos.y - nuevo.y });
+    }
     setPendingFocusId(id);
   };
 
@@ -791,41 +1149,60 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     if (focusTimer.current) clearTimeout(focusTimer.current);
   }, []);
 
+  // Tamaño real de cada modelo dibujado. Al alejar el zoom (vista compacta) la tarjeta ocupa
+  // lo mismo; si no, los equipos acomodados de lejos se enciman al acercar.
+  const tamanosReales = useRef<Record<ID, { w: number; h: number }>>({});
+  const medirReal = (modelId: ID) => (e: { nativeEvent: { layout: { width: number; height: number } } }) => {
+    const { width, height } = e.nativeEvent.layout;
+    if (width > 0 && height > 0) tamanosReales.current[modelId] = { w: Math.round(width), h: Math.round(height) };
+  };
+  const tamanoCompacto = (modelId: ID) => {
+    const medido = tamanosReales.current[modelId];
+    if (medido) return { width: medido.w - 8, height: medido.h - 8 }; // NodeCard suma 4 de margen por lado
+    const plano = fichas[modelId] ? planoVista(fichas[modelId]) : null;
+    return plano ? { width: plano.ancho, height: plano.alto + 30 } : { width: undefined, height: undefined };
+  };
+
   const deviceCard = (deviceId: ID) => {
     const d = devices[deviceId];
     if (!d) return null;
     const model = deviceModels[d.modelId];
     const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
     const ficha = fichas[d.modelId];
-    if (ficha && zoomLevel >= 0.6) return <View key={d.id} ref={node => { nestedRefs.current[d.id] = node; }}
-      onLayout={medirAnidados}>
-      <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
+    if (ficha && conFicha) return <View key={d.id} ref={node => { nestedRefs.current[d.id] = node; }}
+      onLayout={e => { medirAnidados(); medirReal(d.modelId)(e); }}>
+      <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
         onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
         onPortPress={puerto => tocarPuerto(d.id, puerto)}
         onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
-        onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
+        onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)}
+        zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(d.id)} />
     </View>;
     return (
+      <View key={d.id}>
       <NodeCard
-        key={d.id}
+        {...tamanoCompacto(d.modelId)}
         icon={deviceIcon(d.modelId)}
         title={model?.name ?? "Dispositivo"}
         subtitle={d.status !== "operativo" ? d.status : model?.brand}
         color={STATUS_COLOR[d.status]}
-        selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
+        selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
         onPress={() => handleDeviceSingleTap(d.id)}
         onDoublePress={() => handleDeviceDoubleTap(d.id)}
       />
+      {rotuloTarjeta(d.id, d.modelId)}
+      </View>
     );
   };
 
-  const containerBox = (c: Container, draggable: boolean) => {
+  const containerBox = (c: Container, draggable: boolean, solo?: ID[] | null) => {
     const type = containerTypes.find((t) => t.id === c.typeId);
-    const childDevices = devicesList.filter((d) => d.containerId === c.id);
+    const childDevices = devicesList.filter((d) => d.containerId === c.id && (!solo || solo.includes(d.id)));
     const isHover = hoverTarget?.kind === "container" && hoverTarget.id === c.id;
     return (
       <GroupBox
         key={c.id}
+        zoom={zoomLevel}
         x={draggable ? c.x : undefined}
         y={draggable ? c.y : undefined}
         onMove={draggable ? (x, y) => moveContainer(c.id, x, y) : undefined}
@@ -837,9 +1214,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
         title={c.name}
         subtitle={type?.label}
         accentColor="#7C3AED"
-        onEdit={() => setContainerForm({ visible: true, id: c.id })}
-        onHeaderSingleTap={() => setObjectMenu({ type: "container", id: c.id })}
-        onAdd={() => setDeviceForm({ visible: true, at: { x: c.x, y: c.y, buildingId: c.buildingId, containerId: c.id } })}
+        onEdit={soloLectura ? undefined : () => setContainerForm({ visible: true, id: c.id })}
+        onHeaderSingleTap={soloLectura ? () => abrirDetalle({ type: "container", id: c.id }) : () => { setObjectMenu({ type: "container", id: c.id }); seguirDetalle({ type: "container", id: c.id }); }}
+        onAdd={soloLectura ? undefined : () => setDeviceForm({ visible: true, at: { x: c.x, y: c.y, buildingId: c.buildingId, containerId: c.id } })}
+        onAbrir={onAbrirContenedor && !enContenedor ? () => onAbrirContenedor(c.id) : undefined}
+        bloqueado={soloLectura}
         addLabel="dispositivo"
         emptyLabel="Sin dispositivos — toca + para agregar"
         highlighted={isHover}
@@ -859,6 +1238,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     return (
       <GroupBox
         key={b.id}
+        zoom={zoomLevel}
         x={b.x}
         y={b.y}
         onMove={(x, y) => moveBuilding(b.id, x, y)}
@@ -867,9 +1247,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
         title={b.name}
         subtitle="Edificio"
         accentColor="#1D4ED8"
-        onEdit={() => setBuildingForm({ visible: true, id: b.id })}
-        onHeaderSingleTap={() => setObjectMenu({ type: "building", id: b.id })}
-        onAdd={() => setBuildingAddMenu({ visible: true, buildingId: b.id })}
+        onEdit={soloLectura ? undefined : () => setBuildingForm({ visible: true, id: b.id })}
+        onHeaderSingleTap={soloLectura ? () => abrirDetalle({ type: "building", id: b.id }) : () => { setObjectMenu({ type: "building", id: b.id }); seguirDetalle({ type: "building", id: b.id }); }}
+        onAdd={soloLectura ? undefined : () => setBuildingAddMenu({ visible: true, buildingId: b.id })}
+        bloqueado={soloLectura}
         addLabel="agregar"
         emptyLabel="Vacío — toca + para agregar un contenedor o dispositivo"
         highlighted={isHover}
@@ -888,6 +1269,28 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
 
   const fichaInfo = portInfo ? fichas[devices[portInfo.deviceId]?.modelId] : undefined;
   const infoJack = !!portInfo && !!fichaInfo && nombreDeConector(fichaInfo, portInfo.puerto) !== portInfo.puerto.id;
+
+  // ---- cables que salen (vista de contenedor): primer toque resalta, segundo sigue el cable ----
+  const tocarSalida = (id: ID) => {
+    if (cableSel === id) { onSalida?.(id); return; }
+    setObjectMenu(null);
+    setPendingPort(null);
+    setBurbuja(false);
+    setCableSel(id);
+  };
+  const propsSalidas = enContenedor ? {
+    salidas, dentro, anclaPuerto, getAnchorPos, borde: ORIGEN_CONTENEDOR + cajaContenedor.w, ancho: lienzo.w, alto: lienzo.h, resaltada: cableSel,
+    color: (c: Connection) => {
+      const pA = c.sourcePort ? getPuerto(c.sourceDeviceId, c.sourcePort) : undefined, pB = c.targetPort ? getPuerto(c.targetDeviceId, c.targetPort) : undefined;
+      return pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151";
+    },
+    etiqueta: (id: ID) => {
+      const d = devices[id];
+      const lugar = d?.containerId ? containers[d.containerId]?.name : d?.buildingId ? buildings[d.buildingId]?.name : undefined;
+      return `${(d && fichas[d.modelId]?.modelo) ?? deviceLabel(id)}${lugar ? ` · ${lugar}` : ""}`;
+    },
+    onSalida: tocarSalida,
+  } : null;
 
   // ---- barra de ayuda contextual ----
   const fichaPendiente = pendingPort ? fichas[devices[pendingPort.deviceId]?.modelId] : undefined;
@@ -908,6 +1311,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     helpText = `Suelta para colocar dentro de "${targetLabel}"…`;
   } else if (statusMessage) {
     helpText = statusMessage;
+  } else if (soloLectura) {
+    helpText = "Desliza para recorrer el lienzo · Toca un equipo, un borne o un cable para ver sus datos";
   } else if (pendingSource) {
     helpText = "Toca el dispositivo destino…";
   } else if (pendingPort) {
@@ -919,24 +1324,59 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
     helpText = DEFAULT_HELP;
   }
 
+  // en el móvil va primero para que no quede escondido al final de la fila desplazable
+  // en el teléfono el ! va al principio de la barra para que se vea sin desplazarla
+  const botonAyuda = recomendaciones ? <TouchableOpacity ref={botonRecom} style={[styles.helpBtn, styles.recomBtn, panelRecom && recomendacionesAbiertas && styles.recomBtnActivo]}
+      onPress={() => panelRecom ? (recomendacionesAbiertas ? cerrarRecomendaciones() : setRecomendacionesAbiertas(true)) : setRecomendacionesAbiertas(true)} testID="canvas-recomendaciones"
+      accessibilityRole="button" accessibilityState={panelRecom ? { expanded: recomendacionesAbiertas } : undefined} accessibilityLabel={`Cómo conectar${recomendaciones.pendientes ? `: ${recomendaciones.pendientes} ${recomendaciones.pendientes === 1 ? "paso pendiente" : "pasos pendientes"}` : ""}`}>
+      <Text style={[styles.helpBtnText, styles.recomBtnText]}>!</Text>
+      {recomendaciones.pendientes ? <View style={styles.recomGlobo}><Text style={styles.recomGloboTexto}>{recomendaciones.pendientes > 9 ? "9+" : recomendaciones.pendientes}</Text></View> : null}
+    </TouchableOpacity> : <TouchableOpacity style={styles.helpBtn} onPress={() => setShowGuide(true)} accessibilityLabel="Ver la guía">
+      <Text style={styles.helpBtnText}>?</Text>
+    </TouchableOpacity>;
+  const botonPantallaCompleta = onPantallaCompleta ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Ver el lienzo en pantalla completa" testID="pantalla-completa"
+    style={[styles.listBtn, { flexDirection: "row", alignItems: "center", gap: 6 }]} onPress={() => onPantallaCompleta(true)}>
+    <Maximize size={15} color="#374151" />
+    {compact ? null : <Text style={styles.listBtnText}>Pantalla completa</Text>}
+  </TouchableOpacity> : null;
+
   return (
     <View style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
       {/* ---- barra superior ---- */}
-      <View style={[styles.topBar, compact && { paddingHorizontal: 8, paddingTop: Platform.OS === 'web' ? 5 : 46, paddingBottom: 5, gap: 5 }]}>
-        <TouchableOpacity style={{ flex: 1, minWidth: 160 }} onPress={() => setDiagramSettings(true)}>
-          <Text style={styles.diagramName} numberOfLines={1}>
+      {pantallaCompleta ? <View style={styles.flotanteCompleta} testID="pantalla-completa-controles">
+        <TouchableOpacity accessibilityLabel="Ajustar toda la topología" style={[styles.listBtn, styles.botonFlotante]} onPress={ajustarTodaTopologia}>
+          <Text style={styles.listBtnText}>Ajustar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Salir de pantalla completa" testID="pantalla-completa-salir"
+          style={[styles.listBtn, styles.botonFlotante, { flexDirection: "row", alignItems: "center", gap: 6 }]} onPress={() => onPantallaCompleta?.(false)}>
+          <Minimize2 size={16} color="#374151" />
+          {compact ? null : <Text style={styles.listBtnText}>Salir de pantalla completa</Text>}
+        </TouchableOpacity>
+      </View> : null}
+      {pantallaCompleta ? null : <View style={[styles.topBar, compact && { paddingHorizontal: 8, paddingTop: Platform.OS === 'web' ? 5 : 46, paddingBottom: 5, gap: 5 }]}>
+        <TouchableOpacity style={{ flex: 1, minWidth: compact ? 100 : 160 }} disabled={soloLectura} onPress={() => setDiagramSettings(true)}>
+          <Text style={[styles.diagramName, compact && { fontSize: 15 }]} numberOfLines={1}>
             {diagram.name}
           </Text>
-          <Text style={styles.diagramSub}>{diagram.address || "Toca para editar datos del diagrama"}</Text>
+          {compact ? null : <Text style={styles.diagramSub}>{soloLectura ? "Solo para ver" : diagram.address || "Toca para editar datos del diagrama"}</Text>}
         </TouchableOpacity>
-        <View style={[styles.statusBadge, { backgroundColor: STATUS_COLOR[diagram.operativeStatus] }]}>
-          <Text style={styles.statusBadgeText}>Sitio: {diagram.operativeStatus}</Text>
-        </View>
-        <View style={[styles.statusBadge, { backgroundColor: topologia.bloqueos ? '#B91C1C' : topologia.apagados.length ? '#D97706' : '#16A34A' }]}>
-          <Text style={styles.statusBadgeText}>Topología: {topologia.estado}</Text>
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, maxWidth: '100%' }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <TouchableOpacity
+        {[
+          { id: "sitio", corto: "Sitio", texto: `Sitio: ${diagram.operativeStatus}`, color: STATUS_COLOR[diagram.operativeStatus] },
+          { id: "topologia", corto: "Topología", texto: `Topología: ${topologia.estado}`, color: topologia.bloqueos ? '#B91C1C' : topologia.apagados.length ? '#D97706' : '#16A34A' },
+        ].map(e => compact && !estadosAbiertos
+          ? <TouchableOpacity key={e.id} onPress={() => setEstadosAbiertos(true)} accessibilityRole="button" accessibilityLabel={e.texto} testID={`estado-${e.id}`}
+              style={styles.estadoCorto}>
+              <View style={[styles.estadoPunto, { backgroundColor: e.color }]} />
+              <Text style={styles.estadoCortoTexto}>{e.corto}</Text>
+            </TouchableOpacity>
+          : <TouchableOpacity key={e.id} disabled={!compact} onPress={() => setEstadosAbiertos(false)} testID={`estado-${e.id}`}
+              style={[styles.statusBadge, { backgroundColor: e.color }]}>
+              <Text style={styles.statusBadgeText}>{e.texto}</Text>
+            </TouchableOpacity>)}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, maxWidth: '100%', width: compact ? '100%' : undefined }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {compact ? botonPantallaCompleta : null}
+        {compact && recomendaciones ? botonAyuda : null}
+        {soloLectura ? null : <TouchableOpacity
           style={[styles.connectBtn, connectMode && styles.connectBtnActive]}
           onPress={() => {
             setNavMode("edit");
@@ -948,8 +1388,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
           <Text style={{ color: connectMode ? "#fff" : "#2563EB", fontWeight: "700", fontSize: 12 }}>
             {connectMode ? (pendingSource ? "Elige destino…" : "Elige origen…") : "Conectar"}
           </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        </TouchableOpacity>}
+        {soloLectura ? null : <TouchableOpacity
           style={[styles.navModeBtn, navMode === "pan" && styles.navModeBtnActive]}
           onPress={() => {
             setNavMode((v) => (v === "edit" ? "pan" : "edit"));
@@ -962,9 +1402,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
           }}
         >
           {navMode === "edit" ? <Hand size={16} color="#374151" /> : <MousePointer2 size={16} color="#fff" />}
-          <Text style={[styles.navModeBtnText, navMode === "pan" && { color: "#fff" }]}>{navMode === "edit" ? "Mover" : "Editar"}</Text>
-        </TouchableOpacity>
-        <View style={styles.zoomCluster}>
+          <Text style={[styles.navModeBtnText, navMode === "pan" && { color: "#fff" }]}>{navMode === "edit" ? "Desplazar" : "Editar"}</Text>
+        </TouchableOpacity>}
+        {soloLectura ? null : <View style={styles.zoomCluster}>
           <TouchableOpacity accessibilityLabel="Deshacer (Ctrl+Z)" accessibilityState={{ disabled: !puedeDeshacer }}
             disabled={!puedeDeshacer} style={[styles.zoomBtn, !puedeDeshacer && styles.botonApagado]} onPress={deshacer}>
             <Undo2 size={15} color="#374151" />
@@ -974,7 +1414,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
             disabled={!puedeRehacer} style={[styles.zoomBtn, !puedeRehacer && styles.botonApagado]} onPress={rehacer}>
             <Redo2 size={15} color="#374151" />
           </TouchableOpacity>
-        </View>
+        </View>}
         {/* controles zoom sistema (cluster con divisores) */}
         <View style={styles.zoomCluster}>
           <TouchableOpacity accessibilityLabel="Acercar lienzo" style={styles.zoomBtn} onPress={handleZoomIn}>
@@ -985,8 +1425,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
             <ZoomOut size={15} color="#374151" />
           </TouchableOpacity>
           <View style={styles.zoomDivider} />
-          <TouchableOpacity accessibilityLabel="Restablecer zoom" style={styles.zoomBtn} onPress={handleZoomReset}>
-            <RotateCcw size={14} color="#374151" />
+          <TouchableOpacity accessibilityLabel={`Zoom ${Math.round(zoomLevel * 100)} %. Restablecer a 100 %`} style={styles.zoomPorcentaje} onPress={handleZoomReset} testID="canvas-zoom">
+            {zoomLevel === 1 ? <RotateCcw size={14} color="#374151" /> : <Text style={styles.zoomPorcentajeTexto}>{Math.round(zoomLevel * 100)} %</Text>}
           </TouchableOpacity>
         </View>
         <TouchableOpacity accessibilityLabel="Ajustar toda la topología" style={styles.listBtn} onPress={ajustarTodaTopologia}>
@@ -995,34 +1435,49 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
         <TouchableOpacity style={[styles.listBtn, sidebarOpen && { backgroundColor: "#F3F4F6" }]} onPress={() => setSidebarOpen((v) => !v)}>
           <Text style={styles.listBtnText}>Lista</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.helpBtn} onPress={() => setShowGuide(true)}>
-          <Text style={styles.helpBtnText}>?</Text>
-        </TouchableOpacity>
+        {compact && recomendaciones ? null : botonAyuda}
         {compact && <TouchableOpacity style={styles.listBtn} onPress={() => setShowHelp(v => !v)} accessibilityLabel="Mostrar u ocultar ayuda">
           <Text style={styles.listBtnText}>Ayuda</Text>
         </TouchableOpacity>}
+        {compact ? null : botonPantallaCompleta}
         </ScrollView>
-      </View>
+      </View>}
 
-      {(!compact || showHelp || draggingKind || statusMessage || connectMode || pendingPort) && <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
+      {guia && recomendaciones ? (pasoGuia
+        ? <BarraGuia testID="guia" titulo={`${pasoGuia.numero ? `Paso ${pasoGuia.numero}` : "Sigue"} · ${pasoGuia.paso.destinos ? "une los bornes que laten" : "haz esto"}`}
+          texto={pasoGuia.paso.texto} onVer={centrarGuia} onCerrar={() => setGuia(false)} />
+        : <BarraGuia testID="guia" listo titulo="Todas las conexiones están listas" texto="Sigue con Energizar en el ! cuando vayas a encender." onCerrar={() => setGuia(false)} />) : null}
+      {simulacion ? <BarraGuia testID="simulacion" titulo={`Si quitas ${simulacion.texto.split(":")[0]}`}
+        texto={simulacion.sinEnergia?.length ? `Se quedan sin energía: ${simulacion.sinEnergia.join(", ")}.`
+          : simulacion.peligro === "descarga" ? "La batería deja de cargarse: lo demás sigue encendido hasta que se descargue."
+          : "Ningún otro equipo se queda sin energía."}
+        onVer={() => focusOnCanvas("device", simulacion.equipos[0])} onCerrar={() => setSimulacion(null)} /> : null}
+      {(((!compact || showHelp) && !pantallaCompleta) || draggingKind || statusMessage || connectMode || pendingPort) && <Text style={[styles.helpText, !!(draggingKind || statusMessage || connectMode) && styles.helpTextActive]} testID="canvas-help">
         {helpText}
       </Text>}
 
       {/* ---- lienzo ---- */}
-      <View testID="canvas-viewport" style={styles.viewport} onLayout={(e) => {
+      <View style={styles.filaLienzo}>
+      <View testID="canvas-viewport" ref={viewportRef} style={styles.viewport} onLayout={(e) => {
         viewSize.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height };
+        setVista(v => v.w === viewSize.current.w && v.h === viewSize.current.h ? v : { ...viewSize.current });
       }}>
       <ScrollView
-          horizontal
+          horizontal={!SCROLL_UNICO}
           ref={hScrollRef}
-          contentContainerStyle={{ width: lienzo.w * zoomLevel }}
+          contentContainerStyle={SCROLL_UNICO ? { flex: 1 } : { width: lienzo.w * zoomLevel }}
           onScroll={(e) => { scrollOffset.current.x = e.nativeEvent.contentOffset.x; handleCanvasScroll(); }}
           scrollEventThrottle={16}
         >
           <ScrollView
             ref={vScrollRef}
-            contentContainerStyle={{ height: lienzo.h * zoomLevel }}
-            onScroll={(e) => { scrollOffset.current.y = e.nativeEvent.contentOffset.y; handleCanvasScroll(); }}
+            style={SCROLL_UNICO ? ({ overflowX: "auto", overflowY: "auto" } as any) : undefined}
+            contentContainerStyle={SCROLL_UNICO ? { width: lienzo.w * zoomLevel, height: lienzo.h * zoomLevel } : { height: lienzo.h * zoomLevel }}
+            onScroll={(e) => {
+              if (SCROLL_UNICO) scrollOffset.current.x = e.nativeEvent.contentOffset.x;
+              scrollOffset.current.y = e.nativeEvent.contentOffset.y;
+              handleCanvasScroll();
+            }}
             scrollEventThrottle={16}
           >
           <View
@@ -1030,10 +1485,13 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
             ref={canvasRef}
             style={[styles.canvas, { width: lienzo.w, height: lienzo.h, transform: [{ scale: zoomLevel }], transformOrigin: "0 0" }]}
             onStartShouldSetResponder={() => navMode !== "pan"}
+            onResponderGrant={inicioPresion}
+            onResponderMove={moverPresion}
+            onResponderTerminate={cortarPresion}
             onResponderRelease={handleBackgroundPress}
           >
 <ConnectionsLayer
-              connections={cablesVisibles}
+              connections={cablesDibujados}
               getDevicePos={getAnchorPos}
               getPortAnchor={anclaPuerto}
               getPort={getPuerto}
@@ -1044,37 +1502,51 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
               zoom={zoomLevel}
               highlightNonce={focusHighlight?.nonce}
               onPressConnection={handlePressConnection}
+              buscarCable={buscarCable}
               highlight={cableSel ?? (focusHighlight?.kind === "connection" ? focusHighlight.id : null)}
             />
 
-            {buildingsList.map((b) => buildingBox(b))}
-            {topLevelContainers.map((c) => containerBox(c, true))}
+            {enContenedor ? <View style={{ position: "absolute", left: ORIGEN_CONTENEDOR, top: ORIGEN_CONTENEDOR }} testID="vista-contenedor"
+              onLayout={e => { const { width, height } = e.nativeEvent.layout; setCajaContenedor(v => v.w === width && v.h === height ? v : { w: width, h: height }); }}>
+              <View style={{ gap: ambosDe ? SEPARACION_AMBOS : 0, alignItems: "flex-start" }}>
+                {cajasVista.map(c => containerBox(c, false, extremosVista))}
+                {sueltosVista.map(id => <View key={id} testID={`suelto-${id}`}>{deviceCard(id)}</View>)}
+              </View>
+            </View> : null}
+            {propsSalidas ? <SalidasContenedor {...propsSalidas} /> : null}
 
-            {topLevelDevices.map((d) => {
+            {enContenedor ? null : buildingsList.map((b) => buildingBox(b))}
+            {enContenedor ? null : topLevelContainers.map((c) => containerBox(c, true))}
+
+            {enContenedor ? null : topLevelDevices.map((d) => {
               const model = deviceModels[d.modelId];
               const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
               const ficha = fichas[d.modelId];
-              if (ficha && zoomLevel >= 0.6) return <Draggable key={d.id} x={d.x} y={d.y}
+              if (ficha && conFicha) return <Draggable key={d.id} x={d.x} y={d.y}
                 onMove={(x, y) => moveDevice(d.id, x, y)}
                 onDoubleTap={() => handleDeviceDoubleTap(d.id)}
                 onDragMove={handleDeviceDragMove} onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
-                onDragCancel={clearDrag} onDragStart={closeObjectMenuOnDrag} captureTap={false} zIndex={2}>
-                <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
+                onDragCancel={clearDrag} onDragStart={closeObjectMenuOnDrag} captureTap={false} zIndex={2} bloqueado={soloLectura}>
+                <View onLayout={medirReal(d.modelId)}>
+                <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
                   onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
                   onPortPress={puerto => tocarPuerto(d.id, puerto)}
         onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
-                  onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
+                  onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)}
+                  zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(d.id)} />
+                </View>
               </Draggable>;
               return (
                 <CanvasNode
                     key={d.id}
+                    {...tamanoCompacto(d.modelId)}
                     x={d.x}
                     y={d.y}
                     icon={deviceIcon(d.modelId)}
                     title={model?.name ?? "Dispositivo"}
                     subtitle={d.status !== "operativo" ? d.status : model?.brand}
                     color={STATUS_COLOR[d.status]}
-                    selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
+                    selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
                     onMove={(x, y) => moveDevice(d.id, x, y)}
                     onTap={() => handleDeviceSingleTap(d.id)}
                     onDoubleTap={() => handleDeviceDoubleTap(d.id)}
@@ -1082,6 +1554,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
                     onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
                     onDragCancel={clearDrag}
                     onDragStart={closeObjectMenuOnDrag}
+                    bloqueado={soloLectura}
+                    rotulo={rotuloTarjeta(d.id, d.modelId)}
                   />
               );
             })}
@@ -1092,7 +1566,50 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
               return pos ? <BarraSeleccion x={pos.x} y={pos.y} acciones={objectMenuActions} onClose={() => setObjectMenu(null)} /> : null;
             })()}
 
-            {cableSel && connections[cableSel] && (() => {
+            {cableSel && (() => {
+              // Al tocar un cable, lo demás se atenúa y el cable, sus dos equipos y sus bornes quedan al frente.
+              const c = cablesDibujados.find(x => x.id === cableSel);
+              const salida = !c && propsSalidas ? salidas.find(x => x.id === cableSel) : undefined;
+              if (!c && !salida) return null;
+              const alFrente = (deviceId: ID) => {
+                const d = devices[deviceId];
+                const ficha = d && fichas[d.modelId];
+                if (!d || !ficha || !conFicha) return null;
+                const pos = d.containerId || d.buildingId ? nestedOrigins[deviceId] : { x: d.x, y: d.y };
+                if (!pos) return null;
+                return <View key={deviceId} pointerEvents="box-none" style={{ position: "absolute", left: pos.x, top: pos.y }}>
+                  <FichaDispositivo ficha={ficha} estado={estados.get(deviceId)} zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(deviceId)}
+                    onPortPress={puerto => tocarPuerto(deviceId, puerto)}
+                    onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId, puerto: poloPrincipalDeJack(ficha, puerto) }); }} />
+                </View>;
+              };
+              if (salida && propsSalidas) return <>
+                {/* cable que sale: al frente quedan su equipo de adentro, el tramo y la etiqueta (el segundo toque la sigue) */}
+                <View testID="velo-cable" pointerEvents="none" style={[styles.velo, { width: lienzo.w, height: lienzo.h }]} />
+                <View testID="cable-al-frente" pointerEvents="box-none" style={[styles.alFrente, { width: lienzo.w, height: lienzo.h }]}>
+                  {alFrente(dentro(salida.sourceDeviceId) ? salida.sourceDeviceId : salida.targetDeviceId)}
+                  <SalidasContenedor {...propsSalidas} solo={salida.id} />
+                </View>
+              </>;
+              if (!c) return null;
+              return <>
+                {/* un toque fuera del cable llega al fondo del lienzo, que lo cierra */}
+                <View testID="velo-cable" pointerEvents="none" style={[styles.velo, { width: lienzo.w, height: lienzo.h }]} />
+                <View testID="cable-al-frente" pointerEvents="box-none" style={[styles.alFrente, { width: lienzo.w, height: lienzo.h }]}>
+                  <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                  <ConnectionsLayer connections={[c]} getDevicePos={getAnchorPos} getPortAnchor={anclaPuerto} getPort={getPuerto}
+                    resultados={resultados} width={lienzo.w} height={lienzo.h} canvasOrigin={canvasOrigin} zoom={zoomLevel}
+                    highlight={cableSel} highlightNonce={focusHighlight?.nonce} />
+                  </View>
+                  {alFrente(c.sourceDeviceId)}
+                  {c.targetDeviceId !== c.sourceDeviceId && alFrente(c.targetDeviceId)}
+                  <ConnectionTerminalsLayer connections={[c]} getPortAnchor={anclaPuerto} getPort={getPuerto} resultados={resultados} zoom={zoomLevel}
+                    width={lienzo.w} height={lienzo.h} selectedConnectionId={cableSel} pending={null} />
+                </View>
+              </>;
+            })()}
+
+            {cableSel && burbuja && connections[cableSel] && (() => {
               const c = connections[cableSel];
               const extremo = (deviceId: ID, puerto?: string) => (puerto ? anclaPuerto(deviceId, puerto) : null)
                 ?? (() => { const p = getAnchorPos(deviceId); return p ? { x: p.x + 40, y: p.y + 30 } : null; })();
@@ -1117,22 +1634,26 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles }: { onIrC
                 voltaje={voltajeReal !== undefined ? `${medio === 'ca' ? 'CA' : pA?.tipo === 'poe-out' || pB?.tipo === 'poe-in' ? 'PoE' : 'CD'}: ${voltajeReal} V · origen: ${origenNombre}${pA?.imax ? ` · máx. ${pA.imax} A` : ''}`
                   : pA?.v || pB?.v ? `Voltaje declarado: ${[pA?.v, pB?.v].filter(Boolean).map(String).join(' → ')} V` : undefined}
                 hallazgos={resultados.get(c.id)?.hallazgos ?? []}
-                onEditar={() => { setConnectionForm({ visible: true, id: c.id }); setCableSel(null); }}
-                onEliminar={() => { idsDelCable(connections, devices, fichas, c.id).forEach(deleteConnection); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
-                onCerrar={() => setCableSel(null)}
+                onEditar={soloLectura ? undefined : () => { setConnectionForm({ visible: true, id: c.id }); setCableSel(null); }}
+                onEliminar={soloLectura ? undefined : () => { idsDelCable(connections, devices, fichas, c.id).forEach(deleteConnection); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
+                onCerrar={() => setBurbuja(false)}
               />;
             })()}
 
             <ConnectionTerminalsLayer
-              connections={cablesVisibles}
+              connections={cablesDibujados}
               getPortAnchor={anclaPuerto}
               getPort={getPuerto}
               resultados={resultados}
               width={lienzo.w}
               height={lienzo.h}
               selectedConnectionId={cableSel}
+              zoom={zoomLevel}
               pending={pendingPort ? { deviceId: pendingPort.deviceId, portId: pendingPort.puerto.id } : null}
             />
+
+            {pasoGuia ? <BornesGuia paso={pasoGuia.paso} anclaPuerto={anclaPuerto} zoom={zoomLevel} /> : null}
+            {simulacion ? <MarcasSinEnergia quitado={simulacion.equipos[0]} apagados={simulacion.sinEnergiaIds ?? []} posicion={posicionEquipo} zoom={zoomLevel} /> : null}
 
             {focusHighlight && focusHighlight.kind !== "connection" && (() => {
               const a = focusAnchor(focusHighlight.kind, focusHighlight.id);
@@ -1171,12 +1692,20 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
           onClose={() => setSidebarOpen(false)}
         />
       )}
+      {recomendaciones && panelRecom && !panelAlLado && recomendacionesAbiertas
+        ? <PanelRecomendaciones flotante datos={recomendaciones} onClose={cerrarRecomendaciones} onGuia={soloLectura ? undefined : empezarGuia} guiando={guia} onSimular={simular} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
+      {panelRecom && !panelAlLado ? <DetalleEquipo {...detalleProps} modo="flotante" /> : null}
+      </View>
+      {recomendaciones && panelAlLado && recomendacionesAbiertas
+        ? <PanelRecomendaciones datos={recomendaciones} onClose={cerrarRecomendaciones} onGuia={soloLectura ? undefined : empezarGuia} guiando={guia} onSimular={simular} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
+      {panelAlLado ? <DetalleEquipo {...detalleProps} modo="lateral" /> : null}
       </View>
 
       <AddMenu
         visible={menu.visible}
         x={menu.x}
         y={menu.y}
+        bloqueadoHasta={menu.bloqueadoHasta}
         onClose={() => setMenu((m) => ({ ...m, visible: false }))}
         onAddBuilding={() => {
           setMenu((m) => ({ ...m, visible: false }));
@@ -1319,11 +1848,14 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         createBetween={connectionForm.between}
         onClose={() => setConnectionForm({ visible: false })}
       />
+      {recomendaciones && !panelRecom ? <Recomendaciones visible={recomendacionesAbiertas} datos={recomendaciones} onClose={() => setRecomendacionesAbiertas(false)} onGuia={soloLectura ? undefined : empezarGuia} onSimular={simular}
+        onVerEjemplo={onVerEjemplo} /> : null}
+      {!panelRecom ? <DetalleEquipo {...detalleProps} /> : null}
       <DeviceConnectionsModal
         visible={!!connectionsModal}
         deviceId={connectionsModal?.deviceId ?? null}
         onClose={() => setConnectionsModal(null)}
-        onEditConnection={(connId) => {
+        onEditConnection={soloLectura ? undefined : (connId) => {
           setConnectionsModal(null);
           setConnectionForm({ visible: true, id: connId });
         }}
@@ -1332,6 +1864,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
           setObjectMenu(null);
           focusOnCanvas("connection", connId);
           setCableSel(connId);
+          setBurbuja(true);
         }}
       />
       <DiagramSettingsForm visible={diagramSettings} onClose={() => setDiagramSettings(false)} />
@@ -1379,7 +1912,11 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
 }
 
 const styles = StyleSheet.create({
-  viewport: { flex: 1, minHeight: 0, position: "relative", overflow: "hidden", zIndex: 0 },
+  // cable tocado: el velo atenúa todo (encima de edificios y equipos, debajo de la tarjeta del cable)
+  velo: { position: "absolute", left: 0, top: 0, zIndex: 20, elevation: 20, backgroundColor: "rgba(241,245,249,0.82)" },
+  alFrente: { position: "absolute", left: 0, top: 0, zIndex: 21, elevation: 21 },
+  // pan-x pan-y: un dedo desplaza; el pellizco ya no agranda la página, lo atiende el lienzo
+  viewport: { flex: 1, minHeight: 0, position: "relative", overflow: "hidden", zIndex: 0, touchAction: "pan-x pan-y" } as any,
   topBar: {
     flexShrink: 0,
     flexWrap: "wrap",
@@ -1398,6 +1935,11 @@ const styles = StyleSheet.create({
   diagramSub: { fontSize: 11, color: "#9CA3AF" },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
   statusBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700", textTransform: "uppercase" },
+  flotanteCompleta: { position: "absolute", top: 8, right: 8, zIndex: 30, flexDirection: "row", gap: 6 },
+  botonFlotante: { backgroundColor: "#fff", minHeight: 40, justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
+  estadoCorto: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 8, minHeight: 32, borderRadius: 16, borderWidth: 1, borderColor: "#E5E7EB" },
+  estadoPunto: { width: 10, height: 10, borderRadius: 5 },
+  estadoCortoTexto: { fontSize: 12, fontWeight: "700", color: "#374151" },
   connectBtn: { borderWidth: 1.5, borderColor: "#2563EB", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
   connectBtnActive: { backgroundColor: "#2563EB" },
   navModeBtn: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
@@ -1406,14 +1948,23 @@ const styles = StyleSheet.create({
   zoomCluster: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1.5, borderColor: "#E5E7EB", borderRadius: 16, paddingHorizontal: 6, paddingVertical: 4 },
   zoomBtn: { width: 26, height: 26, alignItems: "center", justifyContent: "center" },
   botonApagado: { opacity: 0.35 },
+  zoomPorcentaje: { minWidth: 26, height: 26, paddingHorizontal: 2, alignItems: "center", justifyContent: "center" },
+  zoomPorcentajeTexto: { fontSize: 11, fontWeight: "700", color: "#374151" },
   zoomDivider: { width: 1, height: 18, backgroundColor: "#E5E7EB" },
   listBtn: { borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
   listBtnText: { color: "#374151", fontWeight: "700", fontSize: 12 },
   helpBtn: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: "#9CA3AF", alignItems: "center", justifyContent: "center" },
   helpBtnText: { color: "#6B7280", fontWeight: "800", fontSize: 15 },
+  recomBtn: { borderColor: "#F59E0B", backgroundColor: "#FFFBEB" },
+  recomBtnActivo: { backgroundColor: "#FDE68A", borderColor: "#D97706" },
+  filaLienzo: { flex: 1, minHeight: 0, flexDirection: "row" },
+  recomBtnText: { color: "#B45309", fontWeight: "900" },
+  recomGlobo: { position: "absolute", top: -6, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: "#DC2626", alignItems: "center", justifyContent: "center" },
+  recomGloboTexto: { color: "#fff", fontSize: 10, fontWeight: "800" },
   helpText: { flexShrink: 0, zIndex: 1, fontSize: 12, lineHeight: 18, color: "#475569", paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "#F8FAFC", borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   helpTextActive: { color: "#2563EB", fontWeight: "600" },
-  canvas: { width: CANVAS_W, height: CANVAS_H, backgroundColor: "#F3F4F6", userSelect: "none" } as any,
+  // sin menú del sistema ni lupa al dejar presionado (la presión larga abre el menú de agregar)
+  canvas: { width: CANVAS_W, height: CANVAS_H, backgroundColor: "#F3F4F6", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" } as any,
   bubbleShade: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.45)', padding: 20 },
   bubble: { backgroundColor: '#FFF', borderColor: '#CBD5E1', borderWidth: 2, borderRadius: 12, padding: 16, width: '100%', maxWidth: 390, gap: 9 },
   bubbleTitle: { color: '#0F172A', fontWeight: '800', fontSize: 16 },

@@ -1,0 +1,60 @@
+{
+  "id": "eliminador-xc220-g3-12v-1a",
+  "modelo": "Eliminador XC220-G3 12 V 1 A",
+  "marca": "TP-Link",
+  "sigla": "12 V",
+  "vista": "eliminador",
+  "rol": "eliminador",
+  "potenciaW": 12,
+  "fidelidad": {
+    "fuente": "Eliminador de fábrica según la ficha del equipo (XC220-G3 (ONU XPON, Wi-Fi AC1200)): TP-Link XC220-G3 Datasheet (imagenes/_datos/docs/ONU ONT XPON Wi‑Fi AC1200.pdf) y SYSCOM XC220G3 (imagenes/_datos/docs/Ficha Técnica - XC220G3 _ SYSCOM.pdf)",
+    "fecha": "2026-10-23"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        100,
+        240
+      ]
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "imax": 1
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "imax": 1
+    }
+  ],
+  "estados": []
+}

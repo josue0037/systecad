@@ -1,0 +1,65 @@
+{
+  "id": "splitter-fbt-1x2-5-95-fusion",
+  "modelo": "LP-FTB-5/95 (splitter FBT 1x2 5/95, para fusión)",
+  "marca": "Linkedpro by Epcom",
+  "sigla": "Splitter 1x2 5/95",
+  "vista": "splitter",
+  "rol": "fibra",
+  "fidelidad": {
+    "fuente": "SYSCOM LP-FTB-5/95 (imagenes/_datos/docs/Ficha Técnica - LP-FTB-5_95 _ SYSCOM.pdf) y hoja del acoplador FBT (imagenes/_datos/docs/Splitter FBT 1x2 5 95.pdf): FBT 1x2 desbalanceado 5/95, sin conectores (para fusión), 1310–1550 nm, pérdida de inserción 12.4–14.0 dB en la rama de 5 % y ≤ 0.41 dB en la de 95 %, G.657A, −20 a 70 °C · el inventario anota un SSC-A-1X2 de FiberHome; los documentos son del Linkedpro",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "entrada",
+            "out95",
+            "out5"
+          ]
+        }
+      ],
+      "colorCarcasa": "#E8EAED",
+      "foto": "fibra/splitter-fbt-1x2-5-95-fusion.png",
+      "silueta": "caja"
+    }
+  },
+  "puertos": [
+    {
+      "id": "entrada",
+      "nombre": "Entrada",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "FUSION"
+      },
+      "nota": "Fibra sin conector: se empalma por fusión."
+    },
+    {
+      "id": "out95",
+      "nombre": "Salida 95 %",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "FUSION"
+      },
+      "nota": "Rama principal: pierde ≤ 0.41 dB y sigue hacia la red."
+    },
+    {
+      "id": "out5",
+      "nombre": "Salida 5 %",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "FUSION"
+      },
+      "nota": "Rama de derivación o monitoreo: pierde 12.4–14.0 dB."
+    }
+  ],
+  "estados": []
+}

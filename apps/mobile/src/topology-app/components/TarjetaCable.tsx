@@ -13,8 +13,9 @@ interface Props {
   funcion: string;
   voltaje?: string;
   hallazgos: Hallazgo[];
-  onEditar: () => void;
-  onEliminar: () => void;
+  /** sin onEditar ni onEliminar (lienzo de ejemplo) la tarjeta solo informa */
+  onEditar?: () => void;
+  onEliminar?: () => void;
   onCerrar: () => void;
 }
 
@@ -35,14 +36,14 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
       {hallazgos.map((h, i) => (
         <Text key={i} style={[styles.hallazgo, h.nivel === "BLOQUEO" && styles.bloqueo]}>{h.mensaje}</Text>
       ))}
-      <View style={styles.acciones}>
-        <TouchableOpacity style={styles.boton} onPress={onEditar} accessibilityRole="button">
+      {onEditar || onEliminar ? <View style={styles.acciones}>
+        {onEditar ? <TouchableOpacity style={styles.boton} onPress={onEditar} accessibilityRole="button">
           <Pencil size={13} color="#1E3A5F" /><Text style={styles.textoBoton}>Editar</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.boton} onPress={onEliminar} accessibilityRole="button">
+        </TouchableOpacity> : null}
+        {onEliminar ? <TouchableOpacity style={styles.boton} onPress={onEliminar} accessibilityRole="button">
           <Trash2 size={13} color="#B91C1C" /><Text style={[styles.textoBoton, styles.peligro]}>Quitar cable</Text>
-        </TouchableOpacity>
-      </View>
+        </TouchableOpacity> : null}
+      </View> : null}
     </View>
   );
 }

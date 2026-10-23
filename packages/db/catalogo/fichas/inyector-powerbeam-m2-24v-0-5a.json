@@ -51,5 +51,28 @@
       "imax": 0.5
     }
   ],
-  "estados": []
+  "estados": [],
+  "instalacion": {
+    "ordenConexion": [
+      [
+        "poe-out"
+      ],
+      [
+        "lan-in"
+      ],
+      [
+        "ac-in"
+      ]
+    ],
+    "ordenDesconexion": "inverso",
+    "fuenteOrden": "Guía rápida PowerBeam M2",
+    "notas": [
+      {
+        "fase": "conectar",
+        "texto": "Usa cable blindado; la tierra va por el contacto aterrizado del adaptador.",
+        "peligro": "descarga",
+        "fuente": "Guía rápida PowerBeam M2"
+      }
+    ]
+  }
 }

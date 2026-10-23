@@ -6,7 +6,7 @@ const magnitud = z.enum(['vocEntrada', 'voltajeBateria', 'potenciaCarga', 'poeEn
 export type Magnitud = z.infer<typeof magnitud>;
 
 const conector: z.ZodType<Conector> = z.object({
-  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45', 'DC-JACK', 'SFP', 'SC', 'LC', 'RP-SMA', 'N', 'USB']),
+  familia: z.enum(['MC4', 'TERMINAL', 'AC', 'RJ45', 'DC-JACK', 'SFP', 'SC', 'LC', 'RP-SMA', 'N', 'USB', 'FUSION']),
   genero: z.enum(['macho', 'hembra']).optional(),
   tipo: texto.optional(),
 });
@@ -90,17 +90,48 @@ const disposicion = z.object({
   }).strict()).min(1),
   leds: z.object({ posicion: z.enum(['fila', 'columna-izq', 'arriba']) }).strict().optional(),
   colorCarcasa: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  /** Batería: color de la tapa cuando no es el de fábrica de su química. */
+  colorTapa: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   silueta: z.enum(['caja', 'antenas', 'plato', 'panel', 'rejilla', 'rack', 'cable', 'manijas']).optional(),
   contactosCa: z.union([z.literal(1), z.literal(2)]).optional(),
   foto: texto,
 }).strict();
+
+const peligro = z.enum(['corto', 'sobrecarga', 'polaridad', 'voltaje-fv', 'laser', 'descarga']);
+export type Peligro = z.infer<typeof peligro>;
+const pasosConFuente = z.object({ pasos: z.array(texto).min(1), fuente: texto }).strict();
+
+/** Lo que dice el manual del proveedor sobre cómo instalar el equipo; cada dato lleva su fuente. */
+const instalacion = z.object({
+  /** Grupos de puertos en el orden en que se conectan en campo. */
+  ordenConexion: z.array(z.array(texto).min(1)).min(1).optional(),
+  /** Para desconectar se sigue el orden inverso. */
+  ordenDesconexion: z.literal('inverso').optional(),
+  fuenteOrden: texto.optional(),
+  fusible: z.object({
+    puertos: z.array(texto).min(1),
+    factor: z.tuple([z.number().positive(), z.number().positive()]),
+    distanciaMaxMm: z.number().positive().optional(),
+    fuente: texto,
+  }).strict().optional(),
+  encendido: pasosConFuente.optional(),
+  apagado: pasosConFuente.optional(),
+  notas: z.array(z.object({
+    fase: z.enum(['preparar', 'conectar', 'energizar', 'desconectar']),
+    texto,
+    porQue: texto.optional(),
+    peligro: peligro.optional(),
+    fuente: texto,
+  }).strict()).optional(),
+}).strict();
+export type Instalacion = z.infer<typeof instalacion>;
 
 export const FichaModeloSchema = z.object({
   id: texto,
   modelo: texto,
   marca: texto.optional(),
   sigla: texto,
-  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'onu', 'splitter', 'cierre', 'antena', 'carga', 'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']),
+  vista: z.enum(['panel-fv', 'controlador-mppt', 'bateria', 'inversor', 'cargador', 'radio-cpe', 'radio-base', 'router', 'switch', 'inyector-poe', 'olt', 'odf', 'onu', 'modulo-sfp', 'splitter', 'cierre', 'antena', 'carga', 'linea-ca', 'linea-cd', 'toma', 'eliminador', 'inyector-fuente', 'convertidor-cd']),
   rol,
   potenciaW: z.number().finite().positive().optional(),
   quimica: quimica.optional(),
@@ -125,6 +156,7 @@ export const FichaModeloSchema = z.object({
   }),
   puertos: z.array(puerto),
   estados: z.array(z.object({ si: condicion, entonces: efecto })),
+  instalacion: instalacion.optional(),
 }).superRefine((ficha, ctx) => {
   const ids = new Set<string>();
   for (const [indice, item] of ficha.puertos.entries()) {
@@ -155,6 +187,15 @@ export const FichaModeloSchema = z.object({
     for (const puertoId of ids) {
       if (!vistos.has(puertoId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['frente', 'disposicion'], message: `Falta el puerto: ${puertoId}` });
     }
+  }
+  const { ordenConexion = [], fusible } = ficha.instalacion ?? {};
+  for (const [grupoIndice, grupo] of ordenConexion.entries()) {
+    for (const puertoId of grupo) {
+      if (!ids.has(puertoId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['instalacion', 'ordenConexion', grupoIndice], message: `Puerto inexistente: ${puertoId}` });
+    }
+  }
+  for (const puertoId of fusible?.puertos ?? []) {
+    if (!ids.has(puertoId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['instalacion', 'fusible', 'puertos'], message: `Puerto inexistente: ${puertoId}` });
   }
   const ajustesIds = new Set<string>();
   for (const [indice, item] of (ficha.ajustes ?? []).entries()) {

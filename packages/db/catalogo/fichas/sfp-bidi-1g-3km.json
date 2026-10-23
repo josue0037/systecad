@@ -1,0 +1,59 @@
+{
+  "id": "sfp-bidi-1g-3km",
+  "modelo": "UF-SM-1G-S (UFiber SFP BiDi 1G, 3 km)",
+  "marca": "Ubiquiti",
+  "sigla": "SFP BiDi 1G 3 km",
+  "vista": "modulo-sfp",
+  "rol": "fibra",
+  "potenciaW": 0.66,
+  "fidelidad": {
+    "fuente": "SYSCOM UF-SM-1G-S (imagenes/_datos/docs/Ficha Técnica - UF-SM-1G-S _ SYSCOM.pdf) y datasheet Ubiquiti SFP/SFP+ (imagenes/_datos/docs/SFP bidireccional 1.25G WDM, LC UPC, 3 km.pdf): SFP 1.25 Gbps BiDi monomodo, 1 LC, 3 km, 0.66 W máx., 0 a 70 °C, se vende en par (azul Tx 1310/Rx 1550, amarillo Tx 1550/Rx 1310) · el inventario anota un LP-SFP-BD-1G-3 de Linkedpro; los documentos son del Ubiquiti",
+    "fecha": "2026-10-22"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "sfp",
+            "fibra"
+          ]
+        }
+      ],
+      "colorCarcasa": "#B8BDC4",
+      "foto": "fibra/sfp-bidi-1g-3km.png",
+      "silueta": "caja"
+    }
+  },
+  "puertos": [
+    {
+      "id": "sfp",
+      "nombre": "SFP (al equipo)",
+      "tipo": "sfp",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "SFP",
+        "tipo": "SFP 1.25G"
+      },
+      "protocolo": "1000BASE-BX",
+      "nota": "Entra en un puerto SFP de 1 Gbps."
+    },
+    {
+      "id": "fibra",
+      "nombre": "LC/UPC",
+      "tipo": "fibra",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "LC"
+      },
+      "pulido": "UPC",
+      "protocolo": "1.25 Gbps BiDi",
+      "nota": "Una sola fibra monomodo. Va en pareja: el azul transmite a 1310 nm y el amarillo a 1550 nm."
+    }
+  ],
+  "estados": []
+}

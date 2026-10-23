@@ -1,0 +1,222 @@
+{
+  "id": "switch-8p-metalico-ls108g",
+  "modelo": "LS108G",
+  "marca": "TP-Link",
+  "sigla": "Switch 8p",
+  "vista": "switch",
+  "rol": "switch",
+  "potenciaW": 3,
+  "fidelidad": {
+    "fuente": "TP-Link LiteWave LS108G Datasheet (imagenes/_datos/docs/LS108G.pdf) y SYSCOM 174578 (imagenes/_datos/docs/Ficha Técnica - LS108G _ SYSCOM.pdf): 8 puertos Gigabit, carcasa metálica, eliminador externo 5 V 0.6 A, 3.99 W máx., LED de encendido y Link/Act en cada puerto · los 3.99 W de la hoja se miden en el contacto (220 V) e incluyen la pérdida del eliminador; del lado CD el switch no puede tomar más de lo que da su eliminador de 5 V 0.6 A (3 W), por eso la ficha usa 3 W",
+    "fecha": "2026-10-21"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [
+      {
+        "id": "pwr",
+        "nombre": "Power",
+        "colores": [
+          "verde",
+          "apagado"
+        ]
+      }
+    ],
+    "botones": [],
+    "disposicion": {
+      "caras": [
+        {
+          "id": "frente",
+          "puertos": [
+            "eth1",
+            "eth2",
+            "eth3",
+            "eth4",
+            "eth5",
+            "eth6",
+            "eth7",
+            "eth8",
+            "dc-p|dc-n"
+          ]
+        }
+      ],
+      "leds": {
+        "posicion": "arriba"
+      },
+      "colorCarcasa": "#26292D",
+      "foto": "red-activa/switch-8p-metalico-ls108g.png",
+      "silueta": "caja"
+    }
+  },
+  "puertos": [
+    {
+      "id": "eth1",
+      "nombre": "Puerto 1",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth2",
+      "nombre": "Puerto 2",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth3",
+      "nombre": "Puerto 3",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth4",
+      "nombre": "Puerto 4",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth5",
+      "nombre": "Puerto 5",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth6",
+      "nombre": "Puerto 6",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth7",
+      "nombre": "Puerto 7",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "eth8",
+      "nombre": "Puerto 8",
+      "tipo": "datos",
+      "sentido": "bidireccional",
+      "conector": {
+        "familia": "RJ45"
+      },
+      "protocolo": "10/100/1000 Base-T"
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC + (jack)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "+",
+      "v": 5,
+      "vmax": 5.5,
+      "imax": 0.6,
+      "nota": "Eliminador externo 5 V 0.6 A."
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC − (jack)",
+      "tipo": "carga-cd",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "DC-JACK"
+      },
+      "polaridad": "-",
+      "v": 5,
+      "vmax": 5.5,
+      "nota": "Polo negativo del mismo jack."
+    }
+  ],
+  "estados": [
+    {
+      "si": {
+        "no": {
+          "todas": [
+            {
+              "magnitud": "voltajeEntrada",
+              "op": ">=",
+              "valor": 4.5
+            },
+            {
+              "magnitud": "voltajeEntrada",
+              "op": "<=",
+              "valor": 5.5
+            }
+          ]
+        }
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        }
+      }
+    },
+    {
+      "si": {
+        "todas": [
+          {
+            "magnitud": "voltajeEntrada",
+            "op": ">=",
+            "valor": 4.5
+          },
+          {
+            "magnitud": "voltajeEntrada",
+            "op": "<=",
+            "valor": 5.5
+          }
+        ]
+      },
+      "entonces": {
+        "led": {
+          "pwr": "verde"
+        }
+      }
+    },
+    {
+      "si": {
+        "magnitud": "voltajeEntrada",
+        "op": ">",
+        "valor": 5.5
+      },
+      "entonces": {
+        "led": {
+          "pwr": "apagado"
+        },
+        "alarma": {
+          "nivel": "BLOQUEO",
+          "mensaje": "Más de 5.5 V en la entrada: el LS108G usa un eliminador de 5 V 0.6 A."
+        }
+      }
+    }
+  ]
+}

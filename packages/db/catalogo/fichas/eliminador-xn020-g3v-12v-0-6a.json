@@ -1,0 +1,60 @@
+{
+  "id": "eliminador-xn020-g3v-12v-0-6a",
+  "modelo": "Eliminador XN020-G3v 12 V 0.6 A",
+  "marca": "TP-Link",
+  "sigla": "12 V",
+  "vista": "eliminador",
+  "rol": "eliminador",
+  "potenciaW": 7.2,
+  "fidelidad": {
+    "fuente": "Eliminador de fábrica según la ficha del equipo (XN020-G3v (ONU GPON, Wi-Fi N300, VoIP)): TP-Link XN020-G3v Datasheet (imagenes/_datos/docs/ONUONT GPON Wi‑Fi N300 AgiNet.pdf) y SYSCOM XN020-G3V (imagenes/_datos/docs/Ficha Técnica - XN020-G3V _ SYSCOM.pdf)",
+    "fecha": "2026-10-23"
+  },
+  "frente": {
+    "pantalla": false,
+    "leds": [],
+    "botones": []
+  },
+  "puertos": [
+    {
+      "id": "ac-in",
+      "nombre": "Entrada CA",
+      "tipo": "ac",
+      "sentido": "entrada",
+      "conector": {
+        "familia": "AC"
+      },
+      "v": [
+        100,
+        240
+      ]
+    },
+    {
+      "id": "dc-p",
+      "nombre": "DC +",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "+",
+      "v": 12,
+      "imax": 0.6
+    },
+    {
+      "id": "dc-n",
+      "nombre": "DC −",
+      "tipo": "carga-cd",
+      "sentido": "salida",
+      "conector": {
+        "familia": "DC-JACK",
+        "tipo": "5.5x2.1 centro +"
+      },
+      "polaridad": "-",
+      "v": 12,
+      "imax": 0.6
+    }
+  ],
+  "estados": []
+}

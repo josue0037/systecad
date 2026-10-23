@@ -341,5 +341,32 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "ordenConexion": [
+      [
+        "dc-p",
+        "dc-n"
+      ],
+      [
+        "ac"
+      ]
+    ],
+    "ordenDesconexion": "inverso",
+    "fuenteOrden": "Manual MEAN WELL NTS, 3.3",
+    "notas": [
+      {
+        "fase": "preparar",
+        "texto": "Apaga el NTS antes de conectar la batería.",
+        "peligro": "corto",
+        "fuente": "Manual MEAN WELL NTS, 3.3"
+      },
+      {
+        "fase": "conectar",
+        "texto": "Revisa la polaridad de la batería: si se invierte, se abre el fusible interno del NTS.",
+        "peligro": "polaridad",
+        "fuente": "Manual MEAN WELL NTS, 3.3"
+      }
+    ]
+  }
 }

@@ -72,6 +72,12 @@ describe('plano y reglas', () => {
     cambiado.modelo = { ...cambiado.modelo, potenciaW: 600 };
     expect(reglaCableInversor(ctx('m-agm', 't-p'), cambiado)?.mensaje).toContain('55.6 A');
     expect(reglaCableInversor(ctx('m-agm', 't-p'), cambiado)?.sugerencia).toContain('80 A');
+    // Inversor con rango de entrada (10.5–16.5 V): se calcula con el mínimo, que es el peor caso.
+    const rango = ctx('m-inv', 'dc-p');
+    rango.modelo = { ...rango.modelo, potenciaW: 300 };
+    rango.puerto = { ...rango.puerto, v: [10.5, 16.5] };
+    expect(reglaCableInversor(ctx('m-agm', 't-p'), rango)?.mensaje).toBe('Entrada de inversor 300 W @ 10.5 V → ~31.7 A con eficiencia del 90 %.');
+    expect(reglaCableInversor(ctx('m-agm', 't-p'), rango)?.sugerencia).toContain('40 A');
   });
 
   test('precedencia y casos individuales de las reglas', () => {
@@ -79,7 +85,8 @@ describe('plano y reglas', () => {
     expect(reglaQuimicaBanco(ctx('m-agm', 't-p'), ctx('m-lfp', 't-p'))?.codigo).toBe('QUIMICA_BANCO');
     expect(reglaConector(ctx('m-inv', 'dc-p'), ctx('m-router', 'ac'))?.codigo).toBe('CONECTOR');
     expect(reglaConector(ctx('m-panel', 'pv-p'), ctx('m-mppt', 'pv-n'))?.codigo).toBe('MC4_GENERO');
-    expect(reglaConector(ctx('m-agm', 't-p'), ctx('m-lfp', 't-p'))?.codigo).toBe('TERMINAL');
+    // Entre bornes de batería cada cable lleva su zapata: T4 con M8 no es incompatible.
+    expect(reglaConector(ctx('m-agm', 't-p'), ctx('m-lfp', 't-p'))).toBeNull();
     expect(reglaPolaridad(ctx('m-agm', 't-p'), ctx('m-inv', 'dc-n'))?.codigo).toBe('POLARIDAD');
     expect(reglaBancoMppt(ctx('m-mppt', 'bat-p'), ctx('m-agm', 't-p'))?.codigo).toBe('BANCO_MPPT');
     expect(reglaConector(ctx('m-carg', 'ac'), ctx('m-router', 'ac'))).toBeNull();
