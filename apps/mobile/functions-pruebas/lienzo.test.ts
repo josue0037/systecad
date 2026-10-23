@@ -25,3 +25,18 @@ test('si todo está a la vista no cambia nada', () => {
   assert.equal(r.recuperados, 0);
   assert.equal(r.datos, datos);
 });
+
+test('el detalle se mantiene hasta 20 % en el teléfono y hasta 30 % en la laptop', async () => {
+  const { nivelDetalle, grosorEnPantalla } = await import('../src/topology-app/utils/nivelDetalle.ts');
+  assert.equal(nivelDetalle(1, true), 'cerca');
+  assert.equal(nivelDetalle(0.6, false), 'cerca');
+  assert.equal(nivelDetalle(0.3, false), 'medio');
+  assert.equal(nivelDetalle(0.3, true), 'medio');
+  assert.equal(nivelDetalle(0.2, true), 'medio');
+  assert.equal(nivelDetalle(0.2, false), 'lejos');
+  assert.equal(nivelDetalle(0.25, false), 'lejos');
+  assert.equal(nivelDetalle(0.1, true), 'lejos');
+  // un cable de 3 px mide al menos 2.5 px en pantalla al alejar, y no cambia de cerca
+  assert.equal(grosorEnPantalla(3, 1, 2.5), 3);
+  assert.equal(grosorEnPantalla(3, 0.2, 2.5) * 0.2, 2.5);
+});

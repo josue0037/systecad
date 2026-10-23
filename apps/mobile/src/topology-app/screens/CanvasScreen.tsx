@@ -21,6 +21,9 @@ import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/Connec
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
 import DetalleEquipo, { type Detalle } from "../components/DetalleEquipo";
 import Recomendaciones from "../components/Recomendaciones";
+import PanelRecomendaciones from "../components/PanelRecomendaciones";
+import RotuloFijo from "../components/RotuloFijo";
+import { nivelDetalle, ZOOM_CERCA } from "../utils/nivelDetalle";
 import RightCatalogOverlay from "../components/RightCatalogOverlay";
 import FocusRing from "../components/FocusRing";
 import SalidasContenedor from "../components/SalidasContenedor";
@@ -92,6 +95,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
 }) {
   const { width: windowWidth } = useWindowDimensions();
   const compact = windowWidth <= 600;
+  // el "!" en escritorio es un panel junto al lienzo; entre 600 y 900 px flota encima sin velo
+  const panelRecom = windowWidth > 600, panelAlLado = windowWidth > 900;
   const [showHelp, setShowHelp] = useState(false);
   // en el móvil las insignias de estado son un punto de color; al tocarlas se ve el texto completo
   const [estadosAbiertos, setEstadosAbiertos] = useState(false);
@@ -170,6 +175,12 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const [objectMenu, setObjectMenu] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
   // hoja de solo lectura con los datos de un equipo o una caja (en el ejemplo, al tocarlos; en tu topología, con Detalles)
   const [recomendacionesAbiertas, setRecomendacionesAbiertas] = useState(false);
+  const botonRecom = useRef<any>(null);
+  // al cerrar el panel el foco regresa al "!" para seguir con el teclado
+  const cerrarRecomendaciones = useCallback(() => {
+    setRecomendacionesAbiertas(false);
+    setTimeout(() => botonRecom.current?.focus?.(), 0);
+  }, []);
   const [detalleDe, setDetalleDe] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
 
   // al empezar a arrastrar un elemento, cerramos el menú abierto: el gesto
@@ -190,6 +201,13 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
 
   const zoomRef = useRef(zoomLevel);
   zoomRef.current = zoomLevel;
+  // nivel de detalle: se decide cuando el zoom se queda quieto, para no cambiar de dibujo a media gesto
+  const [nivel, setNivel] = useState(() => nivelDetalle(1, compact));
+  useEffect(() => {
+    const t = setTimeout(() => setNivel(nivelDetalle(zoomLevel, compact)), 160);
+    return () => clearTimeout(t);
+  }, [zoomLevel, compact]);
+  const conFicha = nivel !== "lejos", simplificada = nivel === "medio";
   // punto del lienzo que debe quedar bajo el dedo o el cursor cuando el zoom termine de aplicarse
   const anclaZoom = useRef<{ cx: number; cy: number; px: number; py: number } | null>(null);
   /** Cambia el zoom dejando fijo `punto` del área visible (por omisión, su centro). */
@@ -640,6 +658,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     setDeviceForm({ visible: true, id });
   };
 
+  /** Rótulo de tamaño fijo de un equipo al alejar: marca y modelo, y su estado si no está operativo. */
+  const rotuloDe = (id: ID) => ({ texto: deviceLabel(id), detalle: devices[id] && devices[id].status !== "operativo" ? devices[id].status : undefined });
+  const rotuloTarjeta = (id: ID, modelId: ID) => zoomLevel < ZOOM_CERCA
+    ? <RotuloFijo {...rotuloDe(id)} zoom={zoomLevel} ancho={tamanoCompacto(modelId).width ?? 108} testID={`rotulo-${id}`} /> : null;
   const deviceLabel = (id: ID) => {
     const d = devices[id];
     const m = d ? deviceModels[d.modelId] : undefined;
@@ -896,7 +918,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   // ---- Posición ancla para dibujar una conexión ----
   /** Punto del lienzo donde llega un cable al puerto de una ficha dibujada. */
   const anclaPuerto = (deviceId: ID, puertoId: string) => {
-    if (zoomLevel < 0.6 || !fichas[devices[deviceId]?.modelId]) return null;
+    if (!conFicha || !fichas[devices[deviceId]?.modelId]) return null;
     const local = portAnchors[`${deviceId}:${puertoId}`];
     const d = devices[deviceId];
     const pos = d?.containerId || d?.buildingId ? nestedOrigins[deviceId] : getAnchorPos(deviceId);
@@ -978,7 +1000,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     setSidebarOpen(false);
     const vh = viewSize.current.h;
     // centrar el equipo completo (QA-04): una vista dibujada mide cientos de px, no la tarjeta de 80 × 60
-    const plano = kind === "device" && zoomLevel >= 0.6 ? (() => {
+    const plano = kind === "device" && conFicha ? (() => {
       const f = fichas[devices[id]?.modelId];
       return f ? planoVista(f) : null;
     })() : null;
@@ -1077,17 +1099,18 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     const model = deviceModels[d.modelId];
     const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
     const ficha = fichas[d.modelId];
-    if (ficha && zoomLevel >= 0.6) return <View key={d.id} ref={node => { nestedRefs.current[d.id] = node; }}
+    if (ficha && conFicha) return <View key={d.id} ref={node => { nestedRefs.current[d.id] = node; }}
       onLayout={e => { medirAnidados(); medirReal(d.modelId)(e); }}>
       <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id)}
         onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
         onPortPress={puerto => tocarPuerto(d.id, puerto)}
         onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
-        onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
+        onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)}
+        zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(d.id)} />
     </View>;
     return (
+      <View key={d.id}>
       <NodeCard
-        key={d.id}
         {...tamanoCompacto(d.modelId)}
         icon={deviceIcon(d.modelId)}
         title={model?.name ?? "Dispositivo"}
@@ -1097,6 +1120,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         onPress={() => handleDeviceSingleTap(d.id)}
         onDoublePress={() => handleDeviceDoubleTap(d.id)}
       />
+      {rotuloTarjeta(d.id, d.modelId)}
+      </View>
     );
   };
 
@@ -1107,6 +1132,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     return (
       <GroupBox
         key={c.id}
+        zoom={zoomLevel}
         x={draggable ? c.x : undefined}
         y={draggable ? c.y : undefined}
         onMove={draggable ? (x, y) => moveContainer(c.id, x, y) : undefined}
@@ -1142,6 +1168,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     return (
       <GroupBox
         key={b.id}
+        zoom={zoomLevel}
         x={b.x}
         y={b.y}
         onMove={(x, y) => moveBuilding(b.id, x, y)}
@@ -1229,8 +1256,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
 
   // en el móvil va primero para que no quede escondido al final de la fila desplazable
   // en el teléfono el ! va al principio de la barra para que se vea sin desplazarla
-  const botonAyuda = recomendaciones ? <TouchableOpacity style={[styles.helpBtn, styles.recomBtn]} onPress={() => setRecomendacionesAbiertas(true)} testID="canvas-recomendaciones"
-      accessibilityRole="button" accessibilityLabel={`Cómo conectar${recomendaciones.pendientes ? `: ${recomendaciones.pendientes} ${recomendaciones.pendientes === 1 ? "paso pendiente" : "pasos pendientes"}` : ""}`}>
+  const botonAyuda = recomendaciones ? <TouchableOpacity ref={botonRecom} style={[styles.helpBtn, styles.recomBtn, panelRecom && recomendacionesAbiertas && styles.recomBtnActivo]}
+      onPress={() => panelRecom ? (recomendacionesAbiertas ? cerrarRecomendaciones() : setRecomendacionesAbiertas(true)) : setRecomendacionesAbiertas(true)} testID="canvas-recomendaciones"
+      accessibilityRole="button" accessibilityState={panelRecom ? { expanded: recomendacionesAbiertas } : undefined} accessibilityLabel={`Cómo conectar${recomendaciones.pendientes ? `: ${recomendaciones.pendientes} ${recomendaciones.pendientes === 1 ? "paso pendiente" : "pasos pendientes"}` : ""}`}>
       <Text style={[styles.helpBtnText, styles.recomBtnText]}>!</Text>
       {recomendaciones.pendientes ? <View style={styles.recomGlobo}><Text style={styles.recomGloboTexto}>{recomendaciones.pendientes > 9 ? "9+" : recomendaciones.pendientes}</Text></View> : null}
     </TouchableOpacity> : <TouchableOpacity style={styles.helpBtn} onPress={() => setShowGuide(true)} accessibilityLabel="Ver la guía">
@@ -1350,6 +1378,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
       </Text>}
 
       {/* ---- lienzo ---- */}
+      <View style={styles.filaLienzo}>
       <View testID="canvas-viewport" ref={viewportRef} style={styles.viewport} onLayout={(e) => {
         viewSize.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height };
         setVista(v => v.w === viewSize.current.w && v.h === viewSize.current.h ? v : { ...viewSize.current });
@@ -1414,7 +1443,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
               const model = deviceModels[d.modelId];
               const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
               const ficha = fichas[d.modelId];
-              if (ficha && zoomLevel >= 0.6) return <Draggable key={d.id} x={d.x} y={d.y}
+              if (ficha && conFicha) return <Draggable key={d.id} x={d.x} y={d.y}
                 onMove={(x, y) => moveDevice(d.id, x, y)}
                 onDoubleTap={() => handleDeviceDoubleTap(d.id)}
                 onDragMove={handleDeviceDragMove} onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
@@ -1424,7 +1453,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                   onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
                   onPortPress={puerto => tocarPuerto(d.id, puerto)}
         onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
-                  onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)} />
+                  onPortLayout={(id, punto) => guardarAncla(d.id, id, punto)}
+                  zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(d.id)} />
                 </View>
               </Draggable>;
               return (
@@ -1446,6 +1476,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                     onDragCancel={clearDrag}
                     onDragStart={closeObjectMenuOnDrag}
                     bloqueado={soloLectura}
+                    rotulo={rotuloTarjeta(d.id, d.modelId)}
                   />
               );
             })}
@@ -1464,11 +1495,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
               const alFrente = (deviceId: ID) => {
                 const d = devices[deviceId];
                 const ficha = d && fichas[d.modelId];
-                if (!d || !ficha || zoomLevel < 0.6) return null;
+                if (!d || !ficha || !conFicha) return null;
                 const pos = d.containerId || d.buildingId ? nestedOrigins[deviceId] : { x: d.x, y: d.y };
                 if (!pos) return null;
                 return <View key={deviceId} pointerEvents="box-none" style={{ position: "absolute", left: pos.x, top: pos.y }}>
-                  <FichaDispositivo ficha={ficha} estado={estados.get(deviceId)}
+                  <FichaDispositivo ficha={ficha} estado={estados.get(deviceId)} zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(deviceId)}
                     onPortPress={puerto => tocarPuerto(deviceId, puerto)}
                     onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId, puerto: poloPrincipalDeJack(ficha, puerto) }); }} />
                 </View>;
@@ -1493,7 +1524,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                   </View>
                   {alFrente(c.sourceDeviceId)}
                   {c.targetDeviceId !== c.sourceDeviceId && alFrente(c.targetDeviceId)}
-                  <ConnectionTerminalsLayer connections={[c]} getPortAnchor={anclaPuerto} getPort={getPuerto} resultados={resultados}
+                  <ConnectionTerminalsLayer connections={[c]} getPortAnchor={anclaPuerto} getPort={getPuerto} resultados={resultados} zoom={zoomLevel}
                     width={lienzo.w} height={lienzo.h} selectedConnectionId={cableSel} pending={null} />
                 </View>
               </>;
@@ -1538,6 +1569,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
               width={lienzo.w}
               height={lienzo.h}
               selectedConnectionId={cableSel}
+              zoom={zoomLevel}
               pending={pendingPort ? { deviceId: pendingPort.deviceId, portId: pendingPort.puerto.id } : null}
             />
 
@@ -1578,6 +1610,11 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
           onClose={() => setSidebarOpen(false)}
         />
       )}
+      {recomendaciones && panelRecom && !panelAlLado && recomendacionesAbiertas
+        ? <PanelRecomendaciones flotante datos={recomendaciones} onClose={cerrarRecomendaciones} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
+      </View>
+      {recomendaciones && panelAlLado && recomendacionesAbiertas
+        ? <PanelRecomendaciones datos={recomendaciones} onClose={cerrarRecomendaciones} onVerEjemplo={onVerEjemplo ? () => { cerrarRecomendaciones(); onVerEjemplo(); } : undefined} /> : null}
       </View>
 
       <AddMenu
@@ -1727,7 +1764,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         createBetween={connectionForm.between}
         onClose={() => setConnectionForm({ visible: false })}
       />
-      {recomendaciones ? <Recomendaciones visible={recomendacionesAbiertas} datos={recomendaciones} onClose={() => setRecomendacionesAbiertas(false)}
+      {recomendaciones && !panelRecom ? <Recomendaciones visible={recomendacionesAbiertas} datos={recomendaciones} onClose={() => setRecomendacionesAbiertas(false)}
         onVerEjemplo={onVerEjemplo} /> : null}
       <DetalleEquipo detalle={detalle} onClose={() => setDetalleDe(null)}
         onConexiones={detalleDe?.type === "device" ? () => { setConnectionsModal({ deviceId: detalleDe.id }); setDetalleDe(null); } : undefined}
@@ -1838,6 +1875,8 @@ const styles = StyleSheet.create({
   helpBtn: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: "#9CA3AF", alignItems: "center", justifyContent: "center" },
   helpBtnText: { color: "#6B7280", fontWeight: "800", fontSize: 15 },
   recomBtn: { borderColor: "#F59E0B", backgroundColor: "#FFFBEB" },
+  recomBtnActivo: { backgroundColor: "#FDE68A", borderColor: "#D97706" },
+  filaLienzo: { flex: 1, minHeight: 0, flexDirection: "row" },
   recomBtnText: { color: "#B45309", fontWeight: "900" },
   recomGlobo: { position: "absolute", top: -6, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: "#DC2626", alignItems: "center", justifyContent: "center" },
   recomGloboTexto: { color: "#fff", fontSize: 10, fontWeight: "800" },

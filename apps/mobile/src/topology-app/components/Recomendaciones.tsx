@@ -10,18 +10,18 @@ interface Props {
   onVerEjemplo?: () => void;
 }
 
-const SECCIONES: { fase: FaseRecomendacion; titulo: string }[] = [
+export const SECCIONES: { fase: FaseRecomendacion; titulo: string }[] = [
   { fase: "preparar", titulo: "Antes de empezar" },
   { fase: "conectar", titulo: "Por dónde empezar" },
   { fase: "energizar", titulo: "Energizar" },
   { fase: "desconectar", titulo: "Antes de desconectar" },
 ];
 /** Se numeran las conexiones (las notas del manual van entre ellas sin número) y cada equipo al desconectar. */
-const numerar = (pasos: PasoRecomendado[], fase: FaseRecomendacion): [PasoRecomendado, number | undefined][] => {
+export const numerar = (pasos: PasoRecomendado[], fase: FaseRecomendacion): [PasoRecomendado, number | undefined][] => {
   let n = 0;
   return pasos.map(p => [p, fase === "desconectar" || (fase === "conectar" && p.estado !== "info") ? ++n : undefined]);
 };
-const PELIGROS: Record<Peligro, { icono: string; texto: string }> = {
+export const PELIGROS: Record<Peligro, { icono: string; texto: string }> = {
   corto: { icono: "⚡", texto: "Riesgo de corto" },
   sobrecarga: { icono: "🔥", texto: "Riesgo de sobrecarga" },
   polaridad: { icono: "±", texto: "Cuida la polaridad" },
@@ -29,7 +29,7 @@ const PELIGROS: Record<Peligro, { icono: string; texto: string }> = {
   laser: { icono: "👁", texto: "Láser" },
   descarga: { icono: "🔋", texto: "Descarga de batería" },
 };
-const ESTADOS: Record<EstadoPaso, { marca: string; color: string; fondo: string; texto: string }> = {
+export const ESTADOS: Record<EstadoPaso, { marca: string; color: string; fondo: string; texto: string }> = {
   hecho: { marca: "✓", color: "#047857", fondo: "#D1FAE5", texto: "Hecho" },
   pendiente: { marca: "○", color: "#6B7280", fondo: "#F3F4F6", texto: "Pendiente" },
   revisar: { marca: "!", color: "#B45309", fondo: "#FEF3C7", texto: "Revisa este paso" },

@@ -2,6 +2,7 @@ import React, { useRef, type MutableRefObject } from "react";
 import { View, StyleSheet, PanResponder, GestureResponderEvent, Animated } from "react-native";
 import Svg, { Path, Defs, Marker, Circle } from "react-native-svg";
 import { useLocatePulse } from "../utils/useLocatePulse";
+import { grosorEnPantalla } from "../utils/nivelDetalle";
 import { Connection } from "../types";
 import { colorMedio, medioCable, muestrearRuta, rutasOrtogonales, trazoRuta, type FichaModelo, type Resultado } from '@compuzells/core';
 
@@ -39,26 +40,26 @@ const HIT = 14; // grosor del área táctil alrededor del trazo
 const TAP_MOVE = 8; // si el dedo se mueve menos que esto, es un tap
 /** Trazo de resaltado de una conexión: pinta de nuevo el recorrido en azul,
  *  con una animación de trazo en bucle mientras el padre mantenga el destello. */
-function PulsePath({ d, width, height }: { d: string; width: number; height: number }) {
+function PulsePath({ d, width, height, g = 1 }: { d: string; width: number; height: number; g?: number }) {
   const { opacity } = useLocatePulse();
   return (
     <Animated.View testID="connection-locator" pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity }]}>
       <Svg width={width} height={height}>
-        <Path d={d} fill="none" stroke="#93C5FD" strokeWidth={14} strokeOpacity={0.4} strokeLinecap="round" />
-        <Path d={d} fill="none" stroke="#2563EB" strokeWidth={5} strokeLinecap="round" />
-        <Path d={d} fill="none" stroke="#EFF6FF" strokeWidth={1.5} strokeLinecap="round" />
+        <Path d={d} fill="none" stroke="#93C5FD" strokeWidth={14 * g} strokeOpacity={0.4} strokeLinecap="round" />
+        <Path d={d} fill="none" stroke="#2563EB" strokeWidth={5 * g} strokeLinecap="round" />
+        <Path d={d} fill="none" stroke="#EFF6FF" strokeWidth={1.5 * g} strokeLinecap="round" />
       </Svg>
     </Animated.View>
   );
 }
 
 /** Detecta si el punto p está a menos de HIT px del recorrido muestreado. */
-function nearestLineId(p: NodePos, lines: { connectionId: string; pts: NodePos[] }[], preferido?: string | null): string | null {
+function nearestLineId(p: NodePos, lines: { connectionId: string; pts: NodePos[] }[], preferido?: string | null, hit = HIT): string | null {
   let best: string | null = null;
-  let bestD = HIT;
+  let bestD = hit;
   for (const line of lines) {
     // dos cables paralelos (+ y −) quedan a pocos px: el que ya está resaltado gana
-    if (line.connectionId === preferido && line.pts.some(q => Math.hypot(p.x - q.x, p.y - q.y) <= HIT)) return preferido;
+    if (line.connectionId === preferido && line.pts.some(q => Math.hypot(p.x - q.x, p.y - q.y) <= hit)) return preferido;
     for (const q of line.pts) {
       const d = Math.hypot(p.x - q.x, p.y - q.y);
       if (d <= bestD) {
@@ -94,6 +95,10 @@ export default function ConnectionsLayer({
 }: Props) {
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
+  // al alejar, el cable mide al menos 2.5 px en pantalla y su área de toque unos 9 px a cada lado
+  const g = grosorEnPantalla(3, zoom, 2.5) / 3;
+  const hitRef = useRef(HIT);
+  hitRef.current = Math.max(HIT, 9 / zoom);
   const canvasOriginRef = useRef(canvasOrigin);
   canvasOriginRef.current = canvasOrigin;
   const onPressRef = useRef(onPressConnection);
@@ -132,16 +137,16 @@ export default function ConnectionsLayer({
   linesRef.current = lines;
   const resaltadoRef = useRef(highlight);
   resaltadoRef.current = highlight;
-  if (buscarCable) buscarCable.current = (p, preferido) => nearestLineId(p, linesRef.current, preferido);
+  if (buscarCable) buscarCable.current = (p, preferido) => nearestLineId(p, linesRef.current, preferido, hitRef.current);
 
   const gesture = useRef<{ connectionId: string; start: NodePos; active: boolean } | null>(null);
 
   const panResponder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: (evt) => nearestLineId(toCanvas(evt), linesRef.current) !== null,
+      onStartShouldSetPanResponder: (evt) => nearestLineId(toCanvas(evt), linesRef.current, null, hitRef.current) !== null,
       onPanResponderGrant: (evt) => {
         const p = toCanvas(evt);
-        const id = nearestLineId(p, linesRef.current, resaltadoRef.current);
+        const id = nearestLineId(p, linesRef.current, resaltadoRef.current, hitRef.current);
         gesture.current = id ? { connectionId: id, start: p, active: false } : null;
       },
       onPanResponderMove: (evt) => {
@@ -171,8 +176,8 @@ export default function ConnectionsLayer({
               key={`arrow-${c.id}`}
               id={`arrow-${c.id}`}
               markerUnits="userSpaceOnUse"
-              markerWidth={12}
-              markerHeight={12}
+              markerWidth={12 * g}
+              markerHeight={12 * g}
               viewBox="0 0 12 12"
               refX={10}
               refY={6}
@@ -183,24 +188,24 @@ export default function ConnectionsLayer({
           ))}
         </Defs>
 {art.map(({ c, d, color, aviso, bloqueo }) => (
-          <React.Fragment key={c.id}>{bloqueo && <Path d={d} fill="none" stroke="#FFFFFF" strokeWidth={7} strokeLinecap="round" />}
+          <React.Fragment key={c.id}>{bloqueo && <Path d={d} fill="none" stroke="#FFFFFF" strokeWidth={7 * g} strokeLinecap="round" />}
           <Path
             d={d}
             fill="none"
             stroke={color}
-            strokeWidth={bloqueo ? 4 : 3}
-            strokeDasharray={bloqueo ? '7 6' : undefined}
+            strokeWidth={(bloqueo ? 4 : 3) * g}
+            strokeDasharray={bloqueo ? `${7 * g} ${6 * g}` : undefined}
             strokeLinecap="round"
             strokeLinejoin="round"
             markerEnd={`url(#arrow-${c.id})`}
           />
-          {aviso && <Path d={d} fill="none" stroke="#D97706" strokeWidth={1.5} strokeDasharray="7 5" />}
+          {aviso && <Path d={d} fill="none" stroke="#D97706" strokeWidth={1.5 * g} strokeDasharray={`${7 * g} ${5 * g}`} />}
           </React.Fragment>
         ))}
       </Svg>
 
       {highlight && art.some(({ c }) => c.id === highlight) && (
-        <PulsePath key={highlightNonce} d={art.find(({ c }) => c.id === highlight)!.d} width={width} height={height} />
+        <PulsePath key={highlightNonce} d={art.find(({ c }) => c.id === highlight)!.d} width={width} height={height} g={g} />
       )}
 
       {/* capa de tacto: solo reacciona cerca de un trazo (tap → editar) */}
@@ -211,8 +216,8 @@ export default function ConnectionsLayer({
 
 /** Puntos decorativos de conexión visibles sobre los cuerpos de los equipos. */
 export function ConnectionTerminalsLayer({
-  connections, getPortAnchor, getPort, resultados, width, height, selectedConnectionId, pending,
-}: Pick<Props, 'connections' | 'getPortAnchor' | 'getPort' | 'resultados' | 'width' | 'height'> & {
+  connections, getPortAnchor, getPort, resultados, width, height, selectedConnectionId, pending, zoom = 1,
+}: Pick<Props, 'connections' | 'getPortAnchor' | 'getPort' | 'resultados' | 'width' | 'height' | 'zoom'> & {
   selectedConnectionId?: string | null;
   pending?: { deviceId: string; portId: string } | null;
 }) {
@@ -229,18 +234,20 @@ export function ConnectionTerminalsLayer({
     if (a) puntos.push({ id: `${c.id}:origen`, ...a, color });
     if (b) puntos.push({ id: `${c.id}:destino`, ...b, color });
   }
+  // el borne conectado no baja de 3 px de radio en pantalla
+  const g = grosorEnPantalla(5, zoom, 3) / 5;
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 3, elevation: 3 }]}>
     <Svg width={width} height={height}>
       {puntos.map(p => <React.Fragment key={p.id}>
-        {(selectedConnectionId && p.id.startsWith(`${selectedConnectionId}:`)) && <Circle cx={p.x} cy={p.y} r={11} fill="none" stroke="#2563EB" strokeWidth={3} />}
-        <Circle cx={p.x} cy={p.y} r={5} fill="#FFF" />
-        <Circle cx={p.x} cy={p.y} r={3} fill={p.color} />
+        {(selectedConnectionId && p.id.startsWith(`${selectedConnectionId}:`)) && <Circle cx={p.x} cy={p.y} r={11 * g} fill="none" stroke="#2563EB" strokeWidth={3 * g} />}
+        <Circle cx={p.x} cy={p.y} r={5 * g} fill="#FFF" />
+        <Circle cx={p.x} cy={p.y} r={3 * g} fill={p.color} />
       </React.Fragment>)}
       {pending && (() => {
         const p = getPortAnchor?.(pending.deviceId, pending.portId);
         return p ? <React.Fragment>
-          <Circle cx={p.x} cy={p.y} r={12} fill="none" stroke="#2563EB" strokeWidth={3} />
-          <Circle cx={p.x} cy={p.y} r={5} fill="#2563EB" />
+          <Circle cx={p.x} cy={p.y} r={12 * g} fill="none" stroke="#2563EB" strokeWidth={3 * g} />
+          <Circle cx={p.x} cy={p.y} r={5 * g} fill="#2563EB" />
         </React.Fragment> : null;
       })()}
     </Svg>
