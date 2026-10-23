@@ -220,5 +220,32 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "ordenConexion": [
+      [
+        "out-p",
+        "out-n"
+      ],
+      [
+        "ac"
+      ]
+    ],
+    "ordenDesconexion": "inverso",
+    "fuenteOrden": "Manual MEAN WELL NPP/NPB, 3.2",
+    "apagado": {
+      "pasos": [
+        "Quita primero la CA y después la batería."
+      ],
+      "fuente": "Manual MEAN WELL NPP/NPB, 3.2"
+    },
+    "notas": [
+      {
+        "fase": "preparar",
+        "texto": "El cargador va en OFF antes de conectar o desconectar la batería.",
+        "peligro": "corto",
+        "fuente": "Manual MEAN WELL NPP/NPB, instrucciones de seguridad"
+      }
+    ]
+  }
 }

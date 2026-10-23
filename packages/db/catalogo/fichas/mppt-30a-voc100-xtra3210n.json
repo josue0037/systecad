@@ -462,5 +462,57 @@
         }
       }
     }
-  ]
+  ],
+  "instalacion": {
+    "ordenConexion": [
+      [
+        "bat-p",
+        "bat-n"
+      ],
+      [
+        "out-p",
+        "out-n"
+      ],
+      [
+        "pv-p",
+        "pv-n"
+      ]
+    ],
+    "ordenDesconexion": "inverso",
+    "fuenteOrden": "Manual EPEVER XTRA-N, Paso 2",
+    "fusible": {
+      "puertos": [
+        "bat-p"
+      ],
+      "factor": [
+        1.25,
+        2
+      ],
+      "distanciaMaxMm": 150,
+      "fuente": "Manual EPEVER XTRA-N, Paso 2"
+    },
+    "encendido": {
+      "pasos": [
+        "Cierra el fusible de la batería y espera el LED de batería en verde.",
+        "Después cierra el fusible de la carga y el interruptor de los paneles."
+      ],
+      "fuente": "Manual EPEVER XTRA-N, Paso 5"
+    },
+    "notas": [
+      {
+        "fase": "preparar",
+        "texto": "Deja abiertos los fusibles y el interruptor mientras cableas, y revisa que + y − estén bien.",
+        "porQue": "Así ningún cable tiene energía mientras lo aprietas.",
+        "peligro": "corto",
+        "fuente": "Manual EPEVER XTRA-N, Paso 2"
+      },
+      {
+        "fase": "conectar",
+        "texto": "El inversor va directo a la batería, nunca a la salida LOAD del controlador.",
+        "porQue": "La salida LOAD solo aguanta la corriente nominal del controlador; el arranque del inversor la rebasa.",
+        "peligro": "sobrecarga",
+        "fuente": "Manual EPEVER XTRA-N, Paso 2"
+      }
+    ]
+  }
 }

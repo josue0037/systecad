@@ -11,5 +11,6 @@ export * from './reglas/energia';
 export * from './reglas/cable-par';
 export * from './ficha';
 export * from './alimentacion-ayuda';
+export * from './recomendaciones';
 export * from './vista';
 export * from './fisica';

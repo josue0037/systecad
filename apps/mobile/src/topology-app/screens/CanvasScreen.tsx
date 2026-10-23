@@ -20,6 +20,7 @@ import GuideOverlay from "../components/GuideOverlay";
 import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/ConnectionsLayer";
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
 import DetalleEquipo, { type Detalle } from "../components/DetalleEquipo";
+import Recomendaciones from "../components/Recomendaciones";
 import RightCatalogOverlay from "../components/RightCatalogOverlay";
 import FocusRing from "../components/FocusRing";
 import SalidasContenedor from "../components/SalidasContenedor";
@@ -32,7 +33,7 @@ import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
 import { Building, Connection, Container, ID } from "../types";
-import { calcularMagnitudes, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
+import { calcularMagnitudes, recomendar, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
@@ -70,7 +71,9 @@ const ANCHO_SALIDAS = 360;
 const SEPARACION_AMBOS = 120;
 
 /**
- * `onAyuda`: si se da, el botón ? lo llama en vez de abrir la guía propia del lienzo (la beta usa su tutorial).
+ * `conRecomendaciones`: el ! de recomendaciones ocupa el lugar del ? (la beta ya tiene su tutorial en el
+ * encabezado). Sin él, el ? abre la guía propia del lienzo.
+ * `onVerEjemplo`: botón Ver ejemplo en las recomendaciones cuando el lienzo está vacío.
  * `soloLectura`: lienzo de ejemplo. Se desplaza, se hace zoom y se tocan bornes y cables para ver sus datos,
  * pero nada se arrastra, conecta, agrega ni edita.
  * `contenedorId`: vista "dentro del contenedor". Solo se dibujan ese contenedor, sus equipos y los cables
@@ -79,8 +82,8 @@ const SEPARACION_AMBOS = 120;
  * `contenedorId`, de donde se viene), con el cable resaltado. Un extremo fuera de contenedor se dibuja suelto.
  * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, pantallaCompleta = false, onPantallaCompleta }: {
-  onIrCatalogo?: () => void; onVerCompatibles?: () => void; onAyuda?: () => void; soloLectura?: boolean;
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta }: {
+  onIrCatalogo?: () => void; onVerCompatibles?: () => void; conRecomendaciones?: boolean; onVerEjemplo?: () => void; soloLectura?: boolean;
   contenedorId?: ID | null; ambosDe?: ID | null; cableInicial?: ID | null; onAbrirContenedor?: (id: ID) => void; onSalida?: (connectionId: ID) => void;
   /** Equipo que se centra y resalta al llegar (Volver al origen). */
   focoInicial?: ID | null;
@@ -155,7 +158,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   const nestedRefs = useRef<Record<ID, View | null>>({});
 
   // ---- guía de bienvenida ----
-  const [showGuide, setShowGuide] = useState(() => !onAyuda && !guideSeen);
+  const [showGuide, setShowGuide] = useState(() => !conRecomendaciones && !guideSeen);
 
   // ---- arrastre con contención: tamaños medidos + objetivo resaltado ----
   const boxSizes = useRef<Record<ID, { width: number; height: number }>>({});
@@ -166,6 +169,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   // ---- menú de acciones de un objeto (sacar al lienzo / editar) ----
   const [objectMenu, setObjectMenu] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
   // hoja de solo lectura con los datos de un equipo o una caja (en el ejemplo, al tocarlos; en tu topología, con Detalles)
+  const [recomendacionesAbiertas, setRecomendacionesAbiertas] = useState(false);
   const [detalleDe, setDetalleDe] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
 
   // al empezar a arrastrar un elemento, cerramos el menú abierto: el gesto
@@ -356,6 +360,20 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
     return Object.values(connections).filter(c => !ocultos.has(c.id));
   }, [connections, devices, fichas]);
   const resultados = useMemo(() => validarDiagrama(modelosCore, equiposCore, conexionesCore, {}), [modelosCore, equiposCore, conexionesCore]);
+  // el ! cuenta lo pendiente en todo momento; con varios equipos del mismo modelo se numeran para distinguirlos
+  const recomendaciones = useMemo(() => {
+    if (!conRecomendaciones) return null;
+    const vistos = new Map<string, number>();
+    const total = new Map<string, number>();
+    for (const e of equiposCore) total.set(e.modeloId, (total.get(e.modeloId) ?? 0) + 1);
+    const nombrados = equiposCore.map(e => {
+      const n = (vistos.get(e.modeloId) ?? 0) + 1;
+      vistos.set(e.modeloId, n);
+      const modelo = fichas[e.modeloId].modelo.replace(/\s*\(.*\)\s*/g, " ").trim();
+      return { ...e, nombre: (total.get(e.modeloId) ?? 0) > 1 ? `${modelo} ${n}` : modelo };
+    });
+    return recomendar(modelosCore, nombrados, conexionesCore);
+  }, [conRecomendaciones, modelosCore, equiposCore, conexionesCore, fichas]);
   const magnitudesEnergia = useMemo(() => calcularMagnitudes(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const estados = useMemo(() => estadoEquipos(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
   const topologia = useMemo(() => estadoTopologia(modelosCore, equiposCore, conexionesCore), [modelosCore, equiposCore, conexionesCore]);
@@ -1210,6 +1228,14 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
   }
 
   // en el móvil va primero para que no quede escondido al final de la fila desplazable
+  // en el teléfono el ! va al principio de la barra para que se vea sin desplazarla
+  const botonAyuda = recomendaciones ? <TouchableOpacity style={[styles.helpBtn, styles.recomBtn]} onPress={() => setRecomendacionesAbiertas(true)} testID="canvas-recomendaciones"
+      accessibilityRole="button" accessibilityLabel={`Cómo conectar${recomendaciones.pendientes ? `: ${recomendaciones.pendientes} ${recomendaciones.pendientes === 1 ? "paso pendiente" : "pasos pendientes"}` : ""}`}>
+      <Text style={[styles.helpBtnText, styles.recomBtnText]}>!</Text>
+      {recomendaciones.pendientes ? <View style={styles.recomGlobo}><Text style={styles.recomGloboTexto}>{recomendaciones.pendientes > 9 ? "9+" : recomendaciones.pendientes}</Text></View> : null}
+    </TouchableOpacity> : <TouchableOpacity style={styles.helpBtn} onPress={() => setShowGuide(true)} accessibilityLabel="Ver la guía">
+      <Text style={styles.helpBtnText}>?</Text>
+    </TouchableOpacity>;
   const botonPantallaCompleta = onPantallaCompleta ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Ver el lienzo en pantalla completa" testID="pantalla-completa"
     style={[styles.listBtn, { flexDirection: "row", alignItems: "center", gap: 6 }]} onPress={() => onPantallaCompleta(true)}>
     <Maximize size={15} color="#374151" />
@@ -1251,6 +1277,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
             </TouchableOpacity>)}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, maxWidth: '100%', width: compact ? '100%' : undefined }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {compact ? botonPantallaCompleta : null}
+        {compact && recomendaciones ? botonAyuda : null}
         {soloLectura ? null : <TouchableOpacity
           style={[styles.connectBtn, connectMode && styles.connectBtnActive]}
           onPress={() => {
@@ -1310,9 +1337,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, onAyuda, 
         <TouchableOpacity style={[styles.listBtn, sidebarOpen && { backgroundColor: "#F3F4F6" }]} onPress={() => setSidebarOpen((v) => !v)}>
           <Text style={styles.listBtnText}>Lista</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.helpBtn} onPress={() => (onAyuda ? onAyuda() : setShowGuide(true))} accessibilityLabel="Ver la guía">
-          <Text style={styles.helpBtnText}>?</Text>
-        </TouchableOpacity>
+        {compact && recomendaciones ? null : botonAyuda}
         {compact && <TouchableOpacity style={styles.listBtn} onPress={() => setShowHelp(v => !v)} accessibilityLabel="Mostrar u ocultar ayuda">
           <Text style={styles.listBtnText}>Ayuda</Text>
         </TouchableOpacity>}
@@ -1702,6 +1727,8 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
         createBetween={connectionForm.between}
         onClose={() => setConnectionForm({ visible: false })}
       />
+      {recomendaciones ? <Recomendaciones visible={recomendacionesAbiertas} datos={recomendaciones} onClose={() => setRecomendacionesAbiertas(false)}
+        onVerEjemplo={onVerEjemplo} /> : null}
       <DetalleEquipo detalle={detalle} onClose={() => setDetalleDe(null)}
         onConexiones={detalleDe?.type === "device" ? () => { setConnectionsModal({ deviceId: detalleDe.id }); setDetalleDe(null); } : undefined}
         onAbrir={detalleDe?.type === "container" && onAbrirContenedor && !enContenedor
@@ -1810,6 +1837,10 @@ const styles = StyleSheet.create({
   listBtnText: { color: "#374151", fontWeight: "700", fontSize: 12 },
   helpBtn: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: "#9CA3AF", alignItems: "center", justifyContent: "center" },
   helpBtnText: { color: "#6B7280", fontWeight: "800", fontSize: 15 },
+  recomBtn: { borderColor: "#F59E0B", backgroundColor: "#FFFBEB" },
+  recomBtnText: { color: "#B45309", fontWeight: "900" },
+  recomGlobo: { position: "absolute", top: -6, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: "#DC2626", alignItems: "center", justifyContent: "center" },
+  recomGloboTexto: { color: "#fff", fontSize: 10, fontWeight: "800" },
   helpText: { flexShrink: 0, zIndex: 1, fontSize: 12, lineHeight: 18, color: "#475569", paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "#F8FAFC", borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   helpTextActive: { color: "#2563EB", fontWeight: "600" },
   // sin menú del sistema ni lupa al dejar presionado (la presión larga abre el menú de agregar)
