@@ -471,7 +471,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
       <Text style={styles.hint}>Fotos del equipo físico que está en esta ubicación. Son propias de cada dispositivo; la foto del catálogo es solo de referencia.</Text>
       {photos.map((p) => (
         <View key={p.id} style={styles.instancePhotoRow}>
-          <ImagePreview accessibilityLabel="Foto de la instancia" uri={p.uri} imageStyle={styles.instancePhoto} resizeMode="cover" compact />
+          <ImagePreview accessibilityLabel="Foto de la instancia" uri={p.uri} imageStyle={styles.instancePhoto} resizeMode="cover" compact galeria={photos.map((x) => x.uri)} />
           <TouchableOpacity disabled={pickingPhoto} onPress={() => setPhotos(photos.filter((x) => x.id !== p.id))} style={styles.removeBtn}>
             <Text style={{ color: "#DC2626", fontSize: 15 }}>Quitar</Text>
           </TouchableOpacity>

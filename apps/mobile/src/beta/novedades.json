@@ -1,6 +1,30 @@
 {
   "versiones": [
     {
+      "version": "0.15.0",
+      "fecha": "2026-10-26",
+      "titulo": "Fotos con zoom en toda la app",
+      "resumen": "Toca cualquier foto de equipo para verla en grande: acerca con la rueda, pellizcando o con doble toque, y arrástrala para recorrerla.",
+      "detalle": [
+        {
+          "tipo": "mejora",
+          "texto": "Las fotos del Catálogo (en la lista y en la ficha) y de Detalles en el lienzo y en el ejemplo ya se abren en grande al tocarlas."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Con zoom puedes arrastrar la foto para ver cualquier parte; nunca se sale del recuadro. El zoom llega a 500 % y se centra donde está el dedo o el puntero."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "En la laptop: rueda del mouse o del touchpad, doble clic, + y − para el zoom, flechas para moverte, 0 para ver la foto completa y Esc para cerrar."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Ya no hay botón «Ver imagen» debajo de cada foto: la foto misma se toca. En el lienzo la foto del equipo se amplía desde Detalles."
+        }
+      ]
+    },
+    {
       "version": "0.14.0",
       "fecha": "2026-10-23",
       "titulo": "El ! te guía cable por cable",

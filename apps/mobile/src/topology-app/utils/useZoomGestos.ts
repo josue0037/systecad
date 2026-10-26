@@ -8,9 +8,10 @@ export interface PuntoZoom { x: number; y: number }
  * Pellizco con dos dedos, pellizco del touchpad y Ctrl/⌘ + rueda sobre un área (solo web).
  * El navegador ya no agranda toda la página: el área recibe `onZoom(factor, punto)`,
  * donde `factor` multiplica el zoom actual y `punto` es el lugar que debe quedar fijo.
- * Un dedo y la rueda sola siguen desplazando como siempre.
+ * Un dedo y la rueda sola siguen desplazando como siempre, salvo con `ruedaSola`
+ * (el visor de fotos), donde la rueda sin tecla también hace zoom.
  */
-export function useZoomGestos(area: RefObject<unknown>, onZoom: (factor: number, punto: PuntoZoom) => void, activo = true) {
+export function useZoomGestos(area: RefObject<unknown>, onZoom: (factor: number, punto: PuntoZoom) => void, activo = true, ruedaSola = false) {
   const onZoomRef = useRef(onZoom);
   onZoomRef.current = onZoom;
   useEffect(() => {
@@ -38,7 +39,7 @@ export function useZoomGestos(area: RefObject<unknown>, onZoom: (factor: number,
 
     // Chrome, Edge y Firefox mandan el pellizco del touchpad como rueda con ctrlKey
     const alRodar = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
+      if (!(e.ctrlKey || e.metaKey || ruedaSola)) return;
       e.preventDefault();
       const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       // el touchpad manda pasos chicos y seguidos; una muesca de rueda (~100) se limita a ±10 %
@@ -88,5 +89,5 @@ export function useZoomGestos(area: RefObject<unknown>, onZoom: (factor: number,
       nodo.removeEventListener("touchend", alSoltar);
       nodo.removeEventListener("touchcancel", alSoltar);
     };
-  }, [area, activo]);
+  }, [area, activo, ruedaSola]);
 }
