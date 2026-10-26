@@ -1,9 +1,10 @@
 import React, { useEffect } from "react";
-import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Box, Cable, Building2, ExternalLink, X } from "lucide-react-native";
 import { describirAlimentacion, type FichaModelo } from "@compuzells/core";
 import type { Building, Container, DeviceInstance, DeviceModel } from "../types";
 import { HOJA } from "./estilosHoja";
+import ImagePreview from "./ImagePreview";
 
 /** Lo que se muestra: un equipo o una caja (contenedor o edificio) con lo que tiene dentro. */
 export type Detalle =
@@ -91,7 +92,7 @@ function ContenidoEquipo({ d, onConexiones, alto }: { d: Extract<Detalle, { tipo
   const ayuda = ficha && seAlimenta(ficha) ? describirAlimentacion(ficha, equipo.ajustes) : undefined;
   const fuente = modelo?.source ?? ficha?.fidelidad.fuente;
   return <>
-    {modelo?.photo ? <Image source={{ uri: modelo.photo }} style={[styles.foto, alto ? { height: alto } : null]} resizeMode="contain" accessibilityIgnoresInvertColors /> : null}
+    {modelo?.photo ? <ImagePreview uri={modelo.photo} accessibilityLabel={`Foto de ${modelo.name}`} imageStyle={[styles.foto, alto ? { height: alto } : null]} style={{ alignSelf: "stretch" }} testID="detalle-foto" /> : null}
     <Text style={styles.sub}>{[modelo?.brand ?? ficha?.marca, modelo?.model ?? ficha?.modelo].filter(Boolean).join(" · ")}</Text>
     {onConexiones ? <TouchableOpacity onPress={onConexiones} accessibilityRole="button" style={styles.boton} testID="detalle-conexiones">
       <Cable size={16} color="#1D4ED8" /><Text style={styles.botonTexto}>Conexiones ({d.cables})</Text>

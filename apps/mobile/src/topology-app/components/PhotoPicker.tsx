@@ -55,9 +55,9 @@ export default function PhotoPicker({ label = "Fotos", photos, onChange, multipl
       <Text style={styles.label}>{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {photos.map((p) => (
-          <TouchableOpacity key={p.id} onLongPress={() => remove(p.id)} style={styles.thumbWrap}>
-            <ImagePreview accessibilityLabel="Foto" uri={p.uri} imageStyle={styles.thumb} compact />
-          </TouchableOpacity>
+          <View key={p.id} style={styles.thumbWrap}>
+            <ImagePreview accessibilityLabel="Foto" uri={p.uri} imageStyle={styles.thumb} compact galeria={photos.map((f) => f.uri)} onLongPress={() => remove(p.id)} />
+          </View>
         ))}
         <TouchableOpacity accessibilityLabel="Agregar foto" style={styles.addBtn} onPress={pick}>
           <Text style={{ fontSize: 24, color: "#6B7280" }}>+</Text>
