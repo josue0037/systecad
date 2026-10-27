@@ -131,6 +131,8 @@ export interface Connection {
   physicalLabel?: string;
   /** Cuándo se dibujó (ms): el "!" avisa si se conectó fuera del orden del manual. */
   creadoEn?: number;
+  /** true si el técnico eligió el color porque en sitio el cable no es el de la norma. */
+  colorManual?: boolean;
 }
 
 /** El diagrama de topología es la "hoja" completa: agrupa todo lo que hay

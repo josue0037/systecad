@@ -15,6 +15,9 @@ interface UiState {
   /** fichas nuevas que el técnico ya vio: dejan de llevar "Nuevo" */
   fichasVistas: string[];
   marcarFichaVista: (id: string) => void;
+  /** escritorio: la barra lateral de la beta va plegada (solo íconos) */
+  barraPlegada: boolean;
+  alternarBarra: () => void;
 }
 
 // localStorage solo existe en web; en native el persist queda en memoria.
@@ -33,11 +36,13 @@ export const useUiStore = create<UiState>()(
       marcarNovedades: (version) => set({ novedadesVistas: version }),
       fichasVistas: [],
       marcarFichaVista: (id) => set((s) => (s.fichasVistas.includes(id) ? s : { fichasVistas: [...s.fichasVistas, id] })),
+      barraPlegada: false,
+      alternarBarra: () => set((s) => ({ barraPlegada: !s.barraPlegada })),
     }),
     {
       name: "compuzells-ui",
       storage: persister,
-      partialize: (s) => ({ guideSeen: s.guideSeen, tutorialBetaVisto: s.tutorialBetaVisto, novedadesVistas: s.novedadesVistas, fichasVistas: s.fichasVistas }),
+      partialize: (s) => ({ guideSeen: s.guideSeen, tutorialBetaVisto: s.tutorialBetaVisto, novedadesVistas: s.novedadesVistas, fichasVistas: s.fichasVistas, barraPlegada: s.barraPlegada }),
     },
   ),
 );

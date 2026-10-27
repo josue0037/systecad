@@ -14,6 +14,7 @@ import type { Connection, Container, ID } from "../topology-app/types";
 import { conductoresOcultos, idsDelCable } from "../topology-app/utils/cablePar";
 import { estructuraDe, medidasDeModelo } from "../topology-app/utils/montaje";
 import { ALTO_BOTON_MAS } from "./MenuMas";
+import { colorDeCable } from "../topology-app/utils/colorCable";
 
 const MARGEN_PX = 40;
 // espacio para rótulos: arriba (barra de escala) y abajo (nombre de cada estructura)
@@ -296,7 +297,7 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   const dibujarCable = ({ c, puntos }: (typeof cables)[number]) => {
     const pa = puertoFicha({ equipo: c.sourceDeviceId, puerto: c.sourcePort ?? "" });
     const pb = puertoFicha({ equipo: c.targetDeviceId, puerto: c.targetPort ?? "" });
-    const color = pa && pb ? colorMedio(medioCable(pa, pb), pa.polaridad ?? pb.polaridad) : c.color ?? "#374151";
+    const color = colorDeCable(c, pa, pb);
     const linea = puntos.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
     const aviso = resultados.get(c.id)?.nivel === "AVISO";
     const activo = cableElegido === c.id || foco === c.id;
