@@ -4,13 +4,15 @@ import { Download, Upload, X } from "lucide-react-native";
 
 interface Props {
   visible: boolean;
+  /** Hay un nodo de campo abierto: importar crea un nodo nuevo en lugar de reemplazar. */
+  campo?: boolean;
   onExportar: () => void;
   onImportar: () => void;
   onCerrar: () => void;
 }
 
 /** Botón Archivo: exportar la topología a un .json o importar uno exportado. */
-export default function ArchivoLienzo({ visible, onExportar, onImportar, onCerrar }: Props) {
+export default function ArchivoLienzo({ visible, campo, onExportar, onImportar, onCerrar }: Props) {
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
     <Pressable style={styles.fondo} onPress={onCerrar} accessibilityLabel="Cerrar">
       <Pressable style={styles.tarjeta} testID="archivo-lienzo" onPress={() => { /* que el toque no cierre */ }}>
@@ -30,8 +32,10 @@ export default function ArchivoLienzo({ visible, onExportar, onImportar, onCerra
         <TouchableOpacity onPress={onImportar} accessibilityRole="button" testID="archivo-importar" style={styles.opcion}>
           <Upload size={20} color="#1D4ED8" />
           <View style={{ flex: 1 }}>
-            <Text style={styles.opcionTitulo}>Importar lienzo</Text>
-            <Text style={styles.opcionTexto}>Abre un archivo que hayas exportado. Reemplaza lo que hay ahora en el lienzo.</Text>
+            <Text style={styles.opcionTitulo}>{campo ? "Importar como nodo nuevo" : "Importar lienzo"}</Text>
+            <Text style={styles.opcionTexto}>{campo
+              ? "Abre un archivo exportado como un nodo nuevo en Mis nodos. El nodo abierto no se toca."
+              : "Abre un archivo que hayas exportado. Reemplaza lo que hay ahora en el lienzo."}</Text>
           </View>
         </TouchableOpacity>
       </Pressable>

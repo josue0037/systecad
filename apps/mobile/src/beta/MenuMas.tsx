@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CircleHelp, Ellipsis, Eraser, FolderOpen, Lightbulb, LogOut, Sparkles, X } from "lucide-react-native";
+import { CircleHelp, Ellipsis, Eraser, FolderOpen, Lightbulb, LogOut, MapPin, Sparkles, X } from "lucide-react-native";
 
 /** Alto que ocupa el botón Más con su margen: lo que flota abajo a la derecha sube esto en el móvil. */
 export const ALTO_BOTON_MAS = 72;
 
 interface Props {
   ejemplo: boolean;
+  /** Hay un nodo de campo abierto: sin Limpiar (se borra desde Mis nodos). */
+  campo: boolean;
+  onMisNodos: () => void;
   onVerEjemplo: () => void;
   onArchivo: () => void;
   onLimpiar: () => void;
@@ -18,14 +21,15 @@ interface Props {
 }
 
 /** Móvil: las acciones que no caben en el encabezado van en un botón flotante abajo a la derecha. */
-export default function MenuMas({ ejemplo, onVerEjemplo, onArchivo, onLimpiar, onTutorial, onCerrarSesion, hayNovedades, onNovedades }: Props) {
+export default function MenuMas({ ejemplo, campo, onMisNodos, onVerEjemplo, onArchivo, onLimpiar, onTutorial, onCerrarSesion, hayNovedades, onNovedades }: Props) {
   const [abierto, setAbierto] = useState(false);
   const elegir = (accion: () => void) => () => { setAbierto(false); accion(); };
   const opciones = [
+    { texto: "Mis nodos", Icono: MapPin, color: "#1D4ED8", accion: onMisNodos, id: "beta-mis-nodos" },
     ...(ejemplo ? [] : [
       { texto: "Ver ejemplo", Icono: Lightbulb, color: "#B45309", accion: onVerEjemplo, id: "beta-ejemplo" },
       { texto: "Archivo: exportar o importar", Icono: FolderOpen, color: "#1D4ED8", accion: onArchivo, id: "beta-archivo" },
-      { texto: "Limpiar topología", Icono: Eraser, color: "#B91C1C", accion: onLimpiar, id: "beta-limpiar" },
+      ...(campo ? [] : [{ texto: "Limpiar topología", Icono: Eraser, color: "#B91C1C", accion: onLimpiar, id: "beta-limpiar" }]),
     ]),
     { texto: "Novedades", Icono: Sparkles, color: "#1D4ED8", accion: onNovedades, id: "beta-novedades" },
     { texto: "Tutorial", Icono: CircleHelp, color: "#374151", accion: onTutorial, id: "beta-tutorial" },

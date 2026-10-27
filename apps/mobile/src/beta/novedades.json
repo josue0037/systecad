@@ -1,6 +1,34 @@
 {
   "versiones": [
     {
+      "version": "0.16.0",
+      "fecha": "2026-10-27",
+      "titulo": "Mis nodos y color real de los cables",
+      "resumen": "Documenta en campo: guarda cada nodo real en Mis nodos (no se pierde al cerrar la pestaña) y pinta cada cable del color que tiene en sitio.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "Mis nodos: crea un nodo vacío o con lo que hay en Práctica, ábrelo en el lienzo y se guarda solo en este navegador. Arriba ves «Nodo: nombre · guardado». Descarga un respaldo desde la lista."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Práctica y el ejemplo siguen igual. Con un nodo abierto, Importar crea un nodo nuevo en lugar de reemplazar, y para borrar un nodo hay que escribir su nombre."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Color de cables: cada cable arranca con el color de su tipo y en su tarjeta puedes elegir el color real (Rojo, Negro, Azul, Gris, Blanco… u Otro con código). «Por defecto» lo regresa."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Si un cable de CD lleva el color del polo contrario, la tarjeta te pide revisarlo en sitio, y el cable muestra + o − en el lienzo para no confundirlo."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "En la computadora, Lienzo, Mis nodos, Catálogo y Feedback van en una barra a la izquierda que puedes plegar para dejarle más espacio al lienzo."
+        }
+      ]
+    },
+    {
       "version": "0.15.0",
       "fecha": "2026-10-26",
       "titulo": "Fotos con zoom en toda la app",

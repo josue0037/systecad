@@ -6,12 +6,15 @@ import { catalogoBeta } from "./catalogo";
 import { armarEjemplo } from "./ejemplo";
 import { alLienzoVisible } from "../topology-app/utils/posiciones";
 import { esHex } from "../topology-app/utils/colorCable";
+import { almacenIndexedDB, armarNodo, nombreSinRepetir, nuevoIdNodo, renombrarDatos, type AlmacenNodos } from "./nodos";
 
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
 export const FORMATO_SESION = 1;
 const CLAVE = "systecad-beta-sesion";
 /** Marca que la pestaña está viendo el ejemplo; la topología del técnico se queda intacta en CLAVE. */
 const CLAVE_EJEMPLO = "systecad-beta-ejemplo";
+/** Id del nodo de campo abierto en esta pestaña; sin él, el lienzo es Práctica. */
+const CLAVE_NODO = "systecad-beta-nodo";
 const LISTAS = ["containerTypes", "configFieldKeys", "cableTypes", "protocols", "portTypes"] as const;
 
 type Datos = ReturnType<typeof useDataStore.getState>;
@@ -121,6 +124,8 @@ export function escribirSesion(): boolean {
   if (!s) return false;
   // lo que se mueva en el ejemplo no se guarda: siempre vuelve a su estado original
   if (viendoEjemplo()) return true;
+  // con un nodo abierto, Práctica se queda como estaba: el nodo se guarda en Mis nodos
+  if (nodoAbiertoId()) return true;
   try {
     s.setItem(CLAVE, JSON.stringify(instantanea()));
     return true;
@@ -142,15 +147,26 @@ export function iniciarSesion(): { restaurada: boolean; almacenamiento: boolean;
     cargarEjemplo();
     return { restaurada: false, almacenamiento: !!s, recuperados: 0 };
   }
+  if (nodoAbiertoId()) return { restaurada: false, almacenamiento: !!s, recuperados: 0 };
   const previa = cargarGuardada();
   return { restaurada: !!previa, almacenamiento: !!s, recuperados: previa?.recuperados ?? 0 };
+}
+
+/** true mientras se cambia de topología (Práctica, un nodo): no es algo que el técnico haya puesto. */
+let cambiando = false;
+export const cambiandoLienzo = () => cambiando;
+function cambiar(f: () => void) {
+  cambiando = true;
+  try { f(); } finally { cambiando = false; }
 }
 
 /** Pone en el lienzo la topología guardada en la pestaña, o lo deja vacío si no hay. */
 function cargarGuardada(): ReturnType<typeof leerSesion> {
   let previa: ReturnType<typeof leerSesion> = null;
   try { previa = leerSesion(almacen()?.getItem(CLAVE) ?? null); } catch { previa = null; }
-  useDataStore.setState(previa?.datos ?? { buildings: {}, containers: {}, devices: {}, connections: {} });
+  // el nombre también se restablece: si venía de un nodo, no debe quedarse en Práctica
+  cambiar(() => useDataStore.setState({ diagram: { ...useDataStore.getState().diagram, name: "Nuevo diagrama" },
+    ...(previa?.datos ?? { buildings: {}, containers: {}, devices: {}, connections: {} }) }));
   if (previa) useCatalogStore.setState(previa.listas);
   return previa;
 }
@@ -178,10 +194,11 @@ export function abrirEjemplo(): boolean {
   return true;
 }
 
-/** Sale del ejemplo y regresa la topología del técnico tal como la dejó. */
-export function cerrarEjemplo() {
+/** Sale del ejemplo y regresa la topología del técnico tal como la dejó (su nodo, si tenía uno abierto). */
+export async function cerrarEjemplo(): Promise<void> {
   try { almacen()?.removeItem(CLAVE_EJEMPLO); } catch { /* sin almacenamiento: igual se recarga lo guardado */ }
-  cargarGuardada();
+  const id = nodoAbiertoId();
+  if (!id || !(await abrirNodo(id))) cargarGuardada();
 }
 
 /** Botón Limpiar: vacía el lienzo y lo guardado en la pestaña. */
@@ -209,8 +226,158 @@ export function importarLienzo(texto: string): { recuperados: number } | null {
   if (texto.length > MAXIMO_ARCHIVO) return null;
   const archivo = leerSesion(texto);
   if (!archivo) return null;
+  // importar a Práctica sí cuenta como poner elementos (pide el "Enterado" si el lienzo estaba vacío)
   useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {}, ...archivo.datos });
   useCatalogStore.setState(archivo.listas);
   escribirSesion();
   return { recuperados: archivo.recuperados };
+}
+
+function ponerEnLienzo(archivo: NonNullable<ReturnType<typeof leerSesion>>) {
+  cambiar(() => {
+    useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {}, ...archivo.datos });
+    useCatalogStore.setState(archivo.listas);
+  });
+}
+
+// ---------- Mis nodos (campo) ----------
+
+let nodos: AlmacenNodos | null | undefined;
+/** IndexedDB del navegador, o null si no hay dónde guardar nodos. */
+export function almacenNodos(): AlmacenNodos | null {
+  if (nodos === undefined) nodos = almacenIndexedDB();
+  return nodos;
+}
+
+export function nodoAbiertoId(): string | null {
+  try { return almacen()?.getItem(CLAVE_NODO) || null; } catch { return null; }
+}
+
+function marcarNodo(id: string | null) {
+  try { if (id) almacen()?.setItem(CLAVE_NODO, id); else almacen()?.removeItem(CLAVE_NODO); } catch { /* solo dura mientras no se recargue */ }
+}
+
+/** Último texto guardado del nodo abierto: si el lienzo no cambió, no se reescribe. */
+let ultimoGuardado: string | null = null;
+
+/**
+ * Pone un nodo en el lienzo. Pasa por la misma revisión que un archivo
+ * importado; si ya no existe o no es válido, el lienzo no se toca.
+ */
+export async function abrirNodo(id: string): Promise<{ nombre: string; recuperados: number } | null> {
+  const nodo = await almacenNodos()?.leer(id).catch(() => null);
+  const archivo = nodo ? leerSesion(nodo.datos) : null;
+  if (!nodo || !archivo) return null;
+  // Práctica se guarda tal como está antes de que el nodo ocupe el lienzo
+  if (!nodoAbiertoId() && !viendoEjemplo()) escribirSesion();
+  ponerEnLienzo(archivo);
+  marcarNodo(id);
+  ultimoGuardado = JSON.stringify(instantanea());
+  return { nombre: nodo.nombre, recuperados: archivo.recuperados };
+}
+
+/** Guarda el lienzo en el nodo abierto. "sin-cambios" también cuando no hay nodo abierto o se ve el ejemplo. */
+export async function guardarNodoAbierto(): Promise<"guardado" | "sin-cambios" | "error"> {
+  const id = nodoAbiertoId(), almacenN = almacenNodos();
+  if (!id || !almacenN || viendoEjemplo()) return "sin-cambios";
+  const texto = JSON.stringify(instantanea());
+  if (texto === ultimoGuardado) return "sin-cambios";
+  try {
+    const previo = await almacenN.leer(id);
+    await almacenN.guardar(armarNodo(id, texto, new Date(), previo));
+    ultimoGuardado = texto;
+    return "guardado";
+  } catch {
+    return "error";
+  }
+}
+
+/** Cierra el nodo (ya guardado) y regresa a Práctica tal como se dejó. */
+export function volverAPractica() {
+  marcarNodo(null);
+  ultimoGuardado = null;
+  cargarGuardada();
+}
+
+/** Lo que hay en Práctica, como texto de nodo (sin tocar el lienzo). */
+function textoPractica(): string | null {
+  if (!nodoAbiertoId() && !viendoEjemplo()) return JSON.stringify(instantanea());
+  try { const t = almacen()?.getItem(CLAVE) ?? null; return t && leerSesion(t) ? t : null; } catch { return null; }
+}
+
+/** Nodo vacío: sin elementos, con las listas del catálogo de ahora. */
+function textoVacio(): string {
+  const { listas } = instantanea();
+  return JSON.stringify({ formato: FORMATO_SESION, datos: { buildings: {}, containers: {}, devices: {}, connections: {} }, listas });
+}
+
+/**
+ * Crea un nodo vacío o con una copia de Práctica y lo abre. Práctica no
+ * cambia. Devuelve el id, o null si no hay dónde guardarlo.
+ */
+export async function crearNodo(nombre: string, conPractica: boolean): Promise<string | null> {
+  const almacenN = almacenNodos();
+  if (!almacenN) return null;
+  try {
+    const existentes = (await almacenN.listar()).map(n => n.nombre);
+    const base = conPractica ? textoPractica() ?? textoVacio() : textoVacio();
+    return await guardarNuevo(almacenN, renombrarDatos(base, nombreSinRepetir(nombre, existentes)));
+  } catch {
+    return null;
+  }
+}
+
+/** Importar en campo: el archivo se vuelve un nodo nuevo, nunca reemplaza al abierto. */
+export async function importarComoNodo(texto: string): Promise<{ id: string; nombre: string } | null> {
+  const almacenN = almacenNodos();
+  if (!almacenN || texto.length > MAXIMO_ARCHIVO || !leerSesion(texto)) return null;
+  try {
+    const existentes = (await almacenN.listar()).map(n => n.nombre);
+    const crudo = JSON.parse(texto) as { datos?: { diagram?: { name?: unknown } } };
+    const nombre = nombreSinRepetir(typeof crudo.datos?.diagram?.name === "string" ? crudo.datos.diagram.name : "Nodo importado", existentes);
+    const id = await guardarNuevo(almacenN, renombrarDatos(texto, nombre));
+    return { id, nombre };
+  } catch {
+    return null;
+  }
+}
+
+async function guardarNuevo(almacenN: AlmacenNodos, datos: string): Promise<string> {
+  const id = nuevoIdNodo();
+  await almacenN.guardar(armarNodo(id, datos, new Date()));
+  return id;
+}
+
+export async function renombrarNodo(id: string, nombre: string): Promise<boolean> {
+  const almacenN = almacenNodos();
+  const nodo = await almacenN?.leer(id).catch(() => null);
+  if (!almacenN || !nodo || !nombre.trim()) return false;
+  try {
+    // si está abierto, el nombre se cambia también en el lienzo para que el autoguardado no lo regrese
+    if (nodoAbiertoId() === id) useDataStore.getState().updateDiagramMeta({ name: nombre.trim() });
+    await almacenN.guardar(armarNodo(id, renombrarDatos(nodo.datos, nombre.trim()), new Date(), nodo));
+    if (nodoAbiertoId() === id) ultimoGuardado = JSON.stringify(instantanea());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Borra un nodo; si era el abierto, el lienzo regresa a Práctica. */
+export async function borrarNodo(id: string): Promise<boolean> {
+  const almacenN = almacenNodos();
+  if (!almacenN) return false;
+  try {
+    await almacenN.borrar(id);
+    if (nodoAbiertoId() === id) volverAPractica();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Descarga un nodo guardado sin abrirlo. */
+export async function textoDeNodo(id: string): Promise<{ nombre: string; texto: string } | null> {
+  const nodo = await almacenNodos()?.leer(id).catch(() => null);
+  return nodo ? { nombre: nodo.nombre, texto: JSON.stringify(JSON.parse(nodo.datos), null, 1) } : null;
 }
