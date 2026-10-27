@@ -34,6 +34,10 @@ export interface PasoRecomendado {
   sinEnergiaIds?: string[];
 }
 export interface Recomendaciones { pasos: PasoRecomendado[]; pendientes: number; vacio: boolean }
+export interface OpcionesRecomendacion {
+  /** Bornes marcados en campo (No funciona o Deshabilitado), como `equipo:puerto`: no se proponen como libres. */
+  noDisponibles?: ReadonlySet<string>;
+}
 
 /** Orden en campo: primero lo que fija el voltaje del sistema (controlador), después lo que cuelga de la batería. */
 const ORDEN_CONECTAR: Rol[] = ['controlador-mppt', 'inversor', 'cargador', 'inyector-fuente'];
@@ -67,7 +71,8 @@ const tieneEnergia = (e?: { origen?: unknown; voltajeCA?: number; voltajeEntrada
  * energizar y en qué orden desconectar, con la fuente del manual de cada paso.
  * No bloquea nada: solo dice el orden y marca lo que ya está hecho.
  */
-export function recomendar(catalogo: FichaModelo[], dispositivos: EquipoRecomendacion[], conexiones: ConexionRecomendacion[]): Recomendaciones {
+export function recomendar(catalogo: FichaModelo[], dispositivos: EquipoRecomendacion[], conexiones: ConexionRecomendacion[],
+  opciones: OpcionesRecomendacion = {}): Recomendaciones {
   const fichas = new Map(catalogo.map(f => [f.id, f]));
   const equipos: Equipo[] = dispositivos.flatMap(d => { const ficha = fichas.get(d.modeloId); return ficha ? [{ ...d, ficha }] : []; });
   const porId = new Map(equipos.map(e => [e.id, e]));
@@ -192,8 +197,15 @@ export function recomendar(catalogo: FichaModelo[], dispositivos: EquipoRecomend
             : `En serie, la suma del Voc de los paneles no debe pasar ${vmax} V.`);
         }
       }
+      let destinos: BorneRecomendado[] | undefined;
+      if (!completo && candidatos.length) {
+        destinos = destinosDe(e, grupo.puertos, candidatos, vecinos, opciones.noDisponibles);
+        // solo por las marcas de campo no queda dónde conectar: se dice, para no buscar un borne que no sirve
+        if (!destinos && opciones.noDisponibles?.size && destinosDe(e, grupo.puertos, candidatos, vecinos))
+          extras.push(`Los bornes libres de ${lista(candidatos.map(nombre))} que sirven están marcados como No funciona o Deshabilitado.`);
+      }
       const nuevo = paso(`${e.id}-${n}`, 'conectar', texto, extras, porQue, tipo === 'FV' ? 'voltaje-fv' : undefined, fuentes, estado, e, grupo.puertos, conectados);
-      if (!completo && candidatos.length) nuevo.destinos = destinosDe(e, grupo.puertos, candidatos, vecinos);
+      if (destinos) nuevo.destinos = destinos;
       const fechas = conectados.map(v => v.conexion.creadoEn).filter((t): t is number => typeof t === 'number');
       hechos.push({ paso: nuevo, etiqueta: etiqueta(grupo.puertos), primero: fechas.length ? Math.min(...fechas) : undefined,
         falta: !completo && !contraparte.opcional });
@@ -265,7 +277,8 @@ function marcarFueraDeOrden(grupos: { paso: PasoRecomendado; etiqueta: string; p
 }
 
 /** Bornes libres de un equipo candidato que encajan con el grupo: mismo tipo (o su pareja) y misma polaridad. */
-function destinosDe(e: Equipo, puertos: Puerto[], candidatos: Equipo[], vecinos: Map<string, unknown[]>): BorneRecomendado[] | undefined {
+function destinosDe(e: Equipo, puertos: Puerto[], candidatos: Equipo[], vecinos: Map<string, unknown[]>,
+  noDisponibles?: ReadonlySet<string>): BorneRecomendado[] | undefined {
   const pareja = (p: Puerto) => (q: Puerto) => {
     const tipo = p.tipo === 'poe-out' ? q.tipo === 'poe-in' : p.tipo === 'datos' ? q.tipo === 'datos' : q.tipo === p.tipo;
     const sentido = p.sentido === 'bidireccional' || q.sentido === 'bidireccional' || p.sentido !== q.sentido;
@@ -274,7 +287,8 @@ function destinosDe(e: Equipo, puertos: Puerto[], candidatos: Equipo[], vecinos:
   for (const c of candidatos) {
     if (c === e) continue;
     // el borne de una batería admite varias zapatas: sigue libre aunque ya tenga cable
-    const libres = c.ficha.puertos.filter(q => (vecinos.get(`${c.id}:${q.id}`)?.length ?? 0) < cablesMaximos(c.ficha, q));
+    const libres = c.ficha.puertos.filter(q => (vecinos.get(`${c.id}:${q.id}`)?.length ?? 0) < cablesMaximos(c.ficha, q) &&
+      !noDisponibles?.has(`${c.id}:${q.id}`));
     // un par + y − necesita los dos; varias tomas iguales, con una basta
     const necesarios = puertos.some(p => p.polaridad) ? puertos : puertos.slice(0, 1);
     const elegidos = necesarios.map(p => libres.find(pareja(p)));

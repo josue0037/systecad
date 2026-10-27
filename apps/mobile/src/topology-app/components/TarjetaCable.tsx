@@ -1,9 +1,12 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Pencil, Trash2, X } from "lucide-react-native";
 import type { Hallazgo } from "@compuzells/core";
 import { nombreColor } from "../utils/colorCable";
 import SelectorColorCable from "./SelectorColorCable";
+import EditorMarca from "./EditorMarca";
+import type { Marca } from "../types";
+import { MOTIVOS_CABLE, textoMarca } from "../utils/estados";
 
 interface Props {
   x: number;
@@ -25,11 +28,19 @@ interface Props {
   avisoColor?: string;
   /** Cambia el color; null regresa al de su tipo. Sin él (ejemplo) solo se informa. */
   onColor?: (hex: string | null) => void;
+  /** Estado de campo del cable; sin onEstado (ejemplo) solo se informa. */
+  estado?: Marca;
+  onEstado?: (m: Marca | null) => void;
+  unidadMedicion?: "V" | "dBm";
+  autor?: string;
+  /** Algo de campo que afecta al cable sin ser suyo: un puerto que no funciona, un equipo retirado. */
+  avisoCampo?: string;
 }
 
 /** Ficha flotante del cable seleccionado: de dónde a dónde va, qué lleva y
  *  sus avisos, sin tapar el lienzo (QA-03). */
-export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje, hallazgos, onEditar, onEliminar, onCerrar, colorManual, avisoColor, onColor }: Props) {
+export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje, hallazgos, onEditar, onEliminar, onCerrar, colorManual, avisoColor, onColor,
+  estado, onEstado, unidadMedicion, autor, avisoCampo }: Props) {
   return (
     <View style={[styles.tarjeta, { left: x - ANCHO / 2, top: y + 12 }]} testID="tarjeta-cable">
       <View style={styles.fila}>
@@ -39,6 +50,8 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
           <X size={14} color="#64748B" />
         </TouchableOpacity>
       </View>
+      {/* con color y estado la tarjeta crece: lo de abajo se desplaza dentro de ella para no salirse del lienzo */}
+      <ScrollView style={{ maxHeight: 360 }} contentContainerStyle={{ gap: 4 }}>
       <Text style={styles.recorrido}>{recorrido}</Text>
       {!!voltaje && <Text style={styles.recorrido}>{voltaje}</Text>}
       {hallazgos.map((h, i) => (
@@ -49,6 +62,10 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
         <SelectorColorCable valor={colorManual ? color : null} onCambiar={onColor} />
         {avisoColor ? <Text style={styles.hallazgo} testID="aviso-polaridad">{avisoColor}</Text> : null}
       </View> : colorManual ? <Text style={styles.etiqueta}>Color: {nombreColor(color)} · cambiado a mano</Text> : null}
+      {avisoCampo ? <Text style={[styles.hallazgo, styles.bloqueo]} testID="tarjeta-cable-aviso-campo">{avisoCampo}</Text> : null}
+      {onEstado ? <EditorMarca titulo="Estado del cable" marca={estado} motivos={MOTIVOS_CABLE} unidad={unidadMedicion} autor={autor}
+        onCambiar={onEstado} efecto="para el análisis cuenta como desconectado" testID="estado-cable" />
+        : estado ? <Text style={[styles.hallazgo, styles.bloqueo]}>{textoMarca(estado)}</Text> : null}
       {onEditar || onEliminar ? <View style={styles.acciones}>
         {onEditar ? <TouchableOpacity style={styles.boton} onPress={onEditar} accessibilityRole="button">
           <Pencil size={13} color="#1E3A5F" /><Text style={styles.textoBoton}>Editar</Text>
@@ -57,6 +74,7 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
           <Trash2 size={13} color="#B91C1C" /><Text style={[styles.textoBoton, styles.peligro]}>Quitar cable</Text>
         </TouchableOpacity> : null}
       </View> : null}
+      </ScrollView>
     </View>
   );
 }

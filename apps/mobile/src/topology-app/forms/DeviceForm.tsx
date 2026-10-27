@@ -18,6 +18,7 @@ import { Plus, Search, X } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import { buscarModelos, calcularPresupuestos, describirAlimentacion, FichaModeloSchema, resolverEnergia, type FichaModelo } from "@compuzells/core";
 import { obtenerFicha } from "../../lib/fichas";
+import { conexionesActivas } from "../utils/estados";
 import ImagePreview from "../components/ImagePreview";
 
 /** Nombre corto del modelo para el selector: marca y modelo si existen, no la descripción larga del proveedor. */
@@ -181,7 +182,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
     const equipos = Object.values(devices).filter(d => fichasCatalogo[d.modelId]).map(d => ({
       id: d.id, modeloId: fichasCatalogo[d.modelId].id, ajustes: d.id === deviceId ? ajustes : d.ajustes,
     }));
-    const cables = Object.values(connections).filter(c => c.sourcePort && c.targetPort).map(c => ({
+    const cables = conexionesActivas(connections, devices).filter(c => c.sourcePort && c.targetPort).map(c => ({
       id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort!,
     }));
     const presupuesto = calcularPresupuestos(catalogo, equipos, cables).get(deviceId);
@@ -275,7 +276,9 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
       y: device?.y ?? createAt?.y ?? 40,
     };
     if (deviceId) {
-      updateDevice(deviceId, { ...data, photos, config, ports });
+      // cambiar el estado desde Editar también deja la fecha del cambio
+      const cambio = device && device.status !== status ? { estadoCambio: { fecha: new Date().toISOString() } } : {};
+      updateDevice(deviceId, { ...data, photos, config, ports, ...cambio });
     } else {
       const created = addDevice(data);
       updateDevice(created.id, { photos, config, ports });

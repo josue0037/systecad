@@ -117,6 +117,15 @@ describe('recomendar', () => {
     expect(hecho.pasos.find(p => p.id === 'XTRA-0')!.destinos).toBeUndefined();
   });
 
+  it('no propone bornes marcados en campo, y dice por qué no hay dónde conectar', () => {
+    const r = recomendar(catalogo, equipos, [], { noDisponibles: new Set(['LB:eth0']) });
+    const iny = r.pasos.find(p => p.id === 'INY-0')!;
+    expect(iny.destinos).toBeUndefined();
+    expect(iny.texto).toContain('marcados como No funciona o Deshabilitado');
+    // otros pasos no cambian
+    expect(r.pasos.find(p => p.id === 'XTRA-0')!.destinos).toEqual([{ equipo: 'BAT', puerto: 't-p' }, { equipo: 'BAT', puerto: 't-n' }]);
+  });
+
   it('paneles antes que la batería: fuera de orden, aunque el lienzo no tenga fechas', () => {
     const r = recomendar(catalogo, equipos, par('P1', 'pv', 'XTRA', 'pv'));
     const paneles = r.pasos.find(p => p.id === 'XTRA-2')!;

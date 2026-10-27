@@ -38,7 +38,9 @@ import DiagramSettingsForm from "../forms/DiagramSettingsForm";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
-import { Building, Connection, Container, DeviceInstance, ID } from "../types";
+import { Building, Connection, Container, DeviceInstance, ID, Marca } from "../types";
+import { clavePuerto, conexionesActivas, unidadCable, marcaDePuerto, mensajeBloqueo, motivosPuerto, puertosNoDisponibles, situacionCable, textoMarca, unidadPuerto } from "../utils/estados";
+import EditorMarca from "../components/EditorMarca";
 import { calcularMagnitudes, recomendar, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type PasoRecomendado, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
 
 const CANVAS_W = 2400;
@@ -88,7 +90,9 @@ const SEPARACION_AMBOS = 120;
  * `contenedorId`, de donde se viene), con el cable resaltado. Un extremo fuera de contenedor se dibuja suelto.
  * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta }: {
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta, autor }: {
+  /** Quién marca puertos y cables en campo (se guarda con la fecha). */
+  autor?: string;
   onIrCatalogo?: () => void; onVerCompatibles?: () => void; conRecomendaciones?: boolean; onVerEjemplo?: () => void; soloLectura?: boolean;
   contenedorId?: ID | null; ambosDe?: ID | null; cableInicial?: ID | null; onAbrirContenedor?: (id: ID) => void; onSalida?: (connectionId: ID) => void;
   /** Equipo que se centra y resalta al llegar (Volver al origen). */
@@ -162,6 +166,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const [burbuja, setBurbuja] = useState(false);
   const [portInfo, setPortInfo] = useState<{ deviceId: ID; puerto: FichaModelo['puertos'][number] } | null>(null);
   const [validationBubble, setValidationBubble] = useState<Resultado | null>(null);
+  // puerto marcado que bloqueó un cable nuevo: la burbuja ofrece quitarle la marca
+  const [marcaBloqueo, setMarcaBloqueo] = useState<{ deviceId: ID; clave: string } | null>(null);
   const [portAnchors, setPortAnchors] = useState<Record<string, { x: number; y: number }>>({});
   const [nestedOrigins, setNestedOrigins] = useState<Record<ID, { x: number; y: number }>>({});
   const nestedRefs = useRef<Record<ID, View | null>>({});
@@ -381,7 +387,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const equiposCore = useMemo(() => devicesList.filter(d => fichas[d.modelId]).map(d => ({
     id: d.id, modeloId: fichas[d.modelId].id, ajustes: d.ajustes,
   })), [devices, fichas]);
-  const conexionesCore = useMemo(() => Object.values(connections)
+  // un cable marcado o de un equipo retirado sigue dibujado, pero el análisis lo trata como desconectado
+  const conexionesCore = useMemo(() => conexionesActivas(connections, devices)
     .filter(c => fichas[devices[c.sourceDeviceId]?.modelId] && fichas[devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort)
     .map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!, hacia: c.targetDeviceId, puertoHacia: c.targetPort!, creadoEn: c.creadoEn })),
     [connections, devices, fichas]);
@@ -390,6 +397,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     const ocultos = conductoresOcultos(connections, devices, fichas);
     return Object.values(connections).filter(c => !ocultos.has(c.id));
   }, [connections, devices, fichas]);
+  const situacionDe = (c: Connection) => situacionCable(c, devices, fichas);
+  /** Marca o desmarca un puerto (en un jack, los dos polos con una sola marca). */
+  const marcarPuerto = (deviceId: ID, clave: string, marca: Marca | null) => {
+    const d = devices[deviceId];
+    if (!d) return;
+    const siguiente = { ...(d.puertosEstado ?? {}) };
+    if (marca) siguiente[clave] = marca; else delete siguiente[clave];
+    updateDevice(deviceId, { puertosEstado: Object.keys(siguiente).length ? siguiente : undefined });
+  };
   const resultados = useMemo(() => validarDiagrama(modelosCore, equiposCore, conexionesCore, {}), [modelosCore, equiposCore, conexionesCore]);
   // el ! cuenta lo pendiente en todo momento; con varios equipos del mismo modelo se numeran para distinguirlos
   const recomendaciones = useMemo(() => {
@@ -403,8 +419,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
       const modelo = fichas[e.modeloId].modelo.replace(/\s*\(.*\)\s*/g, " ").trim();
       return { ...e, nombre: (total.get(e.modeloId) ?? 0) > 1 ? `${modelo} ${n}` : modelo };
     });
-    return recomendar(modelosCore, nombrados, conexionesCore);
-  }, [conRecomendaciones, modelosCore, equiposCore, conexionesCore, fichas]);
+    return recomendar(modelosCore, nombrados, conexionesCore, { noDisponibles: puertosNoDisponibles(devices, fichas) });
+  }, [conRecomendaciones, modelosCore, equiposCore, conexionesCore, fichas, devices]);
   // "Guíame en el lienzo": sigue el primer paso de conexión que falta y avanza solo al dibujar su cable
   const [guia, setGuia] = useState(false);
   const [simulacion, setSimulacion] = useState<PasoRecomendado | null>(null);
@@ -513,6 +529,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     // un plug no entra en un RJ45, así que no tiene sentido marcarlo como error.
     const desviado = fichaTocada && nombreDeConector(fichaTocada, tocado) === tocado.id ? jackParaPendiente(deviceId) : undefined;
     const puerto = desviado ?? (fichaTocada ? poloPrincipalDeJack(fichaTocada, tocado) : tocado);
+    // un puerto marcado en campo (No funciona o Deshabilitado) no admite cables nuevos
+    const marca = marcaDePuerto(devices[deviceId], fichaTocada, puerto.id);
+    if (marca) {
+      setPendingPort(null);
+      setMarcaBloqueo({ deviceId, clave: clavePuerto(fichaTocada, puerto.id) });
+      setValidationBubble({ nivel: 'BLOQUEO', hallazgos: [{ nivel: 'BLOQUEO', codigo: 'PUERTO_MARCADO',
+        mensaje: mensajeBloqueo(marca, `${deviceLabel(deviceId)}: ${fichaTocada ? nombreDeConector(fichaTocada, puerto) : puerto.id}`), sugerencia: '' }] });
+      return;
+    }
     if (!pendingPort) {
       // como en Tinkercad: tocar un borne empieza el cable; los datos del puerto van con pulsación larga
       setObjectMenu(null);
@@ -769,7 +794,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
       const equipo = devices[detalleDe.id];
       if (!equipo) return null;
       return { tipo: "equipo", equipo, modelo: deviceModels[equipo.modelId], ficha: fichas[equipo.modelId],
-        cables: cablesVisibles.filter(c => c.sourceDeviceId === equipo.id || c.targetDeviceId === equipo.id).length };
+        cables: cablesVisibles.filter(c => c.sourceDeviceId === equipo.id || c.targetDeviceId === equipo.id).length,
+        cablesMarcados: cablesVisibles.filter(c => c.estado && (c.sourceDeviceId === equipo.id || c.targetDeviceId === equipo.id)).length };
     }
     const esEdificio = detalleDe.type === "building";
     const caja = esEdificio ? buildings[detalleDe.id] : containers[detalleDe.id];
@@ -789,6 +815,17 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     onConexiones: detalleDe?.type === "device" ? () => { setConnectionsModal({ deviceId: detalleDe.id }); setDetalleDe(null); } : undefined,
     onAbrir: detalleDe?.type === "container" && onAbrirContenedor && !enContenedor
       ? () => { onAbrirContenedor(detalleDe.id); setDetalleDe(null); } : undefined,
+    autor,
+    // el técnico decide el estado del equipo; se guarda cuándo, quién y por qué
+    onEstado: soloLectura || detalleDe?.type !== "device" ? undefined : (status: DeviceInstance["status"], motivo?: string) => {
+      const previo = devices[detalleDe.id];
+      // mismo estado: solo se escribe el motivo del último cambio
+      const estadoCambio = previo?.status === status && previo.estadoCambio ? { ...previo.estadoCambio, motivo }
+        : { fecha: new Date().toISOString(), ...(autor ? { autor } : {}), ...(motivo ? { motivo } : {}) };
+      if (!estadoCambio.motivo) delete estadoCambio.motivo;
+      updateDevice(detalleDe.id, { status, estadoCambio });
+    },
+    onMarcarPuerto: soloLectura || detalleDe?.type !== "device" ? undefined : (clave: string, m: Marca | null) => marcarPuerto(detalleDe.id, clave, m),
   };
 
   const objectMenuActions = objectMenu
@@ -1178,7 +1215,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     const ficha = fichas[d.modelId];
     if (ficha && conFicha) return <View key={d.id} ref={node => { nestedRefs.current[d.id] = node; }}
       onLayout={e => { medirAnidados(); medirReal(d.modelId)(e); }}>
-      <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
+      <FichaDispositivo ficha={ficha} marcas={d.puertosEstado} status={d.status} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
         onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
         onPortPress={puerto => tocarPuerto(d.id, puerto)}
         onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
@@ -1510,6 +1547,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
               highlightNonce={focusHighlight?.nonce}
               onPressConnection={handlePressConnection}
               buscarCable={buscarCable}
+              situacion={situacionDe}
               highlight={cableSel ?? (focusHighlight?.kind === "connection" ? focusHighlight.id : null)}
             />
 
@@ -1535,7 +1573,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                 onDragMove={handleDeviceDragMove} onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
                 onDragCancel={clearDrag} onDragStart={closeObjectMenuOnDrag} captureTap={false} zIndex={2} bloqueado={soloLectura}>
                 <View onLayout={medirReal(d.modelId)}>
-                <FichaDispositivo ficha={ficha} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
+                <FichaDispositivo ficha={ficha} marcas={d.puertosEstado} status={d.status} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
                   onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
                   onPortPress={puerto => tocarPuerto(d.id, puerto)}
         onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId: d.id, puerto: poloPrincipalDeJack(ficha, puerto) }); }}
@@ -1585,7 +1623,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                 const pos = d.containerId || d.buildingId ? nestedOrigins[deviceId] : { x: d.x, y: d.y };
                 if (!pos) return null;
                 return <View key={deviceId} pointerEvents="box-none" style={{ position: "absolute", left: pos.x, top: pos.y }}>
-                  <FichaDispositivo ficha={ficha} estado={estados.get(deviceId)} zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(deviceId)}
+                  <FichaDispositivo ficha={ficha} marcas={devices[deviceId]?.puertosEstado} status={devices[deviceId]?.status} estado={estados.get(deviceId)} zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(deviceId)}
                     onPortPress={puerto => tocarPuerto(deviceId, puerto)}
                     onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId, puerto: poloPrincipalDeJack(ficha, puerto) }); }} />
                 </View>;
@@ -1606,7 +1644,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                   <View pointerEvents="none" style={StyleSheet.absoluteFill}>
                   <ConnectionsLayer connections={[c]} getDevicePos={getAnchorPos} getPortAnchor={anclaPuerto} getPort={getPuerto}
                     resultados={resultados} width={lienzo.w} height={lienzo.h} canvasOrigin={canvasOrigin} zoom={zoomLevel}
-                    highlight={cableSel} highlightNonce={focusHighlight?.nonce} />
+                    highlight={cableSel} highlightNonce={focusHighlight?.nonce} situacion={situacionDe} />
                   </View>
                   {alFrente(c.sourceDeviceId)}
                   {c.targetDeviceId !== c.sourceDeviceId && alFrente(c.targetDeviceId)}
@@ -1648,6 +1686,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                 voltaje={voltajeReal !== undefined ? `${medio === 'ca' ? 'CA' : pA?.tipo === 'poe-out' || pB?.tipo === 'poe-in' ? 'PoE' : 'CD'}: ${voltajeReal} V · origen: ${origenNombre}${pA?.imax ? ` · máx. ${pA.imax} A` : ''}`
                   : pA?.v || pB?.v ? `Voltaje declarado: ${[pA?.v, pB?.v].filter(Boolean).map(String).join(' → ')} V` : undefined}
                 hallazgos={resultados.get(c.id)?.hallazgos ?? []}
+                estado={c.estado}
+                unidadMedicion={unidadCable(pA, pB)}
+                autor={autor}
+                avisoCampo={situacionDe(c) === 'puerto-roto' ? 'Uno de sus puertos está marcado como No funciona.'
+                  : situacionDe(c) === 'retirado' ? 'Va a un equipo retirado: para el análisis cuenta como desconectado.' : undefined}
+                onEstado={soloLectura ? undefined : m => {
+                  // los dos conductores de un cable con plug comparten el estado
+                  idsDelCable(connections, devices, fichas, c.id).forEach(id => updateConnection(id, { estado: m ?? undefined }));
+                }}
                 onEditar={soloLectura ? undefined : () => { setConnectionForm({ visible: true, id: c.id }); setCableSel(null); }}
                 onEliminar={soloLectura ? undefined : () => { idsDelCable(connections, devices, fichas, c.id).forEach(deleteConnection); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
                 onCerrar={() => setBurbuja(false)}
@@ -1887,7 +1934,7 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
 
       {/* datos del puerto; un jack se describe como un solo conector, sin polos */}
       <Modal visible={!!portInfo} transparent animationType="fade" onRequestClose={() => setPortInfo(null)}>
-        <View style={styles.bubbleShade}><View style={styles.bubble}>
+        <View style={styles.bubbleShade}><ScrollView style={[styles.bubble, { flexGrow: 0, maxHeight: '92%' }]} contentContainerStyle={{ gap: 9 }} testID="burbuja-puerto">
           <Text style={styles.bubbleTitle}>{infoJack ? (portInfo?.puerto.sentido === 'salida' ? 'Plug CD' : 'Entrada CD (jack)') : `${portInfo?.puerto.nombre} · ${portInfo?.puerto.id}`}</Text>
           {portInfo && <>
             <Text style={styles.bubbleText}>Tipo: {portInfo.puerto.tipo} · Conector: {portInfo.puerto.conector.familia}{infoJack ? ' · Un solo conector: el centro es + y el exterior −' : portInfo.puerto.polaridad ? ` · Polaridad: ${portInfo.puerto.polaridad}` : ''}</Text>
@@ -1902,12 +1949,21 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
               (c.sourceDeviceId === portInfo.deviceId && c.sourcePort === portInfo.puerto.id) ||
               (c.targetDeviceId === portInfo.deviceId && c.targetPort === portInfo.puerto.id))
               .map(c => deviceLabel(c.sourceDeviceId === portInfo.deviceId ? c.targetDeviceId : c.sourceDeviceId)).join(', ') || 'ningún equipo'}</Text>
+            {(() => {
+              const clave = clavePuerto(fichaInfo, portInfo.puerto.id);
+              const marca = devices[portInfo.deviceId]?.puertosEstado?.[clave];
+              if (soloLectura) return marca ? <Text style={[styles.bubbleText, { color: '#B91C1C' }]}>{textoMarca(marca)}</Text> : null;
+              return <EditorMarca key={`${portInfo.deviceId}:${clave}`} titulo={infoJack ? 'Estado del jack' : 'Estado del puerto'} marca={marca}
+                motivos={motivosPuerto(portInfo.puerto)} unidad={unidadPuerto(portInfo.puerto)} autor={autor} testID="estado-puerto"
+                efecto="no admite cables nuevos" onCambiar={m => marcarPuerto(portInfo.deviceId, clave, m)} />;
+            })()}
           </>}
           <View style={styles.bubbleActions}>
-            <TouchableOpacity onPress={() => setPortInfo(null)}><Text style={styles.bubbleLink}>Cerrar</Text></TouchableOpacity>
-            <TouchableOpacity onPress={() => { setPendingPort(portInfo); setPortInfo(null); }}><Text style={styles.bubbleLink}>Conectar desde aquí</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setPortInfo(null)} testID="puerto-cerrar"><Text style={styles.bubbleLink}>Cerrar</Text></TouchableOpacity>
+            {portInfo && marcaDePuerto(devices[portInfo.deviceId], fichaInfo, portInfo.puerto.id) ? null
+              : <TouchableOpacity onPress={() => { setPendingPort(portInfo); setPortInfo(null); }}><Text style={styles.bubbleLink}>Conectar desde aquí</Text></TouchableOpacity>}
           </View>
-        </View></View>
+        </ScrollView></View>
       </Modal>
 
       <Modal visible={!!validationBubble} transparent animationType="fade" onRequestClose={() => setValidationBubble(null)}>
@@ -1918,7 +1974,11 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
               <Text style={styles.bubbleLink}>Ver equipos compatibles</Text>
             </TouchableOpacity>}
           </View>)}
-          <TouchableOpacity style={styles.bubbleAction} onPress={() => setValidationBubble(null)}><Text style={styles.bubbleActionText}>Entendido</Text></TouchableOpacity>
+          {marcaBloqueo && validationBubble?.hallazgos.some(h => h.codigo === 'PUERTO_MARCADO') ? <TouchableOpacity testID="quitar-marca"
+            onPress={() => { marcarPuerto(marcaBloqueo.deviceId, marcaBloqueo.clave, null); setMarcaBloqueo(null); setValidationBubble(null); }}>
+            <Text style={styles.bubbleLink}>Quitar marca (ya se reparó)</Text>
+          </TouchableOpacity> : null}
+          <TouchableOpacity style={styles.bubbleAction} onPress={() => { setValidationBubble(null); setMarcaBloqueo(null); }}><Text style={styles.bubbleActionText}>Entendido</Text></TouchableOpacity>
         </View></View>
       </Modal>
     </View>
