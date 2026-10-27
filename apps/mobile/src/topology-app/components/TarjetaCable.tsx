@@ -2,6 +2,8 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Pencil, Trash2, X } from "lucide-react-native";
 import type { Hallazgo } from "@compuzells/core";
+import { nombreColor } from "../utils/colorCable";
+import SelectorColorCable from "./SelectorColorCable";
 
 interface Props {
   x: number;
@@ -17,11 +19,17 @@ interface Props {
   onEditar?: () => void;
   onEliminar?: () => void;
   onCerrar: () => void;
+  /** true si el color lo eligió el técnico (en sitio no es el de la norma). */
+  colorManual?: boolean;
+  /** Aviso de polaridad cuando el color elegido es el del polo contrario. */
+  avisoColor?: string;
+  /** Cambia el color; null regresa al de su tipo. Sin él (ejemplo) solo se informa. */
+  onColor?: (hex: string | null) => void;
 }
 
 /** Ficha flotante del cable seleccionado: de dónde a dónde va, qué lleva y
  *  sus avisos, sin tapar el lienzo (QA-03). */
-export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje, hallazgos, onEditar, onEliminar, onCerrar }: Props) {
+export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje, hallazgos, onEditar, onEliminar, onCerrar, colorManual, avisoColor, onColor }: Props) {
   return (
     <View style={[styles.tarjeta, { left: x - ANCHO / 2, top: y + 12 }]} testID="tarjeta-cable">
       <View style={styles.fila}>
@@ -36,6 +44,11 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
       {hallazgos.map((h, i) => (
         <Text key={i} style={[styles.hallazgo, h.nivel === "BLOQUEO" && styles.bloqueo]}>{h.mensaje}</Text>
       ))}
+      {onColor ? <View style={styles.color} testID="tarjeta-cable-color">
+        <Text style={styles.etiqueta}>Color: {nombreColor(color)}{colorManual ? " · cambiado a mano" : " · el de su tipo"}</Text>
+        <SelectorColorCable valor={colorManual ? color : null} onCambiar={onColor} />
+        {avisoColor ? <Text style={styles.hallazgo} testID="aviso-polaridad">{avisoColor}</Text> : null}
+      </View> : colorManual ? <Text style={styles.etiqueta}>Color: {nombreColor(color)} · cambiado a mano</Text> : null}
       {onEditar || onEliminar ? <View style={styles.acciones}>
         {onEditar ? <TouchableOpacity style={styles.boton} onPress={onEditar} accessibilityRole="button">
           <Pencil size={13} color="#1E3A5F" /><Text style={styles.textoBoton}>Editar</Text>
@@ -48,7 +61,7 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
   );
 }
 
-const ANCHO = 260;
+const ANCHO = 290;
 
 const styles = StyleSheet.create({
   tarjeta: {
@@ -66,4 +79,6 @@ const styles = StyleSheet.create({
   boton: { flexDirection: "row", alignItems: "center", gap: 4 },
   textoBoton: { fontSize: 12, fontWeight: "700", color: "#1E3A5F" },
   peligro: { color: "#B91C1C" },
+  color: { borderTopWidth: 1, borderTopColor: "#E2E8F0", marginTop: 4, paddingTop: 6, gap: 6 },
+  etiqueta: { fontSize: 11, fontWeight: "700", color: "#334155" },
 });

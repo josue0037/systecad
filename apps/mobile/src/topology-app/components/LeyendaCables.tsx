@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { COLORES_CABLE } from "@compuzells/core";
+import { useDataStore } from "../store/dataStore";
 
 const ENTRADAS: { color: string; texto: string; punteado?: boolean }[] = [
   { color: COLORES_CABLE.cdPositivo, texto: "CD positivo (+)" },
@@ -15,6 +16,7 @@ const ENTRADAS: { color: string; texto: string; punteado?: boolean }[] = [
 /** Leyenda de colores de cable, plegable y siempre a la mano en el lienzo (QA-03). */
 export default function LeyendaCables() {
   const [abierta, setAbierta] = useState(false);
+  const aMano = useDataStore((s) => Object.values(s.connections).filter((c) => c.colorManual).length);
   return (
     <View style={styles.caja} pointerEvents="box-none">
       {abierta && (
@@ -26,6 +28,9 @@ export default function LeyendaCables() {
               <Text style={styles.texto}>{e.texto}</Text>
             </View>
           ))}
+          {aMano ? <Text style={[styles.texto, styles.aMano]} testID="leyenda-a-mano">
+            {aMano === 1 ? "1 cable tiene" : `${aMano} cables tienen`} el color cambiado a mano: no sigue esta norma. En CD el polo va escrito sobre el cable.
+          </Text> : null}
         </View>
       )}
       <TouchableOpacity style={styles.boton} onPress={() => setAbierta((v) => !v)} accessibilityRole="button"
@@ -42,6 +47,7 @@ const styles = StyleSheet.create({
   fila: { flexDirection: "row", alignItems: "center", gap: 8 },
   muestra: { width: 22, height: 4, borderRadius: 2 },
   texto: { fontSize: 11, color: "#334155" },
+  aMano: { borderTopWidth: 1, borderTopColor: "#E2E8F0", paddingTop: 5, color: "#92400E" },
   boton: { backgroundColor: "#FFF", borderRadius: 14, borderWidth: 1, borderColor: "#CBD5E1", paddingHorizontal: 10, paddingVertical: 5 },
   textoBoton: { fontSize: 11, fontWeight: "700", color: "#1E3A5F" },
 });

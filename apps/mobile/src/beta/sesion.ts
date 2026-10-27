@@ -5,6 +5,7 @@ import type { CatalogEntry } from "../topology-app/types";
 import { catalogoBeta } from "./catalogo";
 import { armarEjemplo } from "./ejemplo";
 import { alLienzoVisible } from "../topology-app/utils/posiciones";
+import { esHex } from "../topology-app/utils/colorCable";
 
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
 export const FORMATO_SESION = 1;
@@ -75,6 +76,12 @@ export function leerSesion(texto: string | null): { datos: Partial<Datos>; lista
     opcional(c.sourcePort) && opcional(c.targetPort));
   const containersRevisados = sinCampoInvalido(containers, "estructura", v => esTexto(v) && Object.prototype.hasOwnProperty.call(ESTRUCTURAS, v));
   const devicesRevisados = sinCampoInvalido(devices, "montaje", montajeValido);
+  // un color a mano tiene que ser un código #RRGGBB; si no, el cable vuelve al color de su tipo
+  const connectionsRevisadas = sinCampoInvalido(sinCampoInvalido(connections, "color", esTexto), "colorManual",
+    v => typeof v === "boolean");
+  for (const [id, c] of Object.entries(connectionsRevisadas)) {
+    if (c.colorManual && !esHex(c.color)) connectionsRevisadas[id] = { ...c, colorManual: false };
+  }
   const diagram = esObjeto(d.diagram) && esTexto(d.diagram.id) && esTexto(d.diagram.name) ? d.diagram : undefined;
   const listasCrudas = esObjeto(crudo.listas) ? crudo.listas : {};
   const listas: Partial<Record<typeof LISTAS[number], CatalogEntry[]>> =
@@ -83,7 +90,7 @@ export function leerSesion(texto: string | null): { datos: Partial<Datos>; lista
   // lo que quedó fuera del lienzo (a la izquierda o arriba) vuelve a verse
   const { datos, recuperados } = alLienzoVisible({ ...(diagram ? { diagram: diagram as unknown as Datos["diagram"] } : {}),
     buildings: buildings as unknown as Datos["buildings"], containers: conFotos(containersRevisados) as unknown as Datos["containers"],
-    devices: conFotos(devicesRevisados) as unknown as Datos["devices"], connections: connections as unknown as Datos["connections"] });
+    devices: conFotos(devicesRevisados) as unknown as Datos["devices"], connections: connectionsRevisadas as unknown as Datos["connections"] });
   return { datos, listas, recuperados };
 }
 

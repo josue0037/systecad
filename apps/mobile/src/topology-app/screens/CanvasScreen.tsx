@@ -14,6 +14,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import TarjetaCable from "../components/TarjetaCable";
 import LeyendaCables from "../components/LeyendaCables";
 import { hallazgoOcupacion } from "../utils/ocupacion";
+import { avisoPolaridad, colorDeCable } from "../utils/colorCable";
 import { conductoresOcultos, idsDelCable } from "../utils/cablePar";
 import { useHistorial } from "../store/historial";
 import GuideOverlay from "../components/GuideOverlay";
@@ -117,6 +118,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const releaseDevice = useDataStore((s) => s.releaseDevice);
   const deleteDevice = useDataStore((s) => s.deleteDevice);
   const deleteConnection = useDataStore((s) => s.deleteConnection);
+  const updateConnection = useDataStore((s) => s.updateConnection);
   const releaseContainer = useDataStore((s) => s.releaseContainer);
 
   const containerTypes = useCatalogStore((s) => s.containerTypes);
@@ -471,6 +473,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const isEmptyCanvas = buildingsList.length === 0 && containersList.length === 0 && devicesList.length === 0;
 
   const getPuerto = (deviceId: ID, id: string) => fichas[devices[deviceId]?.modelId]?.puertos.find(p => p.id === id);
+  /** El color de su tipo, para "Por defecto" en la tarjeta del cable. */
+  const colorPorDefecto = (id: ID) => {
+    const k = connections[id];
+    return colorDeCable({}, getPuerto(k.sourceDeviceId, k.sourcePort ?? ""), getPuerto(k.targetDeviceId, k.targetPort ?? ""));
+  };
   /** Jack del equipo tocado que casa con el cable pendiente: plug → entrada única, o entrada → plug único. */
   const jackParaPendiente = (id: ID) => {
     const destino = fichas[devices[id]?.modelId];
@@ -1282,7 +1289,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     salidas, dentro, anclaPuerto, getAnchorPos, borde: ORIGEN_CONTENEDOR + cajaContenedor.w, ancho: lienzo.w, alto: lienzo.h, resaltada: cableSel,
     color: (c: Connection) => {
       const pA = c.sourcePort ? getPuerto(c.sourceDeviceId, c.sourcePort) : undefined, pB = c.targetPort ? getPuerto(c.targetDeviceId, c.targetPort) : undefined;
-      return pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151";
+      return colorDeCable(c, pA, pB);
     },
     etiqueta: (id: ID) => {
       const d = devices[id];
@@ -1628,7 +1635,14 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                   ? devices[c.sourceDeviceId]?.ajustes?.origen ?? 'batería/solar' : deviceLabel(c.sourceDeviceId);
               return <TarjetaCable
                 x={(a.x + b.x) / 2} y={(a.y + b.y) / 2}
-                color={pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || "#374151"}
+                color={colorDeCable(c, pA, pB)}
+                colorManual={!!c.colorManual}
+                avisoColor={avisoPolaridad(c, pA, pB)}
+                onColor={soloLectura ? undefined : hex => {
+                  // un cable con plug son dos conductores: los dos toman el mismo color
+                  idsDelCable(connections, devices, fichas, c.id).forEach(id => updateConnection(id, hex
+                    ? { color: hex, colorManual: true } : { color: colorPorDefecto(id), colorManual: false }));
+                }}
                 funcion={pA && pB ? describirCable(pA, pB) : cableTypes.find((t) => t.id === c.cableTypeId)?.label ?? "Cable"}
                 recorrido={`${deviceLabel(c.sourceDeviceId)}:${nombrePuerto(c.sourceDeviceId, c.sourcePort)} → ${deviceLabel(c.targetDeviceId)}:${nombrePuerto(c.targetDeviceId, c.targetPort)}`}
                 voltaje={voltajeReal !== undefined ? `${medio === 'ca' ? 'CA' : pA?.tipo === 'poe-out' || pB?.tipo === 'poe-in' ? 'PoE' : 'CD'}: ${voltajeReal} V · origen: ${origenNombre}${pA?.imax ? ` · máx. ${pA.imax} A` : ''}`

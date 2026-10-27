@@ -1,10 +1,11 @@
 import React, { useRef, type MutableRefObject } from "react";
 import { View, StyleSheet, PanResponder, GestureResponderEvent, Animated } from "react-native";
-import Svg, { Path, Defs, Marker, Circle } from "react-native-svg";
+import Svg, { Path, Defs, Marker, Circle, Text as SvgText } from "react-native-svg";
 import { useLocatePulse } from "../utils/useLocatePulse";
 import { grosorEnPantalla } from "../utils/nivelDetalle";
 import { Connection } from "../types";
-import { colorMedio, medioCable, muestrearRuta, rutasOrtogonales, trazoRuta, type FichaModelo, type Resultado } from '@compuzells/core';
+import { colorDeCable } from "../utils/colorCable";
+import { medioCable, muestrearRuta, rutasOrtogonales, trazoRuta, type FichaModelo, type Resultado } from '@compuzells/core';
 
 interface NodePos {
   x: number;
@@ -111,8 +112,8 @@ export default function ConnectionsLayer({
 
   // --- geometría derivada: extremos, ruta en ángulo recto y puntos para el toque ---
   const lines: { connectionId: string; pts: NodePos[] }[] = [];
-  const art: { c: Connection; d: string; color: string; aviso: boolean; bloqueo: boolean }[] = [];
-  const trazos: { c: Connection; A: NodePos; B: NodePos; color: string; aviso: boolean; bloqueo: boolean }[] = [];
+  const art: { c: Connection; d: string; color: string; aviso: boolean; bloqueo: boolean; polo?: { x: number; y: number; signo: string } }[] = [];
+  const trazos: { c: Connection; A: NodePos; B: NodePos; color: string; aviso: boolean; bloqueo: boolean; signo?: string }[] = [];
   for (const c of connections) {
     const aRaw = getDevicePos(c.sourceDeviceId);
     const bRaw = getDevicePos(c.targetDeviceId);
@@ -124,14 +125,18 @@ export default function ConnectionsLayer({
     const pA = c.sourcePort ? getPort?.(c.sourceDeviceId, c.sourcePort) : undefined;
     const pB = c.targetPort ? getPort?.(c.targetDeviceId, c.targetPort) : undefined;
     const nivel = resultados?.get(c.id)?.nivel;
-    const base = pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || '#374151';
+    const base = colorDeCable(c, pA, pB);
     const color = nivel === 'BLOQUEO' ? '#DC2626' : base;
-    trazos.push({ c, A, B, color, aviso: nivel === 'AVISO', bloqueo: nivel === 'BLOQUEO' });
+    // con el color cambiado a mano, el polo ya no se lee por el color: se escribe sobre el cable
+    const polaridad = c.colorManual && pA && pB && medioCable(pA, pB) === 'cd' ? pA.polaridad ?? pB.polaridad : undefined;
+    trazos.push({ c, A, B, color, aviso: nivel === 'AVISO', bloqueo: nivel === 'BLOQUEO', signo: polaridad ? (polaridad === '+' ? '+' : '−') : undefined });
   }
   const rutas = rutasOrtogonales(trazos.map(t => ({ id: t.c.id, a: t.A, b: t.B })));
-  trazos.forEach(({ c, color, aviso, bloqueo }, i) => {
-    art.push({ c, d: trazoRuta(rutas[i].puntos), color, aviso, bloqueo });
-    lines.push({ connectionId: c.id, pts: muestrearRuta(rutas[i].puntos) });
+  trazos.forEach(({ c, color, aviso, bloqueo, signo }, i) => {
+    const pts = muestrearRuta(rutas[i].puntos);
+    const medio = pts[Math.floor(pts.length / 2)];
+    art.push({ c, d: trazoRuta(rutas[i].puntos), color, aviso, bloqueo, polo: signo && medio ? { ...medio, signo } : undefined });
+    lines.push({ connectionId: c.id, pts });
   });
   const linesRef = useRef(lines);
   linesRef.current = lines;
@@ -187,7 +192,7 @@ export default function ConnectionsLayer({
             </Marker>
           ))}
         </Defs>
-{art.map(({ c, d, color, aviso, bloqueo }) => (
+{art.map(({ c, d, color, aviso, bloqueo, polo }) => (
           <React.Fragment key={c.id}>{bloqueo && <Path d={d} fill="none" stroke="#FFFFFF" strokeWidth={7 * g} strokeLinecap="round" />}
           <Path
             d={d}
@@ -200,6 +205,10 @@ export default function ConnectionsLayer({
             markerEnd={`url(#arrow-${c.id})`}
           />
           {aviso && <Path d={d} fill="none" stroke="#D97706" strokeWidth={1.5 * g} strokeDasharray={`${7 * g} ${5 * g}`} />}
+          {polo && <React.Fragment>
+            <Circle cx={polo.x} cy={polo.y} r={8 * g} fill="#FFFFFF" stroke={color} strokeWidth={2 * g} />
+            <SvgText x={polo.x} y={polo.y + 4.5 * g} fontSize={13 * g} fontWeight="900" textAnchor="middle" fill="#111827">{polo.signo}</SvgText>
+          </React.Fragment>}
           </React.Fragment>
         ))}
       </Svg>
@@ -229,7 +238,7 @@ export function ConnectionTerminalsLayer({
     const pA = getPort?.(c.sourceDeviceId, c.sourcePort);
     const pB = getPort?.(c.targetDeviceId, c.targetPort);
     const nivel = resultados?.get(c.id)?.nivel;
-    const base = pA && pB ? colorMedio(medioCable(pA, pB), pA.polaridad ?? pB.polaridad) : c.color || '#374151';
+    const base = colorDeCable(c, pA, pB);
     const color = nivel === 'BLOQUEO' ? '#DC2626' : base;
     if (a) puntos.push({ id: `${c.id}:origen`, ...a, color });
     if (b) puntos.push({ id: `${c.id}:destino`, ...b, color });
