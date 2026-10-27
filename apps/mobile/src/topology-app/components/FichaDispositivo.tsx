@@ -4,7 +4,9 @@ import { Cable } from 'lucide-react-native';
 import { agruparPuertos, estadoLed, planoVista, type FichaModelo } from '@compuzells/core';
 import { useDoubleTap } from '../utils/useDoubleTap';
 import { useParpadeo } from '../utils/useParpadeo';
-import VistaEquipo, { type EstadoEquipo } from './vistas/VistaEquipo';
+import VistaEquipo, { ESTADO_EQUIPO, type EstadoEquipo } from './vistas/VistaEquipo';
+import type { DeviceStatus, Marca } from '../types';
+import { clavePuerto, COLOR_ESTADO, TEXTO_ESTADO } from '../utils/estados';
 import RotuloFijo from './RotuloFijo';
 import { ZOOM_CERCA } from '../utils/nivelDetalle';
 
@@ -27,6 +29,9 @@ interface Props {
   /** Al alejar los puertos no se tocan uno por uno: el toque selecciona el equipo. */
   simplificada?: boolean;
   rotulo?: { texto: string; detalle?: string };
+  /** Puertos marcados en campo y estado del equipo. */
+  marcas?: Record<string, Marca>;
+  status?: DeviceStatus;
 }
 
 const encabezado = (rol: FichaModelo['rol']) =>
@@ -54,7 +59,7 @@ export default function FichaDispositivo(props: Props) {
 }
 
 /** Tarjeta genérica para las familias que aún no tienen vista dibujada. */
-function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPortPress, onPortLongPress, onPortLayout, simplificada }: Props) {
+function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPortPress, onPortLongPress, onPortLayout, simplificada, marcas, status }: Props) {
   const [tocarHeader] = useDoubleTap({ onSingleTap: () => onPress?.(), onDoubleTap: () => onDoublePress?.() });
   const zonas = agruparPuertos(ficha);
   const zonasLayout = useRef<Record<string, Caja>>({});
@@ -70,10 +75,10 @@ function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPort
       zonas[zona].forEach(p => emitir(zona, p.id));
     }}>
       <Text style={styles.zonaTitulo}>{titulo}</Text>
-      {zonas[zona].map(puerto => <TouchableOpacity
+      {zonas[zona].map(puerto => { const marca = marcas?.[clavePuerto(ficha, puerto.id)]; return <TouchableOpacity
         key={puerto.id}
-        accessibilityLabel={`Puerto ${puerto.nombre}, ${puerto.id}`}
-        style={styles.puerto}
+        accessibilityLabel={`Puerto ${puerto.nombre}, ${puerto.id}${marca ? `, ${TEXTO_ESTADO[marca.estado]}` : ''}`}
+        style={[styles.puerto, marca && { borderColor: COLOR_ESTADO[marca.estado], backgroundColor: marca.estado === 'no-funciona' ? '#FEE2E2' : '#F3F4F6' }]}
         onPress={() => onPortPress?.(puerto)}
           onLongPress={() => onPortLongPress?.(puerto)}
         onLayout={e => { puertosLayout.current[puerto.id] = alMedir(e); emitir(zona, puerto.id); }}
@@ -83,11 +88,14 @@ function FichaGenerica({ ficha, estado, selected, onPress, onDoublePress, onPort
         <Text style={styles.puertoId}>{puerto.id}</Text>
         {puerto.polaridad && <Text style={[styles.polaridad, { color: puerto.polaridad === '+' ? '#DC2626' : '#111827' }]}>{puerto.polaridad === '+' ? '+' : '−'}</Text>}
         <Text style={styles.familia}>{puerto.conector.familia}</Text>
-      </TouchableOpacity>)}
+        {marca ? <Text style={{ color: COLOR_ESTADO[marca.estado], fontSize: 10, fontWeight: '900' }}>{marca.estado === 'no-funciona' ? '✕' : '—'}</Text> : null}
+      </TouchableOpacity>; })}
     </View>
   ) : null;
   const alarma = estado?.alarmas?.[0];
-  return <View style={[styles.ficha, selected && styles.selected]} testID={`ficha-${ficha.id}`}>
+  const est = status ? ESTADO_EQUIPO[status] : undefined;
+  return <View style={[styles.ficha, est && { borderColor: est.color }, status === 'retirado' && { opacity: 0.55 }, selected && styles.selected]} testID={`ficha-${ficha.id}`}>
+    {est ? <Text style={{ backgroundColor: est.color, color: '#FFF', fontWeight: '900', fontSize: 10, textAlign: 'center', paddingVertical: 2 }}>{est.texto}</Text> : null}
     <TouchableOpacity style={[styles.header, { backgroundColor: encabezado(ficha.rol) }]} onPress={e => tocarHeader(e.nativeEvent.pageX, e.nativeEvent.pageY)}>
       <Text style={styles.sigla}>{ficha.sigla}</Text>
       <View style={{ flex: 1 }}><Text style={styles.marca} numberOfLines={1}>{ficha.marca ?? ficha.rol}</Text><Text style={styles.modelo} numberOfLines={1}>{ficha.modelo}</Text></View>

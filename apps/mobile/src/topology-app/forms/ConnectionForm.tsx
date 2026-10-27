@@ -8,6 +8,7 @@ import PortSetupBubble from "../components/PortSetupBubble";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { hallazgoOcupacion } from "../utils/ocupacion";
+import { marcaDePuerto, mensajeBloqueo } from "../utils/estados";
 import { idsDelCable } from "../utils/cablePar";
 import { Connection, DevicePort, ID } from "../types";
 import { Plus } from "lucide-react-native";
@@ -155,6 +156,11 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
     const ocupado = hallazgoOcupacion(connections, devices, fichas,
       { deviceId: source, portId: sourcePort.trim() }, { deviceId: target, portId: targetPort.trim() }, connectionId);
     if (ocupado) { setFormError(`${ocupado.mensaje} ${ocupado.sugerencia}`); return; }
+    // un puerto marcado en campo no admite un cable nuevo ni que se mueva uno a él
+    for (const [deviceId, portId, previo] of [[source, sourcePort.trim(), connection?.sourcePort], [target, targetPort.trim(), connection?.targetPort]] as const) {
+      const marca = portId && portId !== previo ? marcaDePuerto(devices[deviceId], fichas[devices[deviceId]?.modelId], portId) : undefined;
+      if (marca) { setFormError(mensajeBloqueo(marca, `El puerto ${portId}`)); return; }
+    }
     const data: Omit<Connection, "id"> = {
       name: name.trim() || undefined,
       cableTypeId,

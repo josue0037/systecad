@@ -6,6 +6,7 @@ import { catalogoBeta } from "./catalogo";
 import { armarEjemplo } from "./ejemplo";
 import { alLienzoVisible } from "../topology-app/utils/posiciones";
 import { esHex } from "../topology-app/utils/colorCable";
+import { marcaValida } from "../topology-app/utils/estados";
 import { almacenIndexedDB, armarNodo, nombreSinRepetir, nuevoIdNodo, renombrarDatos, type AlmacenNodos } from "./nodos";
 
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
@@ -78,10 +79,19 @@ export function leerSesion(texto: string | null): { datos: Partial<Datos>; lista
     !!devices[c.sourceDeviceId as string] && !!devices[c.targetDeviceId as string] && esTexto(c.cableTypeId) &&
     opcional(c.sourcePort) && opcional(c.targetPort));
   const containersRevisados = sinCampoInvalido(containers, "estructura", v => esTexto(v) && Object.prototype.hasOwnProperty.call(ESTRUCTURAS, v));
-  const devicesRevisados = sinCampoInvalido(devices, "montaje", montajeValido);
+  // marcas de campo: una marca mal formada se quita sola, sin tirar el equipo ni el resto de sus marcas
+  const devicesRevisados = Object.fromEntries(Object.entries(sinCampoInvalido(sinCampoInvalido(devices, "montaje", montajeValido),
+    "estadoCambio", v => esObjeto(v) && esTexto(v.fecha) && opcional(v.motivo) && opcional(v.autor)))
+    .map(([id, e]) => {
+      if (e.puertosEstado === undefined) return [id, e];
+      const marcas = esObjeto(e.puertosEstado) ? Object.fromEntries(Object.entries(e.puertosEstado).filter(([, m]) => marcaValida(m))) : {};
+      const copia = { ...e, puertosEstado: marcas };
+      if (!Object.keys(marcas).length) delete (copia as Record<string, unknown>).puertosEstado;
+      return [id, copia];
+    })) as Registro;
   // un color a mano tiene que ser un código #RRGGBB; si no, el cable vuelve al color de su tipo
-  const connectionsRevisadas = sinCampoInvalido(sinCampoInvalido(connections, "color", esTexto), "colorManual",
-    v => typeof v === "boolean");
+  const connectionsRevisadas = sinCampoInvalido(sinCampoInvalido(sinCampoInvalido(connections, "color", esTexto), "colorManual",
+    v => typeof v === "boolean"), "estado", marcaValida);
   for (const [id, c] of Object.entries(connectionsRevisadas)) {
     if (c.colorManual && !esHex(c.color)) connectionsRevisadas[id] = { ...c, colorManual: false };
   }

@@ -15,6 +15,7 @@ import { conductoresOcultos, idsDelCable } from "../topology-app/utils/cablePar"
 import { estructuraDe, medidasDeModelo } from "../topology-app/utils/montaje";
 import { ALTO_BOTON_MAS } from "./MenuMas";
 import { colorDeCable } from "../topology-app/utils/colorCable";
+import { cableActivo, conexionesActivas, marcaDePuerto, mensajeBloqueo } from "../topology-app/utils/estados";
 
 const MARGEN_PX = 40;
 // espacio para rótulos: arriba (barra de escala) y abajo (nombre de cada estructura)
@@ -120,7 +121,7 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   const limites = useMemo(() => limitesEscena(escena), [escena]);
 
   const puertoFicha = (e: Extremo) => fichas[devices[e.equipo]?.modelId]?.puertos.find(p => p.id === e.puerto);
-  const conexionesCore = useMemo(() => Object.values(connections)
+  const conexionesCore = useMemo(() => conexionesActivas(connections, devices)
     .filter(c => fichas[devices[c.sourceDeviceId]?.modelId] && fichas[devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort)
     .map(comoConexion), [connections, devices, fichas]);
   const validar = (extra: ConexionDiagrama[] = []) => validarDiagrama(Object.values(fichas),
@@ -146,7 +147,7 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
     return lista;
   }, [connections, devices, fichas, montajes, puertos, escena]);
   const largoTotal = cables.reduce((s, c) => s + c.largoMm, 0);
-  const ocupado = (e: Extremo) => Object.values(connections).some(c =>
+  const ocupado = (e: Extremo) => conexionesActivas(connections, devices).some(c =>
     (c.sourceDeviceId === e.equipo && c.sourcePort === e.puerto) || (c.targetDeviceId === e.equipo && c.targetPort === e.puerto));
 
   const resaltado = foco ? connections[foco] : undefined;
@@ -156,6 +157,8 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   // primer toque elige el puerto; el segundo tiende el cable si las reglas no lo bloquean
   const tocarPuerto = (e: Extremo) => {
     setCableElegido(null); setPanel(null); setFoco(null);
+    const marca = marcaDePuerto(devices[e.equipo], fichas[devices[e.equipo]?.modelId], e.puerto);
+    if (marca) { setSeleccion(null); setMensaje(mensajeBloqueo(marca, `El puerto ${puertoFicha(e)?.nombre ?? e.puerto}`)); return; }
     if (ocupado(e)) { setSeleccion(null); setMensaje("Ese puerto ya tiene un cable: un conector recibe un solo cable."); return; }
     if (!seleccion) { setSeleccion(e); setMensaje(null); return; }
     if (seleccion.equipo === e.equipo && seleccion.puerto === e.puerto) { setSeleccion(null); return; }
@@ -283,6 +286,9 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
     return <G key={m.id} onPress={() => onAbrirContenedor(m.estructuraId)} accessibilityLabel={`${m.nombre}: abrir su contenedor`}>
       <Equipo montaje={m} vista={fichas[m.modeloId]?.vista} carcasa={fichas[m.modeloId]?.frente.disposicion?.colorCarcasa}
         x={X(c.x)} y={Y(c.y + c.alto)} w={c.ancho * k} h={c.alto * k} k={k} />
+      {devices[m.id]?.status && devices[m.id].status !== "operativo" ? <Rect x={X(c.x) - 3} y={Y(c.y + c.alto) - 3} width={c.ancho * k + 6}
+        height={c.alto * k + 6} fill={devices[m.id].status === "retirado" ? "#F3F4F6" : "none"} fillOpacity={devices[m.id].status === "retirado" ? 0.6 : 0}
+        stroke={COLOR_STATUS[devices[m.id].status]} strokeWidth={2} rx={3} strokeDasharray={devices[m.id].status === "retirado" ? "4 3" : undefined} /> : null}
       {extremosResaltados.includes(m.id)
         ? <Rect x={X(c.x) - 5} y={Y(c.y + c.alto) - 5} width={c.ancho * k + 10} height={c.alto * k + 10} fill="none" stroke={RESALTE} strokeWidth={3} rx={4} /> : null}
     </G>;
@@ -301,17 +307,22 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
     const linea = puntos.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
     const aviso = resultados.get(c.id)?.nivel === "AVISO";
     const activo = cableElegido === c.id || foco === c.id;
+    // marcado o de un equipo retirado: punteado (rojo si no funciona), sin perder su color
+    const fuera = !cableActivo(c, devices);
     return <G key={c.id} onPress={() => tocarCable(c.id)} testID={`escala-cable-${c.id}`}>
       <Polyline points={linea} fill="none" stroke="transparent" strokeWidth={14} />
       {activo ? <Polyline points={linea} fill="none" stroke="#93C5FD" strokeWidth={10} strokeOpacity={0.7} strokeLinejoin="round" /> : null}
-      <Polyline points={linea} fill="none" stroke={color} strokeWidth={activo ? 3.5 : 2.5} strokeLinejoin="round" />
+      <Polyline points={linea} fill="none" stroke={color} strokeWidth={activo ? 3.5 : 2.5} strokeLinejoin="round"
+        strokeDasharray={fuera ? "6 5" : undefined} strokeOpacity={fuera && c.estado?.estado !== "no-funciona" ? 0.55 : 1} />
+      {c.estado?.estado === "no-funciona" ? <Polyline points={linea} fill="none" stroke="#DC2626" strokeWidth={1.4} strokeDasharray="3 8" /> : null}
       {aviso ? <Polyline points={linea} fill="none" stroke="#D97706" strokeWidth={1.2} strokeDasharray="7 5" /> : null}
     </G>;
   };
   const dibujarPuertos = (m: (typeof escena.montajes)[number]) => (puertos.get(m.id) ?? []).map(p => {
     const e = { equipo: m.id, puerto: p.id };
     const elegidoAhora = seleccion !== null && seleccion.equipo === e.equipo && seleccion.puerto === e.puerto;
-    return <PuertoDibujo key={`${m.id}:${p.id}`} p={p} X={X} Y={Y} k={k} ocupado={ocupado(e)} elegido={elegidoAhora}
+    const marca = marcaDePuerto(devices[m.id], fichas[m.modeloId], p.id);
+    return <PuertoDibujo key={`${m.id}:${p.id}`} p={p} X={X} Y={Y} k={k} ocupado={ocupado(e)} elegido={elegidoAhora} marca={marca?.estado}
       onPress={p.conectable && puertosTocables ? () => tocarPuerto(e) : undefined} etiqueta={`${m.nombre}, puerto ${p.nombre}`} />;
   });
   const lugarPanel = panel ? escena.estructuras.find(e => e.id === panel) : undefined;
@@ -509,9 +520,9 @@ function Equipo({ montaje, vista, carcasa = "#9CA3AF", x, y, w, h, k }: {
 }
 
 /** Conector en su lugar y tamaño real; los que admiten cable se pueden tocar. */
-function PuertoDibujo({ p, X, Y, k, ocupado, elegido, onPress, etiqueta }: {
+function PuertoDibujo({ p, X, Y, k, ocupado, elegido, onPress, etiqueta, marca }: {
   p: PuertoFisico; X: (mm: number) => number; Y: (mm: number) => number; k: number;
-  ocupado: boolean; elegido: boolean; onPress?: () => void; etiqueta: string;
+  ocupado: boolean; elegido: boolean; onPress?: () => void; etiqueta: string; marca?: "no-funciona" | "deshabilitado";
 }) {
   const x = X(p.x), y = Y(p.y + p.alto), w = Math.max(2, p.ancho * k), h = Math.max(2, p.alto * k);
   // área de toque mínima de ~12 px aunque el conector se vea diminuto
@@ -520,8 +531,16 @@ function PuertoDibujo({ p, X, Y, k, ocupado, elegido, onPress, etiqueta }: {
     {onPress ? <Rect x={x - toque} y={y - toque} width={w + 2 * toque} height={h + 2 * toque} fill="transparent" /> : null}
     <Rect x={x} y={y} width={w} height={h} fill={p.familia === "DC-JACK" || p.familia === "TERMINAL" ? "#111827" : "#1F2937"}
       stroke={elegido ? "#2563EB" : ocupado ? "#16A34A" : onPress ? "#CBD5E1" : "#6B7280"} strokeWidth={elegido ? 2.5 : ocupado ? 1.5 : 0.75} />
+    {marca === "no-funciona" ? <>
+      <Rect x={x} y={y} width={w} height={h} fill="#DC2626" fillOpacity={0.55} stroke="#DC2626" strokeWidth={1.5} />
+      <Line x1={x} y1={y} x2={x + w} y2={y + h} stroke="#FFFFFF" strokeWidth={1.2} />
+      <Line x1={x + w} y1={y} x2={x} y2={y + h} stroke="#FFFFFF" strokeWidth={1.2} />
+    </> : marca === "deshabilitado"
+      ? <Rect x={x} y={y} width={w} height={h} fill="#9CA3AF" fillOpacity={0.8} stroke="#6B7280" strokeWidth={1} strokeDasharray="2 2" /> : null}
   </G>;
 }
+
+const COLOR_STATUS: Record<string, string> = { falla: "#DC2626", mantenimiento: "#D97706", retirado: "#9CA3AF", operativo: "#16A34A" };
 
 /** En el móvil la tarjeta sube para no quedar bajo el botón Más. */
 const useAbajo = () => (useWindowDimensions().width <= 600 ? ALTO_BOTON_MAS : 12);

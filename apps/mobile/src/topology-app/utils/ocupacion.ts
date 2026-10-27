@@ -1,5 +1,6 @@
 import { validarOcupacion, type FichaModelo, type Hallazgo } from "@compuzells/core";
 import type { Connection, DeviceInstance, ID } from "../types";
+import { conexionesActivas } from "./estados";
 
 type Extremo = { deviceId: ID; portId?: string };
 
@@ -21,7 +22,8 @@ export function hallazgoOcupacion(
   };
   const la = lado(a), lb = lado(b);
   if (!la || !lb) return null;
-  const conexiones = Object.values(connections).map((c) => ({
+  // un cable marcado no ocupa el puerto: el de reemplazo se pone al lado sin borrar el viejo
+  const conexiones = conexionesActivas(connections, devices).map((c) => ({
     id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort ?? "", hacia: c.targetDeviceId, puertoHacia: c.targetPort ?? "",
   }));
   return validarOcupacion(conexiones, la, lb, ignorar);

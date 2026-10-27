@@ -76,6 +76,19 @@ export interface DeviceModel {
   nuevaDesde?: string;
 }
 
+/** Documentación en campo: un puerto, borne o cable que no funciona o que se dejó sin usar a propósito. */
+export type EstadoMarca = "no-funciona" | "deshabilitado";
+export interface Marca {
+  estado: EstadoMarca;
+  /** Uno de la lista según el tipo de puerto o cable, o el texto de "Otro". */
+  motivo?: string;
+  nota?: string;
+  medicion?: { valor: number; unidad: "V" | "dBm" };
+  /** ISO, se pone sola al marcar */
+  fecha: string;
+  autor?: string;
+}
+
 export interface DeviceConfigField {
   key: string; // etiqueta del campo (IP, Mascara, ... o personalizado)
   value: string;
@@ -108,6 +121,10 @@ export interface DeviceInstance {
   ports?: DevicePort[];
   /** Lugar dentro de su contenedor a escala real (U, altura o x/y en la placa). Se acomoda solo al entrar. */
   montaje?: Posicion;
+  /** Puertos y bornes marcados en campo; clave = id del puerto (en un jack, su polo +). */
+  puertosEstado?: Record<string, Marca>;
+  /** Último cambio de `status` hecho a mano: cuándo, quién y por qué. */
+  estadoCambio?: { motivo?: string; fecha: string; autor?: string };
   x: number;
   y: number;
 }
@@ -133,6 +150,8 @@ export interface Connection {
   creadoEn?: number;
   /** true si el técnico eligió el color porque en sitio el cable no es el de la norma. */
   colorManual?: boolean;
+  /** Cable marcado en campo: sigue dibujado, pero el análisis lo trata como desconectado. */
+  estado?: Marca;
 }
 
 /** El diagrama de topología es la "hoja" completa: agrupa todo lo que hay

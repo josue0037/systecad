@@ -462,7 +462,7 @@ export default function BetaApp() {
             pantallaCompleta={completa} onPantallaCompleta={setPantallaCompleta}
             onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id })}
             focoInicial={pestana === "lienzo" ? lugar.foco : null}
-            onSalida={seguirSalida} />
+            onSalida={seguirSalida} autor={usuario?.nombre} />
         </View>
       </View>
       {pestana === "escala" ? <View style={{ flex: 1, minHeight: 0 }}>

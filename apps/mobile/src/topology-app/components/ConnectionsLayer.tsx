@@ -5,6 +5,7 @@ import { useLocatePulse } from "../utils/useLocatePulse";
 import { grosorEnPantalla } from "../utils/nivelDetalle";
 import { Connection } from "../types";
 import { colorDeCable } from "../utils/colorCable";
+import type { SituacionCable } from "../utils/estados";
 import { medioCable, muestrearRuta, rutasOrtogonales, trazoRuta, type FichaModelo, type Resultado } from '@compuzells/core';
 
 interface NodePos {
@@ -32,6 +33,8 @@ interface Props {
   zoom?: number;
   /** El lienzo pregunta aquí qué cable hay bajo un punto (en el ejemplo los edificios quedan encima de los cables). */
   buscarCable?: MutableRefObject<((p: NodePos, preferido?: string | null) => string | null) | null>;
+  /** Estado de campo del cable: marcado, de un equipo retirado o en un puerto que no funciona. */
+  situacion?: (c: Connection) => SituacionCable | undefined;
 }
 
 
@@ -93,6 +96,7 @@ export default function ConnectionsLayer({
   highlightNonce,
   zoom = 1,
   buscarCable,
+  situacion,
 }: Props) {
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
@@ -112,7 +116,8 @@ export default function ConnectionsLayer({
 
   // --- geometría derivada: extremos, ruta en ángulo recto y puntos para el toque ---
   const lines: { connectionId: string; pts: NodePos[] }[] = [];
-  const art: { c: Connection; d: string; color: string; aviso: boolean; bloqueo: boolean; polo?: { x: number; y: number; signo: string } }[] = [];
+  const art: { c: Connection; d: string; color: string; aviso: boolean; bloqueo: boolean; polo?: { x: number; y: number; signo: string };
+    estado?: SituacionCable; medio?: NodePos }[] = [];
   const trazos: { c: Connection; A: NodePos; B: NodePos; color: string; aviso: boolean; bloqueo: boolean; signo?: string }[] = [];
   for (const c of connections) {
     const aRaw = getDevicePos(c.sourceDeviceId);
@@ -135,7 +140,10 @@ export default function ConnectionsLayer({
   trazos.forEach(({ c, color, aviso, bloqueo, signo }, i) => {
     const pts = muestrearRuta(rutas[i].puntos);
     const medio = pts[Math.floor(pts.length / 2)];
-    art.push({ c, d: trazoRuta(rutas[i].puntos), color, aviso, bloqueo, polo: signo && medio ? { ...medio, signo } : undefined });
+    const estado = situacion?.(c);
+    // el +/− se corre a un lado cuando a la mitad va la marca del estado
+    const polo = signo && medio ? { x: estado && estado !== 'puerto-roto' ? medio.x + 20 * g : medio.x, y: medio.y, signo } : undefined;
+    art.push({ c, d: trazoRuta(rutas[i].puntos), color, aviso, bloqueo, polo, estado, medio });
     lines.push({ connectionId: c.id, pts });
   });
   const linesRef = useRef(lines);
@@ -192,25 +200,36 @@ export default function ConnectionsLayer({
             </Marker>
           ))}
         </Defs>
-{art.map(({ c, d, color, aviso, bloqueo, polo }) => (
-          <React.Fragment key={c.id}>{bloqueo && <Path d={d} fill="none" stroke="#FFFFFF" strokeWidth={7 * g} strokeLinecap="round" />}
+{art.map(({ c, d, color, aviso, bloqueo, polo, estado, medio }) => {
+          // marcado o retirado: punteado con su color real; deshabilitado y retirado, además, tenue
+          const fuera = estado === 'no-funciona' || estado === 'deshabilitado' || estado === 'retirado';
+          return <React.Fragment key={c.id}>{bloqueo && <Path d={d} fill="none" stroke="#FFFFFF" strokeWidth={7 * g} strokeLinecap="round" />}
           <Path
             d={d}
             fill="none"
             stroke={color}
             strokeWidth={(bloqueo ? 4 : 3) * g}
-            strokeDasharray={bloqueo ? `${7 * g} ${6 * g}` : undefined}
+            strokeDasharray={bloqueo || fuera ? `${7 * g} ${6 * g}` : undefined}
+            strokeOpacity={estado === 'deshabilitado' || estado === 'retirado' ? 0.5 : 1}
             strokeLinecap="round"
             strokeLinejoin="round"
             markerEnd={`url(#arrow-${c.id})`}
           />
           {aviso && <Path d={d} fill="none" stroke="#D97706" strokeWidth={1.5 * g} strokeDasharray={`${7 * g} ${5 * g}`} />}
+          {(estado === 'no-funciona' || estado === 'puerto-roto') && <Path d={d} fill="none" stroke="#DC2626" strokeWidth={1.5 * g} strokeDasharray={`${3 * g} ${9 * g}`} />}
+          {fuera && medio && <React.Fragment>
+            <Circle cx={medio.x} cy={medio.y} r={9 * g} fill={estado === 'no-funciona' ? '#DC2626' : '#6B7280'} stroke="#FFFFFF" strokeWidth={2 * g} />
+            {estado === 'no-funciona'
+              ? <Path d={`M${medio.x - 4 * g},${medio.y - 4 * g} L${medio.x + 4 * g},${medio.y + 4 * g} M${medio.x + 4 * g},${medio.y - 4 * g} L${medio.x - 4 * g},${medio.y + 4 * g}`}
+                stroke="#FFFFFF" strokeWidth={2.2 * g} strokeLinecap="round" />
+              : <Path d={`M${medio.x - 5 * g},${medio.y} L${medio.x + 5 * g},${medio.y}`} stroke="#FFFFFF" strokeWidth={2.2 * g} strokeLinecap="round" />}
+          </React.Fragment>}
           {polo && <React.Fragment>
             <Circle cx={polo.x} cy={polo.y} r={8 * g} fill="#FFFFFF" stroke={color} strokeWidth={2 * g} />
             <SvgText x={polo.x} y={polo.y + 4.5 * g} fontSize={13 * g} fontWeight="900" textAnchor="middle" fill="#111827">{polo.signo}</SvgText>
           </React.Fragment>}
-          </React.Fragment>
-        ))}
+          </React.Fragment>;
+        })}
       </Svg>
 
       {highlight && art.some(({ c }) => c.id === highlight) && (
