@@ -3,9 +3,9 @@ import { LayoutChangeEvent, ScrollView, Text, TouchableOpacity, View, useWindowD
 import Svg, { Circle, G, Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Maximize, Minus, Plus, Trash2 } from "lucide-react-native";
 import {
-  ANCHO_RIEL_19_MM, ESTRUCTURAS, MM_POR_U, armarEscena, cajaMontaje, colorMedio, cuerpoMontaje, describirCable, escalaPantalla,
-  limitesEscena, medioCable, medidasDe, puertosFisicos, rutaCable, textoMedida, validarDiagrama, validarMontajes,
-  type ConexionDiagrama, type Montaje, type Posicion, type PuertoFisico,
+  ANCHO_RIEL_19_MM, ESTRUCTURAS, MM_POR_U, ZONA_SUELTOS, armarEscena, cajaMontaje, colorMedio, cuerpoMontaje, describirCable, escalaPantalla,
+  limitesEscena, medioCable, medidasDe, moverMontaje, puertosFisicos, rutaCable, textoMedida, validarDiagrama, validarMontajes,
+  type ConexionDiagrama, type Escena, type Montaje, type Posicion, type PuertoFisico,
 } from "@compuzells/core";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
 import { useZoomGestos } from "../topology-app/utils/useZoomGestos";
@@ -45,12 +45,14 @@ interface Props {
   contenedorResaltado?: ID | null;
   /** Tocar un equipo abre su contenedor. */
   onAbrirContenedor: (id: ID) => void;
+  /** Tocar un equipo sin contenedor lo muestra en el lienzo. */
+  onAbrirEquipo?: (id: ID) => void;
   soloLectura?: boolean;
 }
 
 /** Vista física: cada contenedor del lienzo es una torre, rack o gabinete con sus medidas, y cada
  *  equipo va en su lugar, todo a una sola escala. Los cables son los mismos del lienzo. */
-export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbrirContenedor, soloLectura = false }: Props) {
+export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbrirContenedor, onAbrirEquipo, soloLectura = false }: Props) {
   const containers = useDataStore(s => s.containers);
   const buildings = useDataStore(s => s.buildings);
   const devices = useDataStore(s => s.devices);
@@ -58,6 +60,7 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   const deviceModels = useDataStore(s => s.deviceModels);
   const addConnection = useDataStore(s => s.addConnection);
   const deleteConnection = useDataStore(s => s.deleteConnection);
+  const releaseDevice = useDataStore(s => s.releaseDevice);
   const fichas = useCatalogStore(s => s.fichas);
 
   const [area, setArea] = useState({ ancho: 0, alto: 0 });
@@ -68,6 +71,8 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   const [foco, setFoco] = useState<ID | null>(cableResaltado ?? null);
   const [panel, setPanel] = useState<ID | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
+  // equipo que se iba a salir de su estructura: se pregunta antes de sacarlo
+  const [sacar, setSacar] = useState<{ id: ID; nombre: string; lugar: string } | null>(null);
   const vRef = useRef<ScrollView>(null), hRef = useRef<ScrollView>(null);
   const areaRef = useRef<View>(null);
   const desplazado = useRef({ x: 0, y: 0 });
@@ -101,8 +106,9 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
       return 0;
     };
     const lugares = Object.values(containers).sort(orden).map(c => ({ id: c.id, estructura: estructuraDe(c), nombre: c.name }));
-    const equipos = Object.values(devices).filter(d => d.containerId && containers[d.containerId]).map(d => ({
-      id: d.id, modeloId: d.modelId, lugarId: d.containerId!, nombre: nombres.get(d.id) ?? "Equipo",
+    // los que no tienen contenedor también van: flotan en la zona "Sin contenedor" para no perder sus cables
+    const equipos = Object.values(devices).map(d => ({
+      id: d.id, modeloId: d.modelId, lugarId: d.containerId && containers[d.containerId] ? d.containerId : null, nombre: nombres.get(d.id) ?? "Equipo",
       medidas: medidasDeModelo(d.modelId), posicion: d.montaje,
     }));
     return armarEscena(lugares, equipos);
@@ -272,6 +278,19 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
     return lista;
   });
 
+  function abrirEquipo(m: Montaje) {
+    const contenedor = m.estructuraId === ZONA_SUELTOS ? m.noCabeEn : m.estructuraId;
+    if (contenedor) onAbrirContenedor(contenedor);
+    else onAbrirEquipo?.(m.id);
+  }
+  // zona "Sin contenedor": no es estructura, abarca los equipos que flotan
+  const zona = (() => {
+    const dentro = escena.montajes.filter(m => m.estructuraId === ZONA_SUELTOS).map(m => cajas.get(m.id)!);
+    if (!dentro.length) return null;
+    const x0 = Math.min(...dentro.map(c => c.x)) - 60, x1 = Math.max(...dentro.map(c => c.x + c.ancho)) + 60;
+    return { x0, x1, alto: Math.max(...dentro.map(c => c.y + c.alto)) + 60 };
+  })();
+  const sinContenedor = escena.montajes.filter(m => m.estructuraId === ZONA_SUELTOS && !m.noCabeEn).length;
   const elegido = cableElegido ? cables.find(c => c.c.id === cableElegido) : undefined;
   const focoDibujado = foco ? cables.find(c => c.c.id === foco) : undefined;
   const frente = escena.montajes.filter(m => extremosResaltados.includes(m.id));
@@ -283,17 +302,21 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
 
   const dibujarEquipo = (m: (typeof escena.montajes)[number]) => {
     const c = cajas.get(m.id)!;
-    return <G key={m.id} onPress={() => onAbrirContenedor(m.estructuraId)} accessibilityLabel={`${m.nombre}: abrir su contenedor`}>
+    const contenedor = m.estructuraId === ZONA_SUELTOS ? m.noCabeEn : m.estructuraId;
+    return <G key={m.id} onPress={() => abrirEquipo(m)}
+      accessibilityLabel={contenedor ? `${m.nombre}: abrir su contenedor` : `${m.nombre}: sin contenedor, ver en el lienzo`}>
       <Equipo montaje={m} vista={fichas[m.modeloId]?.vista} carcasa={fichas[m.modeloId]?.frente.disposicion?.colorCarcasa}
         x={X(c.x)} y={Y(c.y + c.alto)} w={c.ancho * k} h={c.alto * k} k={k} />
       {devices[m.id]?.status && devices[m.id].status !== "operativo" ? <Rect x={X(c.x) - 3} y={Y(c.y + c.alto) - 3} width={c.ancho * k + 6}
         height={c.alto * k + 6} fill={devices[m.id].status === "retirado" ? "#F3F4F6" : "none"} fillOpacity={devices[m.id].status === "retirado" ? 0.6 : 0}
         stroke={COLOR_STATUS[devices[m.id].status]} strokeWidth={2} rx={3} strokeDasharray={devices[m.id].status === "retirado" ? "4 3" : undefined} /> : null}
+      {m.noCabeEn ? <Rect x={X(c.x) - 3} y={Y(c.y + c.alto) - 3} width={c.ancho * k + 6} height={c.alto * k + 6} fill="none"
+        stroke="#DC2626" strokeWidth={2} strokeDasharray="5 3" rx={3} /> : null}
       {extremosResaltados.includes(m.id)
         ? <Rect x={X(c.x) - 5} y={Y(c.y + c.alto) - 5} width={c.ancho * k + 10} height={c.alto * k + 10} fill="none" stroke={RESALTE} strokeWidth={3} rx={4} /> : null}
     </G>;
   };
-  const dibujarRotulo = (r: (typeof rotulos)[number]) => <G key={`r:${r.m.id}`} onPress={() => onAbrirContenedor(r.m.estructuraId)}>
+  const dibujarRotulo = (r: (typeof rotulos)[number]) => <G key={`r:${r.m.id}`} onPress={() => abrirEquipo(r.m)}>
     <Polyline points={`${r.desde},${r.yEquipo} ${r.x - 6},${r.y} ${r.x - 2},${r.y}`} fill="none" stroke="#9CA3AF" strokeWidth={0.75} strokeDasharray="3 2" />
     <SvgText x={r.x} y={r.y + 4} fontSize={12} fill={extremosResaltados.includes(r.m.id) ? RESALTE : "#111827"}
       fontWeight={extremosResaltados.includes(r.m.id) ? "700" : "400"} fontFamily={LETRA}>
@@ -349,11 +372,11 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
       </Text> : null}
       {resaltado ? <Text style={{ padding: 8, backgroundColor: "#DBEAFE", color: "#1E3A8A" }} testID="escala-resaltado">
         {fueraDeEscala.length
-          ? `Cable de ${nombres.get(resaltado.sourceDeviceId)} a ${nombres.get(resaltado.targetDeviceId)}: ${fueraDeEscala.map(id => nombres.get(id)).join(" y ")} no está en un contenedor, así que aquí no se dibuja.`
+          ? `Cable de ${nombres.get(resaltado.sourceDeviceId)} a ${nombres.get(resaltado.targetDeviceId)}: ${fueraDeEscala.map(id => nombres.get(id)).join(" y ")} no tiene ficha con puertos, así que aquí no se dibuja.`
           : `Cable de ${nombres.get(resaltado.sourceDeviceId)} a ${nombres.get(resaltado.targetDeviceId)}. Tócalo otra vez para ver su detalle, o toca un extremo para abrir su contenedor.`}
       </Text> : null}
       {hallazgos.length > 0 || sinLugar.length > 0 ? <Text style={{ padding: 8, backgroundColor: "#FEE2E2", color: "#7F1D1D", fontSize: 12 }} numberOfLines={3}>
-        {[...hallazgos.map(h => h.mensaje), ...sinLugar.map(e => `${e.nombre} no cabe en ${escena.estructuras.find(l => l.id === e.lugarId)?.nombre}`)].join(" · ")}
+        {[...hallazgos.map(h => h.mensaje), ...sinLugar.map(e => `${e.nombre} no cabe en ${escena.estructuras.find(l => l.id === e.lugarId)?.nombre}: está flotando en Sin contenedor`)].join(" · ")}
       </Text> : null}
       <View ref={areaRef} style={{ flex: 1, touchAction: "pan-x pan-y" } as any} onLayout={medir} testID="escala-real">
         <ScrollView ref={vRef} style={{ flex: 1 }} contentContainerStyle={{ minHeight: "100%" }} scrollEventThrottle={16}
@@ -362,7 +385,17 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
             onScroll={e => { desplazado.current.x = e.nativeEvent.contentOffset.x; }}>
             <Svg width={ancho} height={alto}>
               <Line x1={0} y1={suelo} x2={ancho} y2={suelo} stroke="#CBD5E1" strokeWidth={1} />
-              {escena.estructuras.map(lugar => {
+              {zona ? <G testID="escala-zona-sueltos">
+                <Rect x={X(zona.x0)} y={Y(zona.alto)} width={(zona.x1 - zona.x0) * k} height={zona.alto * k} fill="#F8FAFC"
+                  stroke="#94A3B8" strokeWidth={1.2} strokeDasharray="6 4" rx={6} />
+                <SvgText x={X((zona.x0 + zona.x1) / 2)} y={suelo + 20} textAnchor="middle" fontSize={12} fontWeight="700" fill="#475569" fontFamily={LETRA}>
+                  Sin contenedor
+                </SvgText>
+                <SvgText x={X((zona.x0 + zona.x1) / 2)} y={suelo + 36} textAnchor="middle" fontSize={11} fill="#6B7280" fontFamily={LETRA}>
+                  {sinContenedor ? `flotando · ${sinContenedor} sin contenedor` : "flotando"}
+                </SvgText>
+              </G> : null}
+              {escena.estructuras.filter(l => l.id !== ZONA_SUELTOS).map(lugar => {
                 const est = ESTRUCTURAS[lugar.estructura];
                 const x = X(lugar.xMm), w = est.anchoMm * k, h = est.altoMm * k, y = Y(est.altoMm);
                 const faltan = sinLugar.filter(e => e.lugarId === lugar.id).length;
@@ -405,7 +438,16 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
       {lugarPanel ? <PanelEstructura lugarId={lugarPanel.id} estructura={lugarPanel.estructura} nombre={lugarPanel.nombre ?? ""}
         montajes={escena.montajes.filter(m => m.estructuraId === lugarPanel.id)} sinLugar={sinLugar.filter(e => e.lugarId === lugarPanel.id)}
         soloLectura={soloLectura} onAbrir={() => onAbrirContenedor(lugarPanel.id)} onCerrar={() => setPanel(null)}
-        hallazgos={hallazgos.flatMap(h => h.montajes)} /> : null}
+        hallazgos={hallazgos.flatMap(h => h.montajes)} escena={escena}
+        onAviso={setMensaje} onSaldria={m => setSacar({ id: m.id, nombre: m.nombre ?? "El equipo", lugar: lugarPanel.nombre ?? ESTRUCTURAS[lugarPanel.estructura].nombre })} /> : null}
+      {sacar ? <View style={pregunta} testID="escala-sacar" accessibilityRole="alert">
+        <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>¿Desea sacar del contenedor?</Text>
+        <Text style={{ color: "#374151" }}>{`${sacar.nombre} saldría de ${sacar.lugar}. Sus cables se conservan y queda flotando en Sin contenedor.`}</Text>
+        <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
+          <BotonTexto texto="Cancelar" onPress={() => setSacar(null)} testID="escala-sacar-cancelar" />
+          <BotonTexto texto="Sacar del contenedor" peligro onPress={() => { releaseDevice(sacar.id); setSacar(null); setMensaje(null); }} testID="escala-sacar-si" />
+        </View>
+      </View> : null}
       {elegido ? <DetalleCable cable={elegido.c} largoMm={elegido.largoMm} nombres={nombres}
         hallazgos={resultados.get(elegido.c.id)?.hallazgos.map(h => h.mensaje) ?? []}
         onQuitar={soloLectura ? undefined : () => {
@@ -545,6 +587,9 @@ const COLOR_STATUS: Record<string, string> = { falla: "#DC2626", mantenimiento: 
 /** En el móvil la tarjeta sube para no quedar bajo el botón Más. */
 const useAbajo = () => (useWindowDimensions().width <= 600 ? ALTO_BOTON_MAS : 12);
 
+// confirmación sobre la hoja, arriba y al centro: no la tapa el panel de la estructura ni el botón Más
+const pregunta = { position: "absolute" as const, top: 56, left: 12, right: 12, marginHorizontal: "auto" as const, maxWidth: 440, padding: 14, gap: 8,
+  borderRadius: 10, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 12 };
 const tarjeta = { position: "absolute" as const, left: 12, right: 12, bottom: 12, padding: 12, gap: 4, borderRadius: 8, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1" };
 
 function BotonTexto({ texto, onPress, peligro, testID }: { texto: string; onPress: () => void; peligro?: boolean; testID?: string }) {
@@ -562,21 +607,25 @@ function Flecha({ etiqueta, onPress, children }: { etiqueta: string; onPress: ()
 }
 
 /** Estructura elegida: su modelo, y el lugar de cada equipo con flechas para moverlo. */
-function PanelEstructura({ lugarId, estructura, nombre, montajes, sinLugar, hallazgos, soloLectura, onAbrir, onCerrar }: {
+function PanelEstructura({ lugarId, estructura, nombre, montajes, sinLugar, hallazgos, soloLectura, onAbrir, onCerrar, escena, onAviso, onSaldria }: {
   lugarId: ID; estructura: string; nombre: string; montajes: Montaje[]; sinLugar: { id: string; nombre: string; medidas: { anchoMm: number; altoMm: number } }[];
   hallazgos: string[]; soloLectura: boolean; onAbrir: () => void; onCerrar: () => void;
+  escena: Escena; onAviso: (texto: string | null) => void; onSaldria: (m: Montaje) => void;
 }) {
   const updateContainer = useDataStore(s => s.updateContainer);
   const fijarMontajes = useDataStore(s => s.fijarMontajes);
   const est = ESTRUCTURAS[estructura];
-  const opciones = Object.values(ESTRUCTURAS);
+  const opciones = Object.values(ESTRUCTURAS).filter(o => o.tipo !== "zona");
   // en pantalla ancha va a un lado para no tapar la estructura que se está acomodando
   const ancha = useWindowDimensions().width >= 900;
   // mover uno guarda también el lugar de los que se acomodaron solos, para que no se reacomoden
+  // nunca deja un estado inválido: si toca a otro intercambian lugares; si se saldría, se pregunta
   const mover = (m: Montaje, dx: number, dy: number) => {
-    const p = m.posicion;
-    const nueva: Posicion = "u" in p ? { u: p.u + dy } : "alturaMm" in p ? { alturaMm: p.alturaMm + dy * 100 } : { xMm: p.xMm + dx * 20, yMm: p.yMm + dy * 20 };
-    fijarMontajes({ ...Object.fromEntries(montajes.map(o => [o.id, o.posicion])), [m.id]: nueva });
+    const r = moverMontaje(escena, m.id, { dx, dy });
+    if (r.tipo === "saldria") { onSaldria(m); return; }
+    if (r.tipo === "bloqueado") { onAviso(r.mensaje); return; }
+    onAviso(r.tipo === "intercambio" ? `${m.nombre} y ${montajes.find(o => o.id === r.con)?.nombre ?? "el otro equipo"} intercambiaron lugares.` : null);
+    fijarMontajes({ ...Object.fromEntries(montajes.map(o => [o.id, o.posicion])), ...r.posiciones });
   };
   const abajo = useAbajo();
   return <View style={[tarjeta, ancha ? { left: undefined, top: 12, width: 400 } : { maxHeight: "50%", bottom: abajo }]} testID="escala-panel">
@@ -615,7 +664,7 @@ function PanelEstructura({ lugarId, estructura, nombre, montajes, sinLugar, hall
         </View>;
       })}
       {sinLugar.map(e => <Text key={e.id} style={{ color: "#B91C1C", fontSize: 12, paddingVertical: 4 }}>
-        {`${e.nombre} (${textoMedida(e.medidas.anchoMm)} × ${textoMedida(e.medidas.altoMm)}) no cabe: elige otra estructura o sácalo del contenedor.`}
+        {`${e.nombre} (${textoMedida(e.medidas.anchoMm)} × ${textoMedida(e.medidas.altoMm)}) no cabe y está flotando: elige otra estructura o sácalo del contenedor.`}
       </Text>)}
     </ScrollView>
   </View>;

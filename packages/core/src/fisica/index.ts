@@ -97,9 +97,11 @@ export const MEDIDAS_EQUIPO: Record<string, MedidasEquipo> = {
     fuente: 'EPEVER IPower IP1000-11: 298.3 × 231.5 × 98.5 mm' },
 };
 
-export type TipoEstructura = 'torre' | 'rack' | 'gabinete' | 'soporte';
+export type TipoEstructura = 'torre' | 'rack' | 'gabinete' | 'soporte' | 'zona';
 /** Estructuras donde el equipo va en x/y sobre una placa o un bastidor. */
 const enPlaca = (tipo: TipoEstructura) => tipo === 'gabinete' || tipo === 'soporte';
+/** Id de la estructura "Sin contenedor": equipos flotando en fila, sin reglas de cupo. */
+export const ZONA_SUELTOS = 'zona-sueltos';
 
 export interface Estructura extends Medidas {
   id: string;
@@ -128,6 +130,9 @@ export const ESTRUCTURAS: Record<string, Estructura> = {
   'soporte-2p': { id: 'soporte-2p', tipo: 'soporte', modelo: 'Soporte a piso para 2 paneles', nombre: 'Soporte a piso para 2 paneles en vertical', rotulo: 'Soporte 2 paneles',
     anchoMm: 2400, altoMm: 2800, fondoMm: 1500, margenMm: 20,
     fuente: 'aprox.: dos módulos de 1134 × 2278 mm lado a lado, a ~0.5 m del piso' },
+  // no es una estructura real: su ancho lo dan los equipos que flotan en ella
+  [ZONA_SUELTOS]: { id: ZONA_SUELTOS, tipo: 'zona', modelo: 'Sin contenedor', nombre: 'Sin contenedor (flotando)', rotulo: 'Sin contenedor',
+    anchoMm: 0, altoMm: 0, fondoMm: 0, fuente: 'equipos sin contenedor o que no caben en el suyo' },
 };
 
 /** Dónde va un equipo dentro de su estructura. */
@@ -142,6 +147,8 @@ export interface Montaje {
   nombre?: string;
   /** Medidas propias; si faltan, las de MEDIDAS_EQUIPO. */
   medidas?: MedidasEquipo;
+  /** Flotando porque no cupo: el contenedor donde debería ir. */
+  noCabeEn?: string;
 }
 export interface EstructuraEnSitio { id: string; estructura: string; xMm: number; nombre?: string }
 export interface Escena { estructuras: EstructuraEnSitio[]; montajes: Montaje[] }
@@ -175,6 +182,7 @@ export function cajaMontaje(escena: Escena, montaje: Montaje): CajaMm {
   }
   if (est.tipo === 'torre' && 'alturaMm' in p)
     return { x: lugar.xMm + est.anchoMm / 2 - med.anchoMm / 2, y: p.alturaMm - med.altoMm / 2, ancho: med.anchoMm, alto: med.altoMm };
+  if (est.tipo === 'zona' && 'xMm' in p) return { x: lugar.xMm + p.xMm, y: p.yMm, ancho: med.anchoMm, alto: med.altoMm };
   if (enPlaca(est.tipo) && 'xMm' in p) {
     const m = est.margenMm ?? 0;
     return { x: lugar.xMm + m + p.xMm, y: m + p.yMm, ancho: med.anchoMm, alto: med.altoMm };
@@ -194,6 +202,7 @@ export function validarMontajes(escena: Escena): HallazgoMontaje[] {
   for (const { m, c } of cajas) {
     const lugar = escena.estructuras.find(e => e.id === m.estructuraId)!;
     const est = ESTRUCTURAS[lugar.estructura];
+    if (est.tipo === 'zona') continue;
     const margen = est.margenMm ?? 0;
     const interior: CajaMm = enPlaca(est.tipo)
       ? { x: lugar.xMm + margen, y: margen, ancho: est.anchoMm - 2 * margen, alto: est.altoMm - 2 * margen }
@@ -207,7 +216,7 @@ export function validarMontajes(escena: Escena): HallazgoMontaje[] {
   }
   for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
     const a = cajas[i], b = cajas[j];
-    if (a.m.estructuraId === b.m.estructuraId && encima(a.c, b.c))
+    if (a.m.estructuraId === b.m.estructuraId && a.m.estructuraId !== ZONA_SUELTOS && encima(a.c, b.c))
       hallazgos.push({ nivel: 'BLOQUEO', codigo: 'ENCIMADOS', montajes: [a.m.id, b.m.id],
         mensaje: `${a.m.nombre ?? a.m.id} y ${b.m.nombre ?? b.m.id} ocupan el mismo lugar` });
   }
@@ -329,36 +338,41 @@ export function acomodar(estructura: string, ocupados: Omit<Montaje, 'estructura
 }
 
 export interface LugarLienzo { id: string; estructura: string; nombre: string }
-export interface EquipoLienzo { id: string; modeloId: string; lugarId: string; nombre: string; medidas: MedidasEquipo; posicion?: Posicion }
+/** `lugarId` null: el equipo no está en ningún contenedor y va a la zona "Sin contenedor". */
+export interface EquipoLienzo { id: string; modeloId: string; lugarId: string | null; nombre: string; medidas: MedidasEquipo; posicion?: Posicion }
 
 /** Separación entre estructuras: deja sitio a los rótulos que van a la derecha de cada una. */
 const SEPARACION_ESTRUCTURAS_MM = 1300;
+/** Separación entre equipos que flotan en fila. */
+const SEPARACION_SUELTOS_MM = 150;
 
 /**
  * El sitio a escala a partir del lienzo: cada contenedor es una estructura, lado a lado en el orden dado,
- * y cada equipo va donde se acomodó. Los que no tienen lugar guardado se acomodan solos; los que ya no
- * caben quedan en `sinLugar`.
+ * y cada equipo va donde se acomodó. Los que no tienen lugar guardado se acomodan solos. Los que no tienen
+ * contenedor, o ya no caben en el suyo (`sinLugar`), flotan en fila en la zona "Sin contenedor", al final,
+ * para que sus cables no se pierdan.
  */
 export function armarEscena(lugares: LugarLienzo[], equipos: EquipoLienzo[]): { escena: Escena; sinLugar: EquipoLienzo[]; acomodados: Map<string, Posicion> } {
   const estructuras: EstructuraEnSitio[] = [];
   let x = 0;
   for (const l of lugares) {
     const est = ESTRUCTURAS[l.estructura];
-    if (!est) continue;
+    if (!est || est.tipo === 'zona') continue;
     estructuras.push({ id: l.id, estructura: l.estructura, xMm: x, nombre: l.nombre });
     x += est.anchoMm + SEPARACION_ESTRUCTURAS_MM;
   }
   const montajes: Montaje[] = [];
   const sinLugar: EquipoLienzo[] = [];
   const acomodados = new Map<string, Posicion>();
-  const como = (e: EquipoLienzo, posicion: Posicion): Montaje =>
-    ({ id: e.id, modeloId: e.modeloId, estructuraId: e.lugarId, posicion, nombre: e.nombre, medidas: e.medidas });
+  const como = (e: EquipoLienzo, estructuraId: string, posicion: Posicion): Montaje =>
+    ({ id: e.id, modeloId: e.modeloId, estructuraId, posicion, nombre: e.nombre, medidas: e.medidas });
   const valida = (tipo: TipoEstructura, p: Posicion) => tipo === 'rack' ? 'u' in p : tipo === 'torre' ? 'alturaMm' in p : 'xMm' in p;
   const pendientes: EquipoLienzo[] = [];
+  const sueltos: EquipoLienzo[] = [];
   for (const e of equipos) {
-    const lugar = estructuras.find(s => s.id === e.lugarId);
-    if (!lugar) continue;
-    if (e.posicion && valida(ESTRUCTURAS[lugar.estructura].tipo, e.posicion)) montajes.push(como(e, e.posicion));
+    const lugar = e.lugarId ? estructuras.find(s => s.id === e.lugarId) : undefined;
+    if (!lugar) { sueltos.push(e); continue; }
+    if (e.posicion && valida(ESTRUCTURAS[lugar.estructura].tipo, e.posicion)) montajes.push(como(e, lugar.id, e.posicion));
     else pendientes.push(e);
   }
   for (const e of pendientes) {
@@ -366,9 +380,84 @@ export function armarEscena(lugares: LugarLienzo[], equipos: EquipoLienzo[]): { 
     const posicion = acomodar(lugar.estructura, montajes.filter(m => m.estructuraId === e.lugarId), e);
     if (!posicion) { sinLugar.push(e); continue; }
     acomodados.set(e.id, posicion);
-    montajes.push(como(e, posicion));
+    montajes.push(como(e, lugar.id, posicion));
+  }
+  const flotan = [...sinLugar, ...sueltos];
+  if (flotan.length) {
+    estructuras.push({ id: ZONA_SUELTOS, estructura: ZONA_SUELTOS, xMm: x, nombre: 'Sin contenedor' });
+    let avance = 0;
+    for (const e of flotan) {
+      montajes.push({ ...como(e, ZONA_SUELTOS, { xMm: avance, yMm: 0 }), ...(sinLugar.includes(e) && e.lugarId ? { noCabeEn: e.lugarId } : {}) });
+      avance += e.medidas.anchoMm + SEPARACION_SUELTOS_MM;
+    }
   }
   return { escena: { estructuras, montajes }, sinLugar, acomodados };
+}
+
+// --- Mover un equipo dentro de su estructura ---
+
+/** Paso de las flechas: 1 U en rack, 100 mm en torre y 20 mm en placa. */
+export interface Paso { dx: number; dy: number }
+
+export type ResultadoMover =
+  | { tipo: 'movido'; posiciones: Record<string, Posicion> }
+  | { tipo: 'intercambio'; con: string; posiciones: Record<string, Posicion> }
+  /** El paso lo dejaría fuera de su estructura: no se mueve y se pregunta si se saca del contenedor. */
+  | { tipo: 'saldria' }
+  | { tipo: 'bloqueado'; mensaje: string };
+
+const desplazar = (p: Posicion, paso: Paso): Posicion =>
+  'u' in p ? { u: p.u + paso.dy } : 'alturaMm' in p ? { alturaMm: p.alturaMm + paso.dy * 100 } : { xMm: p.xMm + paso.dx * 20, yMm: p.yMm + paso.dy * 20 };
+
+/**
+ * Mueve un paso un equipo de su estructura sin dejar nunca un estado inválido:
+ * si toca a otro equipo intercambian lugares, si se saldría no se mueve (`saldria`).
+ * `posiciones` trae el lugar nuevo de los equipos que cambian.
+ */
+export function moverMontaje(escena: Escena, id: string, paso: Paso): ResultadoMover {
+  const a = escena.montajes.find(m => m.id === id);
+  if (!a) return { tipo: 'bloqueado', mensaje: 'Ese equipo ya no está en la vista.' };
+  const nombre = (m: Montaje) => m.nombre ?? m.id;
+  const con = (cambios: Record<string, Posicion>): Escena =>
+    ({ ...escena, montajes: escena.montajes.map(m => cambios[m.id] ? { ...m, posicion: cambios[m.id] } : m) });
+  const fallas = (e: Escena, ids: string[]) => validarMontajes(e).filter(h => h.montajes.some(m => ids.includes(m)));
+  const antes = fallas(escena, [id]);
+  const nueva = desplazar(a.posicion, paso);
+  const despues = fallas(con({ [id]: nueva }), [id]);
+  // solo se pregunta si estaba dentro: un equipo que ya estaba fuera puede volver a acomodarse
+  if (despues.some(h => h.codigo === 'NO_CABE') && !antes.some(h => h.codigo === 'NO_CABE')) return { tipo: 'saldria' };
+  const choque = despues.find(h => h.codigo === 'ENCIMADOS' && !antes.some(p => p.codigo === 'ENCIMADOS' && p.montajes.join() === h.montajes.join()));
+  if (!choque) return { tipo: 'movido', posiciones: { [id]: nueva } };
+
+  const b = escena.montajes.find(m => m.id === choque.montajes.find(x => x !== id))!;
+  const lugar = escena.estructuras.find(e => e.id === a.estructuraId)!;
+  const est = ESTRUCTURAS[lugar.estructura];
+  const opciones: Record<string, Posicion>[] = [];
+  const pa = a.posicion, pb = b.posicion;
+  if ('u' in pa && 'u' in pb) {
+    // los dos conservan el tramo de U que ocupaban juntos; solo se invierte el orden
+    const ua = unidadesDe(medidasDe(a)), ub = unidadesDe(medidasDe(b));
+    const base = Math.min(pa.u, pb.u);
+    opciones.push(pa.u < pb.u ? { [b.id]: { u: base }, [a.id]: { u: base + ub } } : { [a.id]: { u: base }, [b.id]: { u: base + ua } });
+  } else if ('alturaMm' in pa && 'alturaMm' in pb) {
+    const ha = medidasDe(a).altoMm, hb = medidasDe(b).altoMm;
+    const baseA = pa.alturaMm - ha / 2, baseB = pb.alturaMm - hb / 2;
+    const base = Math.min(baseA, baseB);
+    const hueco = Math.max(0, Math.max(baseA + ha, baseB + hb) - base - ha - hb);
+    opciones.push(baseA < baseB
+      ? { [b.id]: { alturaMm: base + hb / 2 }, [a.id]: { alturaMm: base + hb + hueco + ha / 2 } }
+      : { [a.id]: { alturaMm: base + ha / 2 }, [b.id]: { alturaMm: base + ha + hueco + hb / 2 } });
+  } else if ('xMm' in pa && 'xMm' in pb) {
+    opciones.push({ [a.id]: pb, [b.id]: pa });
+    // con medidas distintas, por el centro
+    const ma = medidasDe(a), mb = medidasDe(b);
+    const centro = (p: { xMm: number; yMm: number }, de: MedidasEquipo, para: MedidasEquipo) =>
+      ({ xMm: p.xMm + de.anchoMm / 2 - para.anchoMm / 2, yMm: p.yMm + de.altoMm / 2 - para.altoMm / 2 });
+    opciones.push({ [a.id]: centro(pb, mb, ma), [b.id]: centro(pa, ma, mb) });
+  }
+  const buena = opciones.find(o => fallas(con(o), [a.id, b.id]).length === 0);
+  if (buena) return { tipo: 'intercambio', con: b.id, posiciones: buena };
+  return { tipo: 'bloqueado', mensaje: `No se pueden intercambiar: ${nombre(a)} no cabe en el lugar de ${nombre(b)} en ${lugar.nombre ?? est.nombre}.` };
 }
 
 // --- Puertos y cables en la vista física ---
@@ -445,7 +534,8 @@ const salida = (p: PuertoFisico): [number, number] => {
 export function rutaCable(escena: Escena, a: ExtremoFisico, b: ExtremoFisico, carril: number): { puntos: [number, number][]; largoMm: number } {
   const [ax, ay] = salida(a.puerto), [bx, by] = salida(b.puerto);
   let puntos: [number, number][];
-  if (a.estructuraId === b.estructuraId) {
+  // en la zona flotante los equipos van en fila sobre el suelo: el cable corre a ras de suelo
+  if (a.estructuraId === b.estructuraId && a.estructuraId !== ZONA_SUELTOS) {
     const lugar = escena.estructuras.find(e => e.id === a.estructuraId)!;
     // por el costado izquierdo: el derecho lleva los rótulos de los equipos
     const lado = lugar.xMm - 30 - carril * 15;

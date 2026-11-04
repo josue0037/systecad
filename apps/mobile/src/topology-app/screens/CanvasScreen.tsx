@@ -476,6 +476,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
       setTimeout(() => desplazarA(0, 0, false), 0);
       // los equipos anidados se miden después de dibujarse: se espera un poco antes de centrar
       if (focoInicial) setTimeout(() => setPendingFocusId(focoInicial), 250);
+    } else if (focoInicial) {
+      // un equipo suelto en el lienzo (por ejemplo, desde Escala real): se centra en él
+      setTimeout(() => setPendingFocusId(focoInicial), 250);
     } else if (desplazamientoPrevio.current) {
       const previo = desplazamientoPrevio.current;
       desplazamientoPrevio.current = null;

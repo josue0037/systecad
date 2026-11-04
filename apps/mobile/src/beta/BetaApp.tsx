@@ -467,7 +467,8 @@ export default function BetaApp() {
       </View>
       {pestana === "escala" ? <View style={{ flex: 1, minHeight: 0 }}>
         <EscalaReal key={`${lugar.cable ?? ""}|${lugar.contenedor ?? ""}`} cableResaltado={lugar.cable} contenedorResaltado={lugar.contenedor}
-          soloLectura={ejemplo} onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id, cable: lugar.cable })} />
+          soloLectura={ejemplo} onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id, cable: lugar.cable })}
+          onAbrirEquipo={id => ir({ pestana: "lienzo", foco: id })} />
       </View> : null}
       {pestana === "nodos" ? <View style={{ flex: 1, minHeight: 0 }}>
         {aviso ? <TouchableOpacity onPress={() => setAviso(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>

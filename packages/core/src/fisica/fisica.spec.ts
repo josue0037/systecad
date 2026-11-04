@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { FichaModeloSchema } from '../ficha';
 import {
-  ESCENA_IMAGEN_ENCARGADO, MEDIDAS_EQUIPO, MM_POR_U, acomodar, armarEscena, cajaMontaje, medidasEquipo, cuerpoMontaje, puertosFisicos, rutaCable, escalaPantalla, limitesEscena, textoMedida, validarMontajes, type Escena,
+  ESCENA_IMAGEN_ENCARGADO, MEDIDAS_EQUIPO, MM_POR_U, ZONA_SUELTOS, acomodar, armarEscena, moverMontaje, cajaMontaje, medidasEquipo, cuerpoMontaje, puertosFisicos, rutaCable, escalaPantalla, limitesEscena, textoMedida, validarMontajes, type Escena, type Posicion,
 } from './index';
 
 const dir = resolve(__dirname, '../../../db/catalogo/fichas');
@@ -134,4 +134,97 @@ test('equipos del site: OLT y ODF caben en el rack de 24U y la antena sectorial 
   expect(sinLugar).toEqual([]);
   expect(validarMontajes(escena)).toEqual([]);
   expect(cajaMontaje(escena, escena.montajes.find(m => m.id === 'olt-deltastream-8p-ds-p7001-08')!).alto).toBeCloseTo(MM_POR_U);
+});
+
+// --- Equipos flotantes y mover sin encimar ni salirse ---
+
+const med = (id: string) => medidasEquipo(id);
+const equipo = (id: string, modeloId: string, lugarId: string | null, posicion?: Posicion) =>
+  ({ id, modeloId, lugarId, nombre: id, medidas: med(modeloId), posicion });
+
+test('un equipo sin contenedor flota en la zona "Sin contenedor", al final y en fila', () => {
+  const { escena } = armarEscena([{ id: 'torre', estructura: 'stz-45', nombre: 'Torre' }], [
+    equipo('plato', 'antena-plato-25dbi-c060900d021a', 'torre'),
+    equipo('suelto 1', 'mikrotik-hex-s-rb760igs', null),
+    equipo('suelto 2', 'switch-8p-metalico-ls108g', null),
+  ]);
+  expect(escena.estructuras.map(e => e.id)).toEqual(['torre', ZONA_SUELTOS]);
+  const s1 = cajaMontaje(escena, escena.montajes.find(m => m.id === 'suelto 1')!);
+  const s2 = cajaMontaje(escena, escena.montajes.find(m => m.id === 'suelto 2')!);
+  expect(s1.x).toBeGreaterThan(450);
+  expect(s1.y).toBe(0);
+  expect(s2.x).toBeGreaterThan(s1.x + s1.ancho);
+  expect(validarMontajes(escena)).toEqual([]);
+  // su cable corre a ras de suelo
+  const ruta = rutaCable(escena, { estructuraId: ZONA_SUELTOS, puerto: { ...s1, id: 'a', nombre: 'a', familia: 'RJ45', cara: 'frente', conectable: true } },
+    { estructuraId: ZONA_SUELTOS, puerto: { ...s2, id: 'b', nombre: 'b', familia: 'RJ45', cara: 'frente', conectable: true } }, 0);
+  expect(ruta.puntos[1][1]).toBe(60);
+});
+
+test('un equipo que no cabe en su contenedor también flota, marcado', () => {
+  const muchos = Array.from({ length: 9 }, (_, i) => equipo(`plato ${i}`, 'antena-plato-25dbi-c060900d021a', 'torre'));
+  const { escena, sinLugar } = armarEscena([{ id: 'torre', estructura: 'stz-45', nombre: 'Torre' }], muchos);
+  expect(sinLugar.length).toBeGreaterThan(0);
+  const flotando = escena.montajes.filter(m => m.estructuraId === ZONA_SUELTOS);
+  expect(flotando.map(m => m.id)).toEqual(sinLugar.map(e => e.id));
+  expect(flotando.every(m => m.noCabeEn === 'torre')).toBe(true);
+});
+
+const torreConDos = () => armarEscena([{ id: 'torre', estructura: 'stz-45', nombre: 'Torre' }], [
+  equipo('plato', 'antena-plato-25dbi-c060900d021a', 'torre', { alturaMm: 2500 }),
+  equipo('sector', 'antena-sectorial-am-5g19-120', 'torre', { alturaMm: 1700 }),
+]).escena;
+
+test('en la torre, al tocar a otro equipo intercambian lugares sin encimarse', () => {
+  const escena = torreConDos();
+  let r = moverMontaje(escena, 'plato', { dx: 0, dy: -1 });
+  let e = escena;
+  // baja de 100 en 100 mm hasta tocar a la sectorial
+  while (r.tipo === 'movido') {
+    e = { ...e, montajes: e.montajes.map(m => r.tipo === 'movido' && r.posiciones[m.id] ? { ...m, posicion: r.posiciones[m.id] } : m) };
+    r = moverMontaje(e, 'plato', { dx: 0, dy: -1 });
+  }
+  expect(r.tipo).toBe('intercambio');
+  if (r.tipo !== 'intercambio') return;
+  expect(r.con).toBe('sector');
+  const final: Escena = { ...e, montajes: e.montajes.map(m => r.posiciones[m.id] ? { ...m, posicion: r.posiciones[m.id] } : m) };
+  expect(validarMontajes(final)).toEqual([]);
+  const alto = (id: string) => (final.montajes.find(m => m.id === id)!.posicion as { alturaMm: number }).alturaMm;
+  expect(alto('plato')).toBeLessThan(alto('sector'));
+});
+
+test('en el rack se intercambian aunque ocupen distintas U', () => {
+  const escena: Escena = { estructuras: [{ id: 'rack', estructura: 'eirl-5524', xMm: 0 }], montajes: [
+    { id: 'olt', modeloId: 'olt-deltastream-8p-ds-p7001-08', estructuraId: 'rack', posicion: { u: 10 } },
+    { id: 'switch', modeloId: 'switch-16p-tl-sg1016d', estructuraId: 'rack', posicion: { u: 11 }, medidas: { ...med('switch-16p-tl-sg1016d'), altoMm: 80 } },
+  ] };
+  const r = moverMontaje(escena, 'olt', { dx: 0, dy: 1 });
+  expect(r).toEqual({ tipo: 'intercambio', con: 'switch', posiciones: { switch: { u: 10 }, olt: { u: 12 } } });
+});
+
+test('si el paso lo saca de la estructura, no se mueve y pregunta', () => {
+  const escena = torreConDos();
+  const arriba = { ...escena, montajes: escena.montajes.map(m => m.id === 'plato' ? { ...m, posicion: { alturaMm: 2990 } } : m) };
+  expect(moverMontaje(arriba, 'plato', { dx: 0, dy: 1 })).toEqual({ tipo: 'saldria' });
+  const rack: Escena = { estructuras: [{ id: 'rack', estructura: 'eirl-5524', xMm: 0 }], montajes: [
+    { id: 'rb', modeloId: 'mikrotik-rb4011igs-rm', estructuraId: 'rack', posicion: { u: 1 } }] };
+  expect(moverMontaje(rack, 'rb', { dx: 0, dy: -1 })).toEqual({ tipo: 'saldria' });
+});
+
+test('en el gabinete, si no caben al intercambiar, no se mueve y avisa', () => {
+  const escena: Escena = { estructuras: [{ id: 'gab', estructura: 'pst-5030-30a', xMm: 0, nombre: 'Gabinete' }], montajes: [
+    { id: 'hex', nombre: 'hEX S', modeloId: 'mikrotik-hex-s-rb760igs', estructuraId: 'gab', posicion: { xMm: 0, yMm: 196 } },
+    { id: 'mppt', nombre: 'MPPT', modeloId: 'mppt-30a-voc100-xtra3210n', estructuraId: 'gab', posicion: { xMm: 0, yMm: 30 } },
+  ] };
+  const r = moverMontaje(escena, 'hex', { dx: 0, dy: -1 });
+  expect(r.tipo).toBe('bloqueado');
+  if (r.tipo === 'bloqueado') expect(r.mensaje).toContain('No se pueden intercambiar');
+});
+
+test('en el gabinete dos equipos del mismo tamaño se intercambian', () => {
+  const escena: Escena = { estructuras: [{ id: 'gab', estructura: 'pst-5030-30a', xMm: 0 }], montajes: [
+    { id: 'a', modeloId: 'mikrotik-hex-s-rb760igs', estructuraId: 'gab', posicion: { xMm: 10, yMm: 100 } },
+    { id: 'b', modeloId: 'mikrotik-hex-s-rb760igs', estructuraId: 'gab', posicion: { xMm: 130, yMm: 100 } },
+  ] };
+  expect(moverMontaje(escena, 'a', { dx: 1, dy: 0 })).toEqual({ tipo: 'intercambio', con: 'b', posiciones: { a: { xMm: 130, yMm: 100 }, b: { xMm: 10, yMm: 100 } } });
 });
