@@ -125,14 +125,46 @@ describe('entrar', () => {
     assert.equal(llamadas[0].cuerpo?.correo, 'tecnico@ejemplo.com');
     assert.equal(llamadas[0].cuerpo?.acepto, TERMINOS_VERSION);
   });
-  test('sin aceptar los términos (o con una versión vieja): 400 y no consulta la hoja', async () => {
-    respuestaHoja = { ok: true, registrado: true };
-    for (const acepto of [undefined, true, '2020-01-01']) {
+  test('una versión de términos que no es la vigente: 400 y no consulta la hoja', async () => {
+    respuestaHoja = { ok: true, registrado: true, terminos: TERMINOS_VERSION };
+    for (const acepto of [true, '2020-01-01', '']) {
       const r = await entrar({ request: await peticion({ credencial: await firmar(google()), acepto }), env });
       assert.equal(r.status, 400);
       assert.equal(r.headers.get('set-cookie'), null);
     }
     assert.equal(llamadas.length, 0);
+  });
+  test('ya aceptó la versión vigente: entra sin la casilla y la hoja no anota de nuevo', async () => {
+    respuestaHoja = { ok: true, registrado: true, nombre: 'Téc', terminos: TERMINOS_VERSION };
+    const r = await entrar({ request: await peticion({ credencial: await firmar(google()) }), env });
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { ok: true, nombre: 'Téc', correo: 'tecnico@ejemplo.com' });
+    assert.match(r.headers.get('set-cookie') ?? '', /Max-Age=43200;/);
+    assert.equal('acepto' in (llamadas[0].cuerpo ?? {}), false);
+  });
+  test('primera vez o términos nuevos: 409 TERMINOS y sin cookie hasta marcar la casilla', async () => {
+    for (const terminos of [undefined, '', '2020-01-01']) {
+      respuestaHoja = { ok: true, registrado: true, terminos };
+      const r = await entrar({ request: await peticion({ credencial: await firmar(google()) }), env });
+      assert.equal(r.status, 409);
+      assert.equal((await r.json() as { codigo: string }).codigo, 'TERMINOS');
+      assert.equal(r.headers.get('set-cookie'), null);
+    }
+  });
+  test('correo no aprobado sin casilla: 403 (no se le piden términos)', async () => {
+    respuestaHoja = { ok: true, registrado: false };
+    assert.equal((await entrar({ request: await peticion({ credencial: await firmar(google()) }), env })).status, 403);
+  });
+  test('mantener la sesión abierta: cookie y firma de 30 días', async () => {
+    respuestaHoja = { ok: true, registrado: true, terminos: TERMINOS_VERSION };
+    const r = await entrar({ request: await peticion({ credencial: await firmar(google()), mantener: true }), env });
+    const galleta = r.headers.get('set-cookie') ?? '';
+    assert.match(galleta, /Max-Age=2592000; HttpOnly; Secure; SameSite=Strict$/);
+    const sesion = await leerSesion(new Request(ORIGEN, { headers: { cookie: galleta.split(';')[0] } }), SECRETO);
+    assert.ok(sesion && sesion.exp > Date.now() / 1000 + 29 * 24 * 3600);
+    // solo true alarga la sesión
+    const r2 = await entrar({ request: await peticion({ credencial: await firmar(google()), mantener: 'sí' }), env });
+    assert.match(r2.headers.get('set-cookie') ?? '', /Max-Age=43200;/);
   });
   test('la página de entrada pide la misma versión de términos que el servidor', () => {
     const js = readFileSync(new URL('../public/entrar.js', import.meta.url), 'utf8');

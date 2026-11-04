@@ -3,7 +3,10 @@
 import { base64url } from './jwt.ts';
 
 export const COOKIE = '__Host-systecad';
+/** Sesión normal (equipo compartido): 12 horas. */
 export const DURACION_S = 12 * 60 * 60;
+/** "Mantener la sesión abierta en este equipo": 30 días. */
+export const DURACION_LARGA_S = 30 * 24 * 60 * 60;
 
 export interface Sesion { correo: string; exp: number }
 
@@ -14,8 +17,8 @@ async function llave(secreto: string) {
   return crypto.subtle.importKey('raw', texto.encode(secreto), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }
 
-export async function firmarSesion(correo: string, secreto: string, ahora = Date.now()): Promise<string> {
-  const datos = aB64(texto.encode(JSON.stringify({ correo, exp: Math.floor(ahora / 1000) + DURACION_S })));
+export async function firmarSesion(correo: string, secreto: string, ahora = Date.now(), duracion = DURACION_S): Promise<string> {
+  const datos = aB64(texto.encode(JSON.stringify({ correo, exp: Math.floor(ahora / 1000) + duracion })));
   const firma = new Uint8Array(await crypto.subtle.sign('HMAC', await llave(secreto), texto.encode(datos)));
   return `${datos}.${aB64(firma)}`;
 }
@@ -36,5 +39,5 @@ export async function leerSesion(request: Request, secreto: string | undefined, 
   }
 }
 
-export const cookieSesion = (valor: string) => `${COOKIE}=${valor}; Path=/; Max-Age=${DURACION_S}; HttpOnly; Secure; SameSite=Strict`;
+export const cookieSesion = (valor: string, duracion = DURACION_S) => `${COOKIE}=${valor}; Path=/; Max-Age=${duracion}; HttpOnly; Secure; SameSite=Strict`;
 export const cookieBorrada = () => `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;

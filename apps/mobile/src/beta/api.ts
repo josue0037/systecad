@@ -41,12 +41,13 @@ export async function enviar(ruta: "/api/feedback" | "/api/validacion", cuerpo: 
   }
 }
 
-function irAEntrar() {
-  if (typeof location !== "undefined") location.replace("/entrar");
+function irAEntrar(salio = false) {
+  // ?salio=1: la página de entrada apaga la entrada automática de Google tras cerrar sesión
+  if (typeof location !== "undefined") location.replace(salio ? "/entrar?salio=1" : "/entrar");
 }
 
 /** Cierra la sesión (borra la cookie en el servidor) y vuelve a la página de entrada. */
 export async function salir() {
   try { await fetch("/api/salir", { method: "POST", credentials: "same-origin" }); } catch { /* igual se sale */ }
-  irAEntrar();
+  irAEntrar(true);
 }
