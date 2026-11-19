@@ -30,6 +30,46 @@ export interface AlmacenNodos {
   borrar(id: string): Promise<void>;
 }
 
+// ---------- Estado de nube ----------
+
+/** Estados posibles de sincronización de un nodo con la nube R2. */
+export type EstadoSync =
+  | "pendiente"
+  | "subiendo"
+  | "en-nube"
+  | "conflicto"
+  | "error"
+  | "borrado-remoto"
+  | "solo-lectura";
+
+/** Estado de nube de un nodo: qué versión está en R2 y si hay algo pendiente. */
+export interface EstadoNube {
+  id: string;
+  /** SHA-256 del correo del técnico que «dueño» del nodo en la nube (U1). */
+  carpeta: string;
+  /** Etag de R2; null = nunca subido. */
+  version: string | null;
+  /** ISO cuando se confirmó la subida; null = nunca. */
+  subido: string | null;
+  /** `actualizado` de la copia que se subió; si cambió durante el PUT, sigue pendiente (U2). */
+  subidoDe: string | null;
+  /** true si hay un cambio local por subir. */
+  pendiente: boolean;
+  estado: EstadoSync;
+  /** Cuántos reintentos consecutivos fallaron; vuelve a 0 con cualquier ok. */
+  intentos: number;
+  /** Último mensaje de error, si aplica. */
+  ultimoError: string | null;
+}
+
+export interface AlmacenEstadoNube {
+  leer(id: string): Promise<EstadoNube | null>;
+  guardar(estado: EstadoNube): Promise<void>;
+  borrar(id: string): Promise<void>;
+  /** Nodos pendientes de subir, filtrados por carpeta (U1). */
+  pendientes(carpeta: string): Promise<EstadoNube[]>;
+}
+
 const esObjeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const cuenta = (v: unknown) => (esObjeto(v) ? Object.keys(v).length : 0);
 
@@ -83,19 +123,36 @@ export function nombreArchivo(nombre: string, hoy = new Date()): string {
 
 const sinDatos = ({ datos: _datos, ...resumen }: NodoGuardado): ResumenNodo => resumen;
 
+/** EstadoNube inicial para un nodo nuevo. */
+export function estadoNubeInicial(id: string, carpeta: string): EstadoNube {
+  return { id, carpeta, version: null, subido: null, subidoDe: null, pendiente: false, estado: "pendiente", intentos: 0, ultimoError: null };
+}
+
 /** Para pruebas y para navegadores sin IndexedDB no se usa: ahí no hay dónde guardar. */
-export function almacenMemoria(): AlmacenNodos {
+export function almacenMemoria(): { nodos: AlmacenNodos; nube: AlmacenEstadoNube } {
   const nodos = new Map<string, NodoGuardado>();
+  const nube = new Map<string, EstadoNube>();
   return {
-    listar: async () => ordenarNodos([...nodos.values()].map(sinDatos)),
-    leer: async (id) => nodos.get(id) ?? null,
-    guardar: async (nodo) => { nodos.set(nodo.id, { ...nodo }); },
-    borrar: async (id) => { nodos.delete(id); },
+    nodos: {
+      listar: async () => ordenarNodos([...nodos.values()].map(sinDatos)),
+      leer: async (id) => nodos.get(id) ?? null,
+      guardar: async (nodo) => { nodos.set(nodo.id, { ...nodo }); },
+      borrar: async (id) => { nodos.delete(id); },
+    },
+    nube: {
+      leer: async (id) => nube.get(id) ?? null,
+      guardar: async (estado) => { nube.set(estado.id, { ...estado }); },
+      borrar: async (id) => { nube.delete(id); },
+      pendientes: async (carpeta) =>
+        [...nube.values()].filter(e => e.carpeta === carpeta && e.pendiente),
+    },
   };
 }
 
 const BASE = "systecad-campo";
 const TABLA = "nodos";
+const TABLA_NUBE = "nube";
+const VERSION = 2;
 
 function pedir<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolver, fallar) => {
@@ -104,8 +161,17 @@ function pedir<T>(req: IDBRequest<T>): Promise<T> {
   });
 }
 
-/** IndexedDB del navegador; null si no existe (o la bloquea el modo privado). */
-export function almacenIndexedDB(): AlmacenNodos | null {
+/** Espera a que una transacción termina de verdad, no a que se encolen sus peticiones. */
+function esperarTransaccion(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolver, fallar) => {
+    tx.oncomplete = () => resolver();
+    tx.onerror = () => fallar(tx.error ?? new Error("No se pudo completar la transacción."));
+    tx.onabort = () => fallar(tx.error ?? new Error("Se abortó la transacción."));
+  });
+}
+
+/** IndexedDB del navegador v2 (nodos + nube); null si no existe o lo bloquea el modo privado. */
+export function almacenIndexedDB(): { nodos: AlmacenNodos; nube: AlmacenEstadoNube } | null {
   let fabrica: IDBFactory | undefined;
   try { fabrica = typeof indexedDB === "undefined" ? undefined : indexedDB; } catch { fabrica = undefined; }
   if (!fabrica) return null;
@@ -113,20 +179,44 @@ export function almacenIndexedDB(): AlmacenNodos | null {
   const base = () => {
     if (!abierta) {
       abierta = new Promise((resolver, fallar) => {
-        const req = fabrica!.open(BASE, 1);
-        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(TABLA)) req.result.createObjectStore(TABLA, { keyPath: "id" }); };
+        const req = fabrica!.open(BASE, VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(TABLA)) db.createObjectStore(TABLA, { keyPath: "id" });
+          if (!db.objectStoreNames.contains(TABLA_NUBE)) db.createObjectStore(TABLA_NUBE, { keyPath: "id" });
+        };
         req.onsuccess = () => resolver(req.result);
         req.onerror = () => { abierta = null; fallar(req.error); };
       });
     }
     return abierta;
   };
-  const tabla = async (modo: IDBTransactionMode) => (await base()).transaction(TABLA, modo).objectStore(TABLA);
+  const transaccion = async (modo: IDBTransactionMode, ...tablas: string[]) => (await base()).transaction(tablas, modo);
+  const tablaNodos = async (modo: IDBTransactionMode) => (await transaccion(modo, TABLA)).objectStore(TABLA);
+  const tablaNube = async (modo: IDBTransactionMode) => (await transaccion(modo, TABLA_NUBE)).objectStore(TABLA_NUBE);
+
   return {
-    listar: async () => ordenarNodos((await pedir((await tabla("readonly")).getAll() as IDBRequest<NodoGuardado[]>)).map(sinDatos)),
-    leer: async (id) => (await pedir((await tabla("readonly")).get(id) as IDBRequest<NodoGuardado | undefined>)) ?? null,
-    guardar: async (nodo) => { await pedir((await tabla("readwrite")).put(nodo)); },
-    borrar: async (id) => { await pedir((await tabla("readwrite")).delete(id)); },
+    nodos: {
+      listar: async () => ordenarNodos((await pedir((await tablaNodos("readonly")).getAll() as IDBRequest<NodoGuardado[]>)).map(sinDatos)),
+      leer: async (id) => (await pedir((await tablaNodos("readonly")).get(id) as IDBRequest<NodoGuardado | undefined>)) ?? null,
+      guardar: async (nodo) => { await pedir((await tablaNodos("readwrite")).put(nodo)); },
+      borrar: async (id) => {
+        // Borra nodo y su estado de nube en una sola transacción (ER regla 4)
+        const tx = await transaccion("readwrite", TABLA, TABLA_NUBE);
+        tx.objectStore(TABLA).delete(id);
+        tx.objectStore(TABLA_NUBE).delete(id);
+        await esperarTransaccion(tx);
+      },
+    },
+    nube: {
+      leer: async (id) => (await pedir((await tablaNube("readonly")).get(id) as IDBRequest<EstadoNube | undefined>)) ?? null,
+      guardar: async (estado) => { await pedir((await tablaNube("readwrite")).put(estado)); },
+      borrar: async (id) => { await pedir((await tablaNube("readwrite")).delete(id)); },
+      pendientes: async (carpeta) => {
+        const todos = await pedir((await tablaNube("readonly")).getAll() as IDBRequest<EstadoNube[]>);
+        return todos.filter(e => e.carpeta === carpeta && e.pendiente);
+      },
+    },
   };
 }
 

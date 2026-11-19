@@ -10,6 +10,8 @@ export interface Entorno {
   HOJA_CLAVE?: string;
   /** Llave secreta de Turnstile. */
   TURNSTILE_SECRET?: string;
+  /** Bucket R2 para los nodos de campo (binding). */
+  NODOS?: unknown;
 }
 
 /**
@@ -17,7 +19,8 @@ export interface Entorno {
  * cuelan al pegarlos en el panel de Cloudflare); vacío cuenta como faltante.
  */
 export function variable(env: Entorno, clave: keyof Entorno): string | undefined {
-  return env[clave]?.trim() || undefined;
+  const valor = env[clave];
+  return typeof valor === 'string' ? valor.trim() || undefined : undefined;
 }
 
 export interface Contexto {

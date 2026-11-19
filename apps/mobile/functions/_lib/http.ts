@@ -1,6 +1,7 @@
 import { TokenInvalido } from './jwt.ts';
 import { leerSesion } from './sesion.ts';
 import { EntradaInvalida, MAX_CUERPO } from './entrada.ts';
+import { VersionDistinta, NodoBorrado, TopeNodos, NoEncontrado } from './almacenNube.ts';
 import { variable, type Contexto, type Entorno } from './tipos.ts';
 
 export const json = (datos: unknown, status = 200) => new Response(JSON.stringify(datos), {
@@ -69,6 +70,11 @@ export async function atender(fn: () => Promise<Response>): Promise<Response> {
     if (e instanceof BotDetectado) return error(403, 'No pudimos confirmar que eres una persona. Intenta de nuevo.');
     if (e instanceof SinPermiso) return error(403, e.message);
     if (e instanceof Limite) return error(429, e.message);
+    // Errores de nube (almacenNube)
+    if (e instanceof VersionDistinta) return json({ tipo: 'conflicto', version: e.version, actualizado: e.actualizado }, 409);
+    if (e instanceof NodoBorrado) return json({ tipo: 'borrado', borrado: e.fecha }, 410);
+    if (e instanceof TopeNodos) return error(409, e.message);
+    if (e instanceof NoEncontrado) return error(404, e.message);
     const codigo = e instanceof FaltaConfiguracion ? 'C1' : e instanceof FalloInterno ? e.codigo : 'X1';
     console.error(codigo, e instanceof Error ? e.message : e);
     return error(500, `No se pudo completar (código ${codigo}). Intenta más tarde.`);
