@@ -34,7 +34,7 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
 
   const leer = useCallback(() => {
     if (!almacen) { setLista([]); return; }
-    almacen.listar().then(setLista).catch(() => { setLista([]); onAviso("No se pudo leer Mis nodos en este navegador."); });
+    almacen.nodos.listar().then(setLista).catch(() => { setLista([]); onAviso("No se pudo leer Mis nodos en este navegador."); });
   }, [almacen, onAviso]);
   useEffect(leer, [leer, version]);
 

@@ -1,7 +1,7 @@
 // Mis nodos (campo): node --test functions-pruebas/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { almacenMemoria, armarNodo, nombreArchivo, nombreSinRepetir, ordenarNodos, renombrarDatos, resumirDatos } from '../src/beta/nodos.ts';
+import { almacenMemoria, armarNodo, estadoNubeInicial, nombreArchivo, nombreSinRepetir, ordenarNodos, renombrarDatos, resumirDatos } from '../src/beta/nodos.ts';
 
 const topologia = (nombre: string, equipos = 2, conexiones = 1) => JSON.stringify({
   formato: 1,
@@ -48,7 +48,7 @@ test('nombre del respaldo sin acentos ni espacios', () => {
 });
 
 test('el almacén guarda, lista del más reciente al más viejo y borra', async () => {
-  const almacen = almacenMemoria();
+  const almacen = almacenMemoria().nodos;
   await almacen.guardar(armarNodo('a', topologia('Antena'), new Date('2026-10-01T00:00:00Z')));
   await almacen.guardar(armarNodo('b', topologia('Bodega'), new Date('2026-10-20T00:00:00Z')));
   const lista = await almacen.listar();
@@ -58,4 +58,30 @@ test('el almacén guarda, lista del más reciente al más viejo y borra', async 
   await almacen.borrar('a');
   assert.equal(await almacen.leer('a'), null);
   assert.deepEqual(ordenarNodos(await almacen.listar()).map(n => n.id), ['b']);
+});
+
+test('el estado de nube inicial no tiene versión ni está pendiente', () => {
+  // Act
+  const estado = estadoNubeInicial('n1', 'carpeta-de-ana');
+  // Assert
+  assert.deepEqual(estado, {
+    id: 'n1', carpeta: 'carpeta-de-ana', version: null, subido: null, subidoDe: null,
+    pendiente: false, estado: 'pendiente', intentos: 0, ultimoError: null,
+  });
+});
+
+test('el almacén de nube devuelve solo los pendientes de la carpeta de la sesión', async () => {
+  // Arrange
+  const { nube } = almacenMemoria();
+  const ana = estadoNubeInicial('a', 'ana');
+  const beto = estadoNubeInicial('b', 'beto');
+  await nube.guardar({ ...ana, pendiente: true });
+  await nube.guardar({ ...beto, pendiente: true });
+  await nube.guardar({ ...estadoNubeInicial('c', 'ana'), pendiente: false });
+  // Act
+  const pendientes = await nube.pendientes('ana');
+  // Assert
+  assert.deepEqual(pendientes.map(e => e.id), ['a']);
+  await nube.borrar('a');
+  assert.equal(await nube.leer('a'), null);
 });

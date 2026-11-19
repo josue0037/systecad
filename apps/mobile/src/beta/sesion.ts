@@ -7,7 +7,7 @@ import { armarEjemplo } from "./ejemplo";
 import { alLienzoVisible } from "../topology-app/utils/posiciones";
 import { esHex } from "../topology-app/utils/colorCable";
 import { marcaValida } from "../topology-app/utils/estados";
-import { almacenIndexedDB, armarNodo, nombreSinRepetir, nuevoIdNodo, renombrarDatos, type AlmacenNodos } from "./nodos";
+import { almacenIndexedDB, armarNodo, nombreSinRepetir, nuevoIdNodo, renombrarDatos, resumirDatos, type AlmacenNodos, type AlmacenEstadoNube } from "./nodos";
 
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
 export const FORMATO_SESION = 1;
@@ -252,11 +252,11 @@ function ponerEnLienzo(archivo: NonNullable<ReturnType<typeof leerSesion>>) {
 
 // ---------- Mis nodos (campo) ----------
 
-let nodos: AlmacenNodos | null | undefined;
-/** IndexedDB del navegador, o null si no hay dónde guardar nodos. */
-export function almacenNodos(): AlmacenNodos | null {
-  if (nodos === undefined) nodos = almacenIndexedDB();
-  return nodos;
+let almacenes: { nodos: AlmacenNodos; nube: AlmacenEstadoNube } | null | undefined;
+/** IndexedDB v2 del navegador (nodos + nube), o null si no hay dónde guardar. */
+export function almacenNodos(): { nodos: AlmacenNodos; nube: AlmacenEstadoNube } | null {
+  if (almacenes === undefined) almacenes = almacenIndexedDB();
+  return almacenes;
 }
 
 export function nodoAbiertoId(): string | null {
@@ -273,28 +273,45 @@ let ultimoGuardado: string | null = null;
 /**
  * Pone un nodo en el lienzo. Pasa por la misma revisión que un archivo
  * importado; si ya no existe o no es válido, el lienzo no se toca.
+ * Si faltan equipos o cables (catálogo antiguo), se abre en solo lectura (CU5b).
  */
-export async function abrirNodo(id: string): Promise<{ nombre: string; recuperados: number } | null> {
-  const nodo = await almacenNodos()?.leer(id).catch(() => null);
+export async function abrirNodo(id: string): Promise<{
+  nombre: string;
+  recuperados: number;
+  soloLectura: boolean;
+  faltanEquipos: number;
+  faltanCables: number;
+} | null> {
+  const almacN = almacenNodos();
+  if (!almacN) return null;
+  const nodo = await almacN.nodos.leer(id).catch(() => null);
   const archivo = nodo ? leerSesion(nodo.datos) : null;
   if (!nodo || !archivo) return null;
+  // Guarda de pérdida (CU5): comparar qué deja leerSesion vs. qué dice resumirDatos
+  const antes = resumirDatos(nodo.datos);
+  const faltanEq = (antes.equipos ?? 0) - Object.keys(archivo.datos.devices ?? {}).length;
+  const faltanCbl = (antes.conexiones ?? 0) - Object.keys(archivo.datos.connections ?? {}).length;
+  const soloLectura = faltanEq > 0 || faltanCbl > 0;
   // Práctica se guarda tal como está antes de que el nodo ocupe el lienzo
   if (!nodoAbiertoId() && !viendoEjemplo()) escribirSesion();
   ponerEnLienzo(archivo);
   marcarNodo(id);
   ultimoGuardado = JSON.stringify(instantanea());
-  return { nombre: nodo.nombre, recuperados: archivo.recuperados };
+  return { nombre: nodo.nombre, recuperados: archivo.recuperados, soloLectura, faltanEquipos: faltanEq, faltanCables: faltanCbl };
 }
 
 /** Guarda el lienzo en el nodo abierto. "sin-cambios" también cuando no hay nodo abierto o se ve el ejemplo. */
-export async function guardarNodoAbierto(): Promise<"guardado" | "sin-cambios" | "error"> {
-  const id = nodoAbiertoId(), almacenN = almacenNodos();
-  if (!id || !almacenN || viendoEjemplo()) return "sin-cambios";
+export async function guardarNodoAbierto(): Promise<"guardado" | "sin-cambios" | "error" | "solo-lectura"> {
+  const id = nodoAbiertoId(), almacN = almacenNodos();
+  if (!id || !almacN || viendoEjemplo()) return "sin-cambios";
+  // Si el nodo está en solo lectura, no se guarda ni se sube (CU5b)
+  const nubeEstado = await almacN.nube.leer(id).catch(() => null);
+  if (nubeEstado?.estado === "solo-lectura") return "solo-lectura";
   const texto = JSON.stringify(instantanea());
   if (texto === ultimoGuardado) return "sin-cambios";
   try {
-    const previo = await almacenN.leer(id);
-    await almacenN.guardar(armarNodo(id, texto, new Date(), previo));
+    const previo = await almacN.nodos.leer(id);
+    await almacN.nodos.guardar(armarNodo(id, texto, new Date(), previo));
     ultimoGuardado = texto;
     return "guardado";
   } catch {
@@ -326,12 +343,12 @@ function textoVacio(): string {
  * cambia. Devuelve el id, o null si no hay dónde guardarlo.
  */
 export async function crearNodo(nombre: string, conPractica: boolean): Promise<string | null> {
-  const almacenN = almacenNodos();
-  if (!almacenN) return null;
+  const almacN = almacenNodos();
+  if (!almacN) return null;
   try {
-    const existentes = (await almacenN.listar()).map(n => n.nombre);
+    const existentes = (await almacN.nodos.listar()).map(n => n.nombre);
     const base = conPractica ? textoPractica() ?? textoVacio() : textoVacio();
-    return await guardarNuevo(almacenN, renombrarDatos(base, nombreSinRepetir(nombre, existentes)));
+    return await guardarNuevo(almacN.nodos, renombrarDatos(base, nombreSinRepetir(nombre, existentes)));
   } catch {
     return null;
   }
@@ -339,13 +356,13 @@ export async function crearNodo(nombre: string, conPractica: boolean): Promise<s
 
 /** Importar en campo: el archivo se vuelve un nodo nuevo, nunca reemplaza al abierto. */
 export async function importarComoNodo(texto: string): Promise<{ id: string; nombre: string } | null> {
-  const almacenN = almacenNodos();
-  if (!almacenN || texto.length > MAXIMO_ARCHIVO || !leerSesion(texto)) return null;
+  const almacN = almacenNodos();
+  if (!almacN || texto.length > MAXIMO_ARCHIVO || !leerSesion(texto)) return null;
   try {
-    const existentes = (await almacenN.listar()).map(n => n.nombre);
+    const existentes = (await almacN.nodos.listar()).map(n => n.nombre);
     const crudo = JSON.parse(texto) as { datos?: { diagram?: { name?: unknown } } };
     const nombre = nombreSinRepetir(typeof crudo.datos?.diagram?.name === "string" ? crudo.datos.diagram.name : "Nodo importado", existentes);
-    const id = await guardarNuevo(almacenN, renombrarDatos(texto, nombre));
+    const id = await guardarNuevo(almacN.nodos, renombrarDatos(texto, nombre));
     return { id, nombre };
   } catch {
     return null;
@@ -359,13 +376,13 @@ async function guardarNuevo(almacenN: AlmacenNodos, datos: string): Promise<stri
 }
 
 export async function renombrarNodo(id: string, nombre: string): Promise<boolean> {
-  const almacenN = almacenNodos();
-  const nodo = await almacenN?.leer(id).catch(() => null);
-  if (!almacenN || !nodo || !nombre.trim()) return false;
+  const almacN = almacenNodos();
+  const nodo = await almacN?.nodos.leer(id).catch(() => null);
+  if (!almacN || !nodo || !nombre.trim()) return false;
   try {
     // si está abierto, el nombre se cambia también en el lienzo para que el autoguardado no lo regrese
     if (nodoAbiertoId() === id) useDataStore.getState().updateDiagramMeta({ name: nombre.trim() });
-    await almacenN.guardar(armarNodo(id, renombrarDatos(nodo.datos, nombre.trim()), new Date(), nodo));
+    await almacN.nodos.guardar(armarNodo(id, renombrarDatos(nodo.datos, nombre.trim()), new Date(), nodo));
     if (nodoAbiertoId() === id) ultimoGuardado = JSON.stringify(instantanea());
     return true;
   } catch {
@@ -375,10 +392,10 @@ export async function renombrarNodo(id: string, nombre: string): Promise<boolean
 
 /** Borra un nodo; si era el abierto, el lienzo regresa a Práctica. */
 export async function borrarNodo(id: string): Promise<boolean> {
-  const almacenN = almacenNodos();
-  if (!almacenN) return false;
+  const almacN = almacenNodos();
+  if (!almacN) return false;
   try {
-    await almacenN.borrar(id);
+    await almacN.nodos.borrar(id);
     if (nodoAbiertoId() === id) volverAPractica();
     return true;
   } catch {
@@ -388,6 +405,6 @@ export async function borrarNodo(id: string): Promise<boolean> {
 
 /** Descarga un nodo guardado sin abrirlo. */
 export async function textoDeNodo(id: string): Promise<{ nombre: string; texto: string } | null> {
-  const nodo = await almacenNodos()?.leer(id).catch(() => null);
+  const nodo = await almacenNodos()?.nodos.leer(id).catch(() => null);
   return nodo ? { nombre: nodo.nombre, texto: JSON.stringify(JSON.parse(nodo.datos), null, 1) } : null;
 }
