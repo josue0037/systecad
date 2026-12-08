@@ -15,3 +15,4 @@ export * from './recomendaciones';
 export * from './vista';
 export * from './fisica';
 export * from './buscar-modelos';
+export * from './versiones';
