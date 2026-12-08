@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Download, FilePlus2, FolderInput, MapPin, Pencil, Trash2, Undo2 } from "lucide-react-native";
+import { Download, FilePlus2, FolderInput, MapPin, Pencil, RefreshCw, Trash2, Undo2, Upload, Users } from "lucide-react-native";
 import type { ResumenNodo } from "./nodos";
+import { listarCompartidos, type NodoCompartidoResumen } from "./api";
 import { almacenNodos, borrarNodo, crearNodo, renombrarNodo } from "./sesion";
 
 interface Props {
@@ -14,6 +15,13 @@ interface Props {
   onImportar: () => void;
   onDescargar: (id: string) => void;
   onAviso: (texto: string) => void;
+  /** Un validador puede compartir sus nodos (versión 1 en el servidor). */
+  validador: boolean;
+  /** Nodo compartido que se está viendo, o null. */
+  compartidoAbierto: string | null;
+  onVerCompartido: (id: string) => void;
+  /** true si se compartió (la lista de compartidos se vuelve a leer). */
+  onCompartir: (id: string) => Promise<boolean>;
 }
 
 const fecha = (iso: string) => {
@@ -25,7 +33,7 @@ const fecha = (iso: string) => {
  * Mis nodos: las topologías de campo, guardadas en este navegador. Práctica
  * (el lienzo de siempre) no se toca al abrir, crear o borrar un nodo.
  */
-export default function MisNodos({ version, abierto, onAbrir, onPractica, onImportar, onDescargar, onAviso }: Props) {
+export default function MisNodos({ version, abierto, onAbrir, onPractica, onImportar, onDescargar, onAviso, validador, compartidoAbierto, onVerCompartido, onCompartir }: Props) {
   const almacen = almacenNodos();
   const [lista, setLista] = useState<ResumenNodo[] | null>(null);
   const [nombre, setNombre] = useState("");
@@ -37,6 +45,20 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
     almacen.listar().then(setLista).catch(() => { setLista([]); onAviso("No se pudo leer Mis nodos en este navegador."); });
   }, [almacen, onAviso]);
   useEffect(leer, [leer, version]);
+
+  // Compartidos: la versión oficial de cada nodo, en el servidor. Sin servidor la sección no aparece.
+  const [compartidos, setCompartidos] = useState<NodoCompartidoResumen[] | null>(null);
+  const [errorCompartidos, setErrorCompartidos] = useState<string | null>(null);
+  const [sinServidor, setSinServidor] = useState(false);
+  const leerCompartidos = useCallback(() => {
+    setErrorCompartidos(null);
+    listarCompartidos().then(r => {
+      if (r.ok) { setCompartidos(r.datos.nodos); setSinServidor(false); }
+      else { setCompartidos([]); setSinServidor(!!r.sinServidor); setErrorCompartidos(r.mensaje); }
+    });
+  }, []);
+  useEffect(leerCompartidos, [leerCompartidos, version]);
+  const compartir = async (id: string) => { if (await onCompartir(id)) leerCompartidos(); };
 
   const crear = async (conPractica: boolean) => {
     const id = await crearNodo(nombre.trim() || "Nodo nuevo", conPractica);
@@ -77,6 +99,35 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
         <Undo2 size={16} color="#1D4ED8" />
         <Text style={styles.textoAzul}>Volver a Práctica</Text>
       </TouchableOpacity> : null}
+
+      {sinServidor ? null : <View style={styles.crear} testID="nodos-compartidos">
+        <View style={styles.fila}>
+          <Users size={16} color="#115E59" />
+          <Text style={[styles.subtitulo, { flex: 1 }]}>Compartidos</Text>
+          <TouchableOpacity onPress={leerCompartidos} style={styles.boton} accessibilityRole="button" accessibilityLabel="Volver a leer los nodos compartidos">
+            <RefreshCw size={15} color="#1D4ED8" />
+          </TouchableOpacity>
+        </View>
+        <Text style={styles.nota}>La versión oficial de cada nodo, la misma para todos los técnicos. Se abre solo para ver.</Text>
+        {compartidos === null ? <Text style={styles.nota}>Leyendo…</Text>
+          : errorCompartidos ? <Text style={styles.peligroTexto} testID="compartidos-error">{errorCompartidos}</Text>
+          : compartidos.length === 0 ? <Text style={styles.nota} testID="compartidos-vacio">
+            {validador ? "Todavía no hay nodos compartidos. Comparte uno de tus nodos con el botón Compartir." : "Todavía no hay nodos compartidos."}</Text>
+          : compartidos.map(c => <View key={c.id} style={[styles.tarjeta, c.id === compartidoAbierto && styles.tarjetaAbierta]} testID={`compartido-${c.nombre}`}>
+            <View style={styles.fila}>
+              <Text style={styles.nombre} numberOfLines={1}>{c.nombre}</Text>
+              <Text style={styles.insigniaVersion}>v{c.version}</Text>
+              {c.visibilidad === "restringido" ? <Text style={styles.insignia}>Restringido</Text> : null}
+            </View>
+            <Text style={styles.detalle}>{c.equipos} {c.equipos === 1 ? "equipo" : "equipos"} · {c.conexiones} {c.conexiones === 1 ? "cable" : "cables"} · {fecha(c.actualizado)}{c.aprobadoNombre ? ` · aprobó ${c.aprobadoNombre}` : ""}</Text>
+            {c.resumen ? <Text style={styles.detalle}>{c.resumen}</Text> : null}
+            {c.id === compartidoAbierto ? null : <View style={styles.fila}>
+              <TouchableOpacity onPress={() => onVerCompartido(c.id)} style={styles.botonCompartido} accessibilityRole="button" testID={`compartido-ver-${c.nombre}`}>
+                <Text style={styles.textoBlanco}>Ver</Text>
+              </TouchableOpacity>
+            </View>}
+          </View>)}
+      </View>}
 
       <View style={styles.crear} testID="nodos-crear">
         <Text style={styles.subtitulo}>Nuevo nodo</Text>
@@ -133,6 +184,9 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
                 : <TouchableOpacity onPress={() => setRenombrando({ id: n.id, texto: n.nombre })} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Cambiar nombre de ${n.nombre}`}>
                   <Pencil size={15} color="#1D4ED8" /><Text style={styles.textoAzul}>Nombre</Text>
                 </TouchableOpacity>}
+              {validador && !sinServidor ? <TouchableOpacity onPress={() => compartir(n.id)} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Compartir ${n.nombre} con todos los técnicos`} testID={`nodo-compartir-${n.nombre}`}>
+                <Upload size={15} color="#115E59" /><Text style={{ color: "#115E59", fontWeight: "700" }}>Compartir</Text>
+              </TouchableOpacity> : null}
               <TouchableOpacity onPress={() => onDescargar(n.id)} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Descargar respaldo de ${n.nombre}`}>
                 <Download size={15} color="#1D4ED8" /><Text style={styles.textoAzul}>Respaldo</Text>
               </TouchableOpacity>
@@ -167,4 +221,6 @@ const styles = StyleSheet.create({
   nombre: { flex: 1, fontSize: 16, fontWeight: "800", color: "#111827" },
   insignia: { fontSize: 11, fontWeight: "800", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   detalle: { fontSize: 12, color: "#64748B" },
+  insigniaVersion: { fontSize: 11, fontWeight: "800", color: "#115E59", backgroundColor: "#CCFBF1", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  botonCompartido: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 8, backgroundColor: "#115E59" },
 });

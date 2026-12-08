@@ -46,12 +46,12 @@ export function mismoOrigen(request: Request) {
 export class OrigenAjeno extends Error {}
 
 /** Lee un cuerpo JSON pequeño; rechaza otros tipos y tamaños. */
-export async function leerCuerpo(request: Request): Promise<unknown> {
+export async function leerCuerpo(request: Request, maximo = MAX_CUERPO): Promise<unknown> {
   if (!(request.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) throw new EntradaInvalida('se espera JSON');
   const declarado = Number(request.headers.get('content-length') ?? '0');
-  if (declarado > MAX_CUERPO) throw new CuerpoGrande();
+  if (declarado > maximo) throw new CuerpoGrande();
   const crudo = await request.text();
-  if (new TextEncoder().encode(crudo).length > MAX_CUERPO) throw new CuerpoGrande();
+  if (new TextEncoder().encode(crudo).length > maximo) throw new CuerpoGrande();
   try { return JSON.parse(crudo); } catch { throw new EntradaInvalida('JSON no válido'); }
 }
 

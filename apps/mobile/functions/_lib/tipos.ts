@@ -31,6 +31,8 @@ export function variable(env: Entorno, clave: keyof Entorno): string | undefined
 export interface Contexto {
   request: Request;
   env: Entorno;
+  /** Partes de la ruta en archivos como [[ruta]].ts (Cloudflare Pages). */
+  params?: Record<string, string | string[]>;
   /** Solo en el middleware: sirve el archivo o la función que sigue. */
   next?: () => Promise<Response>;
 }

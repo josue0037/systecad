@@ -51,3 +51,39 @@ export async function salir() {
   try { await fetch("/api/salir", { method: "POST", credentials: "same-origin" }); } catch { /* igual se sale */ }
   irAEntrar(true);
 }
+
+// ---------- Nodos compartidos (servidor propio) ----------
+
+export interface NodoCompartidoResumen {
+  id: string; nombre: string; version: number; visibilidad: "todos" | "restringido"; actualizado: string;
+  resumen: string; equipos: number; conexiones: number; aprobadoNombre: string;
+}
+export interface VersionCompartida {
+  nodo: { id: string; nombre: string; versionActual: number; visibilidad: string };
+  version: { numero: number; resumen: string; propuestoNombre: string; aprobadoNombre: string; fecha: string; datos: string };
+}
+/** "sin-servidor": la beta todavía no tiene servidor propio; la sección no se muestra. */
+export type Respuesta<T> = { ok: true; datos: T } | { ok: false; mensaje: string; sinServidor?: boolean };
+
+async function pedirJson<T>(ruta: string, cuerpo?: unknown): Promise<Respuesta<T>> {
+  try {
+    const r = await fetch(ruta, {
+      method: cuerpo === undefined ? "GET" : "POST",
+      credentials: "same-origin",
+      headers: { accept: "application/json", ...(cuerpo === undefined ? {} : { "content-type": "application/json" }) },
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    });
+    if (r.status === 401) { irAEntrar(); return { ok: false, mensaje: "Tu sesión venció." }; }
+    const datos = await r.json().catch(() => null) as (T & { error?: unknown }) | null;
+    if (r.ok && datos) return { ok: true, datos };
+    const mensaje = datos && typeof datos.error === "string" ? datos.error : `No se pudo completar (HTTP ${r.status}).`;
+    return { ok: false, mensaje, sinServidor: r.status === 503 };
+  } catch {
+    return { ok: false, mensaje: "No hubo respuesta del servidor. Revisa tu conexión e intenta de nuevo." };
+  }
+}
+
+export const listarCompartidos = () => pedirJson<{ nodos: NodoCompartidoResumen[] }>("/api/nodos");
+export const leerCompartido = (id: string) => pedirJson<VersionCompartida>(`/api/nodos/${encodeURIComponent(id)}`);
+/** Solo un validador: sube un nodo de Mis nodos como versión 1 (el servidor lo revisa). */
+export const compartirNodo = (datos: string) => pedirJson<{ id: string; version: number }>("/api/nodos", { datos });

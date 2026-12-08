@@ -88,6 +88,14 @@ docker compose exec db psql -U systecad -c 'select fecha, nombre, tipo, ficha, t
 docker compose exec db psql -U systecad -c 'select fecha, nombre, ficha, decision, estado_pr from validacion_beta order by fecha desc limit 20;'
 ```
 
+## Nodos compartidos
+
+Un validador (columna Validador de la pestaña Tecnicos) comparte un nodo desde Mis nodos y queda como versión 1. Todos lo ven en solo lectura, salvo que se restrinja a algunos técnicos. Ver qué hay guardado:
+
+```bash
+docker compose exec db psql -U systecad -c 'select n.nombre, n.version_actual, n.visibilidad, v.aprobado_nombre, v.fecha from nodo_compartido n join version_nodo v on v.nodo_id = n.id and v.numero = n.version_actual;'
+```
+
 ## 6. Actualizar y respaldar
 
 ```bash

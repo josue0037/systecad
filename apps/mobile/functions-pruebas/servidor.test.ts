@@ -6,6 +6,7 @@ import { COOKIE, firmarSesion } from '../functions/_lib/sesion.ts';
 import { onRequestPost as feedback } from '../functions/api/feedback.ts';
 import { onRequestPost as validacion } from '../functions/api/validacion.ts';
 import { onRequestGet as estado } from '../functions/api/estado.ts';
+import { onRequestGet as nodosGet, onRequestPost as nodosPost } from '../functions/api/nodos/[[ruta]].ts';
 
 const SECRETO = 's'.repeat(40);
 const ORIGEN = 'https://systecad.yskrow.com';
@@ -14,7 +15,7 @@ const SERVIDOR = 'https://datos.example';
 const CLAVE = 'c'.repeat(40);
 const env = { SESION_SECRETO: SECRETO, HOJA_URL: 'https://hoja.example/exec', HOJA_CLAVE: 'secreta', TURNSTILE_SECRET: 'ts', SERVIDOR_URL: `${SERVIDOR}/`, SERVIDOR_CLAVE: CLAVE };
 
-interface Llamada { url: string; metodo: string; auth?: string | null; cuerpo?: Record<string, unknown> }
+interface Llamada { url: string; metodo: string; auth?: string | null; cuerpo?: Record<string, unknown>; tecnico?: (string | null)[] }
 const llamadas: Llamada[] = [];
 let tecnico: Record<string, unknown> = { ok: true, registrado: true, nombre: 'Ana López', validador: true, pendientes: [{ ficha: 'de-la-hoja', decision: 'VALIDAR', nombre: 'X' }] };
 let respuestaServidor: () => Response = () => Response.json({ ok: true });
@@ -22,7 +23,8 @@ globalThis.fetch = (async (entrada: RequestInfo | URL, init?: RequestInit) => {
   const url = String(entrada);
   if (url.includes('turnstile')) return Response.json({ success: true });
   const headers = new Headers(init?.headers);
-  llamadas.push({ url, metodo: init?.method ?? 'GET', auth: headers.get('authorization'), cuerpo: init?.body ? JSON.parse(String(init.body)) : undefined });
+  llamadas.push({ url, metodo: init?.method ?? 'GET', auth: headers.get('authorization'), cuerpo: init?.body ? JSON.parse(String(init.body)) : undefined,
+    tecnico: [headers.get('x-systecad-correo'), headers.get('x-systecad-nombre'), headers.get('x-systecad-validador')] });
   if (url.startsWith('https://hoja.example')) return Response.json(tecnico);
   if (url.startsWith('https://datos.example')) return respuestaServidor();
   throw new Error(`fetch inesperado ${url}`);
@@ -90,5 +92,59 @@ describe('con servidor propio', () => {
     assert.equal(r.status, 200);
     assert.equal(alServidor().length, 0);
     assert.equal(llamadas.filter(l => l.cuerpo?.accion === 'feedback').length, 1);
+  });
+});
+
+describe('nodos compartidos', () => {
+  const ID = '0b6f1c1e-7d1a-4c5e-9a55-1f2e3d4c5b6a';
+  const leer = async (ruta: string[]) => nodosGet({ request: new Request(`${ORIGEN}/api/nodos/${ruta.join('/')}`, { headers: { cookie: await cookie() } }), env, params: { ruta } });
+  const escribir = async (ruta: string[], cuerpo: unknown, extra: Record<string, string> = {}) => nodosPost({
+    request: new Request(`${ORIGEN}/api/nodos/${ruta.join('/')}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGEN, cookie: await cookie(), ...extra }, body: JSON.stringify(cuerpo) }),
+    env, params: { ruta } });
+
+  test('reenvía con la clave y el técnico verificado (nombre y permiso de la hoja)', async () => {
+    respuestaServidor = () => Response.json({ ok: true, nodos: [{ id: ID, nombre: 'Torre' }] });
+    const r = await leer([]);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { nodos: [{ id: ID, nombre: 'Torre' }] });
+    const [s] = alServidor();
+    assert.equal(s.url, `${SERVIDOR}/api/beta/nodos`);
+    assert.equal(s.auth, `Bearer ${CLAVE}`);
+    assert.deepEqual(s.tecnico, ['tecnico@ejemplo.com', encodeURIComponent('Ana López'), '1']);
+  });
+
+  test('solo rutas conocidas; lo demás ni llega al servidor', async () => {
+    for (const ruta of [['../usuarios'], [ID, 'propuestas'], [ID, 'versiones', 'x'], ['no-es-id']]) assert.equal((await leer(ruta)).status, 404, ruta.join('/'));
+    assert.equal(alServidor().length, 0);
+    await leer([ID, 'versiones', '3']);
+    assert.equal(alServidor()[0].url, `${SERVIDOR}/api/beta/nodos/${ID}/versiones/3`);
+  });
+
+  test('el "no tienes acceso" del servidor llega tal cual', async () => {
+    respuestaServidor = () => Response.json({ ok: false, error: 'No existe ese nodo o no tienes acceso.' }, { status: 404 });
+    const r = await leer([ID]);
+    assert.equal(r.status, 404);
+    assert.deepEqual(await r.json(), { error: 'No existe ese nodo o no tienes acceso.' });
+  });
+
+  test('compartir manda el nodo; desde otro sitio, 403 sin llegar al servidor', async () => {
+    tecnico = { ...tecnico, validador: false };
+    const r = await escribir([], { datos: '{"formato":1,"datos":{}}' });
+    assert.equal(r.status, 200);
+    assert.deepEqual(alServidor()[0].tecnico?.[2], '0', 'el servidor decide con validador=0');
+    assert.equal((await escribir([], { datos: '{}' }, { origin: 'https://evil.example' })).status, 403);
+    assert.equal(alServidor().length, 1);
+  });
+
+  test('si ya no está en Tecnicos: 401', async () => {
+    tecnico = { ok: true, registrado: false };
+    assert.equal((await leer([])).status, 401);
+    assert.equal(alServidor().length, 0);
+  });
+
+  test('sin servidor configurado: 503 con un mensaje claro', async () => {
+    const r = await nodosGet({ request: new Request(`${ORIGEN}/api/nodos`, { headers: { cookie: await cookie() } }), env: { ...env, SERVIDOR_URL: undefined }, params: {} });
+    assert.equal(r.status, 503);
+    assert.match(((await r.json()) as { error: string }).error, /todavía no están disponibles/);
   });
 });

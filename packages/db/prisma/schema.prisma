@@ -476,3 +476,56 @@ model ValidacionBeta {
   @@index([estadoPr])
   @@map("validacion_beta")
 }
+
+// ---------------------------------------------------------------------------
+// Nodos compartidos: una versión oficial por nodo, que ven todos los técnicos
+// (o solo una lista, si el nodo es restringido). Cada versión se guarda
+// completa y nunca se edita: el historial se arma comparándolas.
+// ---------------------------------------------------------------------------
+
+model NodoCompartido {
+  id            String   @id @default(uuid()) @db.Uuid
+  nombre        String
+  versionActual Int      @default(1) @map("version_actual")
+  /// todos | restringido (solo los correos de acceso_nodo y los validadores)
+  visibilidad   String   @default("todos")
+  creadoPor     String   @map("creado_por")
+  creado        DateTime @default(now())
+  actualizado   DateTime @default(now())
+
+  versiones VersionNodo[]
+  accesos   AccesoNodo[]
+
+  @@map("nodo_compartido")
+}
+
+model VersionNodo {
+  id              Int      @id @default(autoincrement())
+  nodoId          String   @map("nodo_id") @db.Uuid
+  numero          Int
+  /// El JSON que exporta Archivo, tal cual
+  datos           String
+  resumen         String
+  equipos         Int
+  conexiones      Int
+  propuestoPor    String   @map("propuesto_por")
+  propuestoNombre String   @map("propuesto_nombre")
+  aprobadoPor     String   @map("aprobado_por")
+  aprobadoNombre  String   @map("aprobado_nombre")
+  fecha           DateTime @default(now())
+
+  nodo NodoCompartido @relation(fields: [nodoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([nodoId, numero])
+  @@map("version_nodo")
+}
+
+model AccesoNodo {
+  nodoId String @map("nodo_id") @db.Uuid
+  correo String
+
+  nodo NodoCompartido @relation(fields: [nodoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([nodoId, correo])
+  @@map("acceso_nodo")
+}

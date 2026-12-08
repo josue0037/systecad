@@ -14,6 +14,8 @@ export const FORMATO_SESION = 1;
 const CLAVE = "systecad-beta-sesion";
 /** Marca que la pestaña está viendo el ejemplo; la topología del técnico se queda intacta en CLAVE. */
 const CLAVE_EJEMPLO = "systecad-beta-ejemplo";
+/** Nodo compartido que se está viendo (solo lectura): { id, nombre, version, datos }. Va junto con CLAVE_EJEMPLO = "compartido". */
+const CLAVE_COMPARTIDO = "systecad-beta-compartido";
 /** Id del nodo de campo abierto en esta pestaña; sin él, el lienzo es Práctica. */
 const CLAVE_NODO = "systecad-beta-nodo";
 const LISTAS = ["containerTypes", "configFieldKeys", "cableTypes", "protocols", "portTypes"] as const;
@@ -154,7 +156,8 @@ export function iniciarSesion(): { restaurada: boolean; almacenamiento: boolean;
   useDataStore.setState({ deviceModels: catalogoBeta.deviceModels });
   const s = almacen();
   if (viendoEjemplo()) {
-    cargarEjemplo();
+    // tras recargar viendo un nodo compartido, vuelve esa misma versión; si se perdió, el ejemplo
+    if (!cargarCompartido()) cargarEjemplo();
     return { restaurada: false, almacenamiento: !!s, recuperados: 0 };
   }
   if (nodoAbiertoId()) return { restaurada: false, almacenamiento: !!s, recuperados: 0 };
@@ -187,8 +190,51 @@ function cargarEjemplo() {
   useDataStore.setState(datos);
 }
 
+/** true en el ejemplo y en un nodo compartido: lo que hay en el lienzo no es del técnico y no se guarda. */
 export function viendoEjemplo(): boolean {
-  try { return almacen()?.getItem(CLAVE_EJEMPLO) === "1"; } catch { return false; }
+  try { const v = almacen()?.getItem(CLAVE_EJEMPLO); return v === "1" || v === "compartido"; } catch { return false; }
+}
+
+export interface CompartidoAbierto { id: string; nombre: string; version: number; aprobadoNombre: string; fecha: string }
+
+function leerCompartidoGuardado(): (CompartidoAbierto & { datos: string }) | null {
+  try {
+    if (almacen()?.getItem(CLAVE_EJEMPLO) !== "compartido") return null;
+    const v = JSON.parse(almacen()?.getItem(CLAVE_COMPARTIDO) ?? "null") as (CompartidoAbierto & { datos: string }) | null;
+    return v && typeof v.id === "string" && typeof v.datos === "string" ? v : null;
+  } catch { return null; }
+}
+
+/** El nodo compartido que se está viendo, o null (Práctica, un nodo propio o el ejemplo). */
+export function viendoCompartido(): CompartidoAbierto | null {
+  const v = leerCompartidoGuardado();
+  return v ? { id: v.id, nombre: v.nombre, version: v.version, aprobadoNombre: v.aprobadoNombre, fecha: v.fecha } : null;
+}
+
+function cargarCompartido(): boolean {
+  const v = leerCompartidoGuardado();
+  const archivo = v ? leerSesion(v.datos) : null;
+  if (!archivo) return false;
+  ponerEnLienzo(archivo);
+  return true;
+}
+
+/**
+ * Abre la versión oficial de un nodo compartido en solo lectura, igual que el
+ * ejemplo: lo del técnico (Práctica o su nodo) se guarda antes y vuelve al salir.
+ * null si el nodo no pasa la revisión o la pestaña no puede guardar.
+ */
+export function abrirCompartido(c: CompartidoAbierto & { datos: string }): { recuperados: number } | null {
+  const s = almacen();
+  const archivo = leerSesion(c.datos);
+  if (!s || !archivo) return null;
+  if (!viendoEjemplo() && !escribirSesion()) return null;
+  try {
+    s.setItem(CLAVE_COMPARTIDO, JSON.stringify(c));
+    s.setItem(CLAVE_EJEMPLO, "compartido");
+  } catch { return null; }
+  ponerEnLienzo(archivo);
+  return { recuperados: archivo.recuperados };
 }
 
 /**
@@ -206,7 +252,7 @@ export function abrirEjemplo(): boolean {
 
 /** Sale del ejemplo y regresa la topología del técnico tal como la dejó (su nodo, si tenía uno abierto). */
 export async function cerrarEjemplo(): Promise<void> {
-  try { almacen()?.removeItem(CLAVE_EJEMPLO); } catch { /* sin almacenamiento: igual se recarga lo guardado */ }
+  try { almacen()?.removeItem(CLAVE_EJEMPLO); almacen()?.removeItem(CLAVE_COMPARTIDO); } catch { /* sin almacenamiento: igual se recarga lo guardado */ }
   const id = nodoAbiertoId();
   if (!id || !(await abrirNodo(id))) cargarGuardada();
 }
