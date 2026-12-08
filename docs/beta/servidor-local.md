@@ -1,89 +1,108 @@
-# Beta en el servidor propio (Ubuntu Server + Tailscale)
+# Servidor propio: dónde se guardan los datos de la beta
 
-La misma beta que corre en Cloudflare Pages, pero en tu servidor. `apps/mobile/servidor-beta.mjs`
-hace lo que hacía Pages: sirve `dist/`, aplica `public/_headers` (CSP, caché) y corre las
-funciones de `functions/` (la puerta de sesión con Google y `/api/*`). La hoja de Google, el
-Apps Script y el login funcionan igual; solo cambia la dirección.
+La app sigue en Cloudflare Pages (`systecad.yskrow.com`). El servidor Ubuntu de
+la oficina solo guarda datos: hoy el **feedback** y las **validaciones** (antes
+iban a la hoja de Google). La hoja sigue siendo la lista de acceso: quién entra,
+su nombre y si es validador (pestaña Tecnicos).
 
 ```
-Técnico ──HTTPS──▶ Tailscale Serve / Funnel (o Cloudflare Tunnel) ──▶ 127.0.0.1:8788
-                                                                     servidor-beta.mjs (systemd)
-                                                                     ├─ dist/ + _headers
-                                                                     └─ functions/ ──▶ Apps Script ──▶ Hoja
+Técnico ──▶ systecad.yskrow.com (Pages)
+              │ la función revisa la sesión de Google y pregunta nombre/permiso a la hoja
+              ▼
+            https://systecad-datos.yskrow.com/api/beta/…   (Authorization: Bearer SERVIDOR_CLAVE)
+              │ Cloudflare Tunnel: sin abrir puertos en el módem
+              ▼
+            Servidor Ubuntu ── docker compose: tunel (cloudflared) → api (NestJS) → db (PostgreSQL)
 ```
 
-## 1. Instalar (una vez)
+El navegador nunca habla con el servidor ni ve la clave. Si el servidor no está
+configurado en Pages, todo sigue yendo a la hoja como antes, así que se puede
+cambiar sin cortar nada.
 
-En el servidor, dentro del repo que ya clonaste:
+## 1. Instalar Docker en el servidor (una vez)
 
 ```bash
-cd ~/systecad
-git pull
-./deploy/servidor-local/instalar.sh      # instala Node 22 si falta y crea /etc/systecad/beta.env
-sudo nano /etc/systecad/beta.env         # llena las variables (abajo)
-./deploy/servidor-local/instalar.sh      # segunda vez: crea el servicio, construye y arranca
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER     # sal y vuelve a entrar por SSH para que aplique
+docker --version
 ```
 
-Variables de `/etc/systecad/beta.env` (los mismos valores que tenía Cloudflare Pages):
+## 2. Crear el túnel en Cloudflare
+
+1. Cloudflare → **Zero Trust → Networks → Tunnels → Create a tunnel** → tipo **Cloudflared**,
+   nombre `systecad-servidor`.
+2. En "Install and run a connector" elige **Docker** y copia solo el token (lo que va después de `--token`).
+   Es `TUNNEL_TOKEN`. No corras el comando que muestra: el túnel lo levanta docker compose.
+3. **Public hostname → Add**:
+   - Subdomain: `systecad-datos` · Domain: `yskrow.com`
+   - Path: `^/api/beta/` (así solo se publican estas rutas; el resto de la API no se ve desde fuera)
+   - Service: `HTTP` · URL: `api:3000`
+
+## 3. Levantar el servidor
+
+```bash
+cd ~/systecad && git pull
+cd deploy/servidor
+cp .env.ejemplo .env
+for v in DB_PASSWORD BETA_CLAVE JWT_SECRET JWT_REFRESH_SECRET; do sed -i "s|^$v=.*|$v=$(openssl rand -hex 32)|" .env; done
+nano .env                          # pega el TUNNEL_TOKEN
+docker compose up -d --build
+docker compose ps                  # db, api y tunel en "running"/"healthy"
+```
+
+Prueba en el servidor (usa la `BETA_CLAVE` de `.env`):
+
+```bash
+source .env && curl -s -H "Authorization: Bearer $BETA_CLAVE" http://127.0.0.1:3000/api/beta/salud
+# {"ok":true}
+```
+
+Y desde fuera, por el túnel: lo mismo con `https://systecad-datos.yskrow.com/api/beta/salud`.
+Sin la clave debe responder `{"ok":false,"error":"clave"}`.
+
+## 4. Conectar Pages y GitHub al servidor
+
+**Cloudflare Pages → systecad → Settings → Variables and Secrets (Production)**:
 
 | Variable | Valor |
 |---|---|
-| `ORIGEN_PUBLICO` | La dirección con la que entran los técnicos, p. ej. `https://servidor.tu-tailnet.ts.net` (la ves con `tailscale status --json \| grep DNSName` o en el paso 2) |
-| `EXPO_PUBLIC_TURNSTILE_SITEKEY` | Site Key de Turnstile |
-| `GOOGLE_CLIENT_ID`, `SESION_SECRETO`, `HOJA_URL`, `HOJA_CLAVE`, `TURNSTILE_SECRET` | Igual que en `configuracion.md` |
+| `SERVIDOR_URL` | `https://systecad-datos.yskrow.com` |
+| `SERVIDOR_CLAVE` (secreto) | la `BETA_CLAVE` de `.env` |
 
-Prueba local: `curl -I http://127.0.0.1:8788/` debe responder `302` hacia `/entrar`.
+Luego **Deployments → Retry deployment** del último de `main` para que tome las variables.
 
-## 2. Publicarla con Tailscale
+**GitHub → Settings → Secrets and variables → Actions**: agrega `SERVIDOR_URL` y
+`SERVIDOR_CLAVE` con los mismos valores. La acción "Validaciones de la beta" los
+prefiere sobre `HOJA_URL`/`HOJA_CLAVE`.
 
-Requisito en el [panel de Tailscale](https://login.tailscale.com/admin/dns): MagicDNS y
-**HTTPS Certificates** activados.
+Desde ese momento, un comentario o una validación nueva queda en la base de datos
+del servidor. Lo que ya estaba en la hoja se queda ahí; si hay validaciones
+"pendiente" en la hoja, corre la acción a mano **antes** de poner los secretos
+para que no se queden fuera.
 
-**Solo para la tailnet** (cada técnico instala Tailscale y lo invitas):
-
-```bash
-sudo tailscale serve --bg 8788
-```
-
-**Pública en internet** (los técnicos entran sin instalar nada; el login con Google sigue filtrando):
+## 5. Ver los datos
 
 ```bash
-sudo tailscale funnel --bg 8788
+cd ~/systecad/deploy/servidor
+docker compose exec db psql -U systecad -c 'select fecha, nombre, tipo, ficha, texto from feedback_beta order by fecha desc limit 20;'
+docker compose exec db psql -U systecad -c 'select fecha, nombre, ficha, decision, estado_pr from validacion_beta order by fecha desc limit 20;'
 ```
 
-La primera vez, Funnel te da un enlace para permitirlo en la política de la tailnet.
-`tailscale serve status` muestra la dirección (`https://<servidor>.<tailnet>.ts.net`); ponla en
-`ORIGEN_PUBLICO` y reinicia: `sudo systemctl restart systecad-beta`.
-Para apagarla: `sudo tailscale serve reset` (o `sudo tailscale funnel reset`).
-
-## 3. Agregar la dirección nueva a Google y Turnstile
-
-Sin esto el botón de Google no aparece y el feedback falla:
-
-- **Google Cloud → Credenciales → tu ID de cliente → Orígenes autorizados de JavaScript**:
-  agrega `https://<servidor>.<tailnet>.ts.net`.
-- **Cloudflare → Turnstile → tu widget → Hostnames**: agrega `<servidor>.<tailnet>.ts.net`.
-
-## 4. Actualizar a la última versión de main
+## 6. Actualizar y respaldar
 
 ```bash
-~/systecad/deploy/servidor-local/actualizar.sh
+cd ~/systecad && git pull && cd deploy/servidor && docker compose up -d --build   # aplica migraciones solas
+./respaldar.sh                       # copia de la base en ~/respaldos-systecad (guarda 14)
 ```
 
-Baja `main`, construye y reinicia (pide tu contraseña de sudo para reiniciar). Las pestañas
-abiertas ven el aviso "Hay una versión nueva" como en Pages.
+Para el respaldo diario: `crontab -e` y agrega
+`30 2 * * * ~/systecad/deploy/servidor/respaldar.sh`.
 
-## Diferencias con Cloudflare Pages
+## Si aparece "No se pudo completar (código S…)"
 
-- **Límite por IP**: el servidor bloquea 10 minutos a una IP que haga más de 5 POST a `/api/`
-  en un minuto (`LIMITE_POST_POR_MINUTO` lo cambia). Con Funnel ya no está la regla del WAF de Cloudflare.
-- **Sin vistas previas por PR**: el servidor sirve lo que tenga `main` al correr `actualizar.sh`.
-- Si prefieres seguir con `systecad.yskrow.com`, el mismo servicio se publica con un Cloudflare
-  Tunnel (`cloudflared`) apuntando a `http://127.0.0.1:8788`; ahí `ORIGEN_PUBLICO=https://systecad.yskrow.com`.
-
-## Revisar
-
-```bash
-systemctl status systecad-beta          # ¿está corriendo?
-journalctl -u systecad-beta -f          # registros; los errores llevan el código C1/H1…/X1 de configuracion.md
-```
+| Código | Qué falló | Qué revisar |
+|---|---|---|
+| S1 | El servidor no contestó o respondió con error | `docker compose ps` y `docker compose logs api` en el servidor |
+| S2 | Cloudflare no llegó al servidor (túnel caído) | `docker compose logs tunel`; en Zero Trust el túnel debe estar "Healthy" |
+| S3 | El servidor rechazó la clave | `SERVIDOR_CLAVE` en Pages igual a `BETA_CLAVE` en `.env` (32+ caracteres) |
+| S4 | El servidor no aceptó los datos | `docker compose logs api` |

@@ -10,6 +10,14 @@ export interface Entorno {
   HOJA_CLAVE?: string;
   /** Llave secreta de Turnstile. */
   TURNSTILE_SECRET?: string;
+  /**
+   * Servidor propio (Cloudflare Tunnel), p. ej. https://systecad-datos.yskrow.com.
+   * Con esta y SERVIDOR_CLAVE, el feedback y las validaciones se guardan allá en
+   * vez de en la hoja. La hoja sigue diciendo quién entra y su nombre (Tecnicos).
+   */
+  SERVIDOR_URL?: string;
+  /** Clave compartida con el servidor (BETA_CLAVE allá; mínimo 32 caracteres). */
+  SERVIDOR_CLAVE?: string;
 }
 
 /**

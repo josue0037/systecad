@@ -433,3 +433,46 @@ model EntradaCatalogoGeneral {
   modelosTipados ModeloCatalogoGeneral[] @relation("modelo_tipo")
   @@map("entrada_catalogo_general")
 }
+
+// ---------------------------------------------------------------------------
+// Beta web: feedback y validaciones de los técnicos. Las guarda el servidor
+// propio (antes iban a la hoja de Google). Quién entra y su nombre siguen en
+// la pestaña Tecnicos de la hoja; aquí llegan ya verificados por la función
+// de Cloudflare.
+// ---------------------------------------------------------------------------
+
+model FeedbackBeta {
+  id          Int      @id @default(autoincrement())
+  fecha       DateTime @default(now())
+  nombre      String
+  correo      String
+  tipo        String
+  ficha       String?
+  texto       String
+  pantalla    String?
+  dispositivo String?
+  version     String
+  topologia   String?
+  estado      String   @default("nuevo")
+
+  @@index([correo, fecha])
+  @@map("feedback_beta")
+}
+
+model ValidacionBeta {
+  id       Int      @id @default(autoincrement())
+  fecha    DateTime @default(now())
+  nombre   String
+  correo   String
+  ficha    String
+  decision String
+  motivo   String?
+  version  String
+  /// pendiente → en PR (la acción de GitHub abrió el PR con esta validación)
+  estadoPr String   @default("pendiente") @map("estado_pr")
+  pr       String?
+
+  @@index([correo, fecha])
+  @@index([estadoPr])
+  @@map("validacion_beta")
+}
