@@ -1,0 +1,20 @@
+[Unit]
+Description=Systecad beta (visualizador de conexiones)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USUARIO@
+WorkingDirectory=@REPO@/apps/mobile
+EnvironmentFile=/etc/systecad/beta.env
+ExecStart=@NODE@ --disable-warning=MODULE_TYPELESS_PACKAGE_JSON servidor-beta.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadOnlyPaths=@REPO@
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
