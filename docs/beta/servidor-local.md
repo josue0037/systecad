@@ -1,0 +1,108 @@
+# Servidor propio: dónde se guardan los datos de la beta
+
+La app sigue en Cloudflare Pages (`systecad.yskrow.com`). El servidor Ubuntu de
+la oficina solo guarda datos: hoy el **feedback** y las **validaciones** (antes
+iban a la hoja de Google). La hoja sigue siendo la lista de acceso: quién entra,
+su nombre y si es validador (pestaña Tecnicos).
+
+```
+Técnico ──▶ systecad.yskrow.com (Pages)
+              │ la función revisa la sesión de Google y pregunta nombre/permiso a la hoja
+              ▼
+            https://systecad-datos.yskrow.com/api/beta/…   (Authorization: Bearer SERVIDOR_CLAVE)
+              │ Cloudflare Tunnel: sin abrir puertos en el módem
+              ▼
+            Servidor Ubuntu ── docker compose: tunel (cloudflared) → api (NestJS) → db (PostgreSQL)
+```
+
+El navegador nunca habla con el servidor ni ve la clave. Si el servidor no está
+configurado en Pages, todo sigue yendo a la hoja como antes, así que se puede
+cambiar sin cortar nada.
+
+## 1. Instalar Docker en el servidor (una vez)
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER     # sal y vuelve a entrar por SSH para que aplique
+docker --version
+```
+
+## 2. Crear el túnel en Cloudflare
+
+1. Cloudflare → **Zero Trust → Networks → Tunnels → Create a tunnel** → tipo **Cloudflared**,
+   nombre `systecad-servidor`.
+2. En "Install and run a connector" elige **Docker** y copia solo el token (lo que va después de `--token`).
+   Es `TUNNEL_TOKEN`. No corras el comando que muestra: el túnel lo levanta docker compose.
+3. **Public hostname → Add**:
+   - Subdomain: `systecad-datos` · Domain: `yskrow.com`
+   - Path: `^/api/beta/` (así solo se publican estas rutas; el resto de la API no se ve desde fuera)
+   - Service: `HTTP` · URL: `api:3000`
+
+## 3. Levantar el servidor
+
+```bash
+cd ~/systecad && git pull
+cd deploy/servidor
+cp .env.ejemplo .env
+for v in DB_PASSWORD BETA_CLAVE JWT_SECRET JWT_REFRESH_SECRET; do sed -i "s|^$v=.*|$v=$(openssl rand -hex 32)|" .env; done
+nano .env                          # pega el TUNNEL_TOKEN
+docker compose up -d --build
+docker compose ps                  # db, api y tunel en "running"/"healthy"
+```
+
+Prueba en el servidor (usa la `BETA_CLAVE` de `.env`):
+
+```bash
+source .env && curl -s -H "Authorization: Bearer $BETA_CLAVE" http://127.0.0.1:3000/api/beta/salud
+# {"ok":true}
+```
+
+Y desde fuera, por el túnel: lo mismo con `https://systecad-datos.yskrow.com/api/beta/salud`.
+Sin la clave debe responder `{"ok":false,"error":"clave"}`.
+
+## 4. Conectar Pages y GitHub al servidor
+
+**Cloudflare Pages → systecad → Settings → Variables and Secrets (Production)**:
+
+| Variable | Valor |
+|---|---|
+| `SERVIDOR_URL` | `https://systecad-datos.yskrow.com` |
+| `SERVIDOR_CLAVE` (secreto) | la `BETA_CLAVE` de `.env` |
+
+Luego **Deployments → Retry deployment** del último de `main` para que tome las variables.
+
+**GitHub → Settings → Secrets and variables → Actions**: agrega `SERVIDOR_URL` y
+`SERVIDOR_CLAVE` con los mismos valores. La acción "Validaciones de la beta" los
+prefiere sobre `HOJA_URL`/`HOJA_CLAVE`.
+
+Desde ese momento, un comentario o una validación nueva queda en la base de datos
+del servidor. Lo que ya estaba en la hoja se queda ahí; si hay validaciones
+"pendiente" en la hoja, corre la acción a mano **antes** de poner los secretos
+para que no se queden fuera.
+
+## 5. Ver los datos
+
+```bash
+cd ~/systecad/deploy/servidor
+docker compose exec db psql -U systecad -c 'select fecha, nombre, tipo, ficha, texto from feedback_beta order by fecha desc limit 20;'
+docker compose exec db psql -U systecad -c 'select fecha, nombre, ficha, decision, estado_pr from validacion_beta order by fecha desc limit 20;'
+```
+
+## 6. Actualizar y respaldar
+
+```bash
+cd ~/systecad && git pull && cd deploy/servidor && docker compose up -d --build   # aplica migraciones solas
+./respaldar.sh                       # copia de la base en ~/respaldos-systecad (guarda 14)
+```
+
+Para el respaldo diario: `crontab -e` y agrega
+`30 2 * * * ~/systecad/deploy/servidor/respaldar.sh`.
+
+## Si aparece "No se pudo completar (código S…)"
+
+| Código | Qué falló | Qué revisar |
+|---|---|---|
+| S1 | El servidor no contestó o respondió con error | `docker compose ps` y `docker compose logs api` en el servidor |
+| S2 | Cloudflare no llegó al servidor (túnel caído) | `docker compose logs tunel`; en Zero Trust el túnel debe estar "Healthy" |
+| S3 | El servidor rechazó la clave | `SERVIDOR_CLAVE` en Pages igual a `BETA_CLAVE` en `.env` (32+ caracteres) |
+| S4 | El servidor no aceptó los datos | `docker compose logs api` |

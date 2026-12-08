@@ -1,0 +1,16 @@
+# API de Systecad (NestJS + Prisma) para el servidor propio.
+# Se construye desde la raíz del repo: docker compose lo hace solo (ver docker-compose.yml).
+FROM node:22-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN corepack enable
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile --filter "@compuzells/api..." --filter "@compuzells/db..."
+RUN pnpm --filter @compuzells/db db:generate \
+ && pnpm --filter @compuzells/core build \
+ && pnpm --filter @compuzells/db build \
+ && pnpm --filter @compuzells/api build
+ENV NODE_ENV=production PORT=3000
+EXPOSE 3000
+# Aplica las migraciones pendientes (no borra datos) y arranca
+CMD ["sh", "-c", "cd /app/packages/db && node node_modules/prisma/build/index.js migrate deploy && cd /app/services/api && exec node dist/main"]

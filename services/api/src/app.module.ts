@@ -13,6 +13,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
 import { DocumentosModule } from './documentos/documentos.module';
 import { HealthController } from './health.controller';
 import { TopologiaModule } from './topologia/topologia.module';
+import { BetaModule } from './beta/beta.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { TopologiaModule } from './topologia/topologia.module';
     UsuariosModule,
     DocumentosModule,
     TopologiaModule,
+    BetaModule,
   ],
   controllers: [HealthController],
   providers: [

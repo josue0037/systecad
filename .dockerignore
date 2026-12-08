@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.turbo
+**/.expo
+.git
+.env
+deploy/servidor/.env
+imagenes
+docs
+repro-conexiones
+scripts/shots
+# la app web no entra en la imagen de la API; pnpm solo necesita su package.json
+apps/mobile/*
+!apps/mobile/package.json

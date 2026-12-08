@@ -7,6 +7,10 @@ los demás solo ven la página de entrada. El feedback y las validaciones van a
 la hoja a través de `apps/mobile/functions/api/`. Ningún secreto vive en el
 repo ni en el navegador.
 
+> Con servidor propio (`SERVIDOR_URL` y `SERVIDOR_CLAVE` en Pages), el feedback y las
+> validaciones se guardan en el servidor en lugar de la hoja; la hoja sigue siendo
+> la lista de Tecnicos. Ver [servidor-local.md](servidor-local.md).
+
 ```
 Técnico ──"Iniciar sesión con Google"──▶ /api/sesion
                                           │ verifica el token de Google y que el correo
@@ -159,6 +163,7 @@ las pruebas antes de abrirlo, y el CI completo corre al integrarlo en `main`.
 | H2 | El Apps Script no devolvió JSON | Implementación como Aplicación web, "Ejecutar como: Yo", acceso "Cualquier usuario" |
 | H3 | El Apps Script rechazó la clave | `HOJA_CLAVE` igual a la propiedad `CLAVE` del script (32+ caracteres) |
 | H4 | Error dentro del Apps Script | Ejecuciones del script en Apps Script → Ejecuciones |
+| S1–S4 | Falla del servidor propio | Ver la tabla en [servidor-local.md](servidor-local.md) |
 | X1 | Otro error (p. ej. no se pudieron bajar las llaves de Google) | Real-time logs de las funciones |
 
 ## Novedades y versión
