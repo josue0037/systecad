@@ -1,6 +1,22 @@
 {
   "versiones": [
     {
+      "version": "0.18.1",
+      "fecha": "2026-12-09",
+      "titulo": "Configuración visible en Detalles",
+      "resumen": "Al tocar un equipo ves su configuración, número de serie y notas, también en los nodos compartidos.",
+      "detalle": [
+        {
+          "tipo": "mejora",
+          "texto": "Detalles muestra la configuración del equipo (IP, máscara y los campos que registraste), sus ajustes, el número de serie, la ubicación, las observaciones y las notas."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "En un contenedor, Detalles muestra su número de inventario y sus observaciones."
+        }
+      ]
+    },
+    {
       "version": "0.18.0",
       "fecha": "2026-12-08",
       "titulo": "Nodos compartidos",
