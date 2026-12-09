@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, MessageSquare, Ruler, Share2, Sparkles, Undo2 } from "lucide-react-native";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, MessageSquare, Ruler, Share2, Sparkles, Undo2, Users } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -10,11 +10,11 @@ import { useUiStore } from "../topology-app/store/uiStore";
 import type { ID } from "../topology-app/types";
 import { calcularAvisos, textoGuiaPoe } from "../topology-app/utils/avisos";
 import { confirmar } from "../lib/confirm";
-import { VERSION, pedirUsuario, salir, type Usuario } from "./api";
+import { VERSION, compartirNodo, leerCompartido, pedirUsuario, salir, type Usuario } from "./api";
 import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
-import { MAXIMO_ARCHIVO, abrirEjemplo, abrirNodo, almacenNodos, cambiandoLienzo, cerrarEjemplo, escribirSesion, exportarLienzo, guardarNodoAbierto, importarComoNodo, importarLienzo,
+import { MAXIMO_ARCHIVO, abrirCompartido, viendoCompartido, type CompartidoAbierto, abrirEjemplo, abrirNodo, almacenNodos, cambiandoLienzo, cerrarEjemplo, escribirSesion, exportarLienzo, guardarNodoAbierto, importarComoNodo, importarLienzo,
   iniciarSesion, limpiarSesion, nodoAbiertoId, textoDeNodo, viendoEjemplo, volverAPractica } from "./sesion";
 import { nombreArchivo, pedirGuardadoPersistente } from "./nodos";
 import MisNodos from "./MisNodos";
@@ -114,6 +114,8 @@ export default function BetaApp() {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
   const [ejemplo, setEjemplo] = useState(false);
+  // nodo compartido abierto en solo lectura (va con ejemplo = true: nada se guarda)
+  const [compartido, setCompartido] = useState<CompartidoAbierto | null>(null);
   const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
   // Mis nodos: el nodo de campo abierto en el lienzo (null: Práctica) y cómo va su guardado
@@ -149,6 +151,7 @@ export default function BetaApp() {
     const { restaurada, almacenamiento, recuperados } = iniciarSesion();
     useHistorial.getState().reiniciar();
     setEjemplo(viendoEjemplo());
+    setCompartido(viendoCompartido());
     if (!almacenamiento) setAviso("Este navegador no permite guardar en la pestaña: si recargas, la topología se pierde.");
     else if (restaurada) {
       // reescribe ya depurado lo que se recuperó, sin las piezas que no pasaron la revisión
@@ -231,7 +234,7 @@ export default function BetaApp() {
   /** Abre un nodo de Mis nodos en el lienzo; lo que estaba abierto queda guardado. */
   const abrirEnLienzo = async (id: string, mensaje?: string) => {
     await guardarNodoAbierto();
-    if (viendoEjemplo()) { await cerrarEjemplo(); setEjemplo(false); }
+    if (viendoEjemplo()) { await cerrarEjemplo(); setEjemplo(false); setCompartido(null); }
     const abierto = await abrirNodo(id);
     if (!abierto) { setAviso("No se pudo abrir ese nodo."); setVersionNodos(v => v + 1); return; }
     pedirGuardadoPersistente();
@@ -245,7 +248,7 @@ export default function BetaApp() {
 
   const irAPractica = async () => {
     await guardarNodoAbierto();
-    if (viendoEjemplo()) { await cerrarEjemplo(); setEjemplo(false); }
+    if (viendoEjemplo()) { await cerrarEjemplo(); setEjemplo(false); setCompartido(null); }
     volverAPractica();
     useHistorial.getState().reiniciar();
     setNodo(null);
@@ -324,6 +327,34 @@ export default function BetaApp() {
     await cerrarEjemplo();
     useHistorial.getState().reiniciar();
     setEjemplo(false);
+    setCompartido(null);
+  };
+
+  /** Abre la versión oficial de un nodo compartido en solo lectura; lo del técnico se queda guardado. */
+  const verCompartido = async (id: string) => {
+    const r = await leerCompartido(id);
+    if (!r.ok) { setAviso(r.mensaje); return; }
+    await guardarNodoAbierto();
+    const { nodo: n, version: v } = r.datos;
+    const meta = { id: n.id, nombre: n.nombre, version: v.numero, aprobadoNombre: v.aprobadoNombre, fecha: v.fecha };
+    const abierto = abrirCompartido({ ...meta, datos: v.datos });
+    if (!abierto) { setAviso("No se pudo abrir ese nodo en esta pestaña."); return; }
+    useHistorial.getState().reiniciar();
+    setEjemplo(true);
+    setCompartido(meta);
+    setPestana("lienzo");
+    setAviso(`${n.nombre} · versión ${v.numero}: solo para ver.${textoRecuperados(abierto.recuperados)}`);
+  };
+
+  /** Un validador sube un nodo de Mis nodos para que todos lo vean (versión 1). */
+  const compartir = async (id: string) => {
+    if (id === nodoAbiertoId()) await guardarNodoAbierto();
+    const guardado = await textoDeNodo(id);
+    if (!guardado) { setAviso("No se pudo leer ese nodo."); return false; }
+    if (!confirmar(`¿Compartir ${guardado.nombre}? Todos los técnicos lo verán como versión 1. Tu copia en este navegador no cambia.`)) return false;
+    const r = await compartirNodo(guardado.texto);
+    setAviso(r.ok ? `Se compartió ${guardado.nombre} como versión 1.` : r.mensaje);
+    return r.ok;
   };
 
   if (!listo) return null;
@@ -344,12 +375,23 @@ export default function BetaApp() {
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
           <Text style={{ flex: 1, fontSize: 11, color: "#6B7280" }} numberOfLines={1}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}</Text>
-          {ejemplo ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, borderRadius: 999, backgroundColor: "#FEF3C7" }}
+          {compartido ? <View testID="beta-compartido-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, maxWidth: compacto ? 160 : 340, borderRadius: 999, backgroundColor: "#CCFBF1" }}
+            accessibilityLabel={`Nodo compartido ${compartido.nombre}, versión ${compartido.version}, solo para ver`}>
+            <Users size={14} color="#115E59" />
+            <Text style={{ color: "#115E59", fontWeight: "700", fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
+              {compacto ? `${compartido.nombre} · v${compartido.version}` : `${compartido.nombre} · v${compartido.version} · solo para ver`}</Text>
+          </View> : null}
+          {compartido ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del nodo compartido y volver a mi topología" testID="beta-compartido-salir"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#115E59" }}>
+            <Undo2 size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700" }}>Salir</Text>
+          </TouchableOpacity> : null}
+          {ejemplo && !compartido ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, borderRadius: 999, backgroundColor: "#FEF3C7" }}
             accessibilityLabel="Ejemplo solo para ver">
             <Lightbulb size={14} color="#92400E" />
             <Text style={{ color: "#92400E", fontWeight: "700", fontSize: 12 }}>{compacto ? "Ejemplo" : "Ejemplo · solo para ver"}</Text>
           </View> : null}
-          {ejemplo ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del ejemplo y volver a mi topología" testID="beta-ejemplo-salir"
+          {ejemplo && !compartido ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del ejemplo y volver a mi topología" testID="beta-ejemplo-salir"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#92400E" }}>
             <Undo2 size={16} color="#fff" />
             <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Salir" : "Salir del ejemplo"}</Text>
@@ -475,7 +517,8 @@ export default function BetaApp() {
           <Text style={{ color: "#1E3A8A" }}>{aviso}  Cerrar</Text>
         </TouchableOpacity> : null}
         <MisNodos version={versionNodos} abierto={nodo} onAbrir={id => abrirEnLienzo(id)} onPractica={irAPractica}
-          onImportar={importarNodo} onDescargar={descargarNodo} onAviso={setAviso} />
+          onImportar={importarNodo} onDescargar={descargarNodo} onAviso={setAviso}
+          validador={!!usuario?.validador} compartidoAbierto={compartido?.id ?? null} onVerCompartido={verCompartido} onCompartir={compartir} />
       </View> : null}
       <View style={{ flex: 1, minHeight: 0, display: pestana === "catalogo" ? "flex" : "none" }}>
         <CatalogoBeta usuario={usuario} onDecision={actualizarUsuario}
