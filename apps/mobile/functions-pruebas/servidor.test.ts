@@ -142,6 +142,24 @@ describe('nodos compartidos', () => {
     assert.equal(alServidor().length, 0);
   });
 
+  test('avisos: listar, publicar con fotos y descartar; la foto se guarda en caché', async () => {
+    const AVISO = '1a2b3c4d-1111-4222-8333-944455566677';
+    await leer([ID, 'avisos']);
+    const foto = 'data:image/jpeg;base64,' + 'A'.repeat(700_000);
+    assert.equal((await escribir([ID, 'avisos'], { version: 1, tipo: 'reporte', motivo: 'roto', texto: 'Roto', fotos: [foto, foto, foto] })).status, 200,
+      'tres fotos grandes caben');
+    assert.equal((await escribir([ID, 'avisos', AVISO, 'descartar'], {})).status, 200);
+    assert.deepEqual(alServidor().map(s => s.url), [`${SERVIDOR}/api/beta/nodos/${ID}/avisos`, `${SERVIDOR}/api/beta/nodos/${ID}/avisos`,
+      `${SERVIDOR}/api/beta/nodos/${ID}/avisos/${AVISO}/descartar`]);
+    respuestaServidor = () => Response.json({ ok: true, uri: 'data:image/jpeg;base64,AA' });
+    const r = await leer(['fotos', AVISO]);
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('cache-control') ?? '', /max-age/);
+    for (const ruta of [[ID, 'avisos', 'x', 'descartar'], [ID, 'avisos', AVISO, 'borrar'], ['fotos', 'x']]) {
+      assert.equal(ruta[0] === 'fotos' ? (await leer(ruta)).status : (await escribir(ruta, {})).status, 404, ruta.join('/'));
+    }
+  });
+
   test('sin servidor configurado: 503 con un mensaje claro', async () => {
     const r = await nodosGet({ request: new Request(`${ORIGEN}/api/nodos`, { headers: { cookie: await cookie() } }), env: { ...env, SERVIDOR_URL: undefined }, params: {} });
     assert.equal(r.status, 503);

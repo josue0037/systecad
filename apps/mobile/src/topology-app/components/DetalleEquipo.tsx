@@ -13,8 +13,13 @@ export type Detalle =
   | { tipo: "equipo"; equipo: DeviceInstance; modelo?: DeviceModel; ficha?: FichaModelo; cables: number; cablesMarcados?: number }
   | { tipo: "caja"; caja: Container | Building; esEdificio: boolean; tipoCaja?: string; dentro: string[] };
 
+/** A qué parte del nodo se refieren los Detalles abiertos. */
+export interface ObjetoDetalle { tipo: "equipo" | "contenedor" | "edificio"; id: string; nombre: string }
+
 interface Props {
   detalle: Detalle | null;
+  /** Se muestra arriba del contenido (p. ej. reportes y observaciones de un nodo compartido). */
+  extra?: React.ReactNode;
   onClose: () => void;
   /** Abre la lista de conexiones del equipo. */
   onConexiones?: () => void;
@@ -44,10 +49,10 @@ export default function DetalleEquipo({ modo = "hoja", ...props }: Props) {
   return modo === "hoja" ? <HojaDetalle {...props} /> : <PanelDetalle {...props} flotante={modo === "flotante"} />;
 }
 
-const tituloDe = (detalle: Detalle) => detalle.tipo === "equipo"
+export const tituloDe = (detalle: Detalle) => detalle.tipo === "equipo"
   ? detalle.modelo?.name ?? detalle.ficha?.modelo ?? "Equipo" : detalle.caja.name;
 
-function HojaDetalle({ detalle, onClose, onConexiones, onAbrir, ...campo }: Props) {
+function HojaDetalle({ detalle, onClose, onConexiones, onAbrir, extra, ...campo }: Props) {
   if (!detalle) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -61,6 +66,7 @@ function HojaDetalle({ detalle, onClose, onConexiones, onAbrir, ...campo }: Prop
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }}>
+            {extra}
             {detalle.tipo === "equipo" ? <ContenidoEquipo d={detalle} onConexiones={onConexiones} {...campo} />
               : <ContenidoCaja d={detalle} onAbrir={onAbrir} />}
           </ScrollView>
@@ -71,7 +77,7 @@ function HojaDetalle({ detalle, onClose, onConexiones, onAbrir, ...campo }: Prop
 }
 
 /** En escritorio: panel junto al lienzo sin velo, como el del "!"; sigue al equipo que se toque y Esc lo cierra. */
-function PanelDetalle({ detalle, onClose, onConexiones, onAbrir, flotante, ...campo }: Props & { flotante: boolean }) {
+function PanelDetalle({ detalle, onClose, onConexiones, onAbrir, flotante, extra, ...campo }: Props & { flotante: boolean }) {
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return;
     const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } };
@@ -89,6 +95,7 @@ function PanelDetalle({ detalle, onClose, onConexiones, onAbrir, flotante, ...ca
       </Pressable>
     </View>
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+      {extra}
       {detalle.tipo === "equipo" ? <ContenidoEquipo d={detalle} onConexiones={onConexiones} alto={200} {...campo} />
         : <ContenidoCaja d={detalle} onAbrir={onAbrir} />}
     </ScrollView>

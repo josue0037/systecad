@@ -1,6 +1,26 @@
 {
   "versiones": [
     {
+      "version": "0.19.0",
+      "fecha": "2026-12-09",
+      "titulo": "Reportes y observaciones en nodos compartidos",
+      "resumen": "En un nodo compartido puedes reportar un equipo roto, fuera de lugar o distinto a la foto, o dejar una observación, con fotos que ven todos.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "Toca un equipo o contenedor de un nodo compartido y usa Reportar u observar. Un reporte (roto, no está en su lugar, no está como en la foto u otro) lleva al menos una foto; una observación, como un cable pelado, la foto es opcional."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "El botón Reportes de arriba muestra todos los reportes y observaciones abiertos del nodo, con sus fotos, y deja reportar algo del nodo en general."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Quien lo publicó o un validador puede descartarlo. Lo descartado se borra con sus fotos a los 90 días."
+        }
+      ]
+    },
+    {
       "version": "0.18.1",
       "fecha": "2026-12-09",
       "titulo": "Configuración visible en Detalles",

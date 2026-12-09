@@ -87,3 +87,34 @@ export const listarCompartidos = () => pedirJson<{ nodos: NodoCompartidoResumen[
 export const leerCompartido = (id: string) => pedirJson<VersionCompartida>(`/api/nodos/${encodeURIComponent(id)}`);
 /** Solo un validador: sube un nodo de Mis nodos como versión 1 (el servidor lo revisa). */
 export const compartirNodo = (datos: string) => pedirJson<{ id: string; version: number }>("/api/nodos", { datos });
+
+// ── Avisos de un nodo compartido: reportes (foto obligatoria) y observaciones ──
+export type TipoAviso = "reporte" | "observacion";
+export type MotivoReporte = "roto" | "fuera-de-lugar" | "distinto-a-foto" | "otro";
+export type ObjetivoAviso = "equipo" | "contenedor" | "edificio" | "cable";
+export interface Aviso {
+  id: string; version: number; tipo: TipoAviso; motivo: MotivoReporte | null;
+  objetivoTipo: ObjetivoAviso | null; objetivoId: string | null; objetivoNombre: string | null;
+  texto: string; autorNombre: string; fecha: string; fotos: string[]; puedeDescartar: boolean;
+}
+export interface NuevoAviso {
+  version: number; tipo: TipoAviso; motivo?: MotivoReporte;
+  objetivoTipo?: ObjetivoAviso; objetivoId?: string; objetivoNombre?: string;
+  texto: string; fotos: string[];
+}
+export const listarAvisos = (nodo: string) => pedirJson<{ avisos: Aviso[] }>(`/api/nodos/${encodeURIComponent(nodo)}/avisos`);
+export const publicarAviso = (nodo: string, aviso: NuevoAviso) => pedirJson<{ id: string }>(`/api/nodos/${encodeURIComponent(nodo)}/avisos`, aviso);
+export const descartarAviso = (nodo: string, aviso: string) =>
+  pedirJson<Record<string, never>>(`/api/nodos/${encodeURIComponent(nodo)}/avisos/${encodeURIComponent(aviso)}/descartar`, {});
+
+/** Las fotos no cambian: se guardan en memoria mientras la pestaña siga abierta. */
+const fotosLeidas = new Map<string, Promise<string | null>>();
+export function leerFoto(id: string): Promise<string | null> {
+  let p = fotosLeidas.get(id);
+  if (!p) {
+    p = pedirJson<{ uri: string }>(`/api/nodos/fotos/${encodeURIComponent(id)}`).then(r => r.ok ? r.datos.uri : null);
+    p.then(uri => { if (!uri) fotosLeidas.delete(id); });
+    fotosLeidas.set(id, p);
+  }
+  return p;
+}

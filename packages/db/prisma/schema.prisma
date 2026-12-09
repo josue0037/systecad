@@ -495,6 +495,7 @@ model NodoCompartido {
 
   versiones VersionNodo[]
   accesos   AccesoNodo[]
+  avisos    AvisoNodo[]
 
   @@map("nodo_compartido")
 }
@@ -528,4 +529,54 @@ model AccesoNodo {
 
   @@id([nodoId, correo])
   @@map("acceso_nodo")
+}
+
+// ---------------------------------------------------------------------------
+// Avisos de un nodo compartido: reportes (roto, fuera de lugar, distinto a la
+// foto; foto obligatoria) y observaciones (foto opcional). Se publican sin
+// revisión; los descarta su autor o un validador, y a los 90 días de
+// descartados se borran con sus fotos.
+// ---------------------------------------------------------------------------
+
+model AvisoNodo {
+  id               String    @id @default(uuid()) @db.Uuid
+  nodoId           String    @map("nodo_id") @db.Uuid
+  /// Versión del nodo que se estaba viendo al avisar
+  version          Int
+  /// reporte | observacion
+  tipo             String
+  /// roto | fuera-de-lugar | distinto-a-foto | otro (solo reportes)
+  motivo           String?
+  /// equipo | contenedor | edificio | cable; vacío = el nodo completo
+  objetivoTipo     String?   @map("objetivo_tipo")
+  objetivoId       String?   @map("objetivo_id")
+  objetivoNombre   String?   @map("objetivo_nombre")
+  texto            String
+  autorCorreo      String    @map("autor_correo")
+  autorNombre      String    @map("autor_nombre")
+  fecha            DateTime  @default(now())
+  descartado       DateTime?
+  descartadoPor    String?   @map("descartado_por")
+  descartadoNombre String?   @map("descartado_nombre")
+
+  nodo  NodoCompartido @relation(fields: [nodoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  fotos FotoBeta[]
+
+  @@index([nodoId, descartado])
+  @@map("aviso_nodo")
+}
+
+model FotoBeta {
+  id      String   @id @default(uuid()) @db.Uuid
+  avisoId String   @map("aviso_id") @db.Uuid
+  orden   Int
+  mime    String
+  bytes   Int
+  datos   Bytes
+  fecha   DateTime @default(now())
+
+  aviso AvisoNodo @relation(fields: [avisoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([avisoId])
+  @@map("foto_beta")
 }
