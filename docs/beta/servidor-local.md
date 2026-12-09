@@ -29,6 +29,11 @@ docker --version
 
 ## 2. Crear el túnel en Cloudflare
 
+> El túnel se crea en la **cuenta de Cloudflare que tiene el dominio `yskrow.com`**,
+> aunque la beta (Pages) esté en otra cuenta. Pages llega a
+> `systecad-datos.yskrow.com` por internet como a cualquier otra dirección, así que
+> en la cuenta de la beta no se crea nada del túnel: solo se ponen las variables del paso 4.
+
 1. Cloudflare → **Zero Trust → Networks → Tunnels → Create a tunnel** → tipo **Cloudflared**,
    nombre `systecad-servidor`.
 2. En "Install and run a connector" elige **Docker** y copia solo el token (lo que va después de `--token`).
@@ -39,6 +44,10 @@ docker --version
    - Service: `HTTP` · URL: `api:3000`
 
 ## 3. Levantar el servidor
+
+Los comandos suponen que el repo está clonado en `~/systecad`. Si lo clonaste en
+otra carpeta, usa esa ruta en todos los `cd` de esta guía (y en el `crontab` del paso 6);
+`find ~ -maxdepth 3 -name docker-compose.yml -path '*deploy/servidor*'` te dice dónde quedó.
 
 ```bash
 cd ~/systecad && git pull
@@ -96,6 +105,16 @@ Un validador (columna Validador de la pestaña Tecnicos) comparte un nodo desde 
 docker compose exec db psql -U systecad -c 'select n.nombre, n.version_actual, n.visibilidad, v.aprobado_nombre, v.fecha from nodo_compartido n join version_nodo v on v.nodo_id = n.id and v.numero = n.version_actual;'
 ```
 
+Sin `SERVIDOR_URL` y `SERVIDOR_CLAVE` en Pages, la sección Compartidos no aparece en la app.
+
+Avance por etapas:
+
+| Etapa | Qué hace | Estado |
+|---|---|---|
+| 1 | `compararNodos` en `packages/core/src/versiones`: lista qué cambió entre dos versiones (equipos, cables, puertos, configuración, color elegido a mano) | Lista (PR #41) |
+| 2 | Tablas `nodo_compartido`, `version_nodo`, `acceso_nodo`; rutas `/api/beta/nodos`; sección Compartidos en Mis nodos en solo lectura; Compartir para validadores | Lista (PR #42) |
+| 3 | Propuestas de cambio con fotos que revisa un validador (se guarda quién propone y quién valida), y reportes u observaciones de campo con Descartar | Siguiente |
+
 ## 6. Actualizar y respaldar
 
 ```bash
@@ -114,3 +133,12 @@ Para el respaldo diario: `crontab -e` y agrega
 | S2 | Cloudflare no llegó al servidor (túnel caído) | `docker compose logs tunel`; en Zero Trust el túnel debe estar "Healthy" |
 | S3 | El servidor rechazó la clave | `SERVIDOR_CLAVE` en Pages igual a `BETA_CLAVE` en `.env` (32+ caracteres) |
 | S4 | El servidor no aceptó los datos | `docker compose logs api` |
+
+## Problemas que ya se presentaron al instalar
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| `cd ~/systecad: No such file or directory` | El repo se clonó en otra carpeta | Usa la ruta real del clon (ver el paso 3) |
+| `systecad-datos.yskrow.com` no resuelve o da error 1016 | El registro DNS del subdominio no apunta al túnel | En la cuenta del dominio, el CNAME `systecad-datos` debe apuntar a `<id-del-túnel>.cfargotunnel.com` (con ese sufijo) y estar con la nube naranja (Proxied). Al agregar el Public hostname desde el túnel se crea solo; si lo hiciste a mano, revisa el sufijo |
+| La beta (Pages) está en otra cuenta de Cloudflare | Es normal | Túnel y DNS en la cuenta del dominio; en la cuenta de Pages solo `SERVIDOR_URL` y `SERVIDOR_CLAVE` |
+| Check "Workers Builds: systecad" en rojo en los PR ("This Worker does not exist on your account") | Una conexión de Workers Builds con el repo, creada sin querer en Cloudflare. El sistema no usa Workers | Quítala en Workers & Pages → Worker `systecad` → Settings → Builds. Si se queda, no bloquea nada |
