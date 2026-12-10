@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users } from "lucide-react-native";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, GitPullRequestArrow, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -15,8 +15,9 @@ import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
 import { MAXIMO_ARCHIVO, abrirCompartido, viendoCompartido, type CompartidoAbierto, abrirEjemplo, abrirNodo, almacenNodos, cambiandoLienzo, cerrarEjemplo, escribirSesion, exportarLienzo, guardarNodoAbierto, importarComoNodo, importarLienzo,
-  iniciarSesion, limpiarSesion, nodoAbiertoId, textoDeNodo, viendoEjemplo, volverAPractica } from "./sesion";
-import { nombreArchivo, pedirGuardadoPersistente } from "./nodos";
+  iniciarSesion, limpiarSesion, nodoAbiertoId, textoDeNodo, viendoEjemplo, volverAPractica, crearPropuestaLocal, propuestaDeNodo, marcarPropuestaEnviada } from "./sesion";
+import { nombreArchivo, pedirGuardadoPersistente, type PropuestaLocal } from "./nodos";
+import { FormPropuesta, PanelPropuestas, usePropuestas } from "./PropuestasNodo";
 import MisNodos from "./MisNodos";
 import BarraLateral from "./BarraLateral";
 import ArchivoLienzo from "./ArchivoLienzo";
@@ -24,7 +25,7 @@ import TutorialBeta from "./TutorialBeta";
 import AvisoResponsabilidad from "./AvisoResponsabilidad";
 import EscalaReal from "./EscalaReal";
 import MenuMas from "./MenuMas";
-import { PanelReportes, ReportesDeObjetivo, useReportes } from "./ReportesNodo";
+import { BotonReportes, PanelReportes, ReportesDeObjetivo, useReportes } from "./ReportesNodo";
 import NovedadesBeta from "./NovedadesBeta";
 import AvisoVersion from "./AvisoVersion";
 import { ACTUAL, sinLeer, useActualizacion } from "./novedades";
@@ -119,6 +120,11 @@ export default function BetaApp() {
   const [compartido, setCompartido] = useState<CompartidoAbierto | null>(null);
   const reportes = useReportes(compartido?.id ?? null);
   const [verReportes, setVerReportes] = useState(false);
+  const propuestas = usePropuestas(compartido?.id ?? null);
+  const [verPropuestas, setVerPropuestas] = useState(false);
+  // el nodo abierto es una copia de un nodo compartido para proponer un cambio
+  const [propuestaLocal, setPropuestaLocal] = useState<PropuestaLocal | null>(null);
+  const [enviarPropuesta, setEnviarPropuesta] = useState(false);
   const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
   // Mis nodos: el nodo de campo abierto en el lienzo (null: Práctica) y cómo va su guardado
@@ -126,6 +132,12 @@ export default function BetaApp() {
   const [guardadoNodo, setGuardadoNodo] = useState<"guardado" | "guardando" | "error">("guardado");
   const [versionNodos, setVersionNodos] = useState(0);
   const nombreDiagrama = useDataStore(s => s.diagram.name);
+  useEffect(() => {
+    let vivo = true;
+    if (!nodo) setPropuestaLocal(null);
+    else void propuestaDeNodo(nodo).then(p => { if (vivo) setPropuestaLocal(p); });
+    return () => { vivo = false; };
+  }, [nodo]);
   // un solo tutorial: el de la beta (encabezado en escritorio, Más en el móvil); en el lienzo va el ! de recomendaciones
   const [tutorial, setTutorial] = useState(() => !useUiStore.getState().tutorialBetaVisto);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -360,6 +372,28 @@ export default function BetaApp() {
     return r.ok;
   };
 
+  /** Copia la versión oficial como nodo propio marcado como propuesta y la abre para editarla. */
+  const proponer = async () => {
+    if (!compartido) return;
+    const r = await leerCompartido(compartido.id);
+    if (!r.ok) { setAviso(r.mensaje); return; }
+    const { nodo: n, version: v } = r.datos;
+    const id = await crearPropuestaLocal({ nodoId: n.id, base: v.numero, nombre: n.nombre }, v.datos);
+    if (!id) { setAviso("Este navegador no permite guardar nodos: no se puede hacer la copia."); return; }
+    setVerPropuestas(false);
+    await abrirEnLienzo(id, `Estás editando una copia de ${n.nombre} (versión ${v.numero}). Haz los cambios y toca Enviar a revisión.`);
+  };
+
+  const propuestaEnviada = async (id: string) => {
+    setEnviarPropuesta(false);
+    if (!nodo || !propuestaLocal) return;
+    const enviada = { id, fecha: new Date().toISOString() };
+    await marcarPropuestaEnviada(nodo, enviada);
+    setPropuestaLocal({ ...propuestaLocal, enviada });
+    setVersionNodos(v => v + 1);
+    setAviso(`Se mandó a revisión. Cuando un validador la apruebe, ${propuestaLocal.nombre} tendrá una versión nueva.`);
+  };
+
   if (!listo) return null;
 
   // pantalla completa del lienzo: se ocultan encabezado, pestañas y avisos
@@ -390,6 +424,13 @@ export default function BetaApp() {
             <MessageSquareWarning size={16} color="#9A3412" />
             <Text style={{ color: "#9A3412", fontWeight: "700" }}>{compacto ? reportes.avisos.length : `Reportes (${reportes.avisos.length})`}</Text>
           </TouchableOpacity> : null}
+          {compartido ? <TouchableOpacity onPress={() => setVerPropuestas(true)} accessibilityRole="button" testID="beta-compartido-cambios"
+            accessibilityLabel={`Cambios del nodo${propuestas.pendientes ? `: ${propuestas.pendientes} pendientes` : ""}`}
+            style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#99F6E4", backgroundColor: "#F0FDFA" }}>
+            <GitPullRequestArrow size={16} color="#115E59" />
+            {compacto ? (propuestas.pendientes ? <Text style={{ color: "#115E59", fontWeight: "800" }}>{propuestas.pendientes}</Text> : null)
+              : <Text style={{ color: "#115E59", fontWeight: "700" }}>{propuestas.pendientes ? `Cambios (${propuestas.pendientes})` : "Cambios"}</Text>}
+          </TouchableOpacity> : null}
           {compartido ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del nodo compartido y volver a mi topología" testID="beta-compartido-salir"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#115E59" }}>
             <Undo2 size={16} color="#fff" />
@@ -414,6 +455,12 @@ export default function BetaApp() {
               {compacto ? nombreDiagrama : `Nodo: ${nombreDiagrama}`}</Text>
             {compacto ? null : <Text style={{ color: guardadoNodo === "error" ? "#B91C1C" : "#166534", fontSize: 11 }}>
               · {guardadoNodo === "error" ? "sin guardar" : guardadoNodo === "guardando" ? "guardando…" : "guardado"}</Text>}
+          </TouchableOpacity> : null}
+          {campo && propuestaLocal ? <TouchableOpacity onPress={() => setEnviarPropuesta(true)} accessibilityRole="button" testID="beta-propuesta-enviar"
+            accessibilityLabel={`Propuesta de cambio para ${propuestaLocal.nombre}, sobre la versión ${propuestaLocal.base}. Enviar a revisión`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#115E59" }}>
+            <GitPullRequestArrow size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Enviar" : propuestaLocal.enviada ? `Propuesta para v${propuestaLocal.base} · enviar otra vez` : `Propuesta para v${propuestaLocal.base} · enviar a revisión`}</Text>
           </TouchableOpacity> : null}
           {!compacto && !conBarra && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={verEjemplo} accessibilityRole="button" accessibilityLabel="Ver lienzo de ejemplo" testID="beta-ejemplo"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
@@ -514,7 +561,8 @@ export default function BetaApp() {
             onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id })}
             focoInicial={pestana === "lienzo" ? lugar.foco : null}
             onSalida={seguirSalida} autor={usuario?.nombre}
-            extraDetalle={compartido ? objeto => <ReportesDeObjetivo nodo={compartido.id} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined} />
+            extraDetalle={compartido ? objeto => <ReportesDeObjetivo nodo={compartido.id} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined}
+            extraCable={compartido ? objeto => <BotonReportes nodo={compartido.id} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined} />
         </View>
       </View>
       {pestana === "escala" ? <View style={{ flex: 1, minHeight: 0 }}>
@@ -540,6 +588,11 @@ export default function BetaApp() {
       {compacto && !completa ? <MenuMas ejemplo={ejemplo} campo={campo} onMisNodos={() => setPestana("nodos")} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
         onTutorial={() => setTutorial(true)} onCerrarSesion={cerrarSesion}
         hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()} /> : null}
+      {compartido ? <PanelPropuestas visible={verPropuestas} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
+        validador={!!usuario?.validador} propuestas={propuestas} onProponer={() => void proponer()} onCerrar={() => setVerPropuestas(false)}
+        onAprobada={v => { setVerPropuestas(false); void verCompartido(compartido.id).then(() => setAviso(`Aprobado: ${compartido.nombre} ya está en la versión ${v}.`)); }} /> : null}
+      {propuestaLocal && campo ? <FormPropuesta visible={enviarPropuesta} propuesta={propuestaLocal} onCerrar={() => setEnviarPropuesta(false)}
+        onEnviada={id => void propuestaEnviada(id)} /> : null}
       {compartido ? <PanelReportes visible={verReportes} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
         reportes={reportes} onCerrar={() => setVerReportes(false)} /> : null}
       <NovedadesBeta visible={!!novedades} vista={novedades?.vista ?? null} abrir={novedades?.abrir} actualizacion={actualizacion}

@@ -35,12 +35,14 @@ interface Props {
   autor?: string;
   /** Algo de campo que afecta al cable sin ser suyo: un puerto que no funciona, un equipo retirado. */
   avisoCampo?: string;
+  /** Algo más al final de la tarjeta (en la beta: reportar el cable de un nodo compartido). */
+  extra?: React.ReactNode;
 }
 
 /** Ficha flotante del cable seleccionado: de dónde a dónde va, qué lleva y
  *  sus avisos, sin tapar el lienzo (QA-03). */
 export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje, hallazgos, onEditar, onEliminar, onCerrar, colorManual, avisoColor, onColor,
-  estado, onEstado, unidadMedicion, autor, avisoCampo }: Props) {
+  estado, onEstado, unidadMedicion, autor, avisoCampo, extra }: Props) {
   return (
     <View style={[styles.tarjeta, { left: x - ANCHO / 2, top: y + 12 }]} testID="tarjeta-cable">
       <View style={styles.fila}>
@@ -66,6 +68,7 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
       {onEstado ? <EditorMarca titulo="Estado del cable" marca={estado} motivos={MOTIVOS_CABLE} unidad={unidadMedicion} autor={autor}
         onCambiar={onEstado} efecto="para el análisis cuenta como desconectado" testID="estado-cable" />
         : estado ? <Text style={[styles.hallazgo, styles.bloqueo]}>{textoMarca(estado)}</Text> : null}
+      {extra}
       {onEditar || onEliminar ? <View style={styles.acciones}>
         {onEditar ? <TouchableOpacity style={styles.boton} onPress={onEditar} accessibilityRole="button">
           <Pencil size={13} color="#1E3A5F" /><Text style={styles.textoBoton}>Editar</Text>

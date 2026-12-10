@@ -14,7 +14,7 @@ export type Detalle =
   | { tipo: "caja"; caja: Container | Building; esEdificio: boolean; tipoCaja?: string; dentro: string[] };
 
 /** A qué parte del nodo se refieren los Detalles abiertos. */
-export interface ObjetoDetalle { tipo: "equipo" | "contenedor" | "edificio"; id: string; nombre: string }
+export interface ObjetoDetalle { tipo: "equipo" | "contenedor" | "edificio" | "cable"; id: string; nombre: string }
 
 interface Props {
   detalle: Detalle | null;

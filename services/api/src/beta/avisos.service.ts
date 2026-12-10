@@ -200,12 +200,25 @@ export class AvisosService {
     const f = /^[0-9a-f-]{36}$/i.test(id)
       ? await this.prisma.fotoBeta.findUnique({
           where: { id },
-          include: { aviso: { select: { nodoId: true } } },
+          include: {
+            aviso: { select: { nodoId: true } },
+            propuesta: {
+              select: { nodoId: true, autorCorreo: true, estado: true },
+            },
+          },
         })
       : null;
-    if (!f)
+    const nodoId = f?.aviso?.nodoId ?? f?.propuesta?.nodoId;
+    // la foto de una propuesta pendiente o rechazada solo la ven su autor y los validadores
+    const p = f?.propuesta;
+    const oculta =
+      !!p &&
+      !t.validador &&
+      p.autorCorreo !== t.correo &&
+      p.estado !== 'aprobada';
+    if (!f || !nodoId || oculta)
       throw new NotFoundException({ ok: false, error: 'No existe esa foto.' });
-    await this.nodos.nodo(t, f.aviso.nodoId);
+    await this.nodos.nodo(t, nodoId);
     return {
       ok: true,
       uri: `data:${f.mime};base64,${Buffer.from(f.datos).toString('base64')}`,

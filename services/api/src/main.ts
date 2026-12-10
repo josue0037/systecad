@@ -7,8 +7,8 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // 4 MB: un aviso lleva hasta 4 fotos de ~560 KB (en base64)
-  app.useBodyParser('json', { limit: '4mb' });
+  // 6 MB: una propuesta lleva el nodo (hasta 1.5 MB) y 4 fotos de ~560 KB (en base64)
+  app.useBodyParser('json', { limit: '6mb' });
   app.setGlobalPrefix('api');
 
   // CORS con whitelist. En prod se exige CORS_ORIGINS; en dev se acepta

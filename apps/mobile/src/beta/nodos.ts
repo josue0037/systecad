@@ -7,8 +7,19 @@
  * Este módulo no depende del lienzo para poder probarlo en node.
  */
 
+/** Este nodo es una copia de un nodo compartido para proponer un cambio. */
+export interface PropuestaLocal {
+  /** Id del nodo compartido y versión de la que se copió. */
+  nodoId: string;
+  base: number;
+  nombre: string;
+  /** La última vez que se mandó a revisión. */
+  enviada?: { id: string; fecha: string };
+}
+
 export interface ResumenNodo {
   id: string;
+  propuesta?: PropuestaLocal;
   nombre: string;
   /** ISO */
   creado: string;
@@ -46,9 +57,9 @@ export function resumirDatos(texto: string): { nombre: string; equipos: number; 
 }
 
 /** Arma lo que se guarda; si ya existía, conserva su fecha de creación. */
-export function armarNodo(id: string, datos: string, ahora: Date, previo?: Pick<ResumenNodo, "creado"> | null): NodoGuardado {
+export function armarNodo(id: string, datos: string, ahora: Date, previo?: Pick<ResumenNodo, "creado" | "propuesta"> | null): NodoGuardado {
   const fecha = ahora.toISOString();
-  return { id, ...resumirDatos(datos), creado: previo?.creado ?? fecha, actualizado: fecha, datos };
+  return { id, ...resumirDatos(datos), creado: previo?.creado ?? fecha, actualizado: fecha, datos, ...(previo?.propuesta ? { propuesta: previo.propuesta } : {}) };
 }
 
 /** Cambia el nombre del diagrama dentro de lo guardado (el nombre del nodo es el del diagrama). */

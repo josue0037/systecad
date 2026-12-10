@@ -121,6 +121,12 @@ Reportes y observaciones abiertos (las fotos se guardan en la tabla `foto_beta` 
 docker compose exec db psql -U systecad -c 'select a.fecha, n.nombre, a.tipo, a.motivo, a.objetivo_nombre, a.autor_nombre, a.texto, (select count(*) from foto_beta f where f.aviso_id = a.id) fotos from aviso_nodo a join nodo_compartido n on n.id = a.nodo_id where a.descartado is null order by a.fecha desc limit 20;'
 ```
 
+Propuestas de cambio (las rechazadas o retiradas se borran con sus fotos a los 90 días; las aprobadas se quedan como documentación de la versión):
+
+```bash
+docker compose exec db psql -U systecad -c 'select p.fecha, n.nombre, p.base, p.estado, p.autor_nombre, p.revisado_nombre, p.version_creada, p.resumen from propuesta_nodo p join nodo_compartido n on n.id = p.nodo_id order by p.fecha desc limit 20;'
+```
+
 ## 6. Actualizar y respaldar
 
 ```bash

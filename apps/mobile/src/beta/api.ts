@@ -118,3 +118,26 @@ export function leerFoto(id: string): Promise<string | null> {
   }
   return p;
 }
+
+// ── Propuestas de cambio: el técnico manda su copia editada; un validador la aprueba o la rechaza ──
+export type EstadoPropuesta = "pendiente" | "aprobada" | "rechazada" | "retirada";
+export interface PropuestaResumen {
+  id: string; base: number; texto: string; resumen: string; autorNombre: string; fecha: string;
+  estado: EstadoPropuesta; motivo: string | null; revisadoNombre: string | null; versionCreada: number | null;
+  fotos: string[]; mia: boolean; puedeRevisar: boolean;
+}
+const rutaPropuestas = (nodo: string) => `/api/nodos/${encodeURIComponent(nodo)}/propuestas`;
+export const listarPropuestas = (nodo: string) => pedirJson<{ propuestas: PropuestaResumen[] }>(rutaPropuestas(nodo));
+export const leerPropuesta = (nodo: string, id: string) =>
+  pedirJson<{ propuesta: PropuestaResumen & { datos: string } }>(`${rutaPropuestas(nodo)}/${encodeURIComponent(id)}`);
+export const mandarPropuesta = (nodo: string, p: { base: number; datos: string; texto: string; fotos: string[] }) =>
+  pedirJson<{ id: string }>(rutaPropuestas(nodo), p);
+export const aprobarPropuesta = (nodo: string, id: string) =>
+  pedirJson<{ version: number }>(`${rutaPropuestas(nodo)}/${encodeURIComponent(id)}/aprobar`, {});
+export const rechazarPropuesta = (nodo: string, id: string, motivo: string) =>
+  pedirJson<Record<string, never>>(`${rutaPropuestas(nodo)}/${encodeURIComponent(id)}/rechazar`, { motivo });
+export const retirarPropuesta = (nodo: string, id: string) =>
+  pedirJson<Record<string, never>>(`${rutaPropuestas(nodo)}/${encodeURIComponent(id)}/retirar`, {});
+/** Una versión anterior (para comparar una propuesta con su base). */
+export const leerVersionCompartida = (nodo: string, numero: number) =>
+  pedirJson<VersionCompartida>(`/api/nodos/${encodeURIComponent(nodo)}/versiones/${numero}`);

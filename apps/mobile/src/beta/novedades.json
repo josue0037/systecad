@@ -1,6 +1,30 @@
 {
   "versiones": [
     {
+      "version": "0.20.0",
+      "fecha": "2026-12-10",
+      "titulo": "Propuestas de cambio en nodos compartidos",
+      "resumen": "Si cambiaste algo en sitio, propón el cambio con fotos; un validador lo revisa y, al aprobarlo, todos ven la versión nueva.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "En un nodo compartido toca Cambios y luego Proponer un cambio: se hace una copia en Mis nodos que editas como cualquier nodo. Al terminar, toca Enviar a revisión, describe el cambio y agrega al menos una foto de cómo quedó."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Los validadores ven en Cambios lo que está por revisar: la descripción, las fotos y la lista de lo que cambia (equipos, configuración, puertos, cables, colores, ubicación…). Aprobar crea la versión nueva con quién propuso y quién aprobó; Rechazar pide un motivo que el técnico ve."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Pueden mandarse varias propuestas a la vez: al aprobar una sobre una versión anterior se junta con la actual, salvo que las dos cambien lo mismo."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Los cables también se pueden reportar u observar: tócalo dos veces y usa Reportar u observar en su tarjeta."
+        }
+      ]
+    },
+    {
       "version": "0.19.0",
       "fecha": "2026-12-09",
       "titulo": "Reportes y observaciones en nodos compartidos",
