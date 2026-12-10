@@ -83,7 +83,7 @@ export class NodosService {
         };
   }
 
-  private async nodo(t: TecnicoBeta, id: string) {
+  async nodo(t: TecnicoBeta, id: string) {
     if (!/^[0-9a-f-]{36}$/i.test(id))
       throw new NotFoundException({ ok: false, error: 'No existe ese nodo.' });
     const n = await this.prisma.nodoCompartido.findFirst({

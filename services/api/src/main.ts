@@ -7,23 +7,32 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  app.useBodyParser('json', { limit: '2mb' });
+  // 4 MB: un aviso lleva hasta 4 fotos de ~560 KB (en base64)
+  app.useBodyParser('json', { limit: '4mb' });
   app.setGlobalPrefix('api');
 
   // CORS con whitelist. En prod se exige CORS_ORIGINS; en dev se acepta
   // cualquier origen localhost y la lista por default (web admin estático).
-  const allowedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:8081,http://127.0.0.1:8081')
+  const allowedOrigins = (
+    process.env.CORS_ORIGINS ?? 'http://localhost:8081,http://127.0.0.1:8081'
+  )
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
   const isProd = process.env.NODE_ENV === 'production';
   app.enableCors({
-    origin(origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) {
+    origin(
+      origin: string | undefined,
+      cb: (err: Error | null, allow?: boolean) => void,
+    ) {
       // Requests sin Origin (curl, clientes de servicio) pasan
       if (!origin) return cb(null, true);
       if (allowedOrigins.includes(origin)) return cb(null, true);
       // Dev: cualquier localhost/127.0.0.1 con cualquier puerto
-      if (!isProd && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      if (
+        !isProd &&
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+      ) {
         return cb(null, true);
       }
       // Denegar sin error → Express responde 403 "Not allowed by CORS"

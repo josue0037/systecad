@@ -115,6 +115,12 @@ Avance por etapas:
 | 2 | Tablas `nodo_compartido`, `version_nodo`, `acceso_nodo`; rutas `/api/beta/nodos`; sección Compartidos en Mis nodos en solo lectura; Compartir para validadores | Lista (PR #42) |
 | 3 | Propuestas de cambio con fotos que revisa un validador (se guarda quién propone y quién valida), y reportes u observaciones de campo con Descartar | Siguiente |
 
+Reportes y observaciones abiertos (las fotos se guardan en la tabla `foto_beta` y entran en el respaldo; lo descartado se borra a los 90 días):
+
+```bash
+docker compose exec db psql -U systecad -c 'select a.fecha, n.nombre, a.tipo, a.motivo, a.objetivo_nombre, a.autor_nombre, a.texto, (select count(*) from foto_beta f where f.aviso_id = a.id) fotos from aviso_nodo a join nodo_compartido n on n.id = a.nodo_id where a.descartado is null order by a.fecha desc limit 20;'
+```
+
 ## 6. Actualizar y respaldar
 
 ```bash

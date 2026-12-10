@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, MessageSquare, Ruler, Share2, Sparkles, Undo2, Users } from "lucide-react-native";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -24,6 +24,7 @@ import TutorialBeta from "./TutorialBeta";
 import AvisoResponsabilidad from "./AvisoResponsabilidad";
 import EscalaReal from "./EscalaReal";
 import MenuMas from "./MenuMas";
+import { PanelReportes, ReportesDeObjetivo, useReportes } from "./ReportesNodo";
 import NovedadesBeta from "./NovedadesBeta";
 import AvisoVersion from "./AvisoVersion";
 import { ACTUAL, sinLeer, useActualizacion } from "./novedades";
@@ -116,6 +117,8 @@ export default function BetaApp() {
   const [ejemplo, setEjemplo] = useState(false);
   // nodo compartido abierto en solo lectura (va con ejemplo = true: nada se guarda)
   const [compartido, setCompartido] = useState<CompartidoAbierto | null>(null);
+  const reportes = useReportes(compartido?.id ?? null);
+  const [verReportes, setVerReportes] = useState(false);
   const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
   // Mis nodos: el nodo de campo abierto en el lienzo (null: Práctica) y cómo va su guardado
@@ -375,12 +378,18 @@ export default function BetaApp() {
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
           <Text style={{ flex: 1, fontSize: 11, color: "#6B7280" }} numberOfLines={1}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}</Text>
-          {compartido ? <View testID="beta-compartido-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, maxWidth: compacto ? 160 : 340, borderRadius: 999, backgroundColor: "#CCFBF1" }}
+          {compartido ? <View testID="beta-compartido-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, maxWidth: compacto ? 120 : 340, borderRadius: 999, backgroundColor: "#CCFBF1" }}
             accessibilityLabel={`Nodo compartido ${compartido.nombre}, versión ${compartido.version}, solo para ver`}>
             <Users size={14} color="#115E59" />
             <Text style={{ color: "#115E59", fontWeight: "700", fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
               {compacto ? `${compartido.nombre} · v${compartido.version}` : `${compartido.nombre} · v${compartido.version} · solo para ver`}</Text>
           </View> : null}
+          {compartido ? <TouchableOpacity onPress={() => setVerReportes(true)} accessibilityRole="button" testID="beta-compartido-reportes"
+            accessibilityLabel={`Reportes y observaciones del nodo: ${reportes.avisos.length}`}
+            style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#FED7AA", backgroundColor: "#FFF7ED" }}>
+            <MessageSquareWarning size={16} color="#9A3412" />
+            <Text style={{ color: "#9A3412", fontWeight: "700" }}>{compacto ? reportes.avisos.length : `Reportes (${reportes.avisos.length})`}</Text>
+          </TouchableOpacity> : null}
           {compartido ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del nodo compartido y volver a mi topología" testID="beta-compartido-salir"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#115E59" }}>
             <Undo2 size={16} color="#fff" />
@@ -504,7 +513,8 @@ export default function BetaApp() {
             pantallaCompleta={completa} onPantallaCompleta={setPantallaCompleta}
             onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id })}
             focoInicial={pestana === "lienzo" ? lugar.foco : null}
-            onSalida={seguirSalida} autor={usuario?.nombre} />
+            onSalida={seguirSalida} autor={usuario?.nombre}
+            extraDetalle={compartido ? objeto => <ReportesDeObjetivo nodo={compartido.id} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined} />
         </View>
       </View>
       {pestana === "escala" ? <View style={{ flex: 1, minHeight: 0 }}>
@@ -530,6 +540,8 @@ export default function BetaApp() {
       {compacto && !completa ? <MenuMas ejemplo={ejemplo} campo={campo} onMisNodos={() => setPestana("nodos")} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
         onTutorial={() => setTutorial(true)} onCerrarSesion={cerrarSesion}
         hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()} /> : null}
+      {compartido ? <PanelReportes visible={verReportes} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
+        reportes={reportes} onCerrar={() => setVerReportes(false)} /> : null}
       <NovedadesBeta visible={!!novedades} vista={novedades?.vista ?? null} abrir={novedades?.abrir} actualizacion={actualizacion}
         onCerrar={() => setNovedades(null)} onRecargar={recargar} onArchivo={() => { setNovedades(null); setArchivo(true); }} />
       <ArchivoLienzo visible={archivo} campo={campo} onExportar={exportar} onImportar={importar} onCerrar={() => setArchivo(false)} />

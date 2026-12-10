@@ -13,8 +13,13 @@ export type Detalle =
   | { tipo: "equipo"; equipo: DeviceInstance; modelo?: DeviceModel; ficha?: FichaModelo; cables: number; cablesMarcados?: number }
   | { tipo: "caja"; caja: Container | Building; esEdificio: boolean; tipoCaja?: string; dentro: string[] };
 
+/** A qué parte del nodo se refieren los Detalles abiertos. */
+export interface ObjetoDetalle { tipo: "equipo" | "contenedor" | "edificio"; id: string; nombre: string }
+
 interface Props {
   detalle: Detalle | null;
+  /** Se muestra arriba del contenido (p. ej. reportes y observaciones de un nodo compartido). */
+  extra?: React.ReactNode;
   onClose: () => void;
   /** Abre la lista de conexiones del equipo. */
   onConexiones?: () => void;
@@ -44,10 +49,10 @@ export default function DetalleEquipo({ modo = "hoja", ...props }: Props) {
   return modo === "hoja" ? <HojaDetalle {...props} /> : <PanelDetalle {...props} flotante={modo === "flotante"} />;
 }
 
-const tituloDe = (detalle: Detalle) => detalle.tipo === "equipo"
+export const tituloDe = (detalle: Detalle) => detalle.tipo === "equipo"
   ? detalle.modelo?.name ?? detalle.ficha?.modelo ?? "Equipo" : detalle.caja.name;
 
-function HojaDetalle({ detalle, onClose, onConexiones, onAbrir, ...campo }: Props) {
+function HojaDetalle({ detalle, onClose, onConexiones, onAbrir, extra, ...campo }: Props) {
   if (!detalle) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -61,6 +66,7 @@ function HojaDetalle({ detalle, onClose, onConexiones, onAbrir, ...campo }: Prop
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }}>
+            {extra}
             {detalle.tipo === "equipo" ? <ContenidoEquipo d={detalle} onConexiones={onConexiones} {...campo} />
               : <ContenidoCaja d={detalle} onAbrir={onAbrir} />}
           </ScrollView>
@@ -71,7 +77,7 @@ function HojaDetalle({ detalle, onClose, onConexiones, onAbrir, ...campo }: Prop
 }
 
 /** En escritorio: panel junto al lienzo sin velo, como el del "!"; sigue al equipo que se toque y Esc lo cierra. */
-function PanelDetalle({ detalle, onClose, onConexiones, onAbrir, flotante, ...campo }: Props & { flotante: boolean }) {
+function PanelDetalle({ detalle, onClose, onConexiones, onAbrir, flotante, extra, ...campo }: Props & { flotante: boolean }) {
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return;
     const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } };
@@ -89,6 +95,7 @@ function PanelDetalle({ detalle, onClose, onConexiones, onAbrir, flotante, ...ca
       </Pressable>
     </View>
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+      {extra}
       {detalle.tipo === "equipo" ? <ContenidoEquipo d={detalle} onConexiones={onConexiones} alto={200} {...campo} />
         : <ContenidoCaja d={detalle} onAbrir={onAbrir} />}
     </ScrollView>
@@ -104,6 +111,7 @@ function ContenidoEquipo({ d, onConexiones, alto, onEstado, onMarcarPuerto, auto
     <EstadoEquipo equipo={equipo} ficha={ficha} cablesMarcados={d.cablesMarcados ?? 0} onEstado={onEstado} />
     {modelo?.photo ? <ImagePreview uri={modelo.photo} accessibilityLabel={`Foto de ${modelo.name}`} imageStyle={[styles.foto, alto ? { height: alto } : null]} style={{ alignSelf: "stretch" }} testID="detalle-foto" /> : null}
     <Text style={styles.sub}>{[modelo?.brand ?? ficha?.marca, modelo?.model ?? ficha?.modelo].filter(Boolean).join(" · ")}</Text>
+    <DatosEquipo equipo={equipo} ficha={ficha} />
     {onConexiones ? <TouchableOpacity onPress={onConexiones} accessibilityRole="button" style={styles.boton} testID="detalle-conexiones">
       <Cable size={16} color="#1D4ED8" /><Text style={styles.botonTexto}>Conexiones ({d.cables})</Text>
     </TouchableOpacity> : null}
@@ -198,6 +206,44 @@ function EstadoEquipo({ equipo, ficha, cablesMarcados, onEstado }: { equipo: Dev
   </>;
 }
 
+/** Lo que el técnico registró del equipo: ajustes, configuración, serie, notas y fotos. Siempre se lee aquí, también en solo lectura. */
+function DatosEquipo({ equipo, ficha }: { equipo: DeviceInstance; ficha?: FichaModelo }) {
+  const ajustes = (ficha?.ajustes ?? []).map(a => {
+    const valor = equipo.ajustes?.[a.id] ?? a.defecto;
+    return { nombre: a.nombre, valor: a.opciones.find(o => o.valor === valor)?.etiqueta ?? valor };
+  });
+  const config = (equipo.config ?? []).filter(c => c.value.trim());
+  const notas = [["Ubicación", equipo.locationNote], ["Observaciones", equipo.observations], ["Notas", equipo.notes]]
+    .filter((n): n is [string, string] => !!n[1]?.trim());
+  return <>
+    {ajustes.length || config.length || equipo.serialNumber ? <View style={styles.caja} testID="detalle-configuracion">
+      <Text style={styles.seccion}>Configuración</Text>
+      {equipo.serialNumber ? <Fila clave="Número de serie" valor={equipo.serialNumber} /> : null}
+      {ajustes.map((a, n) => <Fila key={`a${n}`} clave={a.nombre} valor={a.valor} />)}
+      {config.map((c, n) => <Fila key={`c${n}`} clave={c.key} valor={c.value} />)}
+    </View> : null}
+    <Notas notas={notas} fotos={equipo.photos} nombre="del equipo" />
+  </>;
+}
+
+function Fila({ clave, valor }: { clave: string; valor: string }) {
+  return <Text style={styles.linea} selectable><Text style={{ fontWeight: "700" }}>{clave}:</Text> {valor}</Text>;
+}
+
+function Notas({ notas, fotos, nombre }: { notas: [string, string][]; fotos?: { id: string; uri: string }[]; nombre: string }) {
+  return <>
+    {notas.length ? <View style={styles.caja} testID="detalle-notas">
+      {notas.map(([clave, texto]) => <View key={clave}><Text style={styles.seccion}>{clave}</Text><Text style={styles.linea} selectable>{texto}</Text></View>)}
+    </View> : null}
+    {fotos?.length ? <View style={styles.caja} testID="detalle-fotos">
+      <Text style={styles.seccion}>Fotos ({fotos.length})</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        {fotos.map((f, n) => <ImagePreview key={f.id} uri={f.uri} accessibilityLabel={`Foto ${n + 1} ${nombre}`} imageStyle={styles.miniatura} galeria={fotos.map(x => x.uri)} />)}
+      </View>
+    </View> : null}
+  </>;
+}
+
 function ContenidoCaja({ d, onAbrir }: { d: Extract<Detalle, { tipo: "caja" }>; onAbrir?: () => void }) {
   const Icono = d.esEdificio ? Building2 : Box;
   return <>
@@ -208,6 +254,9 @@ function ContenidoCaja({ d, onAbrir }: { d: Extract<Detalle, { tipo: "caja" }>; 
     {onAbrir ? <TouchableOpacity onPress={onAbrir} accessibilityRole="button" style={styles.boton} testID="detalle-abrir">
       <Box size={16} color="#1D4ED8" /><Text style={styles.botonTexto}>Abrir contenedor</Text>
     </TouchableOpacity> : null}
+    {"inventoryNumber" in d.caja && d.caja.inventoryNumber ? <Text style={styles.linea} selectable><Text style={{ fontWeight: "700" }}>Inventario:</Text> {d.caja.inventoryNumber}</Text> : null}
+    <Notas notas={"observations" in d.caja && d.caja.observations?.trim() ? [["Observaciones", d.caja.observations]] : []}
+      fotos={"photos" in d.caja ? d.caja.photos : undefined} nombre={`de ${d.caja.name}`} />
     <View style={styles.caja}>
       <Text style={styles.seccion}>Dentro ({d.dentro.length})</Text>
       {d.dentro.length ? d.dentro.map((n, i) => <Text key={i} style={styles.linea}>• {n}</Text>)
@@ -228,6 +277,7 @@ const styles = StyleSheet.create({
   encabezadoPanel: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: HOJA.borde },
   cerrarPanel: { width: 34, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", cursor: "pointer" } as any,
   cerrarActivo: { backgroundColor: HOJA.gris },
+  miniatura: { width: 96, height: 96, borderRadius: 8, backgroundColor: "#fff" },
   foto: { width: "100%", height: 160, borderRadius: 10, backgroundColor: "#fff" },
   sub: { color: "#6B7280", fontSize: 13 },
   caja: { backgroundColor: "#fff", borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", padding: 12, gap: 6 },

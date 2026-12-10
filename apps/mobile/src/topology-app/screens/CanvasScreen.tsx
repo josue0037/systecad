@@ -20,7 +20,7 @@ import { useHistorial } from "../store/historial";
 import GuideOverlay from "../components/GuideOverlay";
 import ConnectionsLayer, { ConnectionTerminalsLayer } from "../components/ConnectionsLayer";
 import DeviceConnectionsModal from "../components/DeviceConnectionsModal";
-import DetalleEquipo, { type Detalle } from "../components/DetalleEquipo";
+import DetalleEquipo, { tituloDe, type Detalle, type ObjetoDetalle } from "../components/DetalleEquipo";
 import Recomendaciones from "../components/Recomendaciones";
 import PanelRecomendaciones from "../components/PanelRecomendaciones";
 import { BarraGuia, BornesGuia, MarcasSinEnergia } from "../components/GuiaConexion";
@@ -90,7 +90,9 @@ const SEPARACION_AMBOS = 120;
  * `contenedorId`, de donde se viene), con el cable resaltado. Un extremo fuera de contenedor se dibuja suelto.
  * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta, autor }: {
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta, autor, extraDetalle }: {
+  /** Algo más que mostrar arriba de los Detalles de un equipo o caja (en la beta: reportes y observaciones del nodo compartido). */
+  extraDetalle?: (objeto: ObjetoDetalle) => React.ReactNode;
   /** Quién marca puertos y cables en campo (se guarda con la fecha). */
   autor?: string;
   onIrCatalogo?: () => void; onVerCompatibles?: () => void; conRecomendaciones?: boolean; onVerEjemplo?: () => void; soloLectura?: boolean;
@@ -815,6 +817,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const cerrarDetalle = useCallback(() => setDetalleDe(null), []);
   const detalleProps = {
     detalle, onClose: cerrarDetalle,
+    extra: extraDetalle && detalle && detalleDe ? extraDetalle({
+      tipo: detalleDe.type === "device" ? "equipo" : detalleDe.type === "building" ? "edificio" : "contenedor",
+      id: detalleDe.id, nombre: tituloDe(detalle) }) : undefined,
     onConexiones: detalleDe?.type === "device" ? () => { setConnectionsModal({ deviceId: detalleDe.id }); setDetalleDe(null); } : undefined,
     onAbrir: detalleDe?.type === "container" && onAbrirContenedor && !enContenedor
       ? () => { onAbrirContenedor(detalleDe.id); setDetalleDe(null); } : undefined,
