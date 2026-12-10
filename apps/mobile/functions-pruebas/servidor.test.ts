@@ -114,7 +114,7 @@ describe('nodos compartidos', () => {
   });
 
   test('solo rutas conocidas; lo demás ni llega al servidor', async () => {
-    for (const ruta of [['../usuarios'], [ID, 'propuestas'], [ID, 'versiones', 'x'], ['no-es-id']]) assert.equal((await leer(ruta)).status, 404, ruta.join('/'));
+    for (const ruta of [['../usuarios'], [ID, 'otra'], [ID, 'versiones', 'x'], [ID, 'propuestas', 'x'], ['no-es-id']]) assert.equal((await leer(ruta)).status, 404, ruta.join('/'));
     assert.equal(alServidor().length, 0);
     await leer([ID, 'versiones', '3']);
     assert.equal(alServidor()[0].url, `${SERVIDOR}/api/beta/nodos/${ID}/versiones/3`);
@@ -158,6 +158,21 @@ describe('nodos compartidos', () => {
     for (const ruta of [[ID, 'avisos', 'x', 'descartar'], [ID, 'avisos', AVISO, 'borrar'], ['fotos', 'x']]) {
       assert.equal(ruta[0] === 'fotos' ? (await leer(ruta)).status : (await escribir(ruta, {})).status, 404, ruta.join('/'));
     }
+  });
+
+  test('propuestas: mandar con el nodo y fotos, revisar; acciones desconocidas no pasan', async () => {
+    const P = '2b3c4d5e-2222-4333-8444-a55566677788';
+    const foto = 'data:image/jpeg;base64,' + 'A'.repeat(700_000);
+    const nodo = JSON.stringify({ formato: 1, datos: { devices: {} }, relleno: 'x'.repeat(1_400_000) });
+    assert.equal((await escribir([ID, 'propuestas'], { base: 1, datos: nodo, texto: 'Cambio', fotos: [foto, foto, foto, foto] })).status, 200,
+      'nodo grande y cuatro fotos caben');
+    await leer([ID, 'propuestas']);
+    await leer([ID, 'propuestas', P]);
+    assert.equal((await escribir([ID, 'propuestas', P, 'aprobar'], {})).status, 200);
+    assert.equal((await escribir([ID, 'propuestas', P, 'rechazar'], { motivo: 'No coincide' })).status, 200);
+    assert.deepEqual(alServidor().map(s => s.url.replace(`${SERVIDOR}/api/beta/nodos/${ID}`, '')),
+      ['/propuestas', '/propuestas', `/propuestas/${P}`, `/propuestas/${P}/aprobar`, `/propuestas/${P}/rechazar`]);
+    assert.equal((await escribir([ID, 'propuestas', P, 'borrar'], {})).status, 404);
   });
 
   test('sin servidor configurado: 503 con un mensaje claro', async () => {

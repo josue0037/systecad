@@ -90,9 +90,11 @@ const SEPARACION_AMBOS = 120;
  * `contenedorId`, de donde se viene), con el cable resaltado. Un extremo fuera de contenedor se dibuja suelto.
  * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta, autor, extraDetalle }: {
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta, autor, extraDetalle, extraCable }: {
   /** Algo más que mostrar arriba de los Detalles de un equipo o caja (en la beta: reportes y observaciones del nodo compartido). */
   extraDetalle?: (objeto: ObjetoDetalle) => React.ReactNode;
+  /** Lo mismo en la tarjeta del cable seleccionado (tipo "cable"; los dos conductores de un plug cuentan como uno). */
+  extraCable?: (objeto: ObjetoDetalle) => React.ReactNode;
   /** Quién marca puertos y cables en campo (se guarda con la fecha). */
   autor?: string;
   onIrCatalogo?: () => void; onVerCompatibles?: () => void; conRecomendaciones?: boolean; onVerEjemplo?: () => void; soloLectura?: boolean;
@@ -1706,6 +1708,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                 onEditar={soloLectura ? undefined : () => { setConnectionForm({ visible: true, id: c.id }); setCableSel(null); }}
                 onEliminar={soloLectura ? undefined : () => { idsDelCable(connections, devices, fichas, c.id).forEach(deleteConnection); setCableSel(null); showStatus("Cable quitado. Usa Deshacer para recuperarlo."); }}
                 onCerrar={() => setBurbuja(false)}
+                extra={extraCable ? extraCable({ tipo: "cable", id: [...idsDelCable(connections, devices, fichas, c.id)].sort()[0] ?? c.id,
+                  nombre: `${deviceLabel(c.sourceDeviceId)} → ${deviceLabel(c.targetDeviceId)}` }) : undefined}
               />;
             })()}
 

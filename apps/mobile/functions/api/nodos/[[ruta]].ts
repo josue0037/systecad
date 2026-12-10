@@ -12,6 +12,8 @@ import type { Contexto, Manejador } from '../../_lib/tipos.ts';
 const MAXIMO_NODO = 1_600_000;
 /** Un aviso lleva hasta 4 fotos de ~560 KB en base64 (~750 000 caracteres cada una). */
 const MAXIMO_AVISO = 3_300_000;
+/** Una propuesta lleva el nodo editado (hasta 1.5 MB) y sus fotos. */
+const MAXIMO_PROPUESTA = 4_900_000;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function partes(c: Contexto): string[] {
@@ -21,14 +23,16 @@ function partes(c: Contexto): string[] {
 
 /**
  * GET: [] lista · [id] versión actual · [id, versiones] historial · [id, versiones, n] una versión
- * · [id, avisos] reportes y observaciones abiertos · [fotos, id] una foto de un aviso.
+ * · [id, avisos] reportes y observaciones abiertos · [fotos, id] una foto
+ * · [id, propuestas] propuestas de cambio · [id, propuestas, p] una, con sus datos.
  */
 function rutaLectura(p: string[]): string | null {
   if (p.length === 0) return 'nodos';
   if (p.length === 2 && p[0] === 'fotos' && ID.test(p[1])) return `fotos/${p[1]}`;
   if (!ID.test(p[0])) return null;
   if (p.length === 1) return `nodos/${p[0]}`;
-  if (p.length === 2 && p[1] === 'avisos') return `nodos/${p[0]}/avisos`;
+  if (p.length === 2 && (p[1] === 'avisos' || p[1] === 'propuestas')) return `nodos/${p[0]}/${p[1]}`;
+  if (p.length === 3 && p[1] === 'propuestas' && ID.test(p[2])) return `nodos/${p[0]}/propuestas/${p[2]}`;
   if (p[1] !== 'versiones') return null;
   if (p.length === 2) return `nodos/${p[0]}/versiones`;
   if (p.length === 3 && /^\d{1,6}$/.test(p[2])) return `nodos/${p[0]}/versiones/${p[2]}`;
@@ -37,12 +41,14 @@ function rutaLectura(p: string[]): string | null {
 
 /**
  * POST: [] compartir un nodo (versión 1) · [id, acceso] quién lo ve · [id, avisos] reportar u observar
- * · [id, avisos, aviso, descartar] quitarlo (su autor o un validador).
+ * · [id, avisos, aviso, descartar] quitarlo (su autor o un validador)
+ * · [id, propuestas] mandar un cambio · [id, propuestas, p, aprobar|rechazar|retirar] revisarlo.
  */
 function rutaEscritura(p: string[]): string | null {
   if (p.length === 0) return 'nodos';
   if (!ID.test(p[0])) return null;
-  if (p.length === 2 && (p[1] === 'acceso' || p[1] === 'avisos')) return `nodos/${p[0]}/${p[1]}`;
+  if (p.length === 2 && (p[1] === 'acceso' || p[1] === 'avisos' || p[1] === 'propuestas')) return `nodos/${p[0]}/${p[1]}`;
+  if (p.length === 4 && p[1] === 'propuestas' && ID.test(p[2]) && ['aprobar', 'rechazar', 'retirar'].includes(p[3])) return `nodos/${p[0]}/propuestas/${p[2]}/${p[3]}`;
   if (p.length === 4 && p[1] === 'avisos' && ID.test(p[2]) && p[3] === 'descartar') return `nodos/${p[0]}/avisos/${p[2]}/descartar`;
   return null;
 }
@@ -84,7 +90,9 @@ export const onRequestPost: Manejador = contexto => atender(async () => {
   const ruta = rutaEscritura(partes(contexto));
   if (!ruta) return error(404, 'No existe esa ruta.');
   const t = await tecnico(contexto);
-  const cuerpo = ruta.endsWith('/descartar') ? {} : await leerCuerpo(contexto.request, ruta.endsWith('/avisos') ? MAXIMO_AVISO : MAXIMO_NODO);
+  const maximo = ruta.endsWith('/avisos') ? MAXIMO_AVISO : ruta.endsWith('/propuestas') ? MAXIMO_PROPUESTA : MAXIMO_NODO;
+  const sinCuerpo = /\/(descartar|aprobar|retirar)$/.test(ruta);
+  const cuerpo = sinCuerpo ? {} : await leerCuerpo(contexto.request, maximo);
   if (!cuerpo || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) throw new EntradaInvalida('cuerpo no válido');
   const { status, cuerpo: respuesta } = await pedirServidor(contexto.env, ruta, { datos: cuerpo, tecnico: t });
   return responder(status, respuesta);

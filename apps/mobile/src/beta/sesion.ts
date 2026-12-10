@@ -7,7 +7,7 @@ import { armarEjemplo } from "./ejemplo";
 import { alLienzoVisible } from "../topology-app/utils/posiciones";
 import { esHex } from "../topology-app/utils/colorCable";
 import { marcaValida } from "../topology-app/utils/estados";
-import { almacenIndexedDB, armarNodo, nombreSinRepetir, nuevoIdNodo, renombrarDatos, type AlmacenNodos } from "./nodos";
+import { almacenIndexedDB, armarNodo, nombreSinRepetir, nuevoIdNodo, renombrarDatos, type AlmacenNodos, type PropuestaLocal } from "./nodos";
 
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
 export const FORMATO_SESION = 1;
@@ -436,4 +436,33 @@ export async function borrarNodo(id: string): Promise<boolean> {
 export async function textoDeNodo(id: string): Promise<{ nombre: string; texto: string } | null> {
   const nodo = await almacenNodos()?.leer(id).catch(() => null);
   return nodo ? { nombre: nodo.nombre, texto: JSON.stringify(JSON.parse(nodo.datos), null, 1) } : null;
+}
+
+/**
+ * Proponer un cambio: la versión oficial se copia como nodo propio (con el
+ * mismo nombre, para que el cambio no incluya un nombre nuevo) y se edita
+ * como cualquier otro. Devuelve el id, o null si no hay dónde guardarlo.
+ */
+export async function crearPropuestaLocal(propuesta: PropuestaLocal, datos: string): Promise<string | null> {
+  const almacenN = almacenNodos();
+  if (!almacenN || !leerSesion(datos)) return null;
+  try {
+    const id = nuevoIdNodo();
+    await almacenN.guardar({ ...armarNodo(id, datos, new Date()), propuesta });
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+export async function propuestaDeNodo(id: string): Promise<PropuestaLocal | null> {
+  const nodo = await almacenNodos()?.leer(id).catch(() => null);
+  return nodo?.propuesta ?? null;
+}
+
+export async function marcarPropuestaEnviada(id: string, enviada: { id: string; fecha: string }): Promise<boolean> {
+  const almacenN = almacenNodos();
+  const nodo = await almacenN?.leer(id).catch(() => null);
+  if (!almacenN || !nodo?.propuesta) return false;
+  try { await almacenN.guardar({ ...nodo, propuesta: { ...nodo.propuesta, enviada } }); return true; } catch { return false; }
 }

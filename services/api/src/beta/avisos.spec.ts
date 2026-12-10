@@ -7,11 +7,20 @@ const uri = (mime: string, bytes: number[]) =>
 describe('leerFoto', () => {
   it('acepta JPG, PNG y WebP con su firma real', () => {
     expect(
-      leerFoto(uri('image/jpeg', [0xff, 0xd8, ...Array(20).fill(0)])).mime,
+      leerFoto(
+        uri('image/jpeg', [0xff, 0xd8, ...new Array<number>(20).fill(0)]),
+      ).mime,
     ).toBe('image/jpeg');
     expect(
-      leerFoto(uri('image/png', [0x89, 0x50, 0x4e, 0x47, ...Array(20).fill(0)]))
-        .mime,
+      leerFoto(
+        uri('image/png', [
+          0x89,
+          0x50,
+          0x4e,
+          0x47,
+          ...new Array<number>(20).fill(0),
+        ]),
+      ).mime,
     ).toBe('image/png');
     const webp = [
       ...Buffer.from('RIFF'),
@@ -27,16 +36,20 @@ describe('leerFoto', () => {
   });
 
   it('rechaza lo que no es imagen, otro tipo o una foto muy grande', () => {
-    expect(() => leerFoto(uri('image/jpeg', Array(20).fill(1)))).toThrow(
-      BadRequestException,
-    );
+    expect(() =>
+      leerFoto(uri('image/jpeg', new Array<number>(20).fill(1))),
+    ).toThrow(BadRequestException);
     expect(() => leerFoto(uri('image/gif', [0xff, 0xd8]))).toThrow(
       BadRequestException,
     );
     expect(() => leerFoto('https://ejemplo.com/a.jpg')).toThrow(
       BadRequestException,
     );
-    const grande = [0xff, 0xd8, ...Array(MAXIMO_FOTO_BYTES).fill(0)];
+    const grande = [
+      0xff,
+      0xd8,
+      ...new Array<number>(MAXIMO_FOTO_BYTES).fill(0),
+    ];
     try {
       leerFoto(uri('image/jpeg', grande));
       throw new Error('debió rechazarla');

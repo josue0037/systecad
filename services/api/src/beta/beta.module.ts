@@ -5,9 +5,16 @@ import { BetaController } from './beta.controller';
 import { BetaService } from './beta.service';
 import { NodosController } from './nodos.controller';
 import { NodosService } from './nodos.service';
+import { PropuestasController } from './propuestas.controller';
+import { PropuestasService } from './propuestas.service';
 
 @Module({
-  controllers: [BetaController, NodosController, AvisosController],
-  providers: [BetaService, NodosService, AvisosService],
+  controllers: [
+    BetaController,
+    NodosController,
+    AvisosController,
+    PropuestasController,
+  ],
+  providers: [BetaService, NodosService, AvisosService, PropuestasService],
 })
 export class BetaModule {}

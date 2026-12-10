@@ -494,8 +494,9 @@ model NodoCompartido {
   actualizado   DateTime @default(now())
 
   versiones VersionNodo[]
-  accesos   AccesoNodo[]
-  avisos    AvisoNodo[]
+  accesos    AccesoNodo[]
+  avisos     AvisoNodo[]
+  propuestas PropuestaNodo[]
 
   @@map("nodo_compartido")
 }
@@ -567,16 +568,57 @@ model AvisoNodo {
 }
 
 model FotoBeta {
-  id      String   @id @default(uuid()) @db.Uuid
-  avisoId String   @map("aviso_id") @db.Uuid
-  orden   Int
-  mime    String
-  bytes   Int
-  datos   Bytes
-  fecha   DateTime @default(now())
+  id          String   @id @default(uuid()) @db.Uuid
+  /// De un aviso o de una propuesta (una de las dos)
+  avisoId     String?  @map("aviso_id") @db.Uuid
+  propuestaId String?  @map("propuesta_id") @db.Uuid
+  orden       Int
+  mime        String
+  bytes       Int
+  datos       Bytes
+  fecha       DateTime @default(now())
 
-  aviso AvisoNodo @relation(fields: [avisoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  aviso     AvisoNodo?     @relation(fields: [avisoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  propuesta PropuestaNodo? @relation(fields: [propuestaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@index([avisoId])
+  @@index([propuestaId])
   @@map("foto_beta")
+}
+
+// ---------------------------------------------------------------------------
+// Propuestas de cambio: un técnico edita una copia del nodo y la manda con
+// fotos; un validador la aprueba (nueva versión, con quién propuso y quién
+// aprobó) o la rechaza. Pueden estar abiertas varias a la vez: al aprobar se
+// fusionan con la versión actual. Rechazadas o retiradas se borran (con sus
+// fotos) a los 90 días.
+// ---------------------------------------------------------------------------
+
+model PropuestaNodo {
+  id             String    @id @default(uuid()) @db.Uuid
+  nodoId         String    @map("nodo_id") @db.Uuid
+  /// Versión sobre la que se hizo
+  base           Int
+  /// El JSON que exporta Archivo, ya editado
+  datos          String
+  texto          String
+  /// Lo que cambió respecto a la base, en una línea ("2 equipos, 1 cable")
+  resumen        String
+  autorCorreo    String    @map("autor_correo")
+  autorNombre    String    @map("autor_nombre")
+  fecha          DateTime  @default(now())
+  /// pendiente | aprobada | rechazada | retirada
+  estado         String    @default("pendiente")
+  revisadoPor    String?   @map("revisado_por")
+  revisadoNombre String?   @map("revisado_nombre")
+  revisado       DateTime?
+  motivo         String?
+  /// Número de versión que creó al aprobarse
+  versionCreada  Int?      @map("version_creada")
+
+  nodo  NodoCompartido @relation(fields: [nodoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  fotos FotoBeta[]
+
+  @@index([nodoId, estado])
+  @@map("propuesta_nodo")
 }

@@ -93,6 +93,31 @@ export function ReportesDeObjetivo({ nodo, version, objeto, reportes }: { nodo: 
   </View>;
 }
 
+/** Botón compacto (tarjeta del cable): cuántos reportes tiene y, al tocarlo, sus reportes y el formulario. */
+export function BotonReportes({ nodo, version, objeto, reportes }: { nodo: string; version: number; objeto: ObjetoDetalle; reportes: Reportes }) {
+  const [abierto, setAbierto] = useState(false);
+  const n = reportes.avisos.filter(a => a.objetivoId === objeto.id).length;
+  return <>
+    <TouchableOpacity onPress={() => setAbierto(true)} accessibilityRole="button" style={[styles.reportar, { minHeight: 36 }]} testID="cable-reportar">
+      <MessageSquareWarning size={14} color="#9A3412" />
+      <Text style={[styles.reportarTexto, { fontSize: 12 }]}>{n ? `Reportes (${n}) · reportar` : "Reportar u observar"}</Text>
+    </TouchableOpacity>
+    <Modal visible={abierto} transparent animationType="fade" onRequestClose={() => setAbierto(false)}>
+      <View style={styles.fondo}>
+        <View style={styles.hoja}>
+          <View style={styles.encabezado}>
+            <Text style={styles.titulo} numberOfLines={2}>Cable · {objeto.nombre}</Text>
+            <TouchableOpacity onPress={() => setAbierto(false)} accessibilityRole="button" accessibilityLabel="Cerrar" style={styles.cerrar} testID="cable-reportes-cerrar"><X size={18} color="#374151" /></TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 14 }}>
+            <ReportesDeObjetivo nodo={nodo} version={version} objeto={objeto} reportes={reportes} />
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  </>;
+}
+
 /** Todos los reportes del nodo, y uno nuevo para el nodo completo. */
 export function PanelReportes({ visible, nodo, nombre, version, reportes, onCerrar }: {
   visible: boolean; nodo: string; nombre: string; version: number; reportes: Reportes; onCerrar: () => void;
@@ -108,7 +133,7 @@ export function PanelReportes({ visible, nodo, nombre, version, reportes, onCerr
           <TouchableOpacity onPress={onCerrar} accessibilityRole="button" accessibilityLabel="Cerrar" style={styles.cerrar} testID="panel-reportes-cerrar"><X size={18} color="#374151" /></TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={{ padding: 14, gap: 10 }}>
-          <Text style={styles.meta}>Para reportar un equipo o contenedor, tócalo en el lienzo y usa Reportar u observar en sus Detalles. Aquí puedes reportar algo del nodo en general.</Text>
+          <Text style={styles.meta}>Para reportar un equipo, contenedor o cable, tócalo en el lienzo y usa Reportar u observar. Aquí puedes reportar algo del nodo en general.</Text>
           <TouchableOpacity onPress={() => setForm(true)} accessibilityRole="button" style={styles.reportar} testID="panel-reportes-nuevo">
             <MessageSquareWarning size={16} color="#9A3412" /><Text style={styles.reportarTexto}>Reportar algo del nodo</Text>
           </TouchableOpacity>
@@ -156,7 +181,7 @@ function FormReporte({ visible, nodo, version, objeto, onCerrar, onListo }: {
     <View style={styles.fondo}>
       <View style={styles.hoja} testID="form-reporte">
         <View style={styles.encabezado}>
-          <Text style={styles.titulo} numberOfLines={2}>{objeto ? `Reportar · ${objeto.nombre}` : "Reportar algo del nodo"}</Text>
+          <Text style={styles.titulo} numberOfLines={2}>{objeto ? `Reportar · ${objeto.tipo === "cable" ? "cable " : ""}${objeto.nombre}` : "Reportar algo del nodo"}</Text>
           <TouchableOpacity onPress={onCerrar} accessibilityRole="button" accessibilityLabel="Cancelar" style={styles.cerrar} testID="form-reporte-cerrar"><X size={18} color="#374151" /></TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }} keyboardShouldPersistTaps="handled">
@@ -168,7 +193,7 @@ function FormReporte({ visible, nodo, version, objeto, onCerrar, onListo }: {
               </TouchableOpacity>)}
           </View>
           <Text style={styles.meta}>{tipo === "reporte"
-            ? "Algo que hay que atender: un equipo roto, fuera de lugar o distinto a la foto de la documentación. Foto obligatoria."
+            ? "Algo que hay que atender: un equipo o cable roto, fuera de lugar o distinto a la foto de la documentación. Foto obligatoria."
             : "Algo que los demás deben saber, como un cable pelado. La foto es opcional."}</Text>
           {tipo === "reporte" ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
             {MOTIVOS.map(m => <TouchableOpacity key={m.id} onPress={() => setMotivo(m.id)} accessibilityRole="button" accessibilityState={{ selected: motivo === m.id }}

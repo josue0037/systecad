@@ -160,6 +160,8 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
               {esAbierto ? <Text style={styles.insignia}>Abierto</Text> : null}
             </View>
             <Text style={styles.detalle}>{n.equipos} {n.equipos === 1 ? "equipo" : "equipos"} · {n.conexiones} {n.conexiones === 1 ? "cable" : "cables"} · guardado {fecha(n.actualizado)}</Text>
+            {n.propuesta ? <Text style={[styles.detalle, { color: "#115E59", fontWeight: "700" }]} testID={`nodo-propuesta-${n.nombre}`}>
+              Propuesta de cambio sobre la versión {n.propuesta.base}{n.propuesta.enviada ? ` · enviada ${fecha(n.propuesta.enviada.fecha)}` : " · sin enviar"}</Text> : null}
             {borrando?.id === n.id ? <View style={{ gap: 6 }} testID="nodo-borrar-confirmar">
               <Text style={styles.peligroTexto}>Para borrar este nodo escribe su nombre: {n.nombre}. No se puede deshacer.</Text>
               <TextInput value={borrando.texto} onChangeText={texto => setBorrando({ id: n.id, texto })} style={styles.entrada}
@@ -184,7 +186,7 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
                 : <TouchableOpacity onPress={() => setRenombrando({ id: n.id, texto: n.nombre })} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Cambiar nombre de ${n.nombre}`}>
                   <Pencil size={15} color="#1D4ED8" /><Text style={styles.textoAzul}>Nombre</Text>
                 </TouchableOpacity>}
-              {validador && !sinServidor ? <TouchableOpacity onPress={() => compartir(n.id)} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Compartir ${n.nombre} con todos los técnicos`} testID={`nodo-compartir-${n.nombre}`}>
+              {validador && !sinServidor && !n.propuesta ? <TouchableOpacity onPress={() => compartir(n.id)} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Compartir ${n.nombre} con todos los técnicos`} testID={`nodo-compartir-${n.nombre}`}>
                 <Upload size={15} color="#115E59" /><Text style={{ color: "#115E59", fontWeight: "700" }}>Compartir</Text>
               </TouchableOpacity> : null}
               <TouchableOpacity onPress={() => onDescargar(n.id)} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Descargar respaldo de ${n.nombre}`}>
