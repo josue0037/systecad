@@ -85,7 +85,12 @@ async function pedirJson<T>(ruta: string, cuerpo?: unknown): Promise<Respuesta<T
   }
 }
 
-export const listarCompartidos = () => pedirJson<{ nodos: NodoCompartidoResumen[] }>("/api/nodos");
+/** Solo le llegan a un validador: nodos que alguien archivó (repetidos, de prueba…). */
+export interface NodoArchivado { id: string; nombre: string; version: number; archivado: string; archivadoNombre: string; motivo: string }
+export const listarCompartidos = () => pedirJson<{ nodos: NodoCompartidoResumen[]; archivados?: NodoArchivado[] }>("/api/nodos");
+/** Solo validadores: ocultar un nodo para todos sin borrarlo, y traerlo de vuelta. */
+export const archivarNodo = (id: string, motivo: string) => pedirJson<Record<string, never>>(`/api/nodos/${encodeURIComponent(id)}/archivar`, { motivo });
+export const recuperarNodo = (id: string) => pedirJson<Record<string, never>>(`/api/nodos/${encodeURIComponent(id)}/recuperar`, {});
 export const leerCompartido = (id: string) => pedirJson<VersionCompartida>(`/api/nodos/${encodeURIComponent(id)}`);
 /** Solo un validador: sube un nodo de Mis nodos como versión 1 (el servidor lo revisa). */
 export const compartirNodo = (datos: string) => pedirJson<{ id: string; version: number }>("/api/nodos", { datos });

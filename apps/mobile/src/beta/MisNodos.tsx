@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Download, FilePlus2, FolderInput, MapPin, Pencil, RefreshCw, Trash2, Undo2, Upload, Users } from "lucide-react-native";
+import { Archive, ArchiveRestore, ChevronDown, ChevronUp, Download, FilePlus2, FolderInput, MapPin, Pencil, RefreshCw, Trash2, Undo2, Upload, Users } from "lucide-react-native";
 import type { ResumenNodo } from "./nodos";
-import { listarCompartidos, type NodoCompartidoResumen } from "./api";
+import { listarCompartidos, recuperarNodo, type NodoArchivado, type NodoCompartidoResumen } from "./api";
+import { ModalArchivar } from "./ArchivarNodo";
+import { confirmar } from "../lib/confirm";
 import { almacenNodos, borrarNodo, crearNodo, renombrarNodo } from "./sesion";
 
 interface Props {
@@ -49,16 +51,24 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
   // Compartidos: la versión oficial de cada nodo, en el servidor. Sin servidor la sección no aparece.
   const [compartidos, setCompartidos] = useState<NodoCompartidoResumen[] | null>(null);
   const [errorCompartidos, setErrorCompartidos] = useState<string | null>(null);
+  const [archivados, setArchivados] = useState<NodoArchivado[]>([]);
+  const [verArchivados, setVerArchivados] = useState(false);
+  const [archivando, setArchivando] = useState<{ id: string; nombre: string } | null>(null);
   const [sinServidor, setSinServidor] = useState(false);
   const leerCompartidos = useCallback(() => {
     setErrorCompartidos(null);
     listarCompartidos().then(r => {
-      if (r.ok) { setCompartidos(r.datos.nodos); setSinServidor(false); }
+      if (r.ok) { setCompartidos(r.datos.nodos); setArchivados(r.datos.archivados ?? []); setSinServidor(false); }
       else { setCompartidos([]); setSinServidor(!!r.sinServidor); setErrorCompartidos(r.mensaje); }
     });
   }, []);
   useEffect(leerCompartidos, [leerCompartidos, version]);
   const compartir = async (id: string) => { if (await onCompartir(id)) leerCompartidos(); };
+  const recuperar = async (a: NodoArchivado) => {
+    if (!confirmar(`¿Recuperar «${a.nombre}»? Volverá a salir en Mis nodos para todos.`)) return;
+    const r = await recuperarNodo(a.id);
+    if (r.ok) { onAviso(`Recuperaste «${a.nombre}»: ya sale otra vez en Compartidos.`); leerCompartidos(); } else onAviso(r.mensaje);
+  };
 
   const crear = async (conPractica: boolean) => {
     const id = await crearNodo(nombre.trim() || "Nodo nuevo", conPractica);
@@ -127,8 +137,36 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
               <TouchableOpacity onPress={() => onVerCompartido(c.id)} style={styles.botonCompartido} accessibilityRole="button" testID={`compartido-ver-${c.nombre}`}>
                 <Text style={styles.textoBlanco}>Ver</Text>
               </TouchableOpacity>
+              {validador ? <TouchableOpacity onPress={() => setArchivando({ id: c.id, nombre: c.nombre })} style={styles.boton} accessibilityRole="button"
+                accessibilityLabel={`Archivar ${c.nombre}`} testID={`compartido-archivar-${c.id}`}>
+                <Archive size={15} color="#92400E" /><Text style={{ color: "#92400E", fontWeight: "700" }}>Archivar</Text>
+              </TouchableOpacity> : null}
             </View>}
           </View>)}
+        {validador && archivados.length ? <View style={{ gap: 8 }}>
+          <TouchableOpacity onPress={() => setVerArchivados(!verArchivados)} accessibilityRole="button" accessibilityState={{ expanded: verArchivados }}
+            style={styles.fila} testID="compartidos-archivados">
+            {verArchivados ? <ChevronUp size={16} color="#6B7280" /> : <ChevronDown size={16} color="#6B7280" />}
+            <Text style={[styles.nota, { fontWeight: "700" }]}>Archivados ({archivados.length}) · solo los ven los validadores</Text>
+          </TouchableOpacity>
+          {verArchivados ? archivados.map(a => <View key={a.id} style={[styles.tarjeta, { opacity: 0.85 }]} testID={`archivado-${a.id}`}>
+            <View style={styles.fila}>
+              <Text style={styles.nombre} numberOfLines={1}>{a.nombre}</Text>
+              <Text style={styles.insigniaVersion}>v{a.version}</Text>
+            </View>
+            <Text style={styles.detalle}>Lo archivó {a.archivadoNombre || "un validador"} · {fecha(a.archivado)}{a.motivo ? ` · ${a.motivo}` : ""}</Text>
+            <View style={styles.fila}>
+              {a.id === compartidoAbierto ? null : <TouchableOpacity onPress={() => onVerCompartido(a.id)} style={styles.boton} accessibilityRole="button" testID={`archivado-ver-${a.id}`}>
+                <Text style={styles.textoAzul}>Ver</Text>
+              </TouchableOpacity>}
+              <TouchableOpacity onPress={() => void recuperar(a)} style={styles.boton} accessibilityRole="button" testID={`archivado-recuperar-${a.id}`}>
+                <ArchiveRestore size={15} color="#166534" /><Text style={{ color: "#166534", fontWeight: "700" }}>Recuperar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>) : null}
+        </View> : null}
+        <ModalArchivar nodo={archivando} onCerrar={() => setArchivando(null)}
+          onArchivado={n => { setArchivando(null); onAviso(`Archivaste «${n}». Ya no sale en Compartidos; lo puedes recuperar en Archivados.`); leerCompartidos(); }} />
       </View>}
 
       <View style={styles.crear} testID="nodos-crear">

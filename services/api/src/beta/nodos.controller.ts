@@ -37,6 +37,10 @@ class RestaurarDto {
   @IsString() @MaxLength(1000) motivo!: string;
 }
 
+class ArchivarDto {
+  @IsString() @MaxLength(500) motivo!: string;
+}
+
 class AccesoDto {
   @IsIn(['todos', 'restringido']) visibilidad!: 'todos' | 'restringido';
   @IsArray() @IsEmail({}, { each: true }) correos!: string[];
@@ -101,6 +105,23 @@ export class NodosController {
     @Body() d: RestaurarDto,
   ) {
     return this.nodos.restaurar(t, id, n, d.motivo);
+  }
+
+  /** Solo validadores: ocultar un nodo (repetido, de prueba…) sin borrarlo. */
+  @Post(':id/archivar')
+  @HttpCode(200)
+  archivar(
+    @Tecnico() t: TecnicoBeta,
+    @Param('id') id: string,
+    @Body() d: ArchivarDto,
+  ) {
+    return this.nodos.archivar(t, id, d.motivo);
+  }
+
+  @Post(':id/recuperar')
+  @HttpCode(200)
+  recuperar(@Tecnico() t: TecnicoBeta, @Param('id') id: string) {
+    return this.nodos.recuperar(t, id);
   }
 
   @Post(':id/acceso')

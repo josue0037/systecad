@@ -165,3 +165,73 @@ describe('cambios directos y restaurar', () => {
     );
   });
 });
+
+describe('archivar y recuperar', () => {
+  function conNodo(archivado: Date | null) {
+    const update = jest.fn(() => Promise.resolve({}));
+    const findFirst = jest.fn(() =>
+      Promise.resolve({ id: ID, versionActual: 1, archivado }),
+    );
+    const s = new NodosService({
+      nodoCompartido: { findFirst, update },
+    } as never);
+    return { s, update, findFirst };
+  }
+
+  it('solo un validador archiva o recupera', async () => {
+    const { s } = conNodo(null);
+    expect(await error(s.archivar(luis, ID, 'Repetido'))).toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(await error(s.recuperar(luis, ID))).toBeInstanceOf(
+      ForbiddenException,
+    );
+  });
+
+  it('archivar guarda quién, cuándo y por qué; pide motivo', async () => {
+    const { s, update } = conNodo(null);
+    expect(mensaje(await error(s.archivar(ana, ID, ' x ')))).toMatch(/por qué/);
+    expect(await s.archivar(ana, ID, 'Está repetido')).toEqual({ ok: true });
+    const [args] = update.mock.calls[0] as unknown as [
+      { where: unknown; data: Record<string, unknown> },
+    ];
+    expect(args.where).toEqual({ id: ID });
+    expect(args.data).toMatchObject({
+      archivadoPor: 'ana@x.mx',
+      archivadoNombre: 'Ana',
+      motivoArchivo: 'Está repetido',
+    });
+    expect(args.data.archivado).toBeInstanceOf(Date);
+  });
+
+  it('recuperar limpia el archivo; no se archiva dos veces', async () => {
+    const a = conNodo(new Date());
+    expect(mensaje(await error(a.s.archivar(ana, ID, 'Otra vez')))).toMatch(
+      /ya está archivado/,
+    );
+    expect(await a.s.recuperar(ana, ID)).toEqual({ ok: true });
+    expect(a.update).toHaveBeenCalledWith({
+      where: { id: ID },
+      data: {
+        archivado: null,
+        archivadoPor: null,
+        archivadoNombre: null,
+        motivoArchivo: null,
+      },
+    });
+    expect(mensaje(await error(conNodo(null).s.recuperar(ana, ID)))).toMatch(
+      /no está archivado/,
+    );
+  });
+
+  it('un técnico no abre un nodo archivado', async () => {
+    const { s, findFirst } = conNodo(null);
+    await s.nodo(luis, ID);
+    const [primera] = findFirst.mock.calls[0] as unknown as [
+      { where: Record<string, unknown> },
+    ];
+    expect(primera.where).toMatchObject({ id: ID, archivado: null });
+    await s.nodo(ana, ID);
+    expect(findFirst).toHaveBeenLastCalledWith({ where: { id: ID } });
+  });
+});

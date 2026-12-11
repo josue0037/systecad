@@ -19,6 +19,10 @@
           "texto": "Validadores: en Historial, abre la versión buena y toca Restaurar esta versión (con motivo y doble confirmación). Se publica como una versión nueva; ninguna versión se borra."
         },
         {
+          "tipo": "nuevo",
+          "texto": "Validadores: en Mis nodos, cada nodo compartido tiene Archivar (con motivo y doble confirmación) para quitar uno repetido o de prueba. Deja de salir para todos sin borrar nada, y se recupera desde Archivados."
+        },
+        {
           "tipo": "correccion",
           "texto": "Al revisar una solicitud hecha sobre una versión vieja, el aviso de piezas que chocan ahora dice bien que así no se puede aprobar."
         }
