@@ -175,6 +175,15 @@ describe('nodos compartidos', () => {
     assert.equal((await escribir([ID, 'propuestas', P, 'borrar'], {})).status, 404);
   });
 
+  test('publicar directo y restaurar una versión pasan; otras rutas de versiones no', async () => {
+    const nodo = JSON.stringify({ formato: 1, datos: { devices: {} }, relleno: 'x'.repeat(1_400_000) });
+    assert.equal((await escribir([ID, 'publicar'], { base: 3, datos: nodo, texto: 'Corrijo la serie' })).status, 200, 'un nodo grande cabe');
+    assert.equal((await escribir([ID, 'versiones', '2', 'restaurar'], { motivo: 'Fue un error' })).status, 200);
+    assert.deepEqual(alServidor().map(s => s.url.replace(`${SERVIDOR}/api/beta/nodos/${ID}`, '')), ['/publicar', '/versiones/2/restaurar']);
+    for (const ruta of [[ID, 'versiones', 'x', 'restaurar'], [ID, 'versiones', '2', 'borrar'], [ID, 'versiones', '2']])
+      assert.equal((await escribir(ruta, { motivo: 'x' })).status, 404, ruta.join('/'));
+  });
+
   test('sin servidor configurado: 503 con un mensaje claro', async () => {
     const r = await nodosGet({ request: new Request(`${ORIGEN}/api/nodos`, { headers: { cookie: await cookie() } }), env: { ...env, SERVIDOR_URL: undefined }, params: {} });
     assert.equal(r.status, 503);

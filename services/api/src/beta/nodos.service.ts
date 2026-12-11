@@ -5,7 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@compuzells/db';
-import { datosDeNodo } from '@compuzells/core';
+import {
+  compararNodos,
+  datosDeNodo,
+  fusionarNodos,
+  resumirCambios,
+} from '@compuzells/core';
 import { PrismaService } from '../prisma/prisma.service';
 import type { TecnicoBeta } from './tecnico.decorator';
 
@@ -65,7 +70,18 @@ const resumenVersion = {
   propuestoNombre: true,
   aprobadoNombre: true,
   fecha: true,
+  origen: true,
+  restauraDe: true,
 } satisfies Prisma.VersionNodoSelect;
+
+const no = (error: string) => new BadRequestException({ ok: false, error });
+const soloValidador = (t: TecnicoBeta, que: string) => {
+  if (!t.validador)
+    throw new ForbiddenException({
+      ok: false,
+      error: `Solo un validador puede ${que}.`,
+    });
+};
 
 @Injectable()
 export class NodosService {
@@ -168,6 +184,8 @@ export class NodosService {
         propuestoNombre: v.propuestoNombre,
         aprobadoNombre: v.aprobadoNombre,
         fecha: v.fecha.toISOString(),
+        origen: v.origen,
+        restauraDe: v.restauraDe,
         datos: v.datos,
       },
     };
@@ -203,6 +221,7 @@ export class NodosService {
             numero: 1,
             datos,
             resumen: 'Versión inicial',
+            origen: 'inicial',
             equipos: r.equipos,
             conexiones: r.conexiones,
             propuestoPor: t.correo,
@@ -214,6 +233,114 @@ export class NodosService {
       },
     });
     return { ok: true, id: n.id, version: 1 };
+  }
+
+  private async datosVersion(nodoId: string, numero: number) {
+    const v = await this.prisma.versionNodo.findUnique({
+      where: { nodoId_numero: { nodoId, numero } },
+      select: { datos: true },
+    });
+    if (!v) throw no('Esa versión del nodo no existe.');
+    return v.datos;
+  }
+
+  /**
+   * Publica `datos` como la versión siguiente. Si otro validador publicó en
+   * ese mismo momento, no se pisa: se pide intentar de nuevo.
+   */
+  private async nuevaVersion(
+    t: TecnicoBeta,
+    nodoId: string,
+    desde: number,
+    datos: string,
+    v: {
+      resumen: string;
+      origen: 'directo' | 'restauracion';
+      restauraDe?: number;
+    },
+  ) {
+    const r = revisarDatos(datos);
+    const numero = desde + 1;
+    const ahora = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      const movida = await tx.nodoCompartido.updateMany({
+        where: { id: nodoId, versionActual: desde },
+        data: { versionActual: numero, nombre: r.nombre, actualizado: ahora },
+      });
+      if (movida.count !== 1)
+        throw no('Alguien acaba de publicar otra versión. Intenta de nuevo.');
+      await tx.versionNodo.create({
+        data: {
+          nodoId,
+          numero,
+          datos,
+          resumen: v.resumen.slice(0, 600),
+          equipos: r.equipos,
+          conexiones: r.conexiones,
+          propuestoPor: t.correo,
+          propuestoNombre: t.nombre,
+          aprobadoPor: t.correo,
+          aprobadoNombre: t.nombre,
+          fecha: ahora,
+          origen: v.origen,
+          restauraDe: v.restauraDe ?? null,
+        },
+      });
+    });
+    return { ok: true, version: numero };
+  }
+
+  /**
+   * Un validador publica su cambio sin revisión ni fotos (la app le pide
+   * confirmarlo dos veces). Queda con su nombre; si fue un error, se
+   * restaura una versión anterior.
+   */
+  async publicar(
+    t: TecnicoBeta,
+    id: string,
+    d: { base: number; datos: string; texto: string },
+  ) {
+    soloValidador(t, 'publicar un cambio sin revisión');
+    const n = await this.nodo(t, id);
+    if (d.base < 1 || d.base > n.versionActual)
+      throw no('Esa versión del nodo no existe.');
+    const texto = d.texto.trim();
+    if (texto.length < 3) throw no('Escribe qué cambiaste y por qué.');
+    revisarDatos(d.datos);
+    const actual = await this.datosVersion(id, n.versionActual);
+    let datos = d.datos;
+    if (d.base !== n.versionActual) {
+      const base = await this.datosVersion(id, d.base);
+      const f = fusionarNodos(base, d.datos, actual);
+      if (f.conflictos.length)
+        throw no(
+          `Editaste la versión ${d.base} y la ${n.versionActual} ya cambió lo mismo: ${f.conflictos.slice(0, 5).join(', ')}${f.conflictos.length > 5 ? '…' : ''}. Descarta tu borrador y vuelve a editar la versión actual.`,
+        );
+      datos = JSON.stringify(f.nodo);
+    }
+    const cambios = compararNodos(actual, datos).cambios;
+    if (!cambios.length) throw no('Tu cambio ya está en la versión actual.');
+    return this.nuevaVersion(t, id, n.versionActual, datos, {
+      resumen: `${texto.slice(0, 200)} · ${resumirCambios(cambios)}`,
+      origen: 'directo',
+    });
+  }
+
+  /** Vuelve a publicar el contenido de una versión anterior como la versión siguiente; no se borra nada. */
+  async restaurar(t: TecnicoBeta, id: string, numero: number, motivo: string) {
+    soloValidador(t, 'restaurar una versión');
+    const n = await this.nodo(t, id);
+    if (numero === n.versionActual) throw no('Esa ya es la versión actual.');
+    const texto = motivo.trim();
+    if (texto.length < 3) throw no('Escribe por qué se restaura.');
+    const datos = await this.datosVersion(id, numero);
+    const actual = await this.datosVersion(id, n.versionActual);
+    const cambios = compararNodos(actual, datos).cambios;
+    return this.nuevaVersion(t, id, n.versionActual, datos, {
+      resumen: `Se restauró la versión ${numero}: ${texto.slice(0, 200)}${cambios.length ? ` · ${resumirCambios(cambios)}` : ''}`,
+      origen: 'restauracion',
+      restauraDe: numero,
+    });
   }
 
   /** Quién lo ve: "todos" o "restringido" a una lista de correos (los validadores siempre). */

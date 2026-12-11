@@ -1,6 +1,30 @@
 {
   "versiones": [
     {
+      "version": "0.23.0",
+      "fecha": "2026-12-11",
+      "titulo": "Historial de versiones y cambios directos de validadores",
+      "resumen": "Cada nodo compartido tiene Historial con quién hizo cada cambio. Un validador puede publicar su cambio sin revisión ni fotos (lo confirma dos veces) y restaurar una versión anterior si algo fue un error.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "Botón Historial en el nodo compartido: todas las versiones, de la más nueva a la primera, con quién la propuso, quién la aprobó o si fue un cambio directo o una restauración. Toca una para ver qué cambió, con los dos diagramas lado a lado."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Validadores: al editar un nodo compartido aparece Publicar sin revisión. Escribes qué cambiaste, ves la comparación y confirmas dos veces; no hace falta foto y queda con tu nombre."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Validadores: en Historial, abre la versión buena y toca Restaurar esta versión (con motivo y doble confirmación). Se publica como una versión nueva; ninguna versión se borra."
+        },
+        {
+          "tipo": "correccion",
+          "texto": "Al revisar una solicitud hecha sobre una versión vieja, el aviso de piezas que chocan ahora dice bien que así no se puede aprobar."
+        }
+      ]
+    },
+    {
       "version": "0.22.0",
       "fecha": "2026-12-11",
       "titulo": "Revisar un cambio comparando los dos diagramas",

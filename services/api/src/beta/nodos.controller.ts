@@ -9,7 +9,15 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
-import { IsArray, IsEmail, IsIn, IsString, MaxLength } from 'class-validator';
+import {
+  IsArray,
+  IsEmail,
+  IsIn,
+  IsInt,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { Public } from '../auth/decorators/public.decorator';
 import { ClaveBetaGuard } from './clave-beta.guard';
 import { MAXIMO_NODO, NodosService } from './nodos.service';
@@ -17,6 +25,16 @@ import { Tecnico, type TecnicoBeta } from './tecnico.decorator';
 
 class CrearNodoDto {
   @IsString() @MaxLength(MAXIMO_NODO) datos!: string;
+}
+
+class PublicarDto {
+  @IsInt() @Min(1) base!: number;
+  @IsString() @MaxLength(MAXIMO_NODO) datos!: string;
+  @IsString() @MaxLength(2000) texto!: string;
+}
+
+class RestaurarDto {
+  @IsString() @MaxLength(1000) motivo!: string;
 }
 
 class AccesoDto {
@@ -60,6 +78,29 @@ export class NodosController {
     @Param('n', ParseIntPipe) n: number,
   ) {
     return this.nodos.version(t, id, n);
+  }
+
+  /** Solo validadores: cambio directo, sin revisión ni fotos. */
+  @Post(':id/publicar')
+  @HttpCode(200)
+  publicar(
+    @Tecnico() t: TecnicoBeta,
+    @Param('id') id: string,
+    @Body() d: PublicarDto,
+  ) {
+    return this.nodos.publicar(t, id, d);
+  }
+
+  /** Solo validadores: publica de nuevo una versión anterior. */
+  @Post(':id/versiones/:n/restaurar')
+  @HttpCode(200)
+  restaurar(
+    @Tecnico() t: TecnicoBeta,
+    @Param('id') id: string,
+    @Param('n', ParseIntPipe) n: number,
+    @Body() d: RestaurarDto,
+  ) {
+    return this.nodos.restaurar(t, id, n, d.motivo);
   }
 
   @Post(':id/acceso')

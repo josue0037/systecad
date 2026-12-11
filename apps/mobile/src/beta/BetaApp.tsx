@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, GitPullRequestArrow, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users, Pencil, Trash2 } from "lucide-react-native";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, GitPullRequestArrow, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users, Pencil, Trash2, History, ShieldCheck } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -18,6 +18,7 @@ import { MAXIMO_ARCHIVO, abrirCompartido, viendoCompartido, type CompartidoAbier
   iniciarSesion, limpiarSesion, nodoAbiertoId, textoDeNodo, viendoEjemplo, volverAPractica, crearPropuestaLocal, propuestaDeNodo, marcarPropuestaEnviada, borradorDe, borrarNodo } from "./sesion";
 import { nombreArchivo, pedirGuardadoPersistente, type PropuestaLocal } from "./nodos";
 import { FormPropuesta, PanelPropuestas, usePropuestas } from "./PropuestasNodo";
+import { FormPublicar, PanelHistorial } from "./HistorialNodo";
 import MisNodos from "./MisNodos";
 import BarraLateral from "./BarraLateral";
 import ArchivoLienzo from "./ArchivoLienzo";
@@ -122,6 +123,8 @@ export default function BetaApp() {
   const [verReportes, setVerReportes] = useState(false);
   const propuestas = usePropuestas(compartido?.id ?? null);
   const [verPropuestas, setVerPropuestas] = useState(false);
+  const [verHistorial, setVerHistorial] = useState(false);
+  const [publicar, setPublicar] = useState(false);
   // el nodo abierto es una copia de un nodo compartido para proponer un cambio
   const [propuestaLocal, setPropuestaLocal] = useState<PropuestaLocal | null>(null);
   const [enviarPropuesta, setEnviarPropuesta] = useState(false);
@@ -444,6 +447,16 @@ export default function BetaApp() {
     await volverAOficial(`Tu solicitud se mandó a revisión. Cuando un validador la apruebe, todos verán ${propuestaLocal.nombre} con tu cambio.`);
   };
 
+  /** Un validador publicó su borrador directo: el borrador ya no hace falta. */
+  const publicada = async (version: number) => {
+    setPublicar(false);
+    if (!nodo || !propuestaLocal) return;
+    const id = nodo, nombre = propuestaLocal.nombre;
+    await volverAOficial(`Publicaste la versión ${version} de ${nombre}. Quedó en el historial con tu nombre.`);
+    await borrarNodo(id);
+    setBorrador(null);
+  };
+
   if (!listo) return null;
 
   // pantalla completa del lienzo: se ocultan encabezado, pestañas y avisos
@@ -473,6 +486,12 @@ export default function BetaApp() {
             style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#FED7AA", backgroundColor: "#FFF7ED" }}>
             <MessageSquareWarning size={16} color="#9A3412" />
             <Text style={{ color: "#9A3412", fontWeight: "700" }}>{compacto ? reportes.avisos.length : `Reportes (${reportes.avisos.length})`}</Text>
+          </TouchableOpacity> : null}
+          {compartido ? <TouchableOpacity onPress={() => setVerHistorial(true)} accessibilityRole="button" testID="beta-compartido-historial"
+            accessibilityLabel={`Historial de versiones de ${compartido.nombre}`}
+            style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <History size={16} color="#374151" />
+            {compacto ? null : <Text style={{ color: "#374151", fontWeight: "700" }}>Historial</Text>}
           </TouchableOpacity> : null}
           {compartido ? <TouchableOpacity onPress={() => void editar()} accessibilityRole="button" testID="beta-compartido-editar"
             accessibilityLabel={borrador ? `Seguir editando ${compartido.nombre}` : `Editar ${compartido.nombre} y mandar una solicitud de cambio`}
@@ -517,6 +536,12 @@ export default function BetaApp() {
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#115E59" }}>
             <GitPullRequestArrow size={16} color="#fff" />
             <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Mandar" : "Mandar solicitud de cambio"}</Text>
+          </TouchableOpacity> : null}
+          {campo && propuestaLocal && usuario?.validador ? <TouchableOpacity onPress={() => setPublicar(true)} accessibilityRole="button" testID="beta-propuesta-publicar"
+            accessibilityLabel={`Publicar sin revisión el cambio a ${propuestaLocal.nombre} (validador)`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#B45309" }}>
+            <ShieldCheck size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Publicar" : "Publicar sin revisión"}</Text>
           </TouchableOpacity> : null}
           {campo && propuestaLocal ? <TouchableOpacity onPress={() => void descartarBorrador()} accessibilityRole="button" testID="beta-propuesta-descartar"
             accessibilityLabel="Descartar mis cambios"
@@ -659,6 +684,11 @@ export default function BetaApp() {
       {compartido ? <PanelPropuestas visible={verPropuestas} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
         validador={!!usuario?.validador} propuestas={propuestas} onProponer={() => void editar()} onCerrar={() => setVerPropuestas(false)}
         onAprobada={v => { setVerPropuestas(false); void verCompartido(compartido.id).then(() => setAviso(`Aprobado: ${compartido.nombre} ya está en la versión ${v}.`)); }} /> : null}
+      {compartido && verHistorial ? <PanelHistorial visible nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
+        validador={!!usuario?.validador} usuario={usuario?.nombre ?? ""} onCerrar={() => setVerHistorial(false)}
+        onRestaurada={v => { setVerHistorial(false); void verCompartido(compartido.id).then(() => setAviso(`Restauraste: ${compartido.nombre} ya está en la versión ${v}.`)); }} /> : null}
+      {propuestaLocal && campo && usuario?.validador ? <FormPublicar visible={publicar} propuesta={propuestaLocal} usuario={usuario.nombre}
+        onCerrar={() => setPublicar(false)} onPublicada={v => void publicada(v)} /> : null}
       {propuestaLocal && campo ? <FormPropuesta visible={enviarPropuesta} propuesta={propuestaLocal} onCerrar={() => setEnviarPropuesta(false)}
         onEnviada={id => void propuestaEnviada(id)} /> : null}
       {compartido ? <PanelReportes visible={verReportes} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
