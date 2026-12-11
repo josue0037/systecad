@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MessageSquare, Ruler, Share2, Sparkles, Undo2 } from "lucide-react-native";
-import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, GitPullRequestArrow, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users, Pencil, Trash2, History, ShieldCheck } from "lucide-react-native";import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
 import { useDataStore } from "../topology-app/store/dataStore";
@@ -10,22 +9,29 @@ import { useUiStore } from "../topology-app/store/uiStore";
 import type { ID } from "../topology-app/types";
 import { calcularAvisos, textoGuiaPoe } from "../topology-app/utils/avisos";
 import { confirmar } from "../lib/confirm";
-import { VERSION, pedirUsuario, salir, type Usuario } from "./api";
+import { VERSION, compartirNodo, leerCompartido, pedirUsuario, salir, type Usuario } from "./api";
 import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
-import { MAXIMO_ARCHIVO, abrirEjemplo, cerrarEjemplo, escribirSesion, exportarLienzo, importarLienzo, iniciarSesion, limpiarSesion, viendoEjemplo } from "./sesion";
+import { MAXIMO_ARCHIVO, abrirCompartido, viendoCompartido, type CompartidoAbierto, abrirEjemplo, abrirNodo, almacenNodos, cambiandoLienzo, cerrarEjemplo, escribirSesion, exportarLienzo, guardarNodoAbierto, importarComoNodo, importarLienzo,
+  iniciarSesion, limpiarSesion, nodoAbiertoId, textoDeNodo, viendoEjemplo, volverAPractica, crearPropuestaLocal, propuestaDeNodo, marcarPropuestaEnviada, borradorDe, borrarNodo } from "./sesion";
+import { nombreArchivo, pedirGuardadoPersistente, type PropuestaLocal } from "./nodos";
+import { FormPropuesta, PanelPropuestas, usePropuestas } from "./PropuestasNodo";
+import { FormPublicar, PanelHistorial } from "./HistorialNodo";
+import MisNodos from "./MisNodos";
+import BarraLateral from "./BarraLateral";
 import ArchivoLienzo from "./ArchivoLienzo";
 import TutorialBeta from "./TutorialBeta";
 import AvisoResponsabilidad from "./AvisoResponsabilidad";
 import EscalaReal from "./EscalaReal";
 import MenuMas from "./MenuMas";
+import { BotonReportes, PanelReportes, ReportesDeObjetivo, useReportes } from "./ReportesNodo";
 import NovedadesBeta from "./NovedadesBeta";
 import AvisoVersion from "./AvisoVersion";
 import { ACTUAL, sinLeer, useActualizacion } from "./novedades";
 import { useTopologiaCompartida } from "./useTopologiaCompartida";
 
-type Pestana = "lienzo" | "escala" | "catalogo" | "feedback";
+type Pestana = "lienzo" | "escala" | "nodos" | "catalogo" | "feedback";
 /** Dónde está el técnico: la pestaña y, en Lienzo, el contenedor abierto; en Escala real, lo resaltado. */
 interface Lugar { pestana: Pestana; contenedor?: ID | null; cable?: ID | null; ambos?: ID | null; foco?: ID | null }
 const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
@@ -34,6 +40,21 @@ const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
   { id: "catalogo", texto: "Catálogo", Icono: BookOpen },
   { id: "feedback", texto: "Feedback", Icono: MessageSquare },
 ];
+
+/** Descarga un texto como archivo .json; false si el navegador no lo permite. */
+function descargar(nombre: string, texto: string): boolean {
+  try {
+    const url = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = nombre;
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 const textoRecuperados = (n: number) => !n ? "" : n === 1
   ? " Un elemento estaba fuera del lienzo y se regresó a la vista."
@@ -46,6 +67,9 @@ export default function BetaApp() {
   const angosta = useWindowDimensions().width < 480;
   // mismo corte que el lienzo: en el móvil las acciones del encabezado van en el botón Más
   const compacto = useWindowDimensions().width <= 600;
+  // escritorio: barra lateral (plegable) en lugar de la fila de pestañas
+  const ancha = useWindowDimensions().width >= 1024;
+  const barraPlegada = useUiStore(s => s.barraPlegada);
   const [lugar, setLugar] = useState<Lugar>({ pestana: "lienzo" });
   // cada salto entre vistas (abrir contenedor, ir a escala real) se apila para el botón Volver
   const [pila, setPila] = useState<Lugar[]>([]);
@@ -94,8 +118,48 @@ export default function BetaApp() {
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
   const [ejemplo, setEjemplo] = useState(false);
   const sincronizacion = useTopologiaCompartida(listo && !ejemplo);
-  const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
+  // nodo compartido abierto en solo lectura (va con ejemplo = true: nada se guarda)
+  const [compartido, setCompartido] = useState<CompartidoAbierto | null>(null);
+  const reportes = useReportes(compartido?.id ?? null);
+  const [verReportes, setVerReportes] = useState(false);
+  const propuestas = usePropuestas(compartido?.id ?? null);
+  const [verPropuestas, setVerPropuestas] = useState(false);
+  const [verHistorial, setVerHistorial] = useState(false);
+  const [publicar, setPublicar] = useState(false);
+  // el nodo abierto es una copia de un nodo compartido para proponer un cambio
+  const [propuestaLocal, setPropuestaLocal] = useState<PropuestaLocal | null>(null);
+  const [enviarPropuesta, setEnviarPropuesta] = useState(false);
+  // viendo un nodo compartido: el borrador de cambios que el técnico tiene para él (si tiene)
+  const [borrador, setBorrador] = useState<{ id: string; propuesta: PropuestaLocal } | null>(null);  const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
+  // Mis nodos: el nodo de campo abierto en el lienzo (null: Práctica) y cómo va su guardado
+  const [nodo, setNodo] = useState<string | null>(null);
+  const [guardadoNodo, setGuardadoNodo] = useState<"guardado" | "guardando" | "error">("guardado");
+  const [versionNodos, setVersionNodos] = useState(0);
+  const nombreDiagrama = useDataStore(s => s.diagram.name);
+  useEffect(() => {
+    let vivo = true;
+    if (!compartido) setBorrador(null);
+    else void borradorDe(compartido.id).then(b => { if (vivo) setBorrador(b); });
+    return () => { vivo = false; };
+  }, [compartido, versionNodos]);
+  // la solicitud que mandó el técnico: aprobada, el borrador ya no hace falta; rechazada, se le dice por qué
+  const enviadaId = borrador?.propuesta.enviada?.id;
+  const estadoEnviada = propuestas.propuestas.find(p => p.id === enviadaId);
+  useEffect(() => {
+    if (!borrador || !estadoEnviada) return;
+    if (estadoEnviada.estado === "aprobada") {
+      void borrarNodo(borrador.id).then(() => { setBorrador(null); setAviso(`Se aprobó tu cambio${estadoEnviada.versionCreada ? `: es la versión ${estadoEnviada.versionCreada}` : ""}.`); });
+    } else if (estadoEnviada.estado === "rechazada") {
+      setAviso(`Rechazaron tu solicitud${estadoEnviada.motivo ? `: ${estadoEnviada.motivo}` : ""}. Toca Editar para corregirla y mandarla otra vez.`);
+    }
+  }, [borrador, estadoEnviada?.estado]);
+  useEffect(() => {
+    let vivo = true;
+    if (!nodo) setPropuestaLocal(null);
+    else void propuestaDeNodo(nodo).then(p => { if (vivo) setPropuestaLocal(p); });
+    return () => { vivo = false; };
+  }, [nodo]);
   // un solo tutorial: el de la beta (encabezado en escritorio, Más en el móvil); en el lienzo va el ! de recomendaciones
   const [tutorial, setTutorial] = useState(() => !useUiStore.getState().tutorialBetaVisto);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -114,7 +178,8 @@ export default function BetaApp() {
   // la topología vive en sessionStorage, que sobrevive a la recarga de la misma pestaña
   const recargar = () => {
     escribirSesion();
-    if (typeof window !== "undefined") window.location.reload();
+    // el nodo abierto se guarda antes de recargar
+    guardarNodoAbierto().finally(() => { if (typeof window !== "undefined") window.location.reload(); });
   };
 
   const actualizarUsuario = useCallback(() => { pedirUsuario().then(setUsuario); }, []);
@@ -123,22 +188,45 @@ export default function BetaApp() {
     const { restaurada, almacenamiento, recuperados } = iniciarSesion();
     useHistorial.getState().reiniciar();
     setEjemplo(viendoEjemplo());
+    setCompartido(viendoCompartido());
     if (!almacenamiento) setAviso("Este navegador no permite guardar en la pestaña: si recargas, la topología se pierde.");
     else if (restaurada) {
       // reescribe ya depurado lo que se recuperó, sin las piezas que no pasaron la revisión
       escribirSesion();
       setAviso(`Se recuperó la topología de esta pestaña.${textoRecuperados(recuperados)}`);
     }
-    setAvisos(calcularAvisos());
-    setListo(true);
     actualizarUsuario();
+    // tras recargar con un nodo abierto, el nodo vuelve al lienzo (en el ejemplo se queda esperando a que salga)
+    const id = nodoAbiertoId();
+    if (id && !viendoEjemplo()) {
+      abrirNodo(id).then(abierto => {
+        if (abierto) { setNodo(id); setAviso(`Se recuperó el nodo ${abierto.nombre}.${textoRecuperados(abierto.recuperados)}`); }
+        else { volverAPractica(); setAviso("No se encontró el nodo que estaba abierto; regresaste a Práctica."); }
+        useHistorial.getState().reiniciar();
+        setAvisos(calcularAvisos());
+        setListo(true);
+      });
+    } else {
+      if (id) setNodo(id);
+      setAvisos(calcularAvisos());
+      setListo(true);
+    }
 
     const guardar = () => {
       if (timer.current) clearTimeout(timer.current);
+      if (nodoAbiertoId() && !viendoEjemplo()) setGuardadoNodo("guardando");
       timer.current = setTimeout(() => {
         if (!escribirSesion()) setAviso("No se pudo guardar en la pestaña: si recargas, la topología se pierde.");
+        guardarNodoAbierto().then(r => {
+          if (r === "error") { setGuardadoNodo("error"); setAviso("No se pudo guardar el nodo en este navegador. Descarga un respaldo con Archivo."); return; }
+          setGuardadoNodo("guardado");
+          if (r === "guardado") setVersionNodos(v => v + 1);
+        });
       }, 300);
     };
+    // al cerrar o esconder la pestaña se guarda lo pendiente del nodo
+    const alSalir = () => { guardarNodoAbierto(); };
+    if (typeof window !== "undefined") window.addEventListener?.("pagehide", alSalir);
     // Al poner el primer elemento de un diagrama vacío se pide "Enterado" (también tras Limpiar).
     // Abrir o cerrar el ejemplo no cuenta: el ejemplo ya se marcó antes de cargarse.
     const elementos = (s: ReturnType<typeof useDataStore.getState>) =>
@@ -146,7 +234,7 @@ export default function BetaApp() {
     const quitarDatos = useDataStore.subscribe((sig, prev) => {
       guardar();
       setAvisos(calcularAvisos());
-      if (elementos(prev) === 0 && elementos(sig) > 0 && !viendoEjemplo()) setAvisoResponsabilidad(true);
+      if (elementos(prev) === 0 && elementos(sig) > 0 && !viendoEjemplo() && !cambiandoLienzo()) setAvisoResponsabilidad(true);
     });
     const quitarCatalogo = useCatalogStore.subscribe((sig, prev) => {
       if (sig.cableTypes !== prev.cableTypes || sig.protocols !== prev.protocols || sig.portTypes !== prev.portTypes ||
@@ -155,6 +243,7 @@ export default function BetaApp() {
     return () => {
       quitarDatos();
       quitarCatalogo();
+      if (typeof window !== "undefined") window.removeEventListener?.("pagehide", alSalir);
       if (timer.current) clearTimeout(timer.current);
     };
   }, [actualizarUsuario]);
@@ -169,20 +258,61 @@ export default function BetaApp() {
   const exportar = () => {
     setArchivo(false);
     const { nombre, texto } = exportarLienzo();
-    try {
-      const url = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
-      const enlace = document.createElement("a");
-      enlace.href = url;
-      enlace.download = nombre;
-      enlace.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setAviso(`Se descargó ${nombre}.`);
-    } catch {
-      setAviso("Este navegador no permitió descargar el archivo.");
-    }
+    setAviso(descargar(nombre, texto) ? `Se descargó ${nombre}.` : "Este navegador no permitió descargar el archivo.");
+  };
+
+  const descargarNodo = async (id: string) => {
+    const guardado = await textoDeNodo(id);
+    if (!guardado) { setAviso("No se pudo leer ese nodo."); return; }
+    const nombre = nombreArchivo(guardado.nombre);
+    setAviso(descargar(nombre, guardado.texto) ? `Se descargó ${nombre}.` : "Este navegador no permitió descargar el archivo.");
+  };
+
+  /** Abre un nodo de Mis nodos en el lienzo; lo que estaba abierto queda guardado. */
+  const abrirEnLienzo = async (id: string, mensaje?: string) => {
+    await guardarNodoAbierto();
+    if (viendoEjemplo()) { await cerrarEjemplo(); setEjemplo(false); setCompartido(null); }
+    const abierto = await abrirNodo(id);
+    if (!abierto) { setAviso("No se pudo abrir ese nodo."); setVersionNodos(v => v + 1); return; }
+    pedirGuardadoPersistente();
+    useHistorial.getState().reiniciar();
+    setNodo(id);
+    setGuardadoNodo("guardado");
+    setVersionNodos(v => v + 1);
+    setPestana("lienzo");
+    setAviso(mensaje ?? `Abriste ${abierto.nombre}. Se guarda solo en este navegador.${textoRecuperados(abierto.recuperados)}`);
+  };
+
+  const irAPractica = async () => {
+    await guardarNodoAbierto();
+    if (viendoEjemplo()) { await cerrarEjemplo(); setEjemplo(false); setCompartido(null); }
+    volverAPractica();
+    useHistorial.getState().reiniciar();
+    setNodo(null);
+    setVersionNodos(v => v + 1);
+    setPestana("lienzo");
+    setAviso("Regresaste a Práctica.");
+  };
+
+  /** En campo un archivo se vuelve un nodo nuevo: nunca reemplaza al nodo abierto. */
+  const importarNodo = () => {
+    setArchivo(false);
+    const entrada = document.createElement("input");
+    entrada.type = "file";
+    entrada.accept = ".json,application/json";
+    entrada.onchange = async () => {
+      const elegido = entrada.files?.[0];
+      if (!elegido) return;
+      if (elegido.size > MAXIMO_ARCHIVO) { setAviso("Ese archivo es demasiado grande para ser un lienzo exportado."); return; }
+      const creado = await importarComoNodo(await elegido.text());
+      if (!creado) { setAviso("Ese archivo no es un lienzo exportado de Systecad."); return; }
+      await abrirEnLienzo(creado.id, `Se importó como el nodo ${creado.nombre}.`);
+    };
+    entrada.click();
   };
 
   const importar = () => {
+    if (nodo) { importarNodo(); return; }
     setArchivo(false);
     const entrada = document.createElement("input");
     entrada.type = "file";
@@ -202,7 +332,8 @@ export default function BetaApp() {
     entrada.click();
   };
 
-  const verEjemplo = () => {
+  const verEjemplo = async () => {
+    await guardarNodoAbierto();
     if (!abrirEjemplo()) { setAviso("Este navegador no permite guardar en la pestaña: no se puede abrir el ejemplo sin perder tu topología."); return; }
     useHistorial.getState().reiniciar();
     setEjemplo(true);
@@ -229,36 +360,200 @@ export default function BetaApp() {
   }, []);
   const cerrarSesion = () => { if (confirmar("¿Cerrar sesión? Tu topología se queda en esta pestaña.")) salir(); };
 
-  const salirEjemplo = () => {
-    cerrarEjemplo();
+  const salirEjemplo = async () => {
+    await cerrarEjemplo();
     useHistorial.getState().reiniciar();
     setEjemplo(false);
+    setCompartido(null);
+  };
+
+  /** Abre la versión oficial de un nodo compartido en solo lectura; lo del técnico se queda guardado. */
+  const verCompartido = async (id: string) => {
+    const r = await leerCompartido(id);
+    if (!r.ok) { setAviso(r.mensaje); return; }
+    await guardarNodoAbierto();
+    const { nodo: n, version: v } = r.datos;
+    const meta = { id: n.id, nombre: n.nombre, version: v.numero, aprobadoNombre: v.aprobadoNombre, fecha: v.fecha };
+    const abierto = abrirCompartido({ ...meta, datos: v.datos });
+    if (!abierto) { setAviso("No se pudo abrir ese nodo en esta pestaña."); return; }
+    useHistorial.getState().reiniciar();
+    setEjemplo(true);
+    setCompartido(meta);
+    setPestana("lienzo");
+    setAviso(`${n.nombre} · versión ${v.numero}: solo para ver.${textoRecuperados(abierto.recuperados)}`);
+  };
+
+  /** Un validador sube un nodo de Mis nodos para que todos lo vean (versión 1). */
+  const compartir = async (id: string) => {
+    if (id === nodoAbiertoId()) await guardarNodoAbierto();
+    const guardado = await textoDeNodo(id);
+    if (!guardado) { setAviso("No se pudo leer ese nodo."); return false; }
+    if (!confirmar(`¿Compartir ${guardado.nombre}? Todos los técnicos lo verán como versión 1. Tu copia en este navegador no cambia.`)) return false;
+    const r = await compartirNodo(guardado.texto);
+    setAviso(r.ok ? `Se compartió ${guardado.nombre} como versión 1.` : r.mensaje);
+    return r.ok;
+  };
+
+  /**
+   * Editar el nodo compartido en el mismo diagrama: se abre su borrador (o uno
+   * nuevo con la versión oficial). El borrador vive en este navegador, ligado
+   * al nodo, y no aparece en Mis nodos.
+   */
+  const editar = async () => {
+    if (!compartido) return;
+    setVerPropuestas(false);
+    const previo = await borradorDe(compartido.id);
+    if (previo) {
+      await abrirEnLienzo(previo.id, previo.propuesta.base < compartido.version
+        ? `Seguiste con tu borrador, que parte de la versión ${previo.propuesta.base} (la oficial ya es la ${compartido.version}). Al aprobarlo se junta con lo nuevo.`
+        : `Editando ${compartido.nombre}. Cuando termines, toca Mandar solicitud de cambio.`);
+      return;
+    }
+    const r = await leerCompartido(compartido.id);
+    if (!r.ok) { setAviso(r.mensaje); return; }
+    const { nodo: n, version: v } = r.datos;
+    const id = await crearPropuestaLocal({ nodoId: n.id, base: v.numero, nombre: n.nombre }, v.datos);
+    if (!id) { setAviso("Este navegador no permite guardar: no se puede editar aquí."); return; }
+    await abrirEnLienzo(id, `Editando ${n.nombre} (versión ${v.numero}). Cuando termines, toca Mandar solicitud de cambio.`);
+  };
+
+  /** Deja el borrador (guardado) y regresa a la vista oficial del nodo. */
+  const volverAOficial = async (mensaje?: string) => {
+    if (!propuestaLocal) return;
+    const nodoId = propuestaLocal.nodoId;
+    await guardarNodoAbierto();
+    volverAPractica();
+    setNodo(null);
+    setVersionNodos(v => v + 1);
+    await verCompartido(nodoId);
+    if (mensaje) setAviso(mensaje);
+  };
+
+  const descartarBorrador = async () => {
+    if (!nodo || !propuestaLocal) return;
+    if (!confirmar(`¿Descartar tus cambios a ${propuestaLocal.nombre}? Se borran de este navegador.${propuestaLocal.enviada ? " La solicitud que ya mandaste sigue en revisión." : ""}`)) return;
+    const id = nodo;
+    await volverAOficial("Descartaste tus cambios.");
+    await borrarNodo(id);
+    setBorrador(null);
+  };
+
+  const propuestaEnviada = async (id: string) => {
+    setEnviarPropuesta(false);
+    if (!nodo || !propuestaLocal) return;
+    const enviada = { id, fecha: new Date().toISOString() };
+    await marcarPropuestaEnviada(nodo, enviada);
+    setPropuestaLocal({ ...propuestaLocal, enviada });
+    await volverAOficial(`Tu solicitud se mandó a revisión. Cuando un validador la apruebe, todos verán ${propuestaLocal.nombre} con tu cambio.`);
+  };
+
+  /** Un validador publicó su borrador directo: el borrador ya no hace falta. */
+  const publicada = async (version: number) => {
+    setPublicar(false);
+    if (!nodo || !propuestaLocal) return;
+    const id = nodo, nombre = propuestaLocal.nombre;
+    await volverAOficial(`Publicaste la versión ${version} de ${nombre}. Quedó en el historial con tu nombre.`);
+    await borrarNodo(id);
+    setBorrador(null);
   };
 
   if (!listo) return null;
 
   // pantalla completa del lienzo: se ocultan encabezado, pestañas y avisos
   const completa = pantallaCompleta && pestana === "lienzo";
+  const conBarra = ancha && !completa;
+  // en un nodo de campo no hay Limpiar: borrar todo se hace desde Mis nodos, confirmando con el nombre
+  const campo = !!nodo && !ejemplo;
   return (
-    <View style={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%", alignSelf: "stretch", backgroundColor: "#F8FAFC" }}>
-      {completa ? null : <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
+    <View style={{ flex: 1, minHeight: 0, flexDirection: "row", backgroundColor: "#F8FAFC" }}>
+      {conBarra ? <BarraLateral seccion={pestana} onSeccion={setPestana} plegada={barraPlegada} onPlegar={() => useUiStore.getState().alternarBarra()}
+        ejemplo={ejemplo} onVerEjemplo={verEjemplo} hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()}
+        onTutorial={() => setTutorial(true)} usuario={usuario?.nombre ?? null} onCerrarSesion={cerrarSesion} /> : null}
+    <View style={{ flex: 1, minHeight: 0, minWidth: 0 }}>      {completa ? null : <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
-          <Text style={{ flex: 1, fontSize: 11, color: sincronizacion.estado === "error" ? "#B91C1C" : "#6B7280" }} numberOfLines={1} accessibilityLabel={`Lienzo compartido: ${sincronizacion.estado}`}>
-            v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}{sincronizacion.estado === "saved" ? " · Guardado" : sincronizacion.estado === "saving" ? " · Guardando…" : sincronizacion.estado === "loading" ? " · Cargando lienzo" : sincronizacion.estado === "error" ? " · Sin sincronizar" : ""}
-          </Text>
-          {ejemplo ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, borderRadius: 999, backgroundColor: "#FEF3C7" }}
-            accessibilityLabel="Ejemplo solo para ver">
+          <Text style={{ flex: 1, fontSize: 11, color: sincronizacion.estado === "error" ? "#B91C1C" : "#6B7280" }} numberOfLines={1} accessibilityLabel={`Lienzo compartido: ${sincronizacion.estado}`}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}{sincronizacion.estado === "saved" ? " · Guardado" : sincronizacion.estado === "saving" ? " · Guardando…" : sincronizacion.estado === "loading" ? " · Cargando lienzo" : sincronizacion.estado === "error" ? " · Sin sincronizar" : ""}</Text>
+          {compartido ? <View testID="beta-compartido-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, maxWidth: compacto ? 120 : 340, borderRadius: 999, backgroundColor: "#CCFBF1" }}
+            accessibilityLabel={`Nodo compartido ${compartido.nombre}, versión ${compartido.version}, solo para ver`}>
+            <Users size={14} color="#115E59" />
+            <Text style={{ color: "#115E59", fontWeight: "700", fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
+              {compacto ? `${compartido.nombre} · v${compartido.version}` : `${compartido.nombre} · v${compartido.version} · solo para ver`}</Text>
+          </View> : null}
+          {compartido ? <TouchableOpacity onPress={() => setVerReportes(true)} accessibilityRole="button" testID="beta-compartido-reportes"
+            accessibilityLabel={`Reportes y observaciones del nodo: ${reportes.avisos.length}`}
+            style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#FED7AA", backgroundColor: "#FFF7ED" }}>
+            <MessageSquareWarning size={16} color="#9A3412" />
+            <Text style={{ color: "#9A3412", fontWeight: "700" }}>{compacto ? reportes.avisos.length : `Reportes (${reportes.avisos.length})`}</Text>
+          </TouchableOpacity> : null}
+          {compartido ? <TouchableOpacity onPress={() => setVerHistorial(true)} accessibilityRole="button" testID="beta-compartido-historial"
+            accessibilityLabel={`Historial de versiones de ${compartido.nombre}`}
+            style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <History size={16} color="#374151" />
+            {compacto ? null : <Text style={{ color: "#374151", fontWeight: "700" }}>Historial</Text>}
+          </TouchableOpacity> : null}
+          {compartido ? <TouchableOpacity onPress={() => void editar()} accessibilityRole="button" testID="beta-compartido-editar"
+            accessibilityLabel={borrador ? `Seguir editando ${compartido.nombre}` : `Editar ${compartido.nombre} y mandar una solicitud de cambio`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#1D4ED8" }}>
+            <Pencil size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Editar" : borrador ? (borrador.propuesta.enviada ? "Editar otra vez" : "Seguir editando") : "Editar"}</Text>
+          </TouchableOpacity> : null}
+          {compartido ? <TouchableOpacity onPress={() => setVerPropuestas(true)} accessibilityRole="button" testID="beta-compartido-cambios"
+            accessibilityLabel={`Cambios del nodo${propuestas.pendientes ? `: ${propuestas.pendientes} pendientes` : ""}`}
+            style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#99F6E4", backgroundColor: "#F0FDFA" }}>
+            <GitPullRequestArrow size={16} color="#115E59" />
+            {compacto ? (propuestas.pendientes ? <Text style={{ color: "#115E59", fontWeight: "800" }}>{propuestas.pendientes}</Text> : null)
+              : <Text style={{ color: "#115E59", fontWeight: "700" }}>{propuestas.pendientes ? `Cambios (${propuestas.pendientes})` : "Cambios"}</Text>}
+          </TouchableOpacity> : null}
+          {compartido ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del nodo compartido y volver a mi topología" testID="beta-compartido-salir"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#115E59" }}>
+            <Undo2 size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700" }}>Salir</Text>
+          </TouchableOpacity> : null}
+          {ejemplo && !compartido ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, borderRadius: 999, backgroundColor: "#FEF3C7" }}            accessibilityLabel="Ejemplo solo para ver">
             <Lightbulb size={14} color="#92400E" />
             <Text style={{ color: "#92400E", fontWeight: "700", fontSize: 12 }}>{compacto ? "Ejemplo" : "Ejemplo · solo para ver"}</Text>
           </View> : null}
-          {ejemplo ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del ejemplo y volver a mi topología" testID="beta-ejemplo-salir"
+          {ejemplo && !compartido ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del ejemplo y volver a mi topología" testID="beta-ejemplo-salir"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#92400E" }}>
             <Undo2 size={16} color="#fff" />
             <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Salir" : "Salir del ejemplo"}</Text>
           </TouchableOpacity> : null}
-          {!compacto && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={verEjemplo} accessibilityRole="button" accessibilityLabel="Ver lienzo de ejemplo" testID="beta-ejemplo"
+          {campo ? <TouchableOpacity onPress={() => setPestana("nodos")} accessibilityRole="button" testID="beta-nodo-abierto"
+            accessibilityLabel={`Nodo abierto: ${nombreDiagrama}. ${guardadoNodo === "error" ? "No se pudo guardar" : guardadoNodo === "guardando" ? "Guardando" : "Guardado"}`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, maxWidth: compacto ? 150 : 300, borderRadius: 999,
+              backgroundColor: guardadoNodo === "error" ? "#FEE2E2" : "#DCFCE7" }}>
+            <MapPin size={14} color={guardadoNodo === "error" ? "#B91C1C" : "#166534"} />
+            <Text style={{ color: guardadoNodo === "error" ? "#B91C1C" : "#166534", fontWeight: "700", fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
+              {compacto ? nombreDiagrama : propuestaLocal ? `Editando: ${nombreDiagrama}` : `Nodo: ${nombreDiagrama}`}</Text>
+            {compacto ? null : <Text style={{ color: guardadoNodo === "error" ? "#B91C1C" : "#166534", fontSize: 11 }}>
+              · {guardadoNodo === "error" ? "sin guardar" : guardadoNodo === "guardando" ? "guardando…" : "guardado"}</Text>}
+          </TouchableOpacity> : null}
+          {campo && propuestaLocal ? <TouchableOpacity onPress={() => setEnviarPropuesta(true)} accessibilityRole="button" testID="beta-propuesta-enviar"
+            accessibilityLabel={`Mandar solicitud de cambio para ${propuestaLocal.nombre}`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#115E59" }}>
+            <GitPullRequestArrow size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Mandar" : "Mandar solicitud de cambio"}</Text>
+          </TouchableOpacity> : null}
+          {campo && propuestaLocal && usuario?.validador ? <TouchableOpacity onPress={() => setPublicar(true)} accessibilityRole="button" testID="beta-propuesta-publicar"
+            accessibilityLabel={`Publicar sin revisión el cambio a ${propuestaLocal.nombre} (validador)`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#B45309" }}>
+            <ShieldCheck size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Publicar" : "Publicar sin revisión"}</Text>
+          </TouchableOpacity> : null}
+          {campo && propuestaLocal ? <TouchableOpacity onPress={() => void descartarBorrador()} accessibilityRole="button" testID="beta-propuesta-descartar"
+            accessibilityLabel="Descartar mis cambios"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#FCA5A5" }}>
+            <Trash2 size={16} color="#B91C1C" />
+            {compacto ? null : <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Descartar</Text>}
+          </TouchableOpacity> : null}
+          {campo && propuestaLocal ? <TouchableOpacity onPress={() => void volverAOficial("Tus cambios quedaron guardados. Toca Editar para seguir.")} accessibilityRole="button" testID="beta-propuesta-salir"
+            accessibilityLabel="Salir y volver a la versión oficial; tus cambios se guardan"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#374151" }}>
+            <Undo2 size={16} color="#fff" />
+            {compacto ? null : <Text style={{ color: "#fff", fontWeight: "700" }}>Salir</Text>}
+          </TouchableOpacity> : null}
+          {!compacto && !conBarra && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={verEjemplo} accessibilityRole="button" accessibilityLabel="Ver lienzo de ejemplo" testID="beta-ejemplo"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Lightbulb size={16} color="#B45309" />
             {angosta ? null : <Text style={{ color: "#B45309", fontWeight: "700" }}>Ver ejemplo</Text>}
@@ -268,29 +563,34 @@ export default function BetaApp() {
             <FolderOpen size={16} color="#1D4ED8" />
             {angosta ? null : <Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Archivo</Text>}
           </TouchableOpacity> : null}
-          {!compacto && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={limpiar} accessibilityRole="button" accessibilityLabel="Limpiar topología" testID="beta-limpiar"
+          {!compacto && pestana === "lienzo" && !ejemplo && !campo ? <TouchableOpacity onPress={limpiar} accessibilityRole="button" accessibilityLabel="Limpiar topología" testID="beta-limpiar"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Eraser size={16} color="#B91C1C" />
             {angosta ? null : <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Limpiar</Text>}
           </TouchableOpacity> : null}
-          {compacto ? null : <TouchableOpacity onPress={() => abrirNovedades()} accessibilityRole="button"
+          {!compacto && !conBarra ? <TouchableOpacity onPress={() => setPestana("nodos")} accessibilityRole="button" accessibilityLabel="Mis nodos" testID="beta-mis-nodos"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1,
+              borderColor: pestana === "nodos" ? "#1D4ED8" : "#E5E7EB", backgroundColor: pestana === "nodos" ? "#EFF6FF" : "#fff" }}>
+            <MapPin size={16} color="#1D4ED8" />
+            {angosta ? null : <Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Mis nodos</Text>}
+          </TouchableOpacity> : null}
+          {compacto || conBarra ? null : <TouchableOpacity onPress={() => abrirNovedades()} accessibilityRole="button"
             accessibilityLabel={hayNovedades ? "Novedades (hay algo sin leer)" : "Novedades"} testID="beta-novedades"
             style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Sparkles size={16} color="#1D4ED8" />
             {hayNovedades ? <View testID="beta-novedades-punto" style={{ position: "absolute", top: 6, right: 6, width: 9, height: 9, borderRadius: 5, backgroundColor: "#2563EB", borderWidth: 1.5, borderColor: "#fff" }} /> : null}
           </TouchableOpacity>}
-          {compacto ? null : <TouchableOpacity onPress={() => setTutorial(true)} accessibilityRole="button" accessibilityLabel="Ver el tutorial" testID="beta-tutorial"
+          {compacto || conBarra ? null : <TouchableOpacity onPress={() => setTutorial(true)} accessibilityRole="button" accessibilityLabel="Ver el tutorial" testID="beta-tutorial"
             style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <CircleHelp size={16} color="#374151" />
           </TouchableOpacity>}
-          {compacto ? null : <TouchableOpacity onPress={cerrarSesion}
+          {compacto || conBarra ? null : <TouchableOpacity onPress={cerrarSesion}
             accessibilityRole="button" accessibilityLabel="Cerrar sesión" testID="beta-salir"
             style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <LogOut size={16} color="#374151" />
           </TouchableOpacity>}
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, width: "100%" }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">
-          {PESTANAS.map(({ id, texto, Icono }) => {
+        {conBarra ? <View style={{ height: 8 }} /> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, width: "100%" }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">          {PESTANAS.map(({ id, texto, Icono }) => {
             const activa = pestana === id;
             return <TouchableOpacity key={id} onPress={() => setPestana(id)} accessibilityRole="tab" accessibilityState={{ selected: activa }} testID={`pestana-${id}`}
               style={{ flex: 1, minWidth: angosta ? 92 : 104, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 8, borderBottomWidth: 3, borderBottomColor: activa ? "#1D4ED8" : "transparent" }}>
@@ -298,8 +598,7 @@ export default function BetaApp() {
               <Text numberOfLines={1} style={{ flexShrink: 0, fontWeight: "700", color: activa ? "#1D4ED8" : "#6B7280" }}>{texto}</Text>
             </TouchableOpacity>;
           })}
-        </ScrollView>
-      </View>}
+        </ScrollView>}      </View>}
 
       {sincronizacion.conflicto && !completa ? <View testID="beta-conflicto-compartido" style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6, backgroundColor: "#FFF7ED", borderBottomWidth: 1, borderBottomColor: "#FED7AA" }}>
         <Text style={{ color: "#9A3412", fontSize: 13, fontWeight: "700" }}>
@@ -368,12 +667,23 @@ export default function BetaApp() {
             pantallaCompleta={completa} onPantallaCompleta={setPantallaCompleta}
             onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id })}
             focoInicial={pestana === "lienzo" ? lugar.foco : null}
-            onSalida={seguirSalida} />
+            onSalida={seguirSalida} autor={usuario?.nombre}
+            extraDetalle={compartido ? objeto => <ReportesDeObjetivo nodo={compartido.id} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined}
+            extraCable={compartido ? objeto => <BotonReportes nodo={compartido.id} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined} />
         </View>
       </View>
       {pestana === "escala" ? <View style={{ flex: 1, minHeight: 0 }}>
         <EscalaReal key={`${lugar.cable ?? ""}|${lugar.contenedor ?? ""}`} cableResaltado={lugar.cable} contenedorResaltado={lugar.contenedor}
-          soloLectura={ejemplo} onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id, cable: lugar.cable })} />
+          soloLectura={ejemplo} onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id, cable: lugar.cable })}
+          onAbrirEquipo={id => ir({ pestana: "lienzo", foco: id })} />
+      </View> : null}
+      {pestana === "nodos" ? <View style={{ flex: 1, minHeight: 0 }}>
+        {aviso ? <TouchableOpacity onPress={() => setAviso(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
+          <Text style={{ color: "#1E3A8A" }}>{aviso}  Cerrar</Text>
+        </TouchableOpacity> : null}
+        <MisNodos version={versionNodos} abierto={nodo} onAbrir={id => abrirEnLienzo(id)} onPractica={irAPractica}
+          onImportar={importarNodo} onDescargar={descargarNodo} onAviso={setAviso}
+          validador={!!usuario?.validador} compartidoAbierto={compartido?.id ?? null} onVerCompartido={verCompartido} onCompartir={compartir} />
       </View> : null}
       <View style={{ flex: 1, minHeight: 0, display: pestana === "catalogo" ? "flex" : "none" }}>
         <CatalogoBeta usuario={usuario} onDecision={actualizarUsuario}
@@ -382,14 +692,27 @@ export default function BetaApp() {
       <View style={{ flex: 1, minHeight: 0, display: pestana === "feedback" ? "flex" : "none" }}>
         <FeedbackBeta usuario={usuario} ficha={fichaComentada} onQuitarFicha={() => setFichaComentada(null)} />
       </View>
-      {compacto && !completa ? <MenuMas ejemplo={ejemplo} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
+      {compacto && !completa ? <MenuMas ejemplo={ejemplo} campo={campo} onMisNodos={() => setPestana("nodos")} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
         onTutorial={() => setTutorial(true)} onCerrarSesion={cerrarSesion}
         hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()} /> : null}
+      {compartido ? <PanelPropuestas visible={verPropuestas} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
+        validador={!!usuario?.validador} propuestas={propuestas} onProponer={() => void editar()} onCerrar={() => setVerPropuestas(false)}
+        onAprobada={v => { setVerPropuestas(false); void verCompartido(compartido.id).then(() => setAviso(`Aprobado: ${compartido.nombre} ya está en la versión ${v}.`)); }} /> : null}
+      {compartido && verHistorial ? <PanelHistorial visible nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
+        validador={!!usuario?.validador} usuario={usuario?.nombre ?? ""} onCerrar={() => setVerHistorial(false)}
+        onRestaurada={v => { setVerHistorial(false); void verCompartido(compartido.id).then(() => setAviso(`Restauraste: ${compartido.nombre} ya está en la versión ${v}.`)); }} /> : null}
+      {propuestaLocal && campo && usuario?.validador ? <FormPublicar visible={publicar} propuesta={propuestaLocal} usuario={usuario.nombre}
+        onCerrar={() => setPublicar(false)} onPublicada={v => void publicada(v)} /> : null}
+      {propuestaLocal && campo ? <FormPropuesta visible={enviarPropuesta} propuesta={propuestaLocal} onCerrar={() => setEnviarPropuesta(false)}
+        onEnviada={id => void propuestaEnviada(id)} /> : null}
+      {compartido ? <PanelReportes visible={verReportes} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
+        reportes={reportes} onCerrar={() => setVerReportes(false)} /> : null}
       <NovedadesBeta visible={!!novedades} vista={novedades?.vista ?? null} abrir={novedades?.abrir} actualizacion={actualizacion}
         onCerrar={() => setNovedades(null)} onRecargar={recargar} onArchivo={() => { setNovedades(null); setArchivo(true); }} />
-      <ArchivoLienzo visible={archivo} onExportar={exportar} onImportar={importar} onCerrar={() => setArchivo(false)} />
+      <ArchivoLienzo visible={archivo} campo={campo} onExportar={exportar} onImportar={importar} onCerrar={() => setArchivo(false)} />
       <AvisoResponsabilidad visible={avisoResponsabilidad} onEnterado={() => setAvisoResponsabilidad(false)} />
       <TutorialBeta visible={tutorial} onCerrar={noMostrar => { if (noMostrar) useUiStore.getState().ocultarTutorialBeta(); setTutorial(false); }} />
+    </View>
     </View>
   );
 }

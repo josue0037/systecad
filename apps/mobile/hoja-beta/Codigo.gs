@@ -96,13 +96,14 @@ function tecnico_(correo) {
   return { nombre: correo, registrado: false, validador: false };
 }
 
-/** Constancia en Tecnicos (columna D) de la versión de los términos que aceptó al entrar. */
+/** Constancia en Tecnicos (columna D) de la versión de los términos que aceptó al entrar; devuelve la versión anotada. */
 function anotarAceptacion_(t, version) {
-  if (!t.registrado || typeof version !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(version)) return;
-  if (t.aceptado.indexOf(version + ' ') === 0) return;
+  if (!t.registrado || typeof version !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(version)) return '';
+  if (t.aceptado.indexOf(version + ' ') === 0) return version;
   var hoja = pestana_('Tecnicos');
   if (!String(hoja.getRange(1, 4).getValue())) hoja.getRange(1, 4).setValue('Aceptó términos').setFontWeight('bold');
   hoja.getRange(t.fila, 4).setValue(version + ' · aceptó el ' + new Date().toISOString());
+  return version;
 }
 
 /** Cuenta por correo y por día, para frenar abusos aunque alguien pase el resto. */
@@ -130,8 +131,10 @@ function estado_(datos) {
     if (estadoPr === 'pendiente' || estadoPr === 'en PR') pendientes.push({ ficha: String(filas[i][3]), decision: String(filas[i][4]), nombre: String(filas[i][1]) });
   }
   var t = tecnico_(correo);
-  anotarAceptacion_(t, datos.acepto);
-  return { ok: true, registrado: t.registrado, nombre: t.nombre, validador: t.validador, pendientes: pendientes };
+  var aceptada = anotarAceptacion_(t, datos.acepto);
+  // versión de los términos que ya aceptó (columna D), para no volver a pedirlos al entrar
+  var terminos = aceptada || (t.registrado ? (String(t.aceptado).match(/^\d{4}-\d{2}-\d{2}/) || [''])[0] : '');
+  return { ok: true, registrado: t.registrado, nombre: t.nombre, validador: t.validador, terminos: terminos, pendientes: pendientes };
 }
 
 function feedback_(datos) {

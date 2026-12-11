@@ -4,8 +4,8 @@ name: Validaciones de la beta
 # a un PR que cambia packages/db/catalogo/estado-fichas.json. Josue lo revisa
 # y lo integra; nada cambia en la beta sin ese merge.
 #
-# Necesita los secretos HOJA_URL y HOJA_CLAVE (Settings → Secrets and variables
-# → Actions) y permitir que Actions abra PRs (Settings → Actions → General →
+# Necesita los secretos SERVIDOR_URL y SERVIDOR_CLAVE (servidor propio) o, si aún
+# no hay servidor, HOJA_URL y HOJA_CLAVE (Settings → Secrets and variables → Actions) y permitir que Actions abra PRs (Settings → Actions → General →
 # "Allow GitHub Actions to create and approve pull requests").
 
 on:
@@ -28,13 +28,15 @@ jobs:
     env:
       HOJA_URL: ${{ secrets.HOJA_URL }}
       HOJA_CLAVE: ${{ secrets.HOJA_CLAVE }}
+      SERVIDOR_URL: ${{ secrets.SERVIDOR_URL }}
+      SERVIDOR_CLAVE: ${{ secrets.SERVIDOR_CLAVE }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Revisar secretos
         id: secretos
         run: |
-          if [ -z "$HOJA_URL" ] || [ -z "$HOJA_CLAVE" ]; then
-            echo "::notice title=Validaciones::Faltan los secretos HOJA_URL y HOJA_CLAVE; no hay nada que hacer."
+          if { [ -z "$SERVIDOR_URL" ] || [ -z "$SERVIDOR_CLAVE" ]; } && { [ -z "$HOJA_URL" ] || [ -z "$HOJA_CLAVE" ]; }; then
+            echo "::notice title=Validaciones::Faltan los secretos SERVIDOR_URL y SERVIDOR_CLAVE (o HOJA_URL y HOJA_CLAVE); no hay nada que hacer."
             echo "listo=no" >> "$GITHUB_OUTPUT"
           else
             echo "listo=si" >> "$GITHUB_OUTPUT"
@@ -53,7 +55,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter @compuzells/core build
-      - name: Leer validaciones de la hoja
+      - name: Leer validaciones (servidor o hoja)
         if: steps.secretos.outputs.listo == 'si'
         run: pnpm --filter @compuzells/db exec tsx scripts/aplicar-validaciones.ts --salida "$RUNNER_TEMP"
       - name: Regenerar catálogo de la beta

@@ -57,12 +57,123 @@ export async function enviar(ruta: "/api/feedback" | "/api/validacion", cuerpo: 
   }
 }
 
-function irAEntrar() {
-  if (typeof location !== "undefined") location.replace("/entrar");
+function irAEntrar(salio = false) {
+  // ?salio=1: la página de entrada apaga la entrada automática de Google tras cerrar sesión
+  if (typeof location !== "undefined") location.replace(salio ? "/entrar?salio=1" : "/entrar");
 }
 
 /** Cierra la sesión (borra la cookie en el servidor) y vuelve a la página de entrada. */
 export async function salir() {
   try { await fetch("/api/salir", { method: "POST", credentials: "same-origin" }); } catch { /* igual se sale */ }
-  irAEntrar();
+  irAEntrar(true);
 }
+
+// ---------- Nodos compartidos (servidor propio) ----------
+
+export interface NodoCompartidoResumen {
+  id: string; nombre: string; version: number; visibilidad: "todos" | "restringido"; actualizado: string;
+  resumen: string; equipos: number; conexiones: number; aprobadoNombre: string;
+  /** Por revisar (validador) o solicitudes propias en revisión (técnico). */
+  pendientes?: number;
+}
+export interface VersionCompartida {
+  nodo: { id: string; nombre: string; versionActual: number; visibilidad: string };
+  version: { numero: number; resumen: string; propuestoNombre: string; aprobadoNombre: string; fecha: string; datos: string; origen?: OrigenVersion; restauraDe?: number | null };
+}
+/** "sin-servidor": la beta todavía no tiene servidor propio; la sección no se muestra. */
+export type Respuesta<T> = { ok: true; datos: T } | { ok: false; mensaje: string; sinServidor?: boolean };
+
+async function pedirJson<T>(ruta: string, cuerpo?: unknown): Promise<Respuesta<T>> {
+  try {
+    const r = await fetch(ruta, {
+      method: cuerpo === undefined ? "GET" : "POST",
+      credentials: "same-origin",
+      headers: { accept: "application/json", ...(cuerpo === undefined ? {} : { "content-type": "application/json" }) },
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    });
+    if (r.status === 401) { irAEntrar(); return { ok: false, mensaje: "Tu sesión venció." }; }
+    const datos = await r.json().catch(() => null) as (T & { error?: unknown }) | null;
+    if (r.ok && datos) return { ok: true, datos };
+    const mensaje = datos && typeof datos.error === "string" ? datos.error : `No se pudo completar (HTTP ${r.status}).`;
+    return { ok: false, mensaje, sinServidor: r.status === 503 };
+  } catch {
+    return { ok: false, mensaje: "No hubo respuesta del servidor. Revisa tu conexión e intenta de nuevo." };
+  }
+}
+
+/** Solo le llegan a un validador: nodos que alguien archivó (repetidos, de prueba…). */
+export interface NodoArchivado { id: string; nombre: string; version: number; archivado: string; archivadoNombre: string; motivo: string }
+export const listarCompartidos = () => pedirJson<{ nodos: NodoCompartidoResumen[]; archivados?: NodoArchivado[] }>("/api/nodos");
+/** Solo validadores: ocultar un nodo para todos sin borrarlo, y traerlo de vuelta. */
+export const archivarNodo = (id: string, motivo: string) => pedirJson<Record<string, never>>(`/api/nodos/${encodeURIComponent(id)}/archivar`, { motivo });
+export const recuperarNodo = (id: string) => pedirJson<Record<string, never>>(`/api/nodos/${encodeURIComponent(id)}/recuperar`, {});
+export const leerCompartido = (id: string) => pedirJson<VersionCompartida>(`/api/nodos/${encodeURIComponent(id)}`);
+/** Solo un validador: sube un nodo de Mis nodos como versión 1 (el servidor lo revisa). */
+export const compartirNodo = (datos: string) => pedirJson<{ id: string; version: number }>("/api/nodos", { datos });
+
+// ── Avisos de un nodo compartido: reportes (foto obligatoria) y observaciones ──
+export type TipoAviso = "reporte" | "observacion";
+export type MotivoReporte = "roto" | "fuera-de-lugar" | "distinto-a-foto" | "otro";
+export type ObjetivoAviso = "equipo" | "contenedor" | "edificio" | "cable";
+export interface Aviso {
+  id: string; version: number; tipo: TipoAviso; motivo: MotivoReporte | null;
+  objetivoTipo: ObjetivoAviso | null; objetivoId: string | null; objetivoNombre: string | null;
+  texto: string; autorNombre: string; fecha: string; fotos: string[]; puedeDescartar: boolean;
+}
+export interface NuevoAviso {
+  version: number; tipo: TipoAviso; motivo?: MotivoReporte;
+  objetivoTipo?: ObjetivoAviso; objetivoId?: string; objetivoNombre?: string;
+  texto: string; fotos: string[];
+}
+export const listarAvisos = (nodo: string) => pedirJson<{ avisos: Aviso[] }>(`/api/nodos/${encodeURIComponent(nodo)}/avisos`);
+export const publicarAviso = (nodo: string, aviso: NuevoAviso) => pedirJson<{ id: string }>(`/api/nodos/${encodeURIComponent(nodo)}/avisos`, aviso);
+export const descartarAviso = (nodo: string, aviso: string) =>
+  pedirJson<Record<string, never>>(`/api/nodos/${encodeURIComponent(nodo)}/avisos/${encodeURIComponent(aviso)}/descartar`, {});
+
+/** Las fotos no cambian: se guardan en memoria mientras la pestaña siga abierta. */
+const fotosLeidas = new Map<string, Promise<string | null>>();
+export function leerFoto(id: string): Promise<string | null> {
+  let p = fotosLeidas.get(id);
+  if (!p) {
+    p = pedirJson<{ uri: string }>(`/api/nodos/fotos/${encodeURIComponent(id)}`).then(r => r.ok ? r.datos.uri : null);
+    p.then(uri => { if (!uri) fotosLeidas.delete(id); });
+    fotosLeidas.set(id, p);
+  }
+  return p;
+}
+
+// ── Propuestas de cambio: el técnico manda su copia editada; un validador la aprueba o la rechaza ──
+export type EstadoPropuesta = "pendiente" | "aprobada" | "rechazada" | "retirada";
+export interface PropuestaResumen {
+  id: string; base: number; texto: string; resumen: string; autorNombre: string; fecha: string;
+  estado: EstadoPropuesta; motivo: string | null; revisadoNombre: string | null; versionCreada: number | null;
+  fotos: string[]; mia: boolean; puedeRevisar: boolean;
+}
+const rutaPropuestas = (nodo: string) => `/api/nodos/${encodeURIComponent(nodo)}/propuestas`;
+export const listarPropuestas = (nodo: string) => pedirJson<{ propuestas: PropuestaResumen[] }>(rutaPropuestas(nodo));
+export const leerPropuesta = (nodo: string, id: string) =>
+  pedirJson<{ propuesta: PropuestaResumen & { datos: string } }>(`${rutaPropuestas(nodo)}/${encodeURIComponent(id)}`);
+export const mandarPropuesta = (nodo: string, p: { base: number; datos: string; texto: string; fotos: string[] }) =>
+  pedirJson<{ id: string }>(rutaPropuestas(nodo), p);
+export const aprobarPropuesta = (nodo: string, id: string) =>
+  pedirJson<{ version: number }>(`${rutaPropuestas(nodo)}/${encodeURIComponent(id)}/aprobar`, {});
+export const rechazarPropuesta = (nodo: string, id: string, motivo: string) =>
+  pedirJson<Record<string, never>>(`${rutaPropuestas(nodo)}/${encodeURIComponent(id)}/rechazar`, { motivo });
+export const retirarPropuesta = (nodo: string, id: string) =>
+  pedirJson<Record<string, never>>(`${rutaPropuestas(nodo)}/${encodeURIComponent(id)}/retirar`, {});
+/** Una versión anterior (para comparar una propuesta con su base). */
+/** De dónde salió una versión: la primera, una solicitud aprobada, un cambio directo de un validador o una restauración. */
+export type OrigenVersion = "inicial" | "propuesta" | "directo" | "restauracion";
+export interface VersionResumen {
+  numero: number; resumen: string; equipos: number; conexiones: number; propuestoNombre: string; aprobadoNombre: string; fecha: string;
+  origen: OrigenVersion; restauraDe: number | null;
+}
+export const listarVersiones = (nodo: string) => pedirJson<{ versiones: VersionResumen[] }>(`/api/nodos/${encodeURIComponent(nodo)}/versiones`);
+/** Solo validadores: publica el borrador sin revisión ni fotos. */
+export const publicarDirecto = (nodo: string, p: { base: number; datos: string; texto: string }) =>
+  pedirJson<{ version: number }>(`/api/nodos/${encodeURIComponent(nodo)}/publicar`, p);
+/** Solo validadores: vuelve a publicar una versión anterior como la siguiente. */
+export const restaurarVersion = (nodo: string, numero: number, motivo: string) =>
+  pedirJson<{ version: number }>(`/api/nodos/${encodeURIComponent(nodo)}/versiones/${numero}/restaurar`, { motivo });
+export const leerVersionCompartida = (nodo: string, numero: number) =>
+  pedirJson<VersionCompartida>(`/api/nodos/${encodeURIComponent(nodo)}/versiones/${numero}`);

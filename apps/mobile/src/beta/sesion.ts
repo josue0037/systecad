@@ -5,6 +5,9 @@ import type { CatalogEntry } from "../topology-app/types";
 import { catalogoBeta } from "./catalogo";
 import { armarEjemplo } from "./ejemplo";
 import { alLienzoVisible } from "../topology-app/utils/posiciones";
+import { esHex } from "../topology-app/utils/colorCable";
+import { marcaValida } from "../topology-app/utils/estados";
+import { almacenIndexedDB, armarNodo, nombreSinRepetir, nuevoIdNodo, renombrarDatos, type AlmacenNodos, type PropuestaLocal } from "./nodos";
 
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
 export const FORMATO_SESION = 1;
@@ -12,6 +15,10 @@ const CLAVE = "systecad-beta-sesion";
 const CLAVE_REVISION = "systecad-beta-revision-compartida";
 /** Marca que la pestaña está viendo el ejemplo; la topología del técnico se queda intacta en CLAVE. */
 const CLAVE_EJEMPLO = "systecad-beta-ejemplo";
+/** Nodo compartido que se está viendo (solo lectura): { id, nombre, version, datos }. Va junto con CLAVE_EJEMPLO = "compartido". */
+const CLAVE_COMPARTIDO = "systecad-beta-compartido";
+/** Id del nodo de campo abierto en esta pestaña; sin él, el lienzo es Práctica. */
+const CLAVE_NODO = "systecad-beta-nodo";
 const LISTAS = ["containerTypes", "configFieldKeys", "cableTypes", "protocols", "portTypes"] as const;
 
 type Datos = ReturnType<typeof useDataStore.getState>;
@@ -75,7 +82,22 @@ export function leerSesion(texto: string | null): { datos: Partial<Datos>; lista
     !!devices[c.sourceDeviceId as string] && !!devices[c.targetDeviceId as string] && esTexto(c.cableTypeId) &&
     opcional(c.sourcePort) && opcional(c.targetPort));
   const containersRevisados = sinCampoInvalido(containers, "estructura", v => esTexto(v) && Object.prototype.hasOwnProperty.call(ESTRUCTURAS, v));
-  const devicesRevisados = sinCampoInvalido(devices, "montaje", montajeValido);
+  // marcas de campo: una marca mal formada se quita sola, sin tirar el equipo ni el resto de sus marcas
+  const devicesRevisados = Object.fromEntries(Object.entries(sinCampoInvalido(sinCampoInvalido(devices, "montaje", montajeValido),
+    "estadoCambio", v => esObjeto(v) && esTexto(v.fecha) && opcional(v.motivo) && opcional(v.autor)))
+    .map(([id, e]) => {
+      if (e.puertosEstado === undefined) return [id, e];
+      const marcas = esObjeto(e.puertosEstado) ? Object.fromEntries(Object.entries(e.puertosEstado).filter(([, m]) => marcaValida(m))) : {};
+      const copia = { ...e, puertosEstado: marcas };
+      if (!Object.keys(marcas).length) delete (copia as Record<string, unknown>).puertosEstado;
+      return [id, copia];
+    })) as Registro;
+  // un color a mano tiene que ser un código #RRGGBB; si no, el cable vuelve al color de su tipo
+  const connectionsRevisadas = sinCampoInvalido(sinCampoInvalido(sinCampoInvalido(connections, "color", esTexto), "colorManual",
+    v => typeof v === "boolean"), "estado", marcaValida);
+  for (const [id, c] of Object.entries(connectionsRevisadas)) {
+    if (c.colorManual && !esHex(c.color)) connectionsRevisadas[id] = { ...c, colorManual: false };
+  }
   const diagram = esObjeto(d.diagram) && esTexto(d.diagram.id) && esTexto(d.diagram.name) ? d.diagram : undefined;
   const listasCrudas = esObjeto(crudo.listas) ? crudo.listas : {};
   const listas: Partial<Record<typeof LISTAS[number], CatalogEntry[]>> =
@@ -84,8 +106,7 @@ export function leerSesion(texto: string | null): { datos: Partial<Datos>; lista
   // lo que quedó fuera del lienzo (a la izquierda o arriba) vuelve a verse
   const { datos, recuperados } = alLienzoVisible({ ...(diagram ? { diagram: diagram as unknown as Datos["diagram"] } : {}),
     buildings: buildings as unknown as Datos["buildings"], containers: conFotos(containersRevisados) as unknown as Datos["containers"],
-    devices: conFotos(devicesRevisados) as unknown as Datos["devices"], connections: conFotos(connections) as unknown as Datos["connections"] });
-  return { datos, listas, recuperados };
+    devices: conFotos(devicesRevisados) as unknown as Datos["devices"], connections: conFotos(connectionsRevisadas) as unknown as Datos["connections"] });  return { datos, listas, recuperados };
 }
 
 const fotoCompartida = (uri: unknown): uri is string => typeof uri === "string" && uri.startsWith("/api/topologia/foto?id=");
@@ -152,6 +173,8 @@ export function escribirSesion(): boolean {
   if (!s) return false;
   // lo que se mueva en el ejemplo no se guarda: siempre vuelve a su estado original
   if (viendoEjemplo()) return true;
+  // con un nodo abierto, Práctica se queda como estaba: el nodo se guarda en Mis nodos
+  if (nodoAbiertoId()) return true;
   try {
     s.setItem(CLAVE, JSON.stringify(instantanea(true)));
     return true;
@@ -170,18 +193,30 @@ export function iniciarSesion(): { restaurada: boolean; almacenamiento: boolean;
   useDataStore.setState({ deviceModels: catalogoBeta.deviceModels });
   const s = almacen();
   if (viendoEjemplo()) {
-    cargarEjemplo();
+    // tras recargar viendo un nodo compartido, vuelve esa misma versión; si se perdió, el ejemplo
+    if (!cargarCompartido()) cargarEjemplo();
     return { restaurada: false, almacenamiento: !!s, recuperados: 0 };
   }
+  if (nodoAbiertoId()) return { restaurada: false, almacenamiento: !!s, recuperados: 0 };
   const previa = cargarGuardada();
   return { restaurada: !!previa, almacenamiento: !!s, recuperados: previa?.recuperados ?? 0 };
+}
+
+/** true mientras se cambia de topología (Práctica, un nodo): no es algo que el técnico haya puesto. */
+let cambiando = false;
+export const cambiandoLienzo = () => cambiando;
+function cambiar(f: () => void) {
+  cambiando = true;
+  try { f(); } finally { cambiando = false; }
 }
 
 /** Pone en el lienzo la topología guardada en la pestaña, o lo deja vacío si no hay. */
 function cargarGuardada(): ReturnType<typeof leerSesion> {
   let previa: ReturnType<typeof leerSesion> = null;
   try { previa = leerSesion(almacen()?.getItem(CLAVE) ?? null); } catch { previa = null; }
-  useDataStore.setState(previa?.datos ?? { buildings: {}, containers: {}, devices: {}, connections: {} });
+  // el nombre también se restablece: si venía de un nodo, no debe quedarse en Práctica
+  cambiar(() => useDataStore.setState({ diagram: { ...useDataStore.getState().diagram, name: "Nuevo diagrama" },
+    ...(previa?.datos ?? { buildings: {}, containers: {}, devices: {}, connections: {} }) }));
   if (previa) useCatalogStore.setState(previa.listas);
   return previa;
 }
@@ -192,8 +227,51 @@ function cargarEjemplo() {
   useDataStore.setState(datos);
 }
 
+/** true en el ejemplo y en un nodo compartido: lo que hay en el lienzo no es del técnico y no se guarda. */
 export function viendoEjemplo(): boolean {
-  try { return almacen()?.getItem(CLAVE_EJEMPLO) === "1"; } catch { return false; }
+  try { const v = almacen()?.getItem(CLAVE_EJEMPLO); return v === "1" || v === "compartido"; } catch { return false; }
+}
+
+export interface CompartidoAbierto { id: string; nombre: string; version: number; aprobadoNombre: string; fecha: string }
+
+function leerCompartidoGuardado(): (CompartidoAbierto & { datos: string }) | null {
+  try {
+    if (almacen()?.getItem(CLAVE_EJEMPLO) !== "compartido") return null;
+    const v = JSON.parse(almacen()?.getItem(CLAVE_COMPARTIDO) ?? "null") as (CompartidoAbierto & { datos: string }) | null;
+    return v && typeof v.id === "string" && typeof v.datos === "string" ? v : null;
+  } catch { return null; }
+}
+
+/** El nodo compartido que se está viendo, o null (Práctica, un nodo propio o el ejemplo). */
+export function viendoCompartido(): CompartidoAbierto | null {
+  const v = leerCompartidoGuardado();
+  return v ? { id: v.id, nombre: v.nombre, version: v.version, aprobadoNombre: v.aprobadoNombre, fecha: v.fecha } : null;
+}
+
+function cargarCompartido(): boolean {
+  const v = leerCompartidoGuardado();
+  const archivo = v ? leerSesion(v.datos) : null;
+  if (!archivo) return false;
+  ponerEnLienzo(archivo);
+  return true;
+}
+
+/**
+ * Abre la versión oficial de un nodo compartido en solo lectura, igual que el
+ * ejemplo: lo del técnico (Práctica o su nodo) se guarda antes y vuelve al salir.
+ * null si el nodo no pasa la revisión o la pestaña no puede guardar.
+ */
+export function abrirCompartido(c: CompartidoAbierto & { datos: string }): { recuperados: number } | null {
+  const s = almacen();
+  const archivo = leerSesion(c.datos);
+  if (!s || !archivo) return null;
+  if (!viendoEjemplo() && !escribirSesion()) return null;
+  try {
+    s.setItem(CLAVE_COMPARTIDO, JSON.stringify(c));
+    s.setItem(CLAVE_EJEMPLO, "compartido");
+  } catch { return null; }
+  ponerEnLienzo(archivo);
+  return { recuperados: archivo.recuperados };
 }
 
 /**
@@ -209,10 +287,11 @@ export function abrirEjemplo(): boolean {
   return true;
 }
 
-/** Sale del ejemplo y regresa la topología del técnico tal como la dejó. */
-export function cerrarEjemplo() {
-  try { almacen()?.removeItem(CLAVE_EJEMPLO); } catch { /* sin almacenamiento: igual se recarga lo guardado */ }
-  cargarGuardada();
+/** Sale del ejemplo y regresa la topología del técnico tal como la dejó (su nodo, si tenía uno abierto). */
+export async function cerrarEjemplo(): Promise<void> {
+  try { almacen()?.removeItem(CLAVE_EJEMPLO); almacen()?.removeItem(CLAVE_COMPARTIDO); } catch { /* sin almacenamiento: igual se recarga lo guardado */ }
+  const id = nodoAbiertoId();
+  if (!id || !(await abrirNodo(id))) cargarGuardada();
 }
 
 /** Botón Limpiar: vacía el lienzo y lo guardado en la pestaña. */
@@ -240,8 +319,195 @@ export function importarLienzo(texto: string): { recuperados: number } | null {
   if (texto.length > MAXIMO_ARCHIVO) return null;
   const archivo = leerSesion(texto);
   if (!archivo) return null;
+  // importar a Práctica sí cuenta como poner elementos (pide el "Enterado" si el lienzo estaba vacío)
   useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {}, ...archivo.datos });
   useCatalogStore.setState(archivo.listas);
   escribirSesion();
   return { recuperados: archivo.recuperados };
+}
+
+function ponerEnLienzo(archivo: NonNullable<ReturnType<typeof leerSesion>>) {
+  cambiar(() => {
+    useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {}, ...archivo.datos });
+    useCatalogStore.setState(archivo.listas);
+  });
+}
+
+// ---------- Mis nodos (campo) ----------
+
+let nodos: AlmacenNodos | null | undefined;
+/** IndexedDB del navegador, o null si no hay dónde guardar nodos. */
+export function almacenNodos(): AlmacenNodos | null {
+  if (nodos === undefined) nodos = almacenIndexedDB();
+  return nodos;
+}
+
+export function nodoAbiertoId(): string | null {
+  try { return almacen()?.getItem(CLAVE_NODO) || null; } catch { return null; }
+}
+
+function marcarNodo(id: string | null) {
+  try { if (id) almacen()?.setItem(CLAVE_NODO, id); else almacen()?.removeItem(CLAVE_NODO); } catch { /* solo dura mientras no se recargue */ }
+}
+
+/** Último texto guardado del nodo abierto: si el lienzo no cambió, no se reescribe. */
+let ultimoGuardado: string | null = null;
+
+/**
+ * Pone un nodo en el lienzo. Pasa por la misma revisión que un archivo
+ * importado; si ya no existe o no es válido, el lienzo no se toca.
+ */
+export async function abrirNodo(id: string): Promise<{ nombre: string; recuperados: number } | null> {
+  const nodo = await almacenNodos()?.leer(id).catch(() => null);
+  const archivo = nodo ? leerSesion(nodo.datos) : null;
+  if (!nodo || !archivo) return null;
+  // Práctica se guarda tal como está antes de que el nodo ocupe el lienzo
+  if (!nodoAbiertoId() && !viendoEjemplo()) escribirSesion();
+  ponerEnLienzo(archivo);
+  marcarNodo(id);
+  ultimoGuardado = JSON.stringify(instantanea());
+  return { nombre: nodo.nombre, recuperados: archivo.recuperados };
+}
+
+/** Guarda el lienzo en el nodo abierto. "sin-cambios" también cuando no hay nodo abierto o se ve el ejemplo. */
+export async function guardarNodoAbierto(): Promise<"guardado" | "sin-cambios" | "error"> {
+  const id = nodoAbiertoId(), almacenN = almacenNodos();
+  if (!id || !almacenN || viendoEjemplo()) return "sin-cambios";
+  const texto = JSON.stringify(instantanea());
+  if (texto === ultimoGuardado) return "sin-cambios";
+  try {
+    const previo = await almacenN.leer(id);
+    await almacenN.guardar(armarNodo(id, texto, new Date(), previo));
+    ultimoGuardado = texto;
+    return "guardado";
+  } catch {
+    return "error";
+  }
+}
+
+/** Cierra el nodo (ya guardado) y regresa a Práctica tal como se dejó. */
+export function volverAPractica() {
+  marcarNodo(null);
+  ultimoGuardado = null;
+  cargarGuardada();
+}
+
+/** Lo que hay en Práctica, como texto de nodo (sin tocar el lienzo). */
+function textoPractica(): string | null {
+  if (!nodoAbiertoId() && !viendoEjemplo()) return JSON.stringify(instantanea());
+  try { const t = almacen()?.getItem(CLAVE) ?? null; return t && leerSesion(t) ? t : null; } catch { return null; }
+}
+
+/** Nodo vacío: sin elementos, con las listas del catálogo de ahora. */
+function textoVacio(): string {
+  const { listas } = instantanea();
+  return JSON.stringify({ formato: FORMATO_SESION, datos: { buildings: {}, containers: {}, devices: {}, connections: {} }, listas });
+}
+
+/**
+ * Crea un nodo vacío o con una copia de Práctica y lo abre. Práctica no
+ * cambia. Devuelve el id, o null si no hay dónde guardarlo.
+ */
+export async function crearNodo(nombre: string, conPractica: boolean): Promise<string | null> {
+  const almacenN = almacenNodos();
+  if (!almacenN) return null;
+  try {
+    const existentes = (await almacenN.listar()).map(n => n.nombre);
+    const base = conPractica ? textoPractica() ?? textoVacio() : textoVacio();
+    return await guardarNuevo(almacenN, renombrarDatos(base, nombreSinRepetir(nombre, existentes)));
+  } catch {
+    return null;
+  }
+}
+
+/** Importar en campo: el archivo se vuelve un nodo nuevo, nunca reemplaza al abierto. */
+export async function importarComoNodo(texto: string): Promise<{ id: string; nombre: string } | null> {
+  const almacenN = almacenNodos();
+  if (!almacenN || texto.length > MAXIMO_ARCHIVO || !leerSesion(texto)) return null;
+  try {
+    const existentes = (await almacenN.listar()).map(n => n.nombre);
+    const crudo = JSON.parse(texto) as { datos?: { diagram?: { name?: unknown } } };
+    const nombre = nombreSinRepetir(typeof crudo.datos?.diagram?.name === "string" ? crudo.datos.diagram.name : "Nodo importado", existentes);
+    const id = await guardarNuevo(almacenN, renombrarDatos(texto, nombre));
+    return { id, nombre };
+  } catch {
+    return null;
+  }
+}
+
+async function guardarNuevo(almacenN: AlmacenNodos, datos: string): Promise<string> {
+  const id = nuevoIdNodo();
+  await almacenN.guardar(armarNodo(id, datos, new Date()));
+  return id;
+}
+
+export async function renombrarNodo(id: string, nombre: string): Promise<boolean> {
+  const almacenN = almacenNodos();
+  const nodo = await almacenN?.leer(id).catch(() => null);
+  if (!almacenN || !nodo || !nombre.trim()) return false;
+  try {
+    // si está abierto, el nombre se cambia también en el lienzo para que el autoguardado no lo regrese
+    if (nodoAbiertoId() === id) useDataStore.getState().updateDiagramMeta({ name: nombre.trim() });
+    await almacenN.guardar(armarNodo(id, renombrarDatos(nodo.datos, nombre.trim()), new Date(), nodo));
+    if (nodoAbiertoId() === id) ultimoGuardado = JSON.stringify(instantanea());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Borra un nodo; si era el abierto, el lienzo regresa a Práctica. */
+export async function borrarNodo(id: string): Promise<boolean> {
+  const almacenN = almacenNodos();
+  if (!almacenN) return false;
+  try {
+    await almacenN.borrar(id);
+    if (nodoAbiertoId() === id) volverAPractica();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Descarga un nodo guardado sin abrirlo. */
+export async function textoDeNodo(id: string): Promise<{ nombre: string; texto: string } | null> {
+  const nodo = await almacenNodos()?.leer(id).catch(() => null);
+  return nodo ? { nombre: nodo.nombre, texto: JSON.stringify(JSON.parse(nodo.datos), null, 1) } : null;
+}
+
+/**
+ * Proponer un cambio: la versión oficial se copia como nodo propio (con el
+ * mismo nombre, para que el cambio no incluya un nombre nuevo) y se edita
+ * como cualquier otro. Devuelve el id, o null si no hay dónde guardarlo.
+ */
+export async function crearPropuestaLocal(propuesta: PropuestaLocal, datos: string): Promise<string | null> {
+  const almacenN = almacenNodos();
+  if (!almacenN || !leerSesion(datos)) return null;
+  try {
+    const id = nuevoIdNodo();
+    await almacenN.guardar({ ...armarNodo(id, datos, new Date()), propuesta });
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+export async function propuestaDeNodo(id: string): Promise<PropuestaLocal | null> {
+  const nodo = await almacenNodos()?.leer(id).catch(() => null);
+  return nodo?.propuesta ?? null;
+}
+
+export async function marcarPropuestaEnviada(id: string, enviada: { id: string; fecha: string }): Promise<boolean> {
+  const almacenN = almacenNodos();
+  const nodo = await almacenN?.leer(id).catch(() => null);
+  if (!almacenN || !nodo?.propuesta) return false;
+  try { await almacenN.guardar({ ...nodo, propuesta: { ...nodo.propuesta, enviada } }); return true; } catch { return false; }
+}
+
+/** El borrador de cambios de un nodo compartido (el más reciente, si hubiera varios). */
+export async function borradorDe(nodoId: string): Promise<{ id: string; propuesta: PropuestaLocal } | null> {
+  const lista = await almacenNodos()?.listar().catch(() => []) ?? [];
+  const suyos = lista.filter(n => n.propuesta?.nodoId === nodoId).sort((a, b) => b.actualizado.localeCompare(a.actualizado));
+  const n = suyos[0];
+  return n?.propuesta ? { id: n.id, propuesta: n.propuesta } : null;
 }

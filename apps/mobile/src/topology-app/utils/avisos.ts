@@ -2,6 +2,9 @@ import { fuentesPoeCompatibles, validarDiagrama, type FichaModelo } from "@compu
 import type { AvisoAgrupado } from "../components/AvisosDiagrama";
 import { useCatalogStore } from "../store/catalogStore";
 import { useDataStore } from "../store/dataStore";
+import { conexionesActivas, situacionCable } from "./estados";
+import { conductoresOcultos } from "./cablePar";
+import type { Connection, DeviceInstance, ID } from "../types";
 
 export type Validaciones = Record<string, { nivel: "OK" | "AVISO" | "BLOQUEO"; hallazgos: { nivel: "AVISO" | "BLOQUEO"; codigo?: string; mensaje: string; sugerencia?: string }[] }>;
 
@@ -32,12 +35,31 @@ export function calcularAvisos(): AvisoAgrupado[] {
   const data = useDataStore.getState();
   const fichas = useCatalogStore.getState().fichas;
   const devices = Object.values(data.devices).filter(d => fichas[d.modelId]);
-  const conexiones = Object.values(data.connections).filter(c =>
+  const conexiones = conexionesActivas(data.connections, data.devices).filter(c =>
     fichas[data.devices[c.sourceDeviceId]?.modelId] && fichas[data.devices[c.targetDeviceId]?.modelId] && c.sourcePort && c.targetPort);
   const resultados = validarDiagrama(Object.values(fichas), devices.map(d => ({ id: d.id, modeloId: fichas[d.modelId].id,
     ajustes: d.ajustes })), conexiones.map(c => ({ id: c.id, desde: c.sourceDeviceId, puertoDesde: c.sourcePort!,
     hacia: c.targetDeviceId, puertoHacia: c.targetPort! })), {});
-  return agruparAvisos(Object.fromEntries(resultados));
+  return [...agruparAvisos(Object.fromEntries(resultados)), ...avisosDeCampo(data.devices, data.connections, fichas)];
+}
+
+/** Lo marcado en campo: un resumen del nodo y cada cable que sigue puesto en un puerto que no funciona. */
+export function avisosDeCampo(devices: Record<ID, DeviceInstance>, connections: Record<ID, Connection>, fichas: Record<ID, FichaModelo>): AvisoAgrupado[] {
+  const puertos = Object.values(devices).reduce((n, d) => n + Object.keys(d.puertosEstado ?? {}).length, 0);
+  // un cable con plug son dos conductores con la misma marca: cuenta como uno
+  const ocultos = conductoresOcultos(connections, devices, fichas);
+  const cables = Object.values(connections).filter(c => c.estado && !ocultos.has(c.id)).length;
+  const nombre = (id: ID) => fichas[devices[id]?.modelId]?.modelo ?? "Equipo";
+  const avisos: AvisoAgrupado[] = [];
+  if (puertos || cables) avisos.push({ equipos: "Nodo", nivel: "AVISO", codigo: "CAMPO_MARCAS", mensaje: [
+    puertos ? `${puertos} ${puertos === 1 ? "puerto" : "puertos"}` : "", cables ? `${cables} ${cables === 1 ? "cable" : "cables"}` : ""]
+    .filter(Boolean).join(" y ") + " con problema (No funciona o Deshabilitado)." });
+  for (const c of Object.values(connections)) {
+    if (ocultos.has(c.id) || situacionCable(c, devices, fichas) !== "puerto-roto") continue;
+    avisos.push({ equipos: `${nombre(c.sourceDeviceId)} ↔ ${nombre(c.targetDeviceId)}`, nivel: "AVISO", codigo: "CAMPO_PUERTO_ROTO",
+      mensaje: "El cable sigue puesto en un puerto marcado como No funciona: cámbialo de puerto o marca el cable." });
+  }
+  return avisos;
 }
 
 /** Guía para pasar de 12 V a PoE de 48–56 V con las fuentes que declara el catálogo. */

@@ -9,11 +9,12 @@ import PhotoPicker from "../components/PhotoPicker";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { hallazgoOcupacion } from "../utils/ocupacion";
+import { marcaDePuerto, mensajeBloqueo } from "../utils/estados";
 import { idsDelCable } from "../utils/cablePar";
 import { Connection, DevicePort, ID } from "../types";
 import { Plus } from "lucide-react-native";
 import { esBeta } from "../../beta/catalogo";
-
+import SelectorColorCable from "../components/SelectorColorCable";
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -41,7 +42,8 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
 
   const [name, setName] = useState("");
   const [cableTypeId, setCableTypeId] = useState("cable_utp");
-  const [color, setColor] = useState("");
+  // color elegido a mano; null = el de su tipo
+  const [color, setColor] = useState<string | null>(null);
   const [protocolId, setProtocolId] = useState<string | undefined>(undefined);
   const [sourcePort, setSourcePort] = useState("");
   const [targetPort, setTargetPort] = useState("");
@@ -55,7 +57,7 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
     if (!visible) return;
     setName(connection?.name ?? "");
     setCableTypeId(connection?.cableTypeId ?? "cable_utp");
-    setColor(connection?.color ?? "");
+    setColor(connection?.colorManual && connection.color ? connection.color : null);
     setProtocolId(connection?.protocolId);
     setSourcePort(connection?.sourcePort ?? "");
     setTargetPort(connection?.targetPort ?? "");
@@ -109,7 +111,7 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
       addConnection({
         name: name.trim() || undefined,
         cableTypeId,
-        color: color.trim() || undefined,
+        ...(color ? { color, colorManual: true } : {}),
         protocolId,
         sourceDeviceId: source,
         sourcePort: finalSourcePort || undefined,
@@ -158,10 +160,17 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
     const ocupado = hallazgoOcupacion(connections, devices, fichas,
       { deviceId: source, portId: sourcePort.trim() }, { deviceId: target, portId: targetPort.trim() }, connectionId);
     if (ocupado) { setFormError(`${ocupado.mensaje} ${ocupado.sugerencia}`); return; }
+    // un puerto marcado en campo no admite un cable nuevo ni que se mueva uno a él
+    for (const [deviceId, portId, previo] of [[source, sourcePort.trim(), connection?.sourcePort], [target, targetPort.trim(), connection?.targetPort]] as const) {
+      const marca = portId && portId !== previo ? marcaDePuerto(devices[deviceId], fichas[devices[deviceId]?.modelId], portId) : undefined;
+      if (marca) { setFormError(mensajeBloqueo(marca, `El puerto ${portId}`)); return; }
+    }
     const data: Omit<Connection, "id"> = {
       name: name.trim() || undefined,
       cableTypeId,
-      color: color.trim() || undefined,
+      // "Por defecto" deja el color que ya tenía (el de su tipo) y el dibujo vuelve a usar el del tipo
+      color: color ?? (connection?.colorManual ? undefined : connection?.color),
+      colorManual: !!color,
       protocolId,
       sourceDeviceId: source,
       sourcePort: sourcePort.trim() || undefined,
@@ -170,7 +179,12 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
       physicalLabel: physicalLabel.trim() || undefined,
       photos: esBeta ? photos : undefined,
     };
-    if (connectionId) updateConnection(connectionId, data);
+    if (connectionId) {
+      updateConnection(connectionId, data);
+      // el otro conductor de un cable con plug toma el mismo color
+      idsDelCable(connections, devices, fichas, connectionId).filter(id => id !== connectionId)
+        .forEach(id => updateConnection(id, { color: data.color ?? connections[id].color, colorManual: data.colorManual }));
+    }
     else addConnection(data);
     onClose();
   };
@@ -192,7 +206,8 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
         {!!formError && <Text style={styles.formError}>{formError}</Text>}
         <LabeledInput label="Nombre" value={name} onChangeText={setName} placeholder="Opcional" />
         <CatalogPicker label="Tipo de cable" options={cableTypes} value={cableTypeId} onChange={setCableTypeId} onCreateOther={(l) => addCableType(l).id} />
-        <LabeledInput label="Color" value={color} onChangeText={setColor} placeholder="Ej. Amarillo" />
+        <Text style={styles.etiquetaColor}>Color del cable</Text>
+        <View style={{ marginBottom: 14 }}><SelectorColorCable valor={color} onCambiar={setColor} /></View>
         <CatalogPicker label="Protocolo" options={protocols} value={protocolId} onChange={setProtocolId} onCreateOther={(l) => addProtocol(l).id} placeholder="Opcional" />
         <LabeledInput label="Puerto origen" value={sourcePort} onChangeText={clearPortError(setSourcePort)} placeholder="Selecciona un puerto del dispositivo" />
         {renderPortChips(source, sourcePort, clearPortError(setSourcePort))}
@@ -235,6 +250,7 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
 }
 
 const styles = StyleSheet.create({
+  etiquetaColor: { fontSize: 13, fontWeight: "600", color: "#374151", marginBottom: 6 },
   formError: { color: "#DC2626", fontSize: 13, fontWeight: "600", marginBottom: 12 },
   link: { color: "#2563EB", fontWeight: "600", fontSize: 14 },
   registerLink: { marginTop: -8, marginBottom: 12, alignSelf: "flex-start" },

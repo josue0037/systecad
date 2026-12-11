@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, Image, StyleSheet, ScrollView, Alert } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Photo } from "../types";
 import { genId } from "../utils/id";
@@ -7,7 +7,6 @@ import { comprimirSiNecesario } from "../utils/image";
 import ImagePreview from "./ImagePreview";
 import { esBeta } from "../../beta/modo";
 import { subirFotoTopologia } from "../../beta/fotos-api";
-
 interface Props {
   label?: string;
   photos: Photo[];
@@ -62,11 +61,9 @@ export default function PhotoPicker({ label = "Fotos", photos, onChange, multipl
       <Text style={styles.label}>{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {photos.map((p) => (
-          <TouchableOpacity key={p.id} onLongPress={() => remove(p.id)} style={styles.thumbWrap}>
-            {esBeta ? <ImagePreview accessibilityLabel="Foto" uri={p.uri} imageStyle={styles.thumb} resizeMode="cover" compact />
-              : <Image source={{ uri: p.uri }} style={styles.thumb} />}
-          </TouchableOpacity>
-        ))}
+          <View key={p.id} style={styles.thumbWrap}>
+            <ImagePreview accessibilityLabel="Foto" uri={p.uri} imageStyle={styles.thumb} compact galeria={photos.map((f) => f.uri)} onLongPress={() => remove(p.id)} />
+          </View>        ))}
         <TouchableOpacity accessibilityLabel="Agregar foto" style={styles.addBtn} onPress={pick}>
           <Text style={{ fontSize: 24, color: "#6B7280" }}>+</Text>
         </TouchableOpacity>

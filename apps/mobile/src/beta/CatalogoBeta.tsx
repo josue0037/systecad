@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from "react";
-import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ChevronLeft, MessageSquare } from "lucide-react-native";
 import { confirmar } from "../lib/confirm";
 import { enviar, type Pendiente, type Usuario } from "./api";
 import { catalogoBeta, type ModeloBeta } from "./catalogo";
 import { insignia } from "./estadoFicha";
+import ImagePreview from "../topology-app/components/ImagePreview";
 import InsigniaNueva from "../topology-app/components/InsigniaNueva";
 import { useUiStore } from "../topology-app/store/uiStore";
 
@@ -63,7 +64,7 @@ export default function CatalogoBeta({ usuario, onComentar, onDecision }: Props)
       {lista.map(m => {
         const i = insignia(m, pendientes.get(m.id));
         return <Pressable key={m.id} onPress={() => abrir(m)} accessibilityRole="button" testID={`catalogo-${m.id}`} style={styles.fila}>
-          {m.photo ? <Image source={{ uri: m.photo }} style={styles.foto} resizeMode="contain" accessibilityIgnoresInvertColors /> : <View style={[styles.foto, styles.sinFoto]}><Text style={styles.sinFotoTexto}>{catalogoBeta.fichas[m.id]?.sigla ?? "?"}</Text></View>}
+          {m.photo ? <ImagePreview uri={m.photo} accessibilityLabel={`Foto de ${m.name}`} imageStyle={styles.foto} compact testID={`catalogo-foto-${m.id}`} /> : <View style={[styles.foto, styles.sinFoto]}><Text style={styles.sinFotoTexto}>{catalogoBeta.fichas[m.id]?.sigla ?? "?"}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.nombre} numberOfLines={2}>{m.name}</Text>
             <Text style={styles.sub} numberOfLines={1}>{m.brand} · {m.model} · {clasificacion.get(m.classificationId)}</Text>
@@ -117,7 +118,7 @@ function DetalleFicha({ modelo, pendiente, usuario, onVolver, onComentar, onDeci
     <TouchableOpacity onPress={onVolver} accessibilityRole="button" style={styles.volver}>
       <ChevronLeft size={18} color="#1D4ED8" /><Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Catálogo</Text>
     </TouchableOpacity>
-    {modelo.photo ? <Image source={{ uri: modelo.photo }} style={styles.fotoGrande} resizeMode="contain" /> : null}
+    {modelo.photo ? <ImagePreview uri={modelo.photo} accessibilityLabel={`Foto de ${modelo.name}`} imageStyle={styles.fotoGrande} style={{ alignSelf: "stretch" }} testID="ficha-foto" /> : null}
     <Text style={styles.titulo}>{modelo.name}</Text>
     <Text style={styles.sub}>{modelo.brand} · {modelo.model} · {clasificacion.get(modelo.classificationId)}</Text>
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>

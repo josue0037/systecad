@@ -1,0 +1,60 @@
+# Servidor propio de Systecad: base de datos, API y túnel de Cloudflare.
+# La app sigue en Cloudflare Pages; este servidor solo guarda datos.
+# Guía: docs/beta/servidor-local.md
+#
+#   cd ~/systecad/deploy/servidor
+#   cp .env.ejemplo .env && nano .env
+#   docker compose up -d --build
+
+name: systecad
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: systecad
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      POSTGRES_DB: systecad
+    volumes:
+      - datos-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U systecad -d systecad"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/servidor/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://systecad:${DB_PASSWORD}@db:5432/systecad
+      DIRECT_URL: postgresql://systecad:${DB_PASSWORD}@db:5432/systecad
+      BETA_CLAVE: ${BETA_CLAVE:?Falta BETA_CLAVE en .env}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Falta JWT_REFRESH_SECRET en .env}
+    # Solo en el propio servidor (para probar con curl); de fuera se entra por el túnel
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  tunel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      - api
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Falta TUNNEL_TOKEN en .env}
+
+volumes:
+  datos-db:

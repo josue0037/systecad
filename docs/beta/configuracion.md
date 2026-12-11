@@ -7,10 +7,14 @@ los demás solo ven la página de entrada. El feedback y las validaciones van a
 la hoja a través de `apps/mobile/functions/api/`. Ningún secreto vive en el
 repo ni en el navegador.
 
+> Con servidor propio (`SERVIDOR_URL` y `SERVIDOR_CLAVE` en Pages), el feedback y las
+> validaciones se guardan en el servidor en lugar de la hoja; la hoja sigue siendo
+> la lista de Tecnicos. Ver [servidor-local.md](servidor-local.md).
+
 ```
 Técnico ──"Iniciar sesión con Google"──▶ /api/sesion
                                           │ verifica el token de Google y que el correo
-                                          │ esté en Tecnicos → cookie firmada (12 h, HttpOnly)
+                                          │ esté en Tecnicos → cookie firmada (12 h o 30 días, HttpOnly)
                                           ▼
 systecad.yskrow.com ── sitio (catálogo, lienzo, feedback) + /api/estado · /api/feedback · /api/validacion · /api/topologia
                                           │ cookie + Turnstile en el feedback
@@ -45,10 +49,12 @@ GitHub Action "Validaciones de la beta" (diario) ─── lee validaciones ─�
    falta publicar nada.
 7. La columna D, **Aceptó términos**, la llena la beta: la primera vez que un
    técnico entra con la casilla "Estoy de acuerdo" marcada, guarda la versión
-   de los términos y la fecha. No la edites a mano. Si cambias los términos,
-   sube `TERMINOS_VERSION` en `functions/_lib/terminos.ts` y `TERMINOS` en
-   `public/entrar.js` (una prueba revisa que coincidan) y la columna se
-   actualiza la siguiente vez que cada técnico entre.
+   de los términos y la fecha. No la edites a mano. La página de entrada solo
+   muestra la casilla si la versión de esta columna no es la vigente: quien ya
+   aceptó entra directo. Si cambias los términos, sube `TERMINOS_VERSION` en
+   `functions/_lib/terminos.ts` y `TERMINOS` en `public/entrar.js` (una prueba
+   revisa que coincidan): a cada técnico se le vuelve a pedir la casilla una vez
+   y la columna se actualiza.
 
 Cuando cambies `Codigo.gs`, vuelve a pegarlo y usa **Implementar → Gestionar
 implementaciones → Editar → Nueva versión** para conservar la misma URL. Para
@@ -130,7 +136,7 @@ avisó a Pages del push, ahí mismo se reintenta o se crea un despliegue de `mai
 
 **Quién entra**: solo los correos registrados en la pestaña Tecnicos. Aprobar a
 alguien es agregar su fila; quitarlo es borrarla (su sesión se cierra la
-próxima vez que la app consulte su estado, y como máximo en 12 horas).
+próxima vez que la app consulte su estado, lo que pasa cada vez que se abre).
 
 Las vistas previas de cada PR (`<algo>.systecad.pages.dev`) no pueden usar el
 login de Google porque Google no acepta comodines en los orígenes; se prueban
@@ -170,6 +176,7 @@ las pruebas antes de abrirlo, y el CI completo corre al integrarlo en `main`.
 | H2 | El Apps Script no devolvió JSON | Implementación como Aplicación web, "Ejecutar como: Yo", acceso "Cualquier usuario" |
 | H3 | El Apps Script rechazó la clave | `HOJA_CLAVE` igual a la propiedad `CLAVE` del script (32+ caracteres) |
 | H4 | Error dentro del Apps Script | Ejecuciones del script en Apps Script → Ejecuciones |
+| S1–S4 | Falla del servidor propio | Ver la tabla en [servidor-local.md](servidor-local.md) |
 | X1 | Otro error (p. ej. no se pudieron bajar las llaves de Google) | Real-time logs de las funciones |
 
 ## Novedades y versión

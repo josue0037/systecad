@@ -433,3 +433,201 @@ model EntradaCatalogoGeneral {
   modelosTipados ModeloCatalogoGeneral[] @relation("modelo_tipo")
   @@map("entrada_catalogo_general")
 }
+
+// ---------------------------------------------------------------------------
+// Beta web: feedback y validaciones de los técnicos. Las guarda el servidor
+// propio (antes iban a la hoja de Google). Quién entra y su nombre siguen en
+// la pestaña Tecnicos de la hoja; aquí llegan ya verificados por la función
+// de Cloudflare.
+// ---------------------------------------------------------------------------
+
+model FeedbackBeta {
+  id          Int      @id @default(autoincrement())
+  fecha       DateTime @default(now())
+  nombre      String
+  correo      String
+  tipo        String
+  ficha       String?
+  texto       String
+  pantalla    String?
+  dispositivo String?
+  version     String
+  topologia   String?
+  estado      String   @default("nuevo")
+
+  @@index([correo, fecha])
+  @@map("feedback_beta")
+}
+
+model ValidacionBeta {
+  id       Int      @id @default(autoincrement())
+  fecha    DateTime @default(now())
+  nombre   String
+  correo   String
+  ficha    String
+  decision String
+  motivo   String?
+  version  String
+  /// pendiente → en PR (la acción de GitHub abrió el PR con esta validación)
+  estadoPr String   @default("pendiente") @map("estado_pr")
+  pr       String?
+
+  @@index([correo, fecha])
+  @@index([estadoPr])
+  @@map("validacion_beta")
+}
+
+// ---------------------------------------------------------------------------
+// Nodos compartidos: una versión oficial por nodo, que ven todos los técnicos
+// (o solo una lista, si el nodo es restringido). Cada versión se guarda
+// completa y nunca se edita: el historial se arma comparándolas.
+// ---------------------------------------------------------------------------
+
+model NodoCompartido {
+  id            String   @id @default(uuid()) @db.Uuid
+  nombre        String
+  versionActual Int      @default(1) @map("version_actual")
+  /// todos | restringido (solo los correos de acceso_nodo y los validadores)
+  visibilidad   String   @default("todos")
+  creadoPor     String   @map("creado_por")
+  creado        DateTime @default(now())
+  actualizado   DateTime @default(now())
+  /// Archivado por un validador: no sale en Mis nodos; se recupera desde Archivados
+  archivado       DateTime?
+  archivadoPor    String?   @map("archivado_por")
+  archivadoNombre String?   @map("archivado_nombre")
+  motivoArchivo   String?   @map("motivo_archivo")
+
+  versiones VersionNodo[]
+  accesos    AccesoNodo[]
+  avisos     AvisoNodo[]
+  propuestas PropuestaNodo[]
+
+  @@map("nodo_compartido")
+}
+
+model VersionNodo {
+  id              Int      @id @default(autoincrement())
+  nodoId          String   @map("nodo_id") @db.Uuid
+  numero          Int
+  /// El JSON que exporta Archivo, tal cual
+  datos           String
+  resumen         String
+  equipos         Int
+  conexiones      Int
+  propuestoPor    String   @map("propuesto_por")
+  propuestoNombre String   @map("propuesto_nombre")
+  aprobadoPor     String   @map("aprobado_por")
+  aprobadoNombre  String   @map("aprobado_nombre")
+  fecha           DateTime @default(now())
+  /// inicial | propuesta (técnico + validador) | directo (validador sin revisión) | restauracion
+  origen          String   @default("propuesta")
+  /// En una restauración: la versión cuyo contenido se volvió a publicar
+  restauraDe      Int?     @map("restaura_de")
+
+  nodo NodoCompartido @relation(fields: [nodoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([nodoId, numero])
+  @@map("version_nodo")
+}
+
+model AccesoNodo {
+  nodoId String @map("nodo_id") @db.Uuid
+  correo String
+
+  nodo NodoCompartido @relation(fields: [nodoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([nodoId, correo])
+  @@map("acceso_nodo")
+}
+
+// ---------------------------------------------------------------------------
+// Avisos de un nodo compartido: reportes (roto, fuera de lugar, distinto a la
+// foto; foto obligatoria) y observaciones (foto opcional). Se publican sin
+// revisión; los descarta su autor o un validador, y a los 90 días de
+// descartados se borran con sus fotos.
+// ---------------------------------------------------------------------------
+
+model AvisoNodo {
+  id               String    @id @default(uuid()) @db.Uuid
+  nodoId           String    @map("nodo_id") @db.Uuid
+  /// Versión del nodo que se estaba viendo al avisar
+  version          Int
+  /// reporte | observacion
+  tipo             String
+  /// roto | fuera-de-lugar | distinto-a-foto | otro (solo reportes)
+  motivo           String?
+  /// equipo | contenedor | edificio | cable; vacío = el nodo completo
+  objetivoTipo     String?   @map("objetivo_tipo")
+  objetivoId       String?   @map("objetivo_id")
+  objetivoNombre   String?   @map("objetivo_nombre")
+  texto            String
+  autorCorreo      String    @map("autor_correo")
+  autorNombre      String    @map("autor_nombre")
+  fecha            DateTime  @default(now())
+  descartado       DateTime?
+  descartadoPor    String?   @map("descartado_por")
+  descartadoNombre String?   @map("descartado_nombre")
+
+  nodo  NodoCompartido @relation(fields: [nodoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  fotos FotoBeta[]
+
+  @@index([nodoId, descartado])
+  @@map("aviso_nodo")
+}
+
+model FotoBeta {
+  id          String   @id @default(uuid()) @db.Uuid
+  /// De un aviso o de una propuesta (una de las dos)
+  avisoId     String?  @map("aviso_id") @db.Uuid
+  propuestaId String?  @map("propuesta_id") @db.Uuid
+  orden       Int
+  mime        String
+  bytes       Int
+  datos       Bytes
+  fecha       DateTime @default(now())
+
+  aviso     AvisoNodo?     @relation(fields: [avisoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  propuesta PropuestaNodo? @relation(fields: [propuestaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([avisoId])
+  @@index([propuestaId])
+  @@map("foto_beta")
+}
+
+// ---------------------------------------------------------------------------
+// Propuestas de cambio: un técnico edita una copia del nodo y la manda con
+// fotos; un validador la aprueba (nueva versión, con quién propuso y quién
+// aprobó) o la rechaza. Pueden estar abiertas varias a la vez: al aprobar se
+// fusionan con la versión actual. Rechazadas o retiradas se borran (con sus
+// fotos) a los 90 días.
+// ---------------------------------------------------------------------------
+
+model PropuestaNodo {
+  id             String    @id @default(uuid()) @db.Uuid
+  nodoId         String    @map("nodo_id") @db.Uuid
+  /// Versión sobre la que se hizo
+  base           Int
+  /// El JSON que exporta Archivo, ya editado
+  datos          String
+  texto          String
+  /// Lo que cambió respecto a la base, en una línea ("2 equipos, 1 cable")
+  resumen        String
+  autorCorreo    String    @map("autor_correo")
+  autorNombre    String    @map("autor_nombre")
+  fecha          DateTime  @default(now())
+  /// pendiente | aprobada | rechazada | retirada
+  estado         String    @default("pendiente")
+  revisadoPor    String?   @map("revisado_por")
+  revisadoNombre String?   @map("revisado_nombre")
+  revisado       DateTime?
+  motivo         String?
+  /// Número de versión que creó al aprobarse
+  versionCreada  Int?      @map("version_creada")
+
+  nodo  NodoCompartido @relation(fields: [nodoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  fotos FotoBeta[]
+
+  @@index([nodoId, estado])
+  @@map("propuesta_nodo")
+}
