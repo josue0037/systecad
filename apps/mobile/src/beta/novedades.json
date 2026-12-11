@@ -1,6 +1,26 @@
 {
   "versiones": [
     {
+      "version": "0.21.0",
+      "fecha": "2026-12-11",
+      "titulo": "Editar un nodo compartido en el mismo diagrama",
+      "resumen": "En un nodo compartido toca Editar, haz el cambio ahí mismo y manda la solicitud; un validador la revisa y la publica para todos.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "Botón Editar en la vista del nodo compartido: el diagrama se vuelve editable y arriba tienes Mandar solicitud de cambio, Descartar y Salir. Tus cambios se guardan en este navegador mientras trabajas."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Al mandar la solicitud regresas a la versión oficial. Si la aprueban, tu borrador se borra solo; si la rechazan, ves el motivo y con Editar la corriges y la mandas otra vez."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "En Mis nodos, cada nodo compartido muestra cuántas solicitudes esperan revisión (validadores) o si la tuya sigue en revisión."
+        }
+      ]
+    },
+    {
       "version": "0.20.0",
       "fecha": "2026-12-10",
       "titulo": "Propuestas de cambio en nodos compartidos",

@@ -109,6 +109,19 @@ export class NodosService {
       select: { nodoId: true, ...resumenVersion },
     });
     const porNodo = new Map(versiones.map((v) => [v.nodoId, v]));
+    // propuestas por revisar: todas para un validador; las suyas para un técnico
+    const pendientes = await this.prisma.propuestaNodo.groupBy({
+      by: ['nodoId'],
+      where: {
+        nodoId: { in: nodos.map((n) => n.id) },
+        estado: 'pendiente',
+        ...(t.validador ? {} : { autorCorreo: t.correo }),
+      },
+      _count: { _all: true },
+    });
+    const pendientesPorNodo = new Map(
+      pendientes.map((p) => [p.nodoId, p._count._all]),
+    );
     return {
       ok: true,
       nodos: nodos.map((n) => {
@@ -123,6 +136,7 @@ export class NodosService {
           equipos: v?.equipos ?? 0,
           conexiones: v?.conexiones ?? 0,
           aprobadoNombre: v?.aprobadoNombre ?? '',
+          pendientes: pendientesPorNodo.get(n.id) ?? 0,
         };
       }),
     };

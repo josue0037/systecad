@@ -96,7 +96,7 @@ export function FormPropuesta({ visible, propuesta, onCerrar, onEnviada }: {
     <View style={styles.fondo}>
       <View style={styles.hoja} testID="form-propuesta">
         <View style={styles.encabezado}>
-          <Text style={styles.titulo} numberOfLines={2}>Enviar a revisión · {propuesta.nombre}</Text>
+          <Text style={styles.titulo} numberOfLines={2}>Solicitud de cambio · {propuesta.nombre}</Text>
           <TouchableOpacity onPress={onCerrar} accessibilityRole="button" accessibilityLabel="Cancelar" style={styles.cerrar} testID="form-propuesta-cerrar"><X size={18} color="#374151" /></TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }} keyboardShouldPersistTaps="handled">
@@ -112,7 +112,7 @@ export function FormPropuesta({ visible, propuesta, onCerrar, onEnviada }: {
           <TouchableOpacity onPress={() => void enviar()} disabled={!!falta || enviando} accessibilityRole="button" accessibilityState={{ disabled: !!falta || enviando }}
             style={[styles.principal, (falta || enviando) && { opacity: 0.5 }]} testID="form-propuesta-enviar">
             {enviando ? <ActivityIndicator color="#fff" /> : <GitPullRequestArrow size={16} color="#fff" />}
-            <Text style={{ color: "#fff", fontWeight: "800" }}>{enviando ? "Enviando…" : "Enviar a revisión"}</Text>
+            <Text style={{ color: "#fff", fontWeight: "800" }}>{enviando ? "Mandando…" : "Mandar solicitud de cambio"}</Text>
           </TouchableOpacity>
           {falta ? <Text style={styles.meta}>{falta}</Text> : null}
         </ScrollView>
@@ -227,9 +227,9 @@ export function PanelPropuestas({ visible, nodo, nombre, version, validador, pro
           <TouchableOpacity onPress={onCerrar} accessibilityRole="button" accessibilityLabel="Cerrar" style={styles.cerrar} testID="panel-propuestas-cerrar"><X size={18} color="#374151" /></TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={{ padding: 14, gap: 10 }}>
-          <Text style={styles.meta}>¿Cambiaste algo en sitio? Haz una copia de esta versión, edítala y mándala a revisión con fotos. Un validador la aprueba y todos ven la versión nueva.</Text>
+          <Text style={styles.meta}>¿Cambiaste algo en sitio? Toca Editar, haz el cambio en el diagrama y manda la solicitud con fotos. Un validador la revisa y, si la aprueba, todos ven la versión nueva.</Text>
           <TouchableOpacity onPress={onProponer} accessibilityRole="button" style={styles.principal} testID="panel-propuestas-proponer">
-            <GitPullRequestArrow size={16} color="#fff" /><Text style={{ color: "#fff", fontWeight: "800" }}>Proponer un cambio</Text>
+            <GitPullRequestArrow size={16} color="#fff" /><Text style={{ color: "#fff", fontWeight: "800" }}>Editar el diagrama</Text>
           </TouchableOpacity>
           {propuestas.error ? <Text style={styles.error}>{propuestas.error}</Text> : null}
           <Text style={styles.seccion}>{validador ? "Por revisar y tus propuestas" : "Tus propuestas"}</Text>

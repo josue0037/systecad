@@ -57,6 +57,8 @@ export async function salir() {
 export interface NodoCompartidoResumen {
   id: string; nombre: string; version: number; visibilidad: "todos" | "restringido"; actualizado: string;
   resumen: string; equipos: number; conexiones: number; aprobadoNombre: string;
+  /** Por revisar (validador) o solicitudes propias en revisión (técnico). */
+  pendientes?: number;
 }
 export interface VersionCompartida {
   nodo: { id: string; nombre: string; versionActual: number; visibilidad: string };
