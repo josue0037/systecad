@@ -1,6 +1,26 @@
 {
   "versiones": [
     {
+      "version": "0.22.0",
+      "fecha": "2026-12-11",
+      "titulo": "Revisar un cambio comparando los dos diagramas",
+      "resumen": "Al revisar una solicitud de cambio ves el diagrama actual y el modificado lado a lado, con lo agregado, quitado y cambiado resaltado, junto con la descripción y las fotos.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "En Cambios, cada solicitud tiene Revisar: comparar diagramas. A la izquierda está la versión actual y a la derecha cómo quedaría; verde es lo que se agrega, rojo lo que se quita y ámbar lo que cambió (serie, configuración, puertos…)."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Toca un equipo, contenedor o cable en cualquiera de los dos diagramas, o una línea de la lista, y se marca en ambos lados con lo que le cambió."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "La descripción y las fotos van arriba en grande, y Aprobar y Rechazar quedan siempre a la mano abajo. Si el nodo ya tuvo otra versión desde que se mandó, ves cómo quedaría al juntarlos y qué piezas chocan."
+        }
+      ]
+    },
+    {
       "version": "0.21.0",
       "fecha": "2026-12-11",
       "titulo": "Editar un nodo compartido en el mismo diagrama",
