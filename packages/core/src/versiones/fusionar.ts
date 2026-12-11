@@ -1,4 +1,4 @@
-import { compararNodos, type PiezaNodo } from './comparar';
+import { compararNodos, type NombresComparacion, type PiezaNodo } from './comparar';
 
 const esObjeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -29,11 +29,11 @@ export interface FusionNodo {
  * (fusión de tres vías por pieza). Si una pieza cambió en las dos, es
  * conflicto y se deja la de la versión actual.
  */
-export function fusionarNodos(baseCrudo: unknown, propuestaCrudo: unknown, actualCrudo: unknown): FusionNodo {
+export function fusionarNodos(baseCrudo: unknown, propuestaCrudo: unknown, actualCrudo: unknown, legibles: NombresComparacion = {}): FusionNodo {
   const [base, propuesta, actual] = [leer(baseCrudo), leer(propuestaCrudo), leer(actualCrudo)];
   const datos = (n: Record<string, unknown>) => (esObjeto(n.datos) ? n.datos : {});
   const [B, P, A] = [datos(base), datos(propuesta), datos(actual)];
-  const nombres = new Map(compararNodos(base, propuesta).cambios.map(c => [`${c.pieza}:${c.id}`, c.nombre]));
+  const nombres = new Map(compararNodos(base, propuesta, legibles).cambios.map(c => [`${c.pieza}:${c.id}`, c.nombre]));
   const conflictos: string[] = [];
   const resultado: Record<string, unknown> = { ...A };
 
