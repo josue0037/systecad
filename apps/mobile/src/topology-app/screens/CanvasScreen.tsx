@@ -1341,7 +1341,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   </TouchableOpacity> : null;
 
   return (
-    <View style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
+    <View style={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%", alignSelf: "stretch", overflow: "hidden" }}>
       {/* ---- barra superior ---- */}
       {pantallaCompleta ? <View style={styles.flotanteCompleta} testID="pantalla-completa-controles">
         <TouchableOpacity accessibilityLabel="Ajustar toda la topología" style={[styles.listBtn, styles.botonFlotante]} onPress={ajustarTodaTopologia}>

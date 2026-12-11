@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MessageSquare, Ruler, Share2, Sparkles, Undo2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
@@ -238,7 +238,7 @@ export default function BetaApp() {
   // pantalla completa del lienzo: se ocultan encabezado, pestañas y avisos
   const completa = pantallaCompleta && pestana === "lienzo";
   return (
-    <View style={{ flex: 1, minHeight: 0, backgroundColor: "#F8FAFC" }}>
+    <View style={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%", alignSelf: "stretch", backgroundColor: "#F8FAFC" }}>
       {completa ? null : <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
@@ -285,16 +285,16 @@ export default function BetaApp() {
             <LogOut size={16} color="#374151" />
           </TouchableOpacity>}
         </View>
-        <View style={{ flexDirection: "row" }} accessibilityRole="tablist">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, width: "100%" }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">
           {PESTANAS.map(({ id, texto, Icono }) => {
             const activa = pestana === id;
             return <TouchableOpacity key={id} onPress={() => setPestana(id)} accessibilityRole="tab" accessibilityState={{ selected: activa }} testID={`pestana-${id}`}
-              style={{ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderBottomWidth: 3, borderBottomColor: activa ? "#1D4ED8" : "transparent" }}>
+              style={{ flex: 1, minWidth: angosta ? 92 : 104, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 8, borderBottomWidth: 3, borderBottomColor: activa ? "#1D4ED8" : "transparent" }}>
               <Icono size={16} color={activa ? "#1D4ED8" : "#6B7280"} />
-              <Text style={{ fontWeight: "700", color: activa ? "#1D4ED8" : "#6B7280" }}>{texto}</Text>
+              <Text numberOfLines={1} style={{ flexShrink: 0, fontWeight: "700", color: activa ? "#1D4ED8" : "#6B7280" }}>{texto}</Text>
             </TouchableOpacity>;
           })}
-        </View>
+        </ScrollView>
       </View>}
 
       {completa ? null : avisoNueva
@@ -332,7 +332,7 @@ export default function BetaApp() {
           {angosta ? null : <Text style={{ color: "#3730A3", fontWeight: "700" }}>Ver a escala</Text>}
         </TouchableOpacity> : null}
       </View> : null}
-      <View style={{ flex: 1, minHeight: 0, display: pestana === "lienzo" ? "flex" : "none" }}>
+      <View style={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%", alignSelf: "stretch", display: pestana === "lienzo" ? "flex" : "none" }}>
         {aviso && !completa ? <TouchableOpacity onPress={() => setAviso(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
           <Text style={{ color: "#1E3A8A" }}>{aviso}  Cerrar</Text>
         </TouchableOpacity> : null}
@@ -340,7 +340,7 @@ export default function BetaApp() {
         {guiaPoe ? <TouchableOpacity onPress={() => setGuiaPoe(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
           <Text style={{ color: "#1E3A8A" }}>{guiaPoe}  Cerrar</Text>
         </TouchableOpacity> : null}
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0, width: "100%", alignSelf: "stretch" }}>
           <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} conRecomendaciones onVerEjemplo={ejemplo ? undefined : verEjemplo} soloLectura={ejemplo}
             contenedorId={pestana === "lienzo" ? lugar.contenedor : null} ambosDe={pestana === "lienzo" ? lugar.ambos : null} cableInicial={lugar.cable}
             pantallaCompleta={completa} onPantallaCompleta={setPantallaCompleta}
