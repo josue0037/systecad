@@ -515,6 +515,10 @@ model VersionNodo {
   aprobadoPor     String   @map("aprobado_por")
   aprobadoNombre  String   @map("aprobado_nombre")
   fecha           DateTime @default(now())
+  /// inicial | propuesta (técnico + validador) | directo (validador sin revisión) | restauracion
+  origen          String   @default("propuesta")
+  /// En una restauración: la versión cuyo contenido se volvió a publicar
+  restauraDe      Int?     @map("restaura_de")
 
   nodo NodoCompartido @relation(fields: [nodoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 

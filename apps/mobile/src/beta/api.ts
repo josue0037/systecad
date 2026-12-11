@@ -62,7 +62,7 @@ export interface NodoCompartidoResumen {
 }
 export interface VersionCompartida {
   nodo: { id: string; nombre: string; versionActual: number; visibilidad: string };
-  version: { numero: number; resumen: string; propuestoNombre: string; aprobadoNombre: string; fecha: string; datos: string };
+  version: { numero: number; resumen: string; propuestoNombre: string; aprobadoNombre: string; fecha: string; datos: string; origen?: OrigenVersion; restauraDe?: number | null };
 }
 /** "sin-servidor": la beta todavía no tiene servidor propio; la sección no se muestra. */
 export type Respuesta<T> = { ok: true; datos: T } | { ok: false; mensaje: string; sinServidor?: boolean };
@@ -141,5 +141,18 @@ export const rechazarPropuesta = (nodo: string, id: string, motivo: string) =>
 export const retirarPropuesta = (nodo: string, id: string) =>
   pedirJson<Record<string, never>>(`${rutaPropuestas(nodo)}/${encodeURIComponent(id)}/retirar`, {});
 /** Una versión anterior (para comparar una propuesta con su base). */
+/** De dónde salió una versión: la primera, una solicitud aprobada, un cambio directo de un validador o una restauración. */
+export type OrigenVersion = "inicial" | "propuesta" | "directo" | "restauracion";
+export interface VersionResumen {
+  numero: number; resumen: string; equipos: number; conexiones: number; propuestoNombre: string; aprobadoNombre: string; fecha: string;
+  origen: OrigenVersion; restauraDe: number | null;
+}
+export const listarVersiones = (nodo: string) => pedirJson<{ versiones: VersionResumen[] }>(`/api/nodos/${encodeURIComponent(nodo)}/versiones`);
+/** Solo validadores: publica el borrador sin revisión ni fotos. */
+export const publicarDirecto = (nodo: string, p: { base: number; datos: string; texto: string }) =>
+  pedirJson<{ version: number }>(`/api/nodos/${encodeURIComponent(nodo)}/publicar`, p);
+/** Solo validadores: vuelve a publicar una versión anterior como la siguiente. */
+export const restaurarVersion = (nodo: string, numero: number, motivo: string) =>
+  pedirJson<{ version: number }>(`/api/nodos/${encodeURIComponent(nodo)}/versiones/${numero}/restaurar`, { motivo });
 export const leerVersionCompartida = (nodo: string, numero: number) =>
   pedirJson<VersionCompartida>(`/api/nodos/${encodeURIComponent(nodo)}/versiones/${numero}`);

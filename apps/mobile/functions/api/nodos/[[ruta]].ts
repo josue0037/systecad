@@ -42,12 +42,14 @@ function rutaLectura(p: string[]): string | null {
 /**
  * POST: [] compartir un nodo (versión 1) · [id, acceso] quién lo ve · [id, avisos] reportar u observar
  * · [id, avisos, aviso, descartar] quitarlo (su autor o un validador)
- * · [id, propuestas] mandar un cambio · [id, propuestas, p, aprobar|rechazar|retirar] revisarlo.
+ * · [id, propuestas] mandar un cambio · [id, propuestas, p, aprobar|rechazar|retirar] revisarlo
+ * · [id, publicar] cambio directo de un validador · [id, versiones, n, restaurar] volver a una versión.
  */
 function rutaEscritura(p: string[]): string | null {
   if (p.length === 0) return 'nodos';
   if (!ID.test(p[0])) return null;
-  if (p.length === 2 && (p[1] === 'acceso' || p[1] === 'avisos' || p[1] === 'propuestas')) return `nodos/${p[0]}/${p[1]}`;
+  if (p.length === 2 && (p[1] === 'acceso' || p[1] === 'avisos' || p[1] === 'propuestas' || p[1] === 'publicar')) return `nodos/${p[0]}/${p[1]}`;
+  if (p.length === 4 && p[1] === 'versiones' && /^\d{1,6}$/.test(p[2]) && p[3] === 'restaurar') return `nodos/${p[0]}/versiones/${p[2]}/restaurar`;
   if (p.length === 4 && p[1] === 'propuestas' && ID.test(p[2]) && ['aprobar', 'rechazar', 'retirar'].includes(p[3])) return `nodos/${p[0]}/propuestas/${p[2]}/${p[3]}`;
   if (p.length === 4 && p[1] === 'avisos' && ID.test(p[2]) && p[3] === 'descartar') return `nodos/${p[0]}/avisos/${p[2]}/descartar`;
   return null;

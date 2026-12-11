@@ -211,9 +211,39 @@ function AccionesRevision({ nodo, p, onCambio }: { nodo: string; p: PropuestaRes
   </View>;
 }
 
-interface Comparacion {
+export interface Comparacion {
   antes: EsquemaNodo; despues: EsquemaNodo; etiquetaAntes: string; etiquetaDespues: string;
   marcas: ComparacionNodo["marcas"]; cambios: CambioNodo[]; conflictos: string[]; aviso: string | null;
+}
+
+/** Arma lo que se dibuja: los dos esquemas, las marcas y la lista de cambios. */
+export function armarComparacion(antes: string, despues: string, etiquetaAntes: string, etiquetaDespues: string,
+  extra: { conflictos?: string[]; aviso?: string | null } = {}): Comparacion {
+  const c = compararNodos(antes, despues, nombresCatalogo());
+  const cortos = nombresCortos();
+  return {
+    antes: esquemaNodo(antes, cortos, { ancho: ANCHO_ESQUEMA }), despues: esquemaNodo(despues, cortos, { ancho: ANCHO_ESQUEMA }),
+    etiquetaAntes, etiquetaDespues, marcas: c.marcas, cambios: c.cambios, conflictos: extra.conflictos ?? [], aviso: extra.aviso ?? null,
+  };
+}
+
+/**
+ * La versión actual contra cómo quedaría con `datos` (hechos sobre la versión
+ * `base`). Si el nodo avanzó desde la base, a la derecha va la fusión y se
+ * dicen las piezas que chocan (así no se puede publicar ni aprobar).
+ */
+export async function compararConActual(nodo: string, base: number, datos: string, etiquetaDespues: string, quien: string): Promise<Comparacion | string> {
+  const actual = await leerCompartido(nodo);
+  if (!actual.ok) return actual.mensaje;
+  const va = actual.datos.version.numero;
+  if (va === base) return armarComparacion(actual.datos.version.datos, datos, `Actual · versión ${va}`, etiquetaDespues);
+  const b = await leerVersionCompartida(nodo, base);
+  if (!b.ok) return b.mensaje;
+  const f = fusionarNodos(b.datos.version.datos, datos, actual.datos.version.datos, nombresCortos());
+  return armarComparacion(actual.datos.version.datos, JSON.stringify(f.nodo), `Actual · versión ${va}`, etiquetaDespues, {
+    conflictos: f.conflictos,
+    aviso: `${quien} sobre la versión ${base} y hoy el nodo va en la ${va}. A la derecha ves cómo quedaría al juntarlo con lo que ya se publicó.`,
+  });
 }
 
 /**
@@ -222,28 +252,54 @@ interface Comparacion {
  * Ya revisada: la versión de la que partió contra lo que se mandó.
  */
 async function compararPropuesta(nodo: string, p: PropuestaResumen): Promise<Comparacion | string> {
-  const nombres = nombresCatalogo();
-  const [prop, base, actual] = await Promise.all([leerPropuesta(nodo, p.id), leerVersionCompartida(nodo, p.base), leerCompartido(nodo)]);
+  const prop = await leerPropuesta(nodo, p.id);
   if (!prop.ok) return prop.mensaje;
+  if (p.estado === "pendiente") return compararConActual(nodo, p.base, prop.datos.propuesta.datos, "Con el cambio (como quedaría)", "Se mandó");
+  const base = await leerVersionCompartida(nodo, p.base);
   if (!base.ok) return base.mensaje;
-  if (!actual.ok) return actual.mensaje;
-  const propuesta = prop.datos.propuesta.datos;
-  let antes = base.datos.version.datos, despues = propuesta, etiquetaAntes = `Versión ${p.base} (de la que partió)`, conflictos: string[] = [], aviso: string | null = null;
-  const etiquetaDespues = p.estado === "pendiente" ? "Con el cambio (como quedaría)" : "Lo que se mandó";
-  const va = actual.datos.version.numero;
-  if (p.estado === "pendiente") {
-    antes = actual.datos.version.datos;
-    etiquetaAntes = `Actual · versión ${va}`;
-    if (va !== p.base) {
-      const f = fusionarNodos(base.datos.version.datos, propuesta, actual.datos.version.datos, nombresCortos());
-      despues = JSON.stringify(f.nodo);
-      conflictos = f.conflictos;
-      aviso = `Se mandó sobre la versión ${p.base} y hoy el nodo va en la ${va}. A la derecha ves cómo quedaría al juntar este cambio con lo que ya se aprobó.`;
-    }
-  }
-  const c = compararNodos(antes, despues, nombres);
-  const cortos = nombresCortos();
-  return { antes: esquemaNodo(antes, cortos, { ancho: ANCHO_ESQUEMA }), despues: esquemaNodo(despues, cortos, { ancho: ANCHO_ESQUEMA }), etiquetaAntes, etiquetaDespues, marcas: c.marcas, cambios: c.cambios, conflictos, aviso };
+  return armarComparacion(base.datos.version.datos, prop.datos.propuesta.datos, `Versión ${p.base} (de la que partió)`, "Lo que se mandó");
+}
+
+/** Los dos diagramas con los cambios resaltados y la lista, que se filtra al tocar una pieza. */
+export function CuerpoComparacion({ comp, conflictosTexto }: { comp: Comparacion; conflictosTexto: string }) {
+  const [seleccion, setSeleccion] = useState<Seleccion>(null);
+  const lista = seleccion ? comp.cambios.filter(c => `${c.pieza}:${c.id}` === seleccion) : comp.cambios;
+  return <>
+    {comp.aviso ? <Text style={styles.avisoAmbar}>{comp.aviso}</Text> : null}
+    {comp.conflictos.length ? <Text style={[styles.avisoAmbar, { backgroundColor: "#FEE2E2", color: "#7F1D1D" }]} testID="revision-conflictos">
+      {conflictosTexto} {comp.conflictos.join(", ")}.
+    </Text> : null}
+    <DiagramasLadoALado antes={comp.antes} despues={comp.despues} etiquetaAntes={comp.etiquetaAntes} etiquetaDespues={comp.etiquetaDespues}
+      marcas={comp.marcas} seleccion={seleccion} onElegir={setSeleccion} />
+    <View style={styles.caja}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Text style={[styles.seccion, { flex: 1 }]}>{seleccion ? `Cambios de la pieza elegida (${lista.length})` : `Qué cambia (${comp.cambios.length})`}</Text>
+        {seleccion ? <TouchableOpacity onPress={() => setSeleccion(null)} accessibilityRole="button" style={styles.enlace} testID="revision-ver-todos">
+          <Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Ver todos</Text>
+        </TouchableOpacity> : null}
+      </View>
+      {seleccion && !lista.length ? <Text style={styles.meta}>Esta pieza no cambió.</Text> :
+        <ListaCambios cambios={lista} max={200} seleccion={seleccion} onElegir={setSeleccion} />}
+    </View>
+  </>;
+}
+
+/** Hoja grande para comparar: encabezado, contenido y un pie fijo con las acciones. */
+export function HojaComparacion({ visible, titulo, onCerrar, children, pie, testID }: {
+  visible: boolean; titulo: string; onCerrar: () => void; children: React.ReactNode; pie?: React.ReactNode; testID: string;
+}) {
+  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
+    <View style={styles.fondo}>
+      <View style={[styles.hoja, styles.hojaAncha]} testID={testID}>
+        <View style={styles.encabezado}>
+          <Text style={styles.titulo} numberOfLines={1}>{titulo}</Text>
+          <TouchableOpacity onPress={onCerrar} accessibilityRole="button" accessibilityLabel="Cerrar" style={styles.cerrar} testID={`${testID}-cerrar`}><X size={18} color="#374151" /></TouchableOpacity>
+        </View>
+        <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+        {pie ? <View style={styles.pie}>{pie}</View> : null}
+      </View>
+    </View>
+  </Modal>;
 }
 
 /** Pantalla de revisión: descripción y fotos, los dos diagramas con los cambios resaltados y la lista. */
@@ -251,60 +307,32 @@ function RevisionPropuesta({ visible, nodo, nombre, p, onCerrar, onCambio }: {
   visible: boolean; nodo: string; nombre: string; p: PropuestaResumen; onCerrar: () => void; onCambio: (aprobada?: number) => void;
 }) {
   const [comp, setComp] = useState<Comparacion | string | null>(null);
-  const [seleccion, setSeleccion] = useState<Seleccion>(null);
   useEffect(() => {
     if (!visible) return;
     let vivo = true;
-    setComp(null); setSeleccion(null);
+    setComp(null);
     void compararPropuesta(nodo, p).then(r => { if (vivo) setComp(r); });
     return () => { vivo = false; };
   }, [visible, nodo, p.id, p.estado]);
   const e = ESTADO[p.estado];
-  const lista = comp && typeof comp !== "string" ? (seleccion ? comp.cambios.filter(c => `${c.pieza}:${c.id}` === seleccion) : comp.cambios) : [];
-  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
-    <View style={styles.fondo}>
-      <View style={[styles.hoja, styles.hojaAncha]} testID="revision-propuesta">
-        <View style={styles.encabezado}>
-          <Text style={styles.titulo} numberOfLines={1}>Revisar cambio · {nombre}</Text>
-          <TouchableOpacity onPress={onCerrar} accessibilityRole="button" accessibilityLabel="Cerrar" style={styles.cerrar} testID="revision-cerrar"><X size={18} color="#374151" /></TouchableOpacity>
-        </View>
-        <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }}>
-          <View style={styles.tarjeta}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Text style={[styles.etiqueta, { color: e.color, backgroundColor: e.fondo }]}>{e.texto}</Text>
-              <Text style={[styles.meta, { flex: 1 }]} numberOfLines={1}>{p.autorNombre} · {fecha(p.fecha)} · sobre v{p.base}</Text>
-            </View>
-            <Text style={styles.seccion}>Descripción del cambio</Text>
-            <Text style={[styles.texto, { fontSize: 14 }]} selectable testID="revision-descripcion">{p.texto}</Text>
-            {p.fotos.length ? <>
-              <Text style={styles.seccion}>Fotos de cómo quedó</Text>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{p.fotos.map((f, n) => <Foto key={f} id={f} n={n} grande />)}</View>
-            </> : <Text style={styles.meta}>Sin fotos.</Text>}
-            {p.estado === "rechazada" && p.motivo ? <Text style={[styles.meta, { color: "#991B1B" }]}>Motivo del rechazo: {p.motivo}{p.revisadoNombre ? ` (${p.revisadoNombre})` : ""}</Text> : null}
-          </View>
-          {comp === null ? <ActivityIndicator color="#6B7280" /> : typeof comp === "string" ? <Text style={styles.error}>{comp}</Text> : <>
-            {comp.aviso ? <Text style={styles.avisoAmbar}>{comp.aviso}</Text> : null}
-            {comp.conflictos.length ? <Text style={styles.avisoAmbar} testID="revision-conflictos">
-              Estas piezas cambiaron también en la versión actual y se quedarán como están hoy: {comp.conflictos.join(", ")}.
-            </Text> : null}
-            <DiagramasLadoALado antes={comp.antes} despues={comp.despues} etiquetaAntes={comp.etiquetaAntes} etiquetaDespues={comp.etiquetaDespues}
-              marcas={comp.marcas} seleccion={seleccion} onElegir={setSeleccion} />
-            <View style={styles.caja}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Text style={[styles.seccion, { flex: 1 }]}>{seleccion ? `Cambios de la pieza elegida (${lista.length})` : `Qué cambia (${comp.cambios.length})`}</Text>
-                {seleccion ? <TouchableOpacity onPress={() => setSeleccion(null)} accessibilityRole="button" style={styles.enlace} testID="revision-ver-todos">
-                  <Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Ver todos</Text>
-                </TouchableOpacity> : null}
-              </View>
-              {seleccion && !lista.length ? <Text style={styles.meta}>Esta pieza no cambió.</Text> :
-                <ListaCambios cambios={lista} max={200} seleccion={seleccion} onElegir={setSeleccion} />}
-            </View>
-          </>}
-        </ScrollView>
-        {p.estado === "pendiente" && (p.puedeRevisar || p.mia) ? <View style={styles.pie}><AccionesRevision nodo={nodo} p={p} onCambio={onCambio} /></View> : null}
+  return <HojaComparacion visible={visible} titulo={`Revisar cambio · ${nombre}`} onCerrar={onCerrar} testID="revision-propuesta"
+    pie={p.estado === "pendiente" && (p.puedeRevisar || p.mia) ? <AccionesRevision nodo={nodo} p={p} onCambio={onCambio} /> : undefined}>
+    <View style={styles.tarjeta}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <Text style={[styles.etiqueta, { color: e.color, backgroundColor: e.fondo }]}>{e.texto}</Text>
+        <Text style={[styles.meta, { flex: 1 }]} numberOfLines={1}>{p.autorNombre} · {fecha(p.fecha)} · sobre v{p.base}</Text>
       </View>
+      <Text style={styles.seccion}>Descripción del cambio</Text>
+      <Text style={[styles.texto, { fontSize: 14 }]} selectable testID="revision-descripcion">{p.texto}</Text>
+      {p.fotos.length ? <>
+        <Text style={styles.seccion}>Fotos de cómo quedó</Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{p.fotos.map((f, n) => <Foto key={f} id={f} n={n} grande />)}</View>
+      </> : <Text style={styles.meta}>Sin fotos.</Text>}
+      {p.estado === "rechazada" && p.motivo ? <Text style={[styles.meta, { color: "#991B1B" }]}>Motivo del rechazo: {p.motivo}{p.revisadoNombre ? ` (${p.revisadoNombre})` : ""}</Text> : null}
     </View>
-  </Modal>;
+    {comp === null ? <ActivityIndicator color="#6B7280" /> : typeof comp === "string" ? <Text style={styles.error}>{comp}</Text> :
+      <CuerpoComparacion comp={comp} conflictosTexto="Estas piezas también cambiaron en la versión actual, así que no se puede aprobar; recházala para que el técnico la rehaga sobre la versión actual:" />}
+  </HojaComparacion>;
 }
 
 function TarjetaPropuesta({ nodo, nombre, p, onCambio }: { nodo: string; nombre: string; p: PropuestaResumen; onCambio: (aprobada?: number) => void }) {
