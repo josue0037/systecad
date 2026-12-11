@@ -87,11 +87,15 @@ const soloValidador = (t: TecnicoBeta, que: string) => {
 export class NodosService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Todos ven los nodos "todos"; los restringidos, su lista y los validadores. */
+  /**
+   * Todos ven los nodos "todos"; los restringidos, su lista y los validadores.
+   * Uno archivado solo lo abre un validador (para revisarlo o recuperarlo).
+   */
   private visibles(t: TecnicoBeta): Prisma.NodoCompartidoWhereInput {
     return t.validador
       ? {}
       : {
+          archivado: null,
           OR: [
             { visibilidad: 'todos' },
             { accesos: { some: { correo: t.correo } } },
@@ -115,9 +119,24 @@ export class NodosService {
 
   async listar(t: TecnicoBeta) {
     const nodos = await this.prisma.nodoCompartido.findMany({
-      where: this.visibles(t),
+      where: { ...this.visibles(t), archivado: null },
       orderBy: { nombre: 'asc' },
     });
+    // los archivados solo los ve un validador, aparte
+    const archivados = t.validador
+      ? await this.prisma.nodoCompartido.findMany({
+          where: { archivado: { not: null } },
+          orderBy: { archivado: 'desc' },
+          select: {
+            id: true,
+            nombre: true,
+            versionActual: true,
+            archivado: true,
+            archivadoNombre: true,
+            motivoArchivo: true,
+          },
+        })
+      : [];
     const versiones = await this.prisma.versionNodo.findMany({
       where: {
         OR: nodos.map((n) => ({ nodoId: n.id, numero: n.versionActual })),
@@ -155,6 +174,14 @@ export class NodosService {
           pendientes: pendientesPorNodo.get(n.id) ?? 0,
         };
       }),
+      archivados: archivados.map((a) => ({
+        id: a.id,
+        nombre: a.nombre,
+        version: a.versionActual,
+        archivado: a.archivado?.toISOString() ?? '',
+        archivadoNombre: a.archivadoNombre ?? '',
+        motivo: a.motivoArchivo ?? '',
+      })),
     };
   }
 
@@ -341,6 +368,42 @@ export class NodosService {
       origen: 'restauracion',
       restauraDe: numero,
     });
+  }
+
+  /** Oculta el nodo para todos (p. ej. uno repetido). No se borra nada: se recupera desde Archivados. */
+  async archivar(t: TecnicoBeta, id: string, motivo: string) {
+    soloValidador(t, 'archivar un nodo');
+    const n = await this.nodo(t, id);
+    if (n.archivado) throw no('Este nodo ya está archivado.');
+    const texto = motivo.trim();
+    if (texto.length < 3)
+      throw no('Escribe por qué se archiva (p. ej. está repetido).');
+    await this.prisma.nodoCompartido.update({
+      where: { id },
+      data: {
+        archivado: new Date(),
+        archivadoPor: t.correo,
+        archivadoNombre: t.nombre,
+        motivoArchivo: texto.slice(0, 500),
+      },
+    });
+    return { ok: true };
+  }
+
+  async recuperar(t: TecnicoBeta, id: string) {
+    soloValidador(t, 'recuperar un nodo archivado');
+    const n = await this.nodo(t, id);
+    if (!n.archivado) throw no('Este nodo no está archivado.');
+    await this.prisma.nodoCompartido.update({
+      where: { id },
+      data: {
+        archivado: null,
+        archivadoPor: null,
+        archivadoNombre: null,
+        motivoArchivo: null,
+      },
+    });
+    return { ok: true };
   }
 
   /** Quién lo ve: "todos" o "restringido" a una lista de correos (los validadores siempre). */

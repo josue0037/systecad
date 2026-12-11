@@ -492,6 +492,11 @@ model NodoCompartido {
   creadoPor     String   @map("creado_por")
   creado        DateTime @default(now())
   actualizado   DateTime @default(now())
+  /// Archivado por un validador: no sale en Mis nodos; se recupera desde Archivados
+  archivado       DateTime?
+  archivadoPor    String?   @map("archivado_por")
+  archivadoNombre String?   @map("archivado_nombre")
+  motivoArchivo   String?   @map("motivo_archivo")
 
   versiones VersionNodo[]
   accesos    AccesoNodo[]

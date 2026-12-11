@@ -27,7 +27,7 @@ const ORIGEN: Record<VersionResumen["origen"], { texto: (v: VersionResumen) => s
  * Doble confirmación: primero se escribe qué cambió y se toca Publicar; luego
  * una segunda pantalla dice exactamente qué va a pasar y pide el sí final.
  */
-function Confirmacion({ paso, listo, falta, ocupado, error, primero, segundo, aviso, onPaso, onConfirmar, prefijo }: {
+export function Confirmacion({ paso, listo, falta, ocupado, error, primero, segundo, aviso, onPaso, onConfirmar, prefijo }: {
   paso: 1 | 2; listo: boolean; falta: string | null; ocupado: boolean; error: string | null;
   primero: string; segundo: string; aviso: string; onPaso: (p: 1 | 2) => void; onConfirmar: () => void; prefijo: string;
 }) {
@@ -50,7 +50,7 @@ function Confirmacion({ paso, listo, falta, ocupado, error, primero, segundo, av
         </TouchableOpacity>
         <TouchableOpacity disabled={ocupado} onPress={onConfirmar} accessibilityRole="button" style={[styles.boton, { flex: 1, backgroundColor: "#B91C1C" }, ocupado && { opacity: 0.5 }]} testID={`${prefijo}-si`}>
           {ocupado ? <ActivityIndicator color="#fff" /> : null}
-          <Text style={styles.botonTexto}>{ocupado ? "Publicando…" : segundo}</Text>
+          <Text style={styles.botonTexto}>{ocupado ? "Un momento…" : segundo}</Text>
         </TouchableOpacity>
       </View>
     </View>}
