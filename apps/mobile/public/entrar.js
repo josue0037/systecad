@@ -3,7 +3,7 @@
 // el correo esté aprobado y si ya aceptó la versión vigente de los términos.
 (function () {
   // versión de los términos: igual que functions/_lib/terminos.ts
-  var TERMINOS = '2026-10-14';
+  var TERMINOS = '2026-12-11';
   var MEMORIA = 'systecad-entrada';   // { nombre, correo } de la última cuenta que entró aquí
   var MANTENER = 'systecad-mantener'; // '1' o '0': la casilla "Mantener la sesión abierta"
   var $ = function (id) { return document.getElementById(id); };

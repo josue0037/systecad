@@ -4,4 +4,4 @@
  * Tecnicos la versión y la fecha. Si se cambian los textos, se sube aquí y en
  * public/entrar.js (una prueba revisa que coincidan).
  */
-export const TERMINOS_VERSION = '2026-10-14';
+export const TERMINOS_VERSION = '2026-12-11';

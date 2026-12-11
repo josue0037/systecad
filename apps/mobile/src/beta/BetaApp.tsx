@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, GitPullRequestArrow, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users, Pencil, Trash2, History, ShieldCheck } from "lucide-react-native";
-import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
+import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, GitPullRequestArrow, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users, Pencil, Trash2, History, ShieldCheck } from "lucide-react-native";import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
 import { useDataStore } from "../topology-app/store/dataStore";
@@ -30,6 +29,7 @@ import { BotonReportes, PanelReportes, ReportesDeObjetivo, useReportes } from ".
 import NovedadesBeta from "./NovedadesBeta";
 import AvisoVersion from "./AvisoVersion";
 import { ACTUAL, sinLeer, useActualizacion } from "./novedades";
+import { useTopologiaCompartida } from "./useTopologiaCompartida";
 
 type Pestana = "lienzo" | "escala" | "nodos" | "catalogo" | "feedback";
 /** Dónde está el técnico: la pestaña y, en Lienzo, el contenedor abierto; en Escala real, lo resaltado. */
@@ -117,6 +117,7 @@ export default function BetaApp() {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
   const [ejemplo, setEjemplo] = useState(false);
+  const sincronizacion = useTopologiaCompartida(listo && !ejemplo);
   // nodo compartido abierto en solo lectura (va con ejemplo = true: nada se guarda)
   const [compartido, setCompartido] = useState<CompartidoAbierto | null>(null);
   const reportes = useReportes(compartido?.id ?? null);
@@ -129,8 +130,7 @@ export default function BetaApp() {
   const [propuestaLocal, setPropuestaLocal] = useState<PropuestaLocal | null>(null);
   const [enviarPropuesta, setEnviarPropuesta] = useState(false);
   // viendo un nodo compartido: el borrador de cambios que el técnico tiene para él (si tiene)
-  const [borrador, setBorrador] = useState<{ id: string; propuesta: PropuestaLocal } | null>(null);
-  const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
+  const [borrador, setBorrador] = useState<{ id: string; propuesta: PropuestaLocal } | null>(null);  const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
   // Mis nodos: el nodo de campo abierto en el lienzo (null: Práctica) y cómo va su guardado
   const [nodo, setNodo] = useState<string | null>(null);
@@ -469,12 +469,11 @@ export default function BetaApp() {
       {conBarra ? <BarraLateral seccion={pestana} onSeccion={setPestana} plegada={barraPlegada} onPlegar={() => useUiStore.getState().alternarBarra()}
         ejemplo={ejemplo} onVerEjemplo={verEjemplo} hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()}
         onTutorial={() => setTutorial(true)} usuario={usuario?.nombre ?? null} onCerrarSesion={cerrarSesion} /> : null}
-    <View style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
-      {completa ? null : <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
+    <View style={{ flex: 1, minHeight: 0, minWidth: 0 }}>      {completa ? null : <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
-          <Text style={{ flex: 1, fontSize: 11, color: "#6B7280" }} numberOfLines={1}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}</Text>
+          <Text style={{ flex: 1, fontSize: 11, color: sincronizacion.estado === "error" ? "#B91C1C" : "#6B7280" }} numberOfLines={1} accessibilityLabel={`Lienzo compartido: ${sincronizacion.estado}`}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}{sincronizacion.estado === "saved" ? " · Guardado" : sincronizacion.estado === "saving" ? " · Guardando…" : sincronizacion.estado === "loading" ? " · Cargando lienzo" : sincronizacion.estado === "error" ? " · Sin sincronizar" : ""}</Text>
           {compartido ? <View testID="beta-compartido-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, maxWidth: compacto ? 120 : 340, borderRadius: 999, backgroundColor: "#CCFBF1" }}
             accessibilityLabel={`Nodo compartido ${compartido.nombre}, versión ${compartido.version}, solo para ver`}>
             <Users size={14} color="#115E59" />
@@ -511,8 +510,7 @@ export default function BetaApp() {
             <Undo2 size={16} color="#fff" />
             <Text style={{ color: "#fff", fontWeight: "700" }}>Salir</Text>
           </TouchableOpacity> : null}
-          {ejemplo && !compartido ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, borderRadius: 999, backgroundColor: "#FEF3C7" }}
-            accessibilityLabel="Ejemplo solo para ver">
+          {ejemplo && !compartido ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, borderRadius: 999, backgroundColor: "#FEF3C7" }}            accessibilityLabel="Ejemplo solo para ver">
             <Lightbulb size={14} color="#92400E" />
             <Text style={{ color: "#92400E", fontWeight: "700", fontSize: 12 }}>{compacto ? "Ejemplo" : "Ejemplo · solo para ver"}</Text>
           </View> : null}
@@ -592,17 +590,33 @@ export default function BetaApp() {
             <LogOut size={16} color="#374151" />
           </TouchableOpacity>}
         </View>
-        {conBarra ? <View style={{ height: 8 }} /> : <View style={{ flexDirection: "row" }} accessibilityRole="tablist">
-          {PESTANAS.map(({ id, texto, Icono }) => {
+        {conBarra ? <View style={{ height: 8 }} /> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, width: "100%" }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">          {PESTANAS.map(({ id, texto, Icono }) => {
             const activa = pestana === id;
             return <TouchableOpacity key={id} onPress={() => setPestana(id)} accessibilityRole="tab" accessibilityState={{ selected: activa }} testID={`pestana-${id}`}
-              style={{ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderBottomWidth: 3, borderBottomColor: activa ? "#1D4ED8" : "transparent" }}>
+              style={{ flex: 1, minWidth: angosta ? 92 : 104, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 8, borderBottomWidth: 3, borderBottomColor: activa ? "#1D4ED8" : "transparent" }}>
               <Icono size={16} color={activa ? "#1D4ED8" : "#6B7280"} />
-              <Text style={{ fontWeight: "700", color: activa ? "#1D4ED8" : "#6B7280" }}>{texto}</Text>
+              <Text numberOfLines={1} style={{ flexShrink: 0, fontWeight: "700", color: activa ? "#1D4ED8" : "#6B7280" }}>{texto}</Text>
             </TouchableOpacity>;
           })}
-        </View>}
-      </View>}
+        </ScrollView>}      </View>}
+
+      {sincronizacion.conflicto && !completa ? <View testID="beta-conflicto-compartido" style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6, backgroundColor: "#FFF7ED", borderBottomWidth: 1, borderBottomColor: "#FED7AA" }}>
+        <Text style={{ color: "#9A3412", fontSize: 13, fontWeight: "700" }}>
+          {sincronizacion.conflicto.lienzoLocal
+            ? "Este dispositivo tiene una topología local distinta a la compartida. Elige cuál conservar."
+            : `${sincronizacion.conflicto.autor} guardó cambios mientras editabas. Elige qué versión conservar.`}
+        </Text>
+        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+          <TouchableOpacity onPress={() => void sincronizacion.resolver("remote")} accessibilityRole="button" testID="beta-conflicto-cargar"
+            style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#C2410C", backgroundColor: "#fff" }}>
+            <Text style={{ color: "#9A3412", fontWeight: "700" }}>Cargar cambios del equipo</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => void sincronizacion.resolver("local")} accessibilityRole="button" testID="beta-conflicto-publicar"
+            style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#C2410C" }}>
+            <Text style={{ color: "#fff", fontWeight: "700" }}>Publicar mis cambios</Text>
+          </TouchableOpacity>
+        </View>
+      </View> : null}
 
       {completa ? null : avisoNueva
         ? <AvisoVersion modo="nueva" v={avisoNueva.version} compacto={compacto} pierdeSesion={avisoNueva.pierdeSesion}
@@ -639,7 +653,7 @@ export default function BetaApp() {
           {angosta ? null : <Text style={{ color: "#3730A3", fontWeight: "700" }}>Ver a escala</Text>}
         </TouchableOpacity> : null}
       </View> : null}
-      <View style={{ flex: 1, minHeight: 0, display: pestana === "lienzo" ? "flex" : "none" }}>
+      <View style={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%", alignSelf: "stretch", display: pestana === "lienzo" ? "flex" : "none" }}>
         {aviso && !completa ? <TouchableOpacity onPress={() => setAviso(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
           <Text style={{ color: "#1E3A8A" }}>{aviso}  Cerrar</Text>
         </TouchableOpacity> : null}
@@ -647,7 +661,7 @@ export default function BetaApp() {
         {guiaPoe ? <TouchableOpacity onPress={() => setGuiaPoe(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
           <Text style={{ color: "#1E3A8A" }}>{guiaPoe}  Cerrar</Text>
         </TouchableOpacity> : null}
-        <View style={{ flex: 1 }}>
+        <View pointerEvents={sincronizacion.estado === "loading" ? "none" : "auto"} style={{ flex: 1, minWidth: 0, width: "100%", alignSelf: "stretch" }}>
           <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} conRecomendaciones onVerEjemplo={ejemplo ? undefined : verEjemplo} soloLectura={ejemplo}
             contenedorId={pestana === "lienzo" ? lugar.contenedor : null} ambosDe={pestana === "lienzo" ? lugar.ambos : null} cableInicial={lugar.cable}
             pantallaCompleta={completa} onPantallaCompleta={setPantallaCompleta}

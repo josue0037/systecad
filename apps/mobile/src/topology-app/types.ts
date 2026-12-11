@@ -137,6 +137,7 @@ export interface ConnectionKind {
 
 export interface Connection {
   id: ID;
+  photos?: Photo[];
   name?: string;
   cableTypeId: ID; // catálogo cableTypes
   color?: string;

@@ -1395,7 +1395,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   </TouchableOpacity> : null;
 
   return (
-    <View style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
+    <View style={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%", alignSelf: "stretch", overflow: "hidden" }}>
       {/* ---- barra superior ---- */}
       {pantallaCompleta ? <View style={styles.flotanteCompleta} testID="pantalla-completa-controles">
         <TouchableOpacity accessibilityLabel="Ajustar toda la topología" style={[styles.listBtn, styles.botonFlotante]} onPress={ajustarTodaTopologia}>
@@ -1696,7 +1696,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                 voltaje={voltajeReal !== undefined ? `${medio === 'ca' ? 'CA' : pA?.tipo === 'poe-out' || pB?.tipo === 'poe-in' ? 'PoE' : 'CD'}: ${voltajeReal} V · origen: ${origenNombre}${pA?.imax ? ` · máx. ${pA.imax} A` : ''}`
                   : pA?.v || pB?.v ? `Voltaje declarado: ${[pA?.v, pB?.v].filter(Boolean).map(String).join(' → ')} V` : undefined}
                 hallazgos={resultados.get(c.id)?.hallazgos ?? []}
-                estado={c.estado}
+                fotos={c.photos}
+estado={c.estado}
                 unidadMedicion={unidadCable(pA, pB)}
                 autor={autor}
                 avisoCampo={situacionDe(c) === 'puerto-roto' ? 'Uno de sus puertos está marcado como No funciona.'

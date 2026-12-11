@@ -5,6 +5,7 @@ import LabeledInput from "../components/LabeledInput";
 import CatalogPicker from "../components/CatalogPicker";
 import ConfirmDialog from "../components/ConfirmDialog";
 import PortSetupBubble from "../components/PortSetupBubble";
+import PhotoPicker from "../components/PhotoPicker";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { hallazgoOcupacion } from "../utils/ocupacion";
@@ -12,8 +13,8 @@ import { marcaDePuerto, mensajeBloqueo } from "../utils/estados";
 import { idsDelCable } from "../utils/cablePar";
 import { Connection, DevicePort, ID } from "../types";
 import { Plus } from "lucide-react-native";
+import { esBeta } from "../../beta/catalogo";
 import SelectorColorCable from "../components/SelectorColorCable";
-
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -47,6 +48,7 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
   const [sourcePort, setSourcePort] = useState("");
   const [targetPort, setTargetPort] = useState("");
   const [physicalLabel, setPhysicalLabel] = useState("");
+  const [photos, setPhotos] = useState<Connection["photos"]>([]);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [formError, setFormError] = useState<string | undefined>(undefined);
   const [portSetupVisible, setPortSetupVisible] = useState(false);
@@ -60,6 +62,7 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
     setSourcePort(connection?.sourcePort ?? "");
     setTargetPort(connection?.targetPort ?? "");
     setPhysicalLabel(connection?.physicalLabel ?? "");
+    setPhotos(connection?.photos ?? []);
     setConfirmingDelete(false);
     setFormError(undefined);
     setPortSetupVisible(false);
@@ -115,6 +118,7 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
         targetDeviceId: target,
         targetPort: finalTargetPort || undefined,
         physicalLabel: physicalLabel.trim() || undefined,
+        photos: esBeta ? photos : undefined,
       });
       onClose();
     }
@@ -173,6 +177,7 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
       targetDeviceId: target,
       targetPort: targetPort.trim() || undefined,
       physicalLabel: physicalLabel.trim() || undefined,
+      photos: esBeta ? photos : undefined,
     };
     if (connectionId) {
       updateConnection(connectionId, data);
@@ -219,6 +224,7 @@ export default function ConnectionForm({ visible, onClose, connectionId, createB
           </TouchableOpacity>
         )}
         <LabeledInput label="Etiqueta física" value={physicalLabel} onChangeText={setPhysicalLabel} placeholder="Texto de la etiqueta en el cable" />
+        {esBeta ? <PhotoPicker label="Fotos del cable" photos={photos ?? []} onChange={setPhotos} /> : null}
       </FormModal>
 
       <ConfirmDialog

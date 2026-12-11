@@ -1,10 +1,9 @@
 import type { FichaModelo } from "@compuzells/core";
 import type { CatalogEntry, DeviceModel, ID } from "../topology-app/types";
 import datos from "./catalogo-beta.json";
+export { esBeta } from "./modo";
 
 /** La beta web publica solo el lienzo con el catálogo empaquetado: sin API ni BD. */
-export const esBeta = process.env.EXPO_PUBLIC_MODO === "beta";
-
 export interface ModeloBeta extends DeviceModel {
   generico?: boolean;
   validadoPor?: string;

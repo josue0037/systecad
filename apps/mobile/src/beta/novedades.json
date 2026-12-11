@@ -1,6 +1,26 @@
 {
   "versiones": [
     {
+      "version": "0.24.0",
+      "fecha": "2026-12-11",
+      "titulo": "Un lienzo compartido para el equipo",
+      "resumen": "Los técnicos autorizados trabajan sobre la misma topología y ven las fotos desde otros dispositivos. Si dos personas guardan a la vez, la beta permite elegir qué versión conservar.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "La topología se sincroniza entre los técnicos registrados en la beta. Los cambios aparecen en los demás equipos y quedan guardados al editar."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Las fotos de edificios, contenedores y dispositivos se almacenan de forma privada en Google Drive y se muestran solo dentro de la beta a técnicos con acceso vigente."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Si alguien más guarda mientras editas, puedes cargar sus cambios o publicar los tuyos. Las topologías locales anteriores se conservan hasta que elijas cuál compartir."
+        }
+      ]
+    },
+    {
       "version": "0.23.0",
       "fecha": "2026-12-11",
       "titulo": "Historial de versiones y cambios directos de validadores",
