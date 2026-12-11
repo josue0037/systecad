@@ -4,8 +4,8 @@ import * as ImagePicker from "expo-image-picker";
 import { Photo } from "../types";
 import { genId } from "../utils/id";
 import { comprimirSiNecesario } from "../utils/image";
-import { esBeta } from "../../beta/catalogo";
-import { subirFotoTopologia } from "../../beta/api";
+import { esBeta } from "../../beta/modo";
+import { subirFotoTopologia } from "../../beta/fotos-api";
 
 interface Props {
   label?: string;

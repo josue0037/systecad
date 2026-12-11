@@ -23,13 +23,6 @@ export async function guardarTopologiaCompartida(revision: number, topologia: un
   return datos;
 }
 
-export async function subirFotoTopologia(data: string): Promise<{ id: string; uri: string }> {
-  const r = await fetch("/api/topologia/foto", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ data }) });
-  const resultado = await r.json().catch(() => ({})) as { id?: string; uri?: string; error?: string };
-  if (!r.ok || !resultado.id || !resultado.uri) throw new Error(resultado.error ?? "No se pudo guardar la foto compartida.");
-  return { id: resultado.id, uri: resultado.uri };
-}
-
 /** Sale de la primera entrada de novedades.json: ya no se escribe a mano en Cloudflare. */
 export const VERSION = ACTUAL.version;
 

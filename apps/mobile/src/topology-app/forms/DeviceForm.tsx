@@ -13,8 +13,8 @@ import { DeviceConfigField, DeviceInstance, DeviceModel, DevicePort, DeviceStatu
 import { genId } from "../utils/id";
 import { agregarEliminador } from "../utils/eliminador";
 import { comprimirSiNecesario } from "../utils/image";
-import { esBeta } from "../../beta/catalogo";
-import { subirFotoTopologia } from "../../beta/api";
+import { esBeta } from "../../beta/modo";
+import { subirFotoTopologia } from "../../beta/fotos-api";
 import { TopologyIcon } from "../components/TopologyIcon";
 import { Plus, Search, X } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
