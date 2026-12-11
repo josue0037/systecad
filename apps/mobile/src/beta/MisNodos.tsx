@@ -42,7 +42,7 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
 
   const leer = useCallback(() => {
     if (!almacen) { setLista([]); return; }
-    almacen.listar().then(setLista).catch(() => { setLista([]); onAviso("No se pudo leer Mis nodos en este navegador."); });
+    almacen.listar().then(l => setLista(l.filter(n => !n.propuesta))).catch(() => { setLista([]); onAviso("No se pudo leer Mis nodos en este navegador."); });
   }, [almacen, onAviso]);
   useEffect(leer, [leer, version]);
 
@@ -118,6 +118,8 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
               <Text style={styles.nombre} numberOfLines={1}>{c.nombre}</Text>
               <Text style={styles.insigniaVersion}>v{c.version}</Text>
               {c.visibilidad === "restringido" ? <Text style={styles.insignia}>Restringido</Text> : null}
+              {c.pendientes ? <Text style={styles.insigniaPendiente} testID={`compartido-pendientes-${c.nombre}`}>
+                {validador ? `${c.pendientes} por revisar` : c.pendientes === 1 ? "Tu solicitud en revisión" : `${c.pendientes} solicitudes tuyas en revisión`}</Text> : null}
             </View>
             <Text style={styles.detalle}>{c.equipos} {c.equipos === 1 ? "equipo" : "equipos"} · {c.conexiones} {c.conexiones === 1 ? "cable" : "cables"} · {fecha(c.actualizado)}{c.aprobadoNombre ? ` · aprobó ${c.aprobadoNombre}` : ""}</Text>
             {c.resumen ? <Text style={styles.detalle}>{c.resumen}</Text> : null}
@@ -160,8 +162,6 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
               {esAbierto ? <Text style={styles.insignia}>Abierto</Text> : null}
             </View>
             <Text style={styles.detalle}>{n.equipos} {n.equipos === 1 ? "equipo" : "equipos"} · {n.conexiones} {n.conexiones === 1 ? "cable" : "cables"} · guardado {fecha(n.actualizado)}</Text>
-            {n.propuesta ? <Text style={[styles.detalle, { color: "#115E59", fontWeight: "700" }]} testID={`nodo-propuesta-${n.nombre}`}>
-              Propuesta de cambio sobre la versión {n.propuesta.base}{n.propuesta.enviada ? ` · enviada ${fecha(n.propuesta.enviada.fecha)}` : " · sin enviar"}</Text> : null}
             {borrando?.id === n.id ? <View style={{ gap: 6 }} testID="nodo-borrar-confirmar">
               <Text style={styles.peligroTexto}>Para borrar este nodo escribe su nombre: {n.nombre}. No se puede deshacer.</Text>
               <TextInput value={borrando.texto} onChangeText={texto => setBorrando({ id: n.id, texto })} style={styles.entrada}
@@ -186,7 +186,7 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
                 : <TouchableOpacity onPress={() => setRenombrando({ id: n.id, texto: n.nombre })} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Cambiar nombre de ${n.nombre}`}>
                   <Pencil size={15} color="#1D4ED8" /><Text style={styles.textoAzul}>Nombre</Text>
                 </TouchableOpacity>}
-              {validador && !sinServidor && !n.propuesta ? <TouchableOpacity onPress={() => compartir(n.id)} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Compartir ${n.nombre} con todos los técnicos`} testID={`nodo-compartir-${n.nombre}`}>
+              {validador && !sinServidor ? <TouchableOpacity onPress={() => compartir(n.id)} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Compartir ${n.nombre} con todos los técnicos`} testID={`nodo-compartir-${n.nombre}`}>
                 <Upload size={15} color="#115E59" /><Text style={{ color: "#115E59", fontWeight: "700" }}>Compartir</Text>
               </TouchableOpacity> : null}
               <TouchableOpacity onPress={() => onDescargar(n.id)} style={styles.boton} accessibilityRole="button" accessibilityLabel={`Descargar respaldo de ${n.nombre}`}>
@@ -223,6 +223,7 @@ const styles = StyleSheet.create({
   nombre: { flex: 1, fontSize: 16, fontWeight: "800", color: "#111827" },
   insignia: { fontSize: 11, fontWeight: "800", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   detalle: { fontSize: 12, color: "#64748B" },
+  insigniaPendiente: { fontSize: 11, fontWeight: "800", color: "#92400E", backgroundColor: "#FEF3C7", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   insigniaVersion: { fontSize: 11, fontWeight: "800", color: "#115E59", backgroundColor: "#CCFBF1", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   botonCompartido: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 8, backgroundColor: "#115E59" },
 });

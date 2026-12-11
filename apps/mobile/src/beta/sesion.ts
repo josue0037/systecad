@@ -466,3 +466,11 @@ export async function marcarPropuestaEnviada(id: string, enviada: { id: string; 
   if (!almacenN || !nodo?.propuesta) return false;
   try { await almacenN.guardar({ ...nodo, propuesta: { ...nodo.propuesta, enviada } }); return true; } catch { return false; }
 }
+
+/** El borrador de cambios de un nodo compartido (el más reciente, si hubiera varios). */
+export async function borradorDe(nodoId: string): Promise<{ id: string; propuesta: PropuestaLocal } | null> {
+  const lista = await almacenNodos()?.listar().catch(() => []) ?? [];
+  const suyos = lista.filter(n => n.propuesta?.nodoId === nodoId).sort((a, b) => b.actualizado.localeCompare(a.actualizado));
+  const n = suyos[0];
+  return n?.propuesta ? { id: n.id, propuesta: n.propuesta } : null;
+}

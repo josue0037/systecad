@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, GitPullRequestArrow, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users } from "lucide-react-native";
+import { BookOpen, ChevronLeft, CircleHelp, Eraser, FolderOpen, Lightbulb, LocateFixed, LogOut, MapPin, GitPullRequestArrow, MessageSquare, MessageSquareWarning, Ruler, Share2, Sparkles, Undo2, Users, Pencil, Trash2 } from "lucide-react-native";
 import AvisosDiagrama, { type AvisoAgrupado } from "../topology-app/components/AvisosDiagrama";
 import CanvasScreen from "../topology-app/screens/CanvasScreen";
 import { useCatalogStore } from "../topology-app/store/catalogStore";
@@ -15,7 +15,7 @@ import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
 import FeedbackBeta from "./FeedbackBeta";
 import { MAXIMO_ARCHIVO, abrirCompartido, viendoCompartido, type CompartidoAbierto, abrirEjemplo, abrirNodo, almacenNodos, cambiandoLienzo, cerrarEjemplo, escribirSesion, exportarLienzo, guardarNodoAbierto, importarComoNodo, importarLienzo,
-  iniciarSesion, limpiarSesion, nodoAbiertoId, textoDeNodo, viendoEjemplo, volverAPractica, crearPropuestaLocal, propuestaDeNodo, marcarPropuestaEnviada } from "./sesion";
+  iniciarSesion, limpiarSesion, nodoAbiertoId, textoDeNodo, viendoEjemplo, volverAPractica, crearPropuestaLocal, propuestaDeNodo, marcarPropuestaEnviada, borradorDe, borrarNodo } from "./sesion";
 import { nombreArchivo, pedirGuardadoPersistente, type PropuestaLocal } from "./nodos";
 import { FormPropuesta, PanelPropuestas, usePropuestas } from "./PropuestasNodo";
 import MisNodos from "./MisNodos";
@@ -125,6 +125,8 @@ export default function BetaApp() {
   // el nodo abierto es una copia de un nodo compartido para proponer un cambio
   const [propuestaLocal, setPropuestaLocal] = useState<PropuestaLocal | null>(null);
   const [enviarPropuesta, setEnviarPropuesta] = useState(false);
+  // viendo un nodo compartido: el borrador de cambios que el técnico tiene para él (si tiene)
+  const [borrador, setBorrador] = useState<{ id: string; propuesta: PropuestaLocal } | null>(null);
   const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
   // Mis nodos: el nodo de campo abierto en el lienzo (null: Práctica) y cómo va su guardado
@@ -132,6 +134,23 @@ export default function BetaApp() {
   const [guardadoNodo, setGuardadoNodo] = useState<"guardado" | "guardando" | "error">("guardado");
   const [versionNodos, setVersionNodos] = useState(0);
   const nombreDiagrama = useDataStore(s => s.diagram.name);
+  useEffect(() => {
+    let vivo = true;
+    if (!compartido) setBorrador(null);
+    else void borradorDe(compartido.id).then(b => { if (vivo) setBorrador(b); });
+    return () => { vivo = false; };
+  }, [compartido, versionNodos]);
+  // la solicitud que mandó el técnico: aprobada, el borrador ya no hace falta; rechazada, se le dice por qué
+  const enviadaId = borrador?.propuesta.enviada?.id;
+  const estadoEnviada = propuestas.propuestas.find(p => p.id === enviadaId);
+  useEffect(() => {
+    if (!borrador || !estadoEnviada) return;
+    if (estadoEnviada.estado === "aprobada") {
+      void borrarNodo(borrador.id).then(() => { setBorrador(null); setAviso(`Se aprobó tu cambio${estadoEnviada.versionCreada ? `: es la versión ${estadoEnviada.versionCreada}` : ""}.`); });
+    } else if (estadoEnviada.estado === "rechazada") {
+      setAviso(`Rechazaron tu solicitud${estadoEnviada.motivo ? `: ${estadoEnviada.motivo}` : ""}. Toca Editar para corregirla y mandarla otra vez.`);
+    }
+  }, [borrador, estadoEnviada?.estado]);
   useEffect(() => {
     let vivo = true;
     if (!nodo) setPropuestaLocal(null);
@@ -372,16 +391,48 @@ export default function BetaApp() {
     return r.ok;
   };
 
-  /** Copia la versión oficial como nodo propio marcado como propuesta y la abre para editarla. */
-  const proponer = async () => {
+  /**
+   * Editar el nodo compartido en el mismo diagrama: se abre su borrador (o uno
+   * nuevo con la versión oficial). El borrador vive en este navegador, ligado
+   * al nodo, y no aparece en Mis nodos.
+   */
+  const editar = async () => {
     if (!compartido) return;
+    setVerPropuestas(false);
+    const previo = await borradorDe(compartido.id);
+    if (previo) {
+      await abrirEnLienzo(previo.id, previo.propuesta.base < compartido.version
+        ? `Seguiste con tu borrador, que parte de la versión ${previo.propuesta.base} (la oficial ya es la ${compartido.version}). Al aprobarlo se junta con lo nuevo.`
+        : `Editando ${compartido.nombre}. Cuando termines, toca Mandar solicitud de cambio.`);
+      return;
+    }
     const r = await leerCompartido(compartido.id);
     if (!r.ok) { setAviso(r.mensaje); return; }
     const { nodo: n, version: v } = r.datos;
     const id = await crearPropuestaLocal({ nodoId: n.id, base: v.numero, nombre: n.nombre }, v.datos);
-    if (!id) { setAviso("Este navegador no permite guardar nodos: no se puede hacer la copia."); return; }
-    setVerPropuestas(false);
-    await abrirEnLienzo(id, `Estás editando una copia de ${n.nombre} (versión ${v.numero}). Haz los cambios y toca Enviar a revisión.`);
+    if (!id) { setAviso("Este navegador no permite guardar: no se puede editar aquí."); return; }
+    await abrirEnLienzo(id, `Editando ${n.nombre} (versión ${v.numero}). Cuando termines, toca Mandar solicitud de cambio.`);
+  };
+
+  /** Deja el borrador (guardado) y regresa a la vista oficial del nodo. */
+  const volverAOficial = async (mensaje?: string) => {
+    if (!propuestaLocal) return;
+    const nodoId = propuestaLocal.nodoId;
+    await guardarNodoAbierto();
+    volverAPractica();
+    setNodo(null);
+    setVersionNodos(v => v + 1);
+    await verCompartido(nodoId);
+    if (mensaje) setAviso(mensaje);
+  };
+
+  const descartarBorrador = async () => {
+    if (!nodo || !propuestaLocal) return;
+    if (!confirmar(`¿Descartar tus cambios a ${propuestaLocal.nombre}? Se borran de este navegador.${propuestaLocal.enviada ? " La solicitud que ya mandaste sigue en revisión." : ""}`)) return;
+    const id = nodo;
+    await volverAOficial("Descartaste tus cambios.");
+    await borrarNodo(id);
+    setBorrador(null);
   };
 
   const propuestaEnviada = async (id: string) => {
@@ -390,8 +441,7 @@ export default function BetaApp() {
     const enviada = { id, fecha: new Date().toISOString() };
     await marcarPropuestaEnviada(nodo, enviada);
     setPropuestaLocal({ ...propuestaLocal, enviada });
-    setVersionNodos(v => v + 1);
-    setAviso(`Se mandó a revisión. Cuando un validador la apruebe, ${propuestaLocal.nombre} tendrá una versión nueva.`);
+    await volverAOficial(`Tu solicitud se mandó a revisión. Cuando un validador la apruebe, todos verán ${propuestaLocal.nombre} con tu cambio.`);
   };
 
   if (!listo) return null;
@@ -424,6 +474,12 @@ export default function BetaApp() {
             <MessageSquareWarning size={16} color="#9A3412" />
             <Text style={{ color: "#9A3412", fontWeight: "700" }}>{compacto ? reportes.avisos.length : `Reportes (${reportes.avisos.length})`}</Text>
           </TouchableOpacity> : null}
+          {compartido ? <TouchableOpacity onPress={() => void editar()} accessibilityRole="button" testID="beta-compartido-editar"
+            accessibilityLabel={borrador ? `Seguir editando ${compartido.nombre}` : `Editar ${compartido.nombre} y mandar una solicitud de cambio`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#1D4ED8" }}>
+            <Pencil size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Editar" : borrador ? (borrador.propuesta.enviada ? "Editar otra vez" : "Seguir editando") : "Editar"}</Text>
+          </TouchableOpacity> : null}
           {compartido ? <TouchableOpacity onPress={() => setVerPropuestas(true)} accessibilityRole="button" testID="beta-compartido-cambios"
             accessibilityLabel={`Cambios del nodo${propuestas.pendientes ? `: ${propuestas.pendientes} pendientes` : ""}`}
             style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#99F6E4", backgroundColor: "#F0FDFA" }}>
@@ -452,15 +508,27 @@ export default function BetaApp() {
               backgroundColor: guardadoNodo === "error" ? "#FEE2E2" : "#DCFCE7" }}>
             <MapPin size={14} color={guardadoNodo === "error" ? "#B91C1C" : "#166534"} />
             <Text style={{ color: guardadoNodo === "error" ? "#B91C1C" : "#166534", fontWeight: "700", fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
-              {compacto ? nombreDiagrama : `Nodo: ${nombreDiagrama}`}</Text>
+              {compacto ? nombreDiagrama : propuestaLocal ? `Editando: ${nombreDiagrama}` : `Nodo: ${nombreDiagrama}`}</Text>
             {compacto ? null : <Text style={{ color: guardadoNodo === "error" ? "#B91C1C" : "#166534", fontSize: 11 }}>
               · {guardadoNodo === "error" ? "sin guardar" : guardadoNodo === "guardando" ? "guardando…" : "guardado"}</Text>}
           </TouchableOpacity> : null}
           {campo && propuestaLocal ? <TouchableOpacity onPress={() => setEnviarPropuesta(true)} accessibilityRole="button" testID="beta-propuesta-enviar"
-            accessibilityLabel={`Propuesta de cambio para ${propuestaLocal.nombre}, sobre la versión ${propuestaLocal.base}. Enviar a revisión`}
+            accessibilityLabel={`Mandar solicitud de cambio para ${propuestaLocal.nombre}`}
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#115E59" }}>
             <GitPullRequestArrow size={16} color="#fff" />
-            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Enviar" : propuestaLocal.enviada ? `Propuesta para v${propuestaLocal.base} · enviar otra vez` : `Propuesta para v${propuestaLocal.base} · enviar a revisión`}</Text>
+            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Mandar" : "Mandar solicitud de cambio"}</Text>
+          </TouchableOpacity> : null}
+          {campo && propuestaLocal ? <TouchableOpacity onPress={() => void descartarBorrador()} accessibilityRole="button" testID="beta-propuesta-descartar"
+            accessibilityLabel="Descartar mis cambios"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#FCA5A5" }}>
+            <Trash2 size={16} color="#B91C1C" />
+            {compacto ? null : <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Descartar</Text>}
+          </TouchableOpacity> : null}
+          {campo && propuestaLocal ? <TouchableOpacity onPress={() => void volverAOficial("Tus cambios quedaron guardados. Toca Editar para seguir.")} accessibilityRole="button" testID="beta-propuesta-salir"
+            accessibilityLabel="Salir y volver a la versión oficial; tus cambios se guardan"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#374151" }}>
+            <Undo2 size={16} color="#fff" />
+            {compacto ? null : <Text style={{ color: "#fff", fontWeight: "700" }}>Salir</Text>}
           </TouchableOpacity> : null}
           {!compacto && !conBarra && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={verEjemplo} accessibilityRole="button" accessibilityLabel="Ver lienzo de ejemplo" testID="beta-ejemplo"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
@@ -589,7 +657,7 @@ export default function BetaApp() {
         onTutorial={() => setTutorial(true)} onCerrarSesion={cerrarSesion}
         hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()} /> : null}
       {compartido ? <PanelPropuestas visible={verPropuestas} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
-        validador={!!usuario?.validador} propuestas={propuestas} onProponer={() => void proponer()} onCerrar={() => setVerPropuestas(false)}
+        validador={!!usuario?.validador} propuestas={propuestas} onProponer={() => void editar()} onCerrar={() => setVerPropuestas(false)}
         onAprobada={v => { setVerPropuestas(false); void verCompartido(compartido.id).then(() => setAviso(`Aprobado: ${compartido.nombre} ya está en la versión ${v}.`)); }} /> : null}
       {propuestaLocal && campo ? <FormPropuesta visible={enviarPropuesta} propuesta={propuestaLocal} onCerrar={() => setEnviarPropuesta(false)}
         onEnviada={id => void propuestaEnviada(id)} /> : null}
