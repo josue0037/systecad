@@ -4,6 +4,7 @@ import * as ImagePicker from "expo-image-picker";
 import { Photo } from "../types";
 import { genId } from "../utils/id";
 import { comprimirSiNecesario } from "../utils/image";
+import ImagePreview from "./ImagePreview";
 import { esBeta } from "../../beta/modo";
 import { subirFotoTopologia } from "../../beta/fotos-api";
 
@@ -62,7 +63,8 @@ export default function PhotoPicker({ label = "Fotos", photos, onChange, multipl
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {photos.map((p) => (
           <TouchableOpacity key={p.id} onLongPress={() => remove(p.id)} style={styles.thumbWrap}>
-            <Image source={{ uri: p.uri }} style={styles.thumb} />
+            {esBeta ? <ImagePreview accessibilityLabel="Foto" uri={p.uri} imageStyle={styles.thumb} resizeMode="cover" compact />
+              : <Image source={{ uri: p.uri }} style={styles.thumb} />}
           </TouchableOpacity>
         ))}
         <TouchableOpacity accessibilityLabel="Agregar foto" style={styles.addBtn} onPress={pick}>
