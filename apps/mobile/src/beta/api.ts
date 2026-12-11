@@ -6,6 +6,29 @@ export interface Pendiente { ficha: string; decision: "VALIDAR" | "RECHAZAR"; no
 /** Lo pone el servidor según la sesión (Google + pestaña Tecnicos); el nombre es el registrado para ese correo. */
 export interface Usuario { correo: string; nombre: string; validador: boolean; pendientes: Pendiente[] }
 export type Resultado = { ok: true } | { ok: false; mensaje: string };
+export interface TopologiaCompartida { revision: number; topologia: unknown | null; autor: string; actualizado: string }
+
+export async function leerTopologiaCompartida(): Promise<TopologiaCompartida> {
+  const r = await fetch("/api/topologia", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
+  if (!r.ok) throw new Error(r.status === 401 ? "Tu sesión venció. Recarga para volver a entrar." : `No se pudo cargar el lienzo compartido (HTTP ${r.status}).`);
+  return await r.json() as TopologiaCompartida;
+}
+
+export async function guardarTopologiaCompartida(revision: number, topologia: unknown): Promise<TopologiaCompartida & { conflicto?: boolean }> {
+  const r = await fetch("/api/topologia", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ revision, topologia }) });
+  const datos = await r.json().catch(() => ({})) as TopologiaCompartida & { error?: string; conflicto?: boolean };
+  if (r.status === 409) return { ...datos, conflicto: true };
+  if (!r.ok) throw new Error(datos.error ?? `No se pudo guardar (HTTP ${r.status}).`);
+  return datos;
+}
+
+export async function subirFotoTopologia(data: string): Promise<{ id: string; uri: string }> {
+  const r = await fetch("/api/topologia/foto", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ data }) });
+  const resultado = await r.json().catch(() => ({})) as { id?: string; uri?: string; error?: string };
+  if (!r.ok || !resultado.id || !resultado.uri) throw new Error(resultado.error ?? "No se pudo guardar la foto compartida.");
+  return { id: resultado.id, uri: resultado.uri };
+}
 
 /** Sale de la primera entrada de novedades.json: ya no se escribe a mano en Cloudflare. */
 export const VERSION = ACTUAL.version;

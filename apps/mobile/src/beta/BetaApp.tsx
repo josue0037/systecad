@@ -23,6 +23,7 @@ import MenuMas from "./MenuMas";
 import NovedadesBeta from "./NovedadesBeta";
 import AvisoVersion from "./AvisoVersion";
 import { ACTUAL, sinLeer, useActualizacion } from "./novedades";
+import { useTopologiaCompartida } from "./useTopologiaCompartida";
 
 type Pestana = "lienzo" | "escala" | "catalogo" | "feedback";
 /** Dónde está el técnico: la pestaña y, en Lienzo, el contenedor abierto; en Escala real, lo resaltado. */
@@ -92,6 +93,7 @@ export default function BetaApp() {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
   const [ejemplo, setEjemplo] = useState(false);
+  const sincronizacion = useTopologiaCompartida(listo && !ejemplo);
   const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
   // un solo tutorial: el de la beta (encabezado en escritorio, Más en el móvil); en el lienzo va el ! de recomendaciones
@@ -243,7 +245,9 @@ export default function BetaApp() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
-          <Text style={{ flex: 1, fontSize: 11, color: "#6B7280" }} numberOfLines={1}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}</Text>
+          <Text style={{ flex: 1, fontSize: 11, color: sincronizacion.estado === "error" ? "#B91C1C" : "#6B7280" }} numberOfLines={1} accessibilityLabel={`Lienzo compartido: ${sincronizacion.estado}`}>
+            v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}{sincronizacion.estado === "saved" ? " · Guardado" : sincronizacion.estado === "saving" ? " · Guardando…" : sincronizacion.estado === "loading" ? " · Cargando lienzo" : sincronizacion.estado === "error" ? " · Sin sincronizar" : ""}
+          </Text>
           {ejemplo ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, borderRadius: 999, backgroundColor: "#FEF3C7" }}
             accessibilityLabel="Ejemplo solo para ver">
             <Lightbulb size={14} color="#92400E" />
@@ -297,6 +301,24 @@ export default function BetaApp() {
         </ScrollView>
       </View>}
 
+      {sincronizacion.conflicto && !completa ? <View testID="beta-conflicto-compartido" style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6, backgroundColor: "#FFF7ED", borderBottomWidth: 1, borderBottomColor: "#FED7AA" }}>
+        <Text style={{ color: "#9A3412", fontSize: 13, fontWeight: "700" }}>
+          {sincronizacion.conflicto.lienzoLocal
+            ? "Este dispositivo tiene una topología local distinta a la compartida. Elige cuál conservar."
+            : `${sincronizacion.conflicto.autor} guardó cambios mientras editabas. Elige qué versión conservar.`}
+        </Text>
+        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+          <TouchableOpacity onPress={() => void sincronizacion.resolver("remote")} accessibilityRole="button" testID="beta-conflicto-cargar"
+            style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#C2410C", backgroundColor: "#fff" }}>
+            <Text style={{ color: "#9A3412", fontWeight: "700" }}>Cargar cambios del equipo</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => void sincronizacion.resolver("local")} accessibilityRole="button" testID="beta-conflicto-publicar"
+            style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#C2410C" }}>
+            <Text style={{ color: "#fff", fontWeight: "700" }}>Publicar mis cambios</Text>
+          </TouchableOpacity>
+        </View>
+      </View> : null}
+
       {completa ? null : avisoNueva
         ? <AvisoVersion modo="nueva" v={avisoNueva.version} compacto={compacto} pierdeSesion={avisoNueva.pierdeSesion}
           onDetalle={() => abrirNovedades(avisoNueva.version.version)} onCerrar={() => setActualizacionCerrada(avisoNueva.version.commit)}
@@ -340,7 +362,7 @@ export default function BetaApp() {
         {guiaPoe ? <TouchableOpacity onPress={() => setGuiaPoe(null)} style={{ padding: 8, backgroundColor: "#EFF6FF" }}>
           <Text style={{ color: "#1E3A8A" }}>{guiaPoe}  Cerrar</Text>
         </TouchableOpacity> : null}
-        <View style={{ flex: 1, minWidth: 0, width: "100%", alignSelf: "stretch" }}>
+        <View pointerEvents={sincronizacion.estado === "loading" ? "none" : "auto"} style={{ flex: 1, minWidth: 0, width: "100%", alignSelf: "stretch" }}>
           <CanvasScreen onVerCompatibles={() => setGuiaPoe(textoGuiaPoe(Object.values(catalogoBeta.fichas)))} conRecomendaciones onVerEjemplo={ejemplo ? undefined : verEjemplo} soloLectura={ejemplo}
             contenedorId={pestana === "lienzo" ? lugar.contenedor : null} ambosDe={pestana === "lienzo" ? lugar.ambos : null} cableInicial={lugar.cable}
             pantallaCompleta={completa} onPantallaCompleta={setPantallaCompleta}

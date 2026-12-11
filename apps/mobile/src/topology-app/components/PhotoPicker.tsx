@@ -4,6 +4,8 @@ import * as ImagePicker from "expo-image-picker";
 import { Photo } from "../types";
 import { genId } from "../utils/id";
 import { comprimirSiNecesario } from "../utils/image";
+import { esBeta } from "../../beta/catalogo";
+import { subirFotoTopologia } from "../../beta/api";
 
 interface Props {
   label?: string;
@@ -30,7 +32,12 @@ export default function PhotoPicker({ label = "Fotos", photos, onChange, multipl
     for (const a of result.assets) {
       const mime = a.mimeType ?? "image/jpeg";
       if (!a.base64 || !["image/jpeg", "image/png", "image/webp"].includes(mime)) { setError("Selecciona fotos JPG, PNG o WebP."); continue; }
-      const uri = await comprimirSiNecesario(`data:${mime};base64,${a.base64}`);
+      const data = await comprimirSiNecesario(`data:${mime};base64,${a.base64}`);
+      const uri = esBeta ? await subirFotoTopologia(data).then(f => f.uri).catch(e => {
+        setError(e instanceof Error ? e.message : "No se pudo guardar la foto compartida.");
+        return "";
+      }) : data;
+      if (!uri) continue;
       if (uri.length > 750000) { setError("Alguna foto supera 550 KB; usa imágenes más pequeñas."); continue; }
       newPhotos.push({ id: genId("ph"), uri });
     }
@@ -62,6 +69,7 @@ export default function PhotoPicker({ label = "Fotos", photos, onChange, multipl
           <Text style={{ fontSize: 24, color: "#6B7280" }}>+</Text>
         </TouchableOpacity>
       </ScrollView>
+      {esBeta ? <Text style={styles.hint}>Se comparte con los técnicos autorizados del lienzo.</Text> : null}
       {photos.length > 0 && (
         <Text style={styles.hint}>
           {allowDeletion

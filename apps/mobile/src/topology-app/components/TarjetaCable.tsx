@@ -2,6 +2,8 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Pencil, Trash2, X } from "lucide-react-native";
 import type { Hallazgo } from "@compuzells/core";
+import type { Photo } from "../types";
+import ImagePreview from "./ImagePreview";
 
 interface Props {
   x: number;
@@ -12,6 +14,7 @@ interface Props {
   /** "CD positivo", "UTP · datos + PoE", "UTP · solo datos"… */
   funcion: string;
   voltaje?: string;
+  fotos?: Photo[];
   hallazgos: Hallazgo[];
   /** sin onEditar ni onEliminar (lienzo de ejemplo) la tarjeta solo informa */
   onEditar?: () => void;
@@ -21,7 +24,7 @@ interface Props {
 
 /** Ficha flotante del cable seleccionado: de dónde a dónde va, qué lleva y
  *  sus avisos, sin tapar el lienzo (QA-03). */
-export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje, hallazgos, onEditar, onEliminar, onCerrar }: Props) {
+export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje, fotos, hallazgos, onEditar, onEliminar, onCerrar }: Props) {
   return (
     <View style={[styles.tarjeta, { left: x - ANCHO / 2, top: y + 12 }]} testID="tarjeta-cable">
       <View style={styles.fila}>
@@ -33,6 +36,9 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
       </View>
       <Text style={styles.recorrido}>{recorrido}</Text>
       {!!voltaje && <Text style={styles.recorrido}>{voltaje}</Text>}
+      {fotos?.length ? <View style={styles.fotos} accessibilityLabel={`${fotos.length} fotos del cable`}>
+        {fotos.map((foto, i) => <ImagePreview key={foto.id} accessibilityLabel={`Foto ${i + 1} del cable`} uri={foto.uri} imageStyle={styles.foto} compact />)}
+      </View> : null}
       {hallazgos.map((h, i) => (
         <Text key={i} style={[styles.hallazgo, h.nivel === "BLOQUEO" && styles.bloqueo]}>{h.mensaje}</Text>
       ))}
@@ -63,6 +69,8 @@ const styles = StyleSheet.create({
   hallazgo: { fontSize: 11, color: "#92400E" },
   bloqueo: { color: "#B91C1C" },
   acciones: { flexDirection: "row", gap: 12, marginTop: 4 },
+  fotos: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
+  foto: { width: 48, height: 48, borderRadius: 6, backgroundColor: "#F1F5F9" },
   boton: { flexDirection: "row", alignItems: "center", gap: 4 },
   textoBoton: { fontSize: 12, fontWeight: "700", color: "#1E3A5F" },
   peligro: { color: "#B91C1C" },

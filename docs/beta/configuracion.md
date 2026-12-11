@@ -12,10 +12,11 @@ Técnico ──"Iniciar sesión con Google"──▶ /api/sesion
                                           │ verifica el token de Google y que el correo
                                           │ esté en Tecnicos → cookie firmada (12 h, HttpOnly)
                                           ▼
-systecad.yskrow.com ── sitio (catálogo, lienzo, feedback) + /api/estado · /api/feedback · /api/validacion
+systecad.yskrow.com ── sitio (catálogo, lienzo, feedback) + /api/estado · /api/feedback · /api/validacion · /api/topologia
                                           │ cookie + Turnstile en el feedback
                                           ▼
-                       Apps Script (clave compartida) ──▶ Hoja de Google (Feedback · Tecnicos · Validaciones)
+                       Apps Script (clave compartida) ──▶ Hoja de Google (Feedback · Tecnicos · Validaciones · Topologia beta)
+                                │ fotos privadas en Google Drive, servidas solo a técnicos autorizados
                                                                               ▲
 GitHub Action "Validaciones de la beta" (diario) ─── lee validaciones ────────┘
         └─▶ PR que cambia packages/db/catalogo/estado-fichas.json ──▶ Josue lo integra
@@ -34,7 +35,7 @@ GitHub Action "Validaciones de la beta" (diario) ─── lee validaciones ─�
    - Ejecutar como: **Yo**
    - Quién tiene acceso: **Cualquier persona** (el script rechaza todo lo que no traiga la clave)
    - Copia la URL que termina en `/exec`. Es `HOJA_URL`.
-5. Las pestañas Feedback, Tecnicos y Validaciones se crean solas con el primer uso.
+5. Las pestañas Feedback, Tecnicos y Validaciones se crean solas con el primer uso. `Topologia beta` se crea al abrir el lienzo compartido.
 6. **Tecnicos** (la lista de acceso): para aprobar a alguien, regístralo aquí con su
    correo (columna A), su nombre (B) y "sí" en Validador (C) si puede validar
    fichas. Ese nombre es el que aparece en cada comentario y validación: la
@@ -50,7 +51,11 @@ GitHub Action "Validaciones de la beta" (diario) ─── lee validaciones ─�
    actualiza la siguiente vez que cada técnico entre.
 
 Cuando cambies `Codigo.gs`, vuelve a pegarlo y usa **Implementar → Gestionar
-implementaciones → Editar → Nueva versión** para conservar la misma URL.
+implementaciones → Editar → Nueva versión** para conservar la misma URL. Para
+las fotos, selecciona `autorizarFotos` en el editor y pulsa **Ejecutar** una
+vez; acepta el permiso de Google Drive con la misma cuenta que ejecuta la app.
+Después publica una nueva versión. Las fotos quedan en una carpeta privada de
+Drive, y Cloudflare las entrega solo después de validar la sesión del técnico.
 
 ## 2. Turnstile (anti-bots)
 
@@ -90,7 +95,15 @@ Variables de las **funciones** (mismas pantallas; las marcadas como secreto, tip
 | `TURNSTILE_SECRET` (secreto) | el Secret Key de Turnstile |
 
 Si falta cualquiera de estas, las funciones responden "No se pudo completar" y
-no guardan nada (fallan cerradas).
+no guardan nada (fallan cerradas). El lienzo compartido usa la hoja y la carpeta
+privada de Drive que crea Apps Script; no requiere una variable nueva en Pages.
+
+La hoja `Topologia beta` guarda una única topología común con revisión
+optimista. Cada guardado compara la revisión para detectar escrituras
+simultáneas; la beta ofrece cargar la versión del equipo o publicar la local.
+El JSON se divide en celdas de menos de 40 000 caracteres. Las fotos de hasta
+550 KB se guardan como archivos privados en Drive y la topología solo conserva
+sus identificadores. No compartas los archivos de esa carpeta públicamente.
 
 **Custom domains → Set up a domain**: `systecad.yskrow.com`.
 
@@ -201,4 +214,7 @@ En `systecad.pages.dev` o en el dominio final:
 - Mandar un comentario con `=HYPERLINK("http://x")` y `<script>`: en la hoja queda como texto.
 - Un correo sin "sí" en Validador no ve los botones; si los fuerza desde el navegador, recibe "Tu correo no tiene permiso de validador".
 - El nombre que aparece en la hoja es el de la pestaña Tecnicos, aunque el navegador mande otro.
+- En dos sesiones aprobadas, los cambios y las fotos del lienzo aparecen en ambos dispositivos; al quitar una foto, deja de aparecer en la topología compartida.
+- Con dos sesiones editando a la vez, el segundo guardado recibe conflicto y la interfaz permite cargar lo del equipo o publicar la versión local.
+- Una foto no puede abrirse sin una sesión aprobada y no tiene enlace público de Google Drive.
 - La consola del navegador no muestra errores de CSP (incluido el widget de Turnstile).

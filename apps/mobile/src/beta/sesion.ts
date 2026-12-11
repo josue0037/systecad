@@ -9,6 +9,7 @@ import { alLienzoVisible } from "../topology-app/utils/posiciones";
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
 export const FORMATO_SESION = 1;
 const CLAVE = "systecad-beta-sesion";
+const CLAVE_REVISION = "systecad-beta-revision-compartida";
 /** Marca que la pestaña está viendo el ejemplo; la topología del técnico se queda intacta en CLAVE. */
 const CLAVE_EJEMPLO = "systecad-beta-ejemplo";
 const LISTAS = ["containerTypes", "configFieldKeys", "cableTypes", "protocols", "portTypes"] as const;
@@ -83,30 +84,67 @@ export function leerSesion(texto: string | null): { datos: Partial<Datos>; lista
   // lo que quedó fuera del lienzo (a la izquierda o arriba) vuelve a verse
   const { datos, recuperados } = alLienzoVisible({ ...(diagram ? { diagram: diagram as unknown as Datos["diagram"] } : {}),
     buildings: buildings as unknown as Datos["buildings"], containers: conFotos(containersRevisados) as unknown as Datos["containers"],
-    devices: conFotos(devicesRevisados) as unknown as Datos["devices"], connections: connections as unknown as Datos["connections"] });
+    devices: conFotos(devicesRevisados) as unknown as Datos["devices"], connections: conFotos(connections) as unknown as Datos["connections"] });
   return { datos, listas, recuperados };
 }
 
-/** Las fotos que el técnico agregue no se guardan: pesan y sessionStorage tiene ~5 MB. */
-function sinFotos<T extends object>(registro: Record<string, T>): Record<string, T> {
-  return Object.fromEntries(Object.entries(registro).map(([id, item]) =>
-    [id, { ...item, ...("photos" in item ? { photos: [] } : {}), ...("photo" in item ? { photo: undefined } : {}) }]));
+const fotoCompartida = (uri: unknown): uri is string => typeof uri === "string" && uri.startsWith("/api/topologia/foto?id=");
+
+/** No meter binarios locales al respaldo; las fotos compartidas solo guardan su URL privada. */
+function sinFotos<T extends object>(registro: Record<string, T>, conservarReferencias = false): Record<string, T> {
+  return Object.fromEntries(Object.entries(registro).map(([id, item]) => {
+    const copia = { ...item } as Record<string, unknown>;
+    if ("photos" in copia) copia.photos = conservarReferencias && Array.isArray(copia.photos)
+      ? copia.photos.filter((p): p is { id: string; uri: string } => esObjeto(p) && esTexto(p.id) && fotoCompartida(p.uri)) : [];
+    if ("photo" in copia && !(conservarReferencias && fotoCompartida(copia.photo))) delete copia.photo;
+    return [id, copia];
+  })) as Record<string, T>;
 }
 
-/** Contenedores y equipos siempre llevan su lista de fotos (vacía tras recargar). */
+/** Las fotos guardadas se conservan como referencias privadas atendidas por la beta. */
 const conFotos = (registro: Registro): Registro =>
-  Object.fromEntries(Object.entries(registro).map(([id, item]) => [id, { ...item, photos: [] }]));
+  Object.fromEntries(Object.entries(registro).map(([id, item]) => [id, { ...item, photos: Array.isArray(item.photos)
+    ? item.photos.filter((p): p is { id: string; uri: string } => esObjeto(p) && esTexto(p.id) && fotoCompartida(p.uri)) : [] }]));
 
-/** La topología de la pestaña tal como se guarda (sin fotos); también va adjunta al feedback. */
-export function instantanea() {
+/** El archivo y el feedback no incluyen fotos; sesión y sincronización guardan sus referencias privadas. */
+export function instantanea(incluirFotosCompartidas = false) {
   const d = useDataStore.getState();
   const c = useCatalogStore.getState();
   return {
     formato: FORMATO_SESION,
-    datos: { diagram: d.diagram, buildings: sinFotos(d.buildings), containers: sinFotos(d.containers),
-      devices: sinFotos(d.devices), connections: d.connections },
+    datos: { diagram: d.diagram, buildings: sinFotos(d.buildings, incluirFotosCompartidas), containers: sinFotos(d.containers, incluirFotosCompartidas),
+      devices: sinFotos(d.devices, incluirFotosCompartidas), connections: sinFotos(d.connections, incluirFotosCompartidas) },
     listas: Object.fromEntries(LISTAS.map(k => [k, c[k]])),
   };
+}
+
+/** Revisa y carga el estado común recibido del servidor en los stores de la beta. */
+export function cargarTopologiaCompartida(valor: unknown): number {
+  const texto = JSON.stringify(valor);
+  const previa = typeof texto === "string" ? leerSesion(texto) : null;
+  if (!previa) throw new Error("El lienzo compartido no tiene un formato válido.");
+  useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {}, ...previa.datos });
+  useCatalogStore.setState(previa.listas);
+  return previa.recuperados;
+}
+
+export function hayTopologiaLocal(): boolean {
+  const d = useDataStore.getState();
+  return Object.keys(d.buildings).length + Object.keys(d.containers).length + Object.keys(d.devices).length + Object.keys(d.connections).length > 0
+    || (d.diagram.name !== "Nuevo diagrama" || !!d.diagram.address || !!d.diagram.lat || !!d.diagram.lng);
+}
+
+export function revisionCompartidaLocal(): number | null {
+  try {
+    const valor = almacen()?.getItem(CLAVE_REVISION);
+    if (!valor) return null;
+    const n = Number(valor);
+    return Number.isSafeInteger(n) && n >= 0 ? n : null;
+  } catch { return null; }
+}
+
+export function marcarRevisionCompartida(revision: number) {
+  try { almacen()?.setItem(CLAVE_REVISION, String(revision)); } catch { /* la sincronización remota sigue funcionando */ }
 }
 
 export function escribirSesion(): boolean {
@@ -115,7 +153,7 @@ export function escribirSesion(): boolean {
   // lo que se mueva en el ejemplo no se guarda: siempre vuelve a su estado original
   if (viendoEjemplo()) return true;
   try {
-    s.setItem(CLAVE, JSON.stringify(instantanea()));
+    s.setItem(CLAVE, JSON.stringify(instantanea(true)));
     return true;
   } catch {
     return false;

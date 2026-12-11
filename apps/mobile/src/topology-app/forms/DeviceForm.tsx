@@ -13,6 +13,8 @@ import { DeviceConfigField, DeviceInstance, DeviceModel, DevicePort, DeviceStatu
 import { genId } from "../utils/id";
 import { agregarEliminador } from "../utils/eliminador";
 import { comprimirSiNecesario } from "../utils/image";
+import { esBeta } from "../../beta/catalogo";
+import { subirFotoTopologia } from "../../beta/api";
 import { TopologyIcon } from "../components/TopologyIcon";
 import { Plus, Search, X } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
@@ -128,8 +130,9 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
       const asset = result.assets[0];
       const mime = asset.mimeType ?? "image/jpeg";
       if (!asset.base64 || !["image/jpeg", "image/png", "image/webp"].includes(mime)) { setError("Selecciona una foto JPG, PNG o WebP."); return; }
-      const uri = await comprimirSiNecesario(`data:${mime};base64,${asset.base64}`);
-      if (uri.length > 750000) { setError("La foto es demasiado grande. Usa una imagen menor de 550 KB."); return; }
+      const data = await comprimirSiNecesario(`data:${mime};base64,${asset.base64}`);
+      if (data.length > 750000) { setError("La foto es demasiado grande. Usa una imagen menor de 550 KB."); return; }
+      const uri = esBeta ? (await subirFotoTopologia(data)).uri : data;
       setPhotos((p) => [...p, { id: genId("ph"), uri }]);
     } catch (e) {
       setError((e as { message?: string })?.message ?? "No se pudo cargar la foto.");
@@ -467,7 +470,9 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
 
       {/* ---------- Fotos de esta instancia (únicas por dispositivo) ---------- */}
       <Text style={styles.section}>Fotos de esta instancia</Text>
-      <Text style={styles.hint}>Fotos del equipo físico que está en esta ubicación. Son propias de cada dispositivo; la foto del catálogo es solo de referencia.</Text>
+      <Text style={styles.hint}>{esBeta
+        ? "Fotos del equipo físico en esta ubicación. Las ven los técnicos autorizados del lienzo; la foto del catálogo es solo de referencia."
+        : "Fotos del equipo físico que está en esta ubicación. Son propias de cada dispositivo; la foto del catálogo es solo de referencia."}</Text>
       {photos.map((p) => (
         <View key={p.id} style={styles.instancePhotoRow}>
           <Image source={{ uri: p.uri }} style={styles.instancePhoto} resizeMode="cover" accessibilityLabel="Foto de la instancia" />

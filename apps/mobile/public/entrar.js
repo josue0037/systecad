@@ -2,7 +2,7 @@
 // El servidor verifica el token de Google y que el correo esté aprobado.
 (function () {
   // versión de los términos: igual que functions/_lib/terminos.ts
-  var TERMINOS = '2026-10-14';
+  var TERMINOS = '2026-12-11';
   var mensaje = document.getElementById('mensaje');
   var acepto = document.getElementById('acepto');
   var boton = document.getElementById('boton-google');

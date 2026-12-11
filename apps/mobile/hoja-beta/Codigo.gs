@@ -32,6 +32,10 @@ function doPost(e) {
       case 'estado': return responder_(estado_(datos));
       case 'feedback': return responder_(feedback_(datos));
       case 'validacion': return responder_(validacion_(datos));
+      case 'topologia_leer': return responder_(topologiaLeer_(datos));
+      case 'topologia_guardar': return responder_(topologiaGuardar_(datos));
+      case 'topologia_foto_guardar': return responder_(topologiaFotoGuardar_(datos));
+      case 'topologia_foto_leer': return responder_(topologiaFotoLeer_(datos));
       case 'pendientes': return responder_(pendientes_());
       case 'marcar': return responder_(marcar_(datos));
       default: return responder_({ ok: false, error: 'acción desconocida' });
@@ -173,4 +177,145 @@ function marcar_(datos) {
     });
   } finally { candado.releaseLock(); }
   return { ok: true };
+}
+
+// El lienzo compartido se guarda en fragmentos porque Sheets limita el texto de cada celda.
+var TAMANO_FRAGMENTO_TOPOLOGIA = 40000;
+var MAXIMO_TOPOLOGIA = 5 * 1024 * 1024;
+var MAXIMO_FOTO = 750 * 1024;
+
+function hojaTopologia_(candadoTomado) {
+  var libro = SpreadsheetApp.getActiveSpreadsheet();
+  var hoja = libro.getSheetByName('Topologia beta');
+  if (!hoja) {
+    var candado = candadoTomado ? null : LockService.getScriptLock();
+    if (candado) candado.waitLock(10000);
+    try {
+      hoja = libro.getSheetByName('Topologia beta');
+      if (!hoja) {
+        hoja = libro.insertSheet('Topologia beta');
+        hoja.getRange(1, 1, 1, 4).setValues([['Revisión', 'Actualizado', 'Técnico', 'Fragmentos']]).setFontWeight('bold');
+        hoja.setFrozenRows(1);
+      }
+    } finally { if (candado) candado.releaseLock(); }
+  }
+  return hoja;
+}
+
+function autorizarTecnico_(correo) {
+  var t = tecnico_(correo_(correo));
+  if (!t.registrado) return null;
+  return t;
+}
+
+function estadoTopologia_(hojaExistente, candadoTomado) {
+  var hoja = hojaExistente || hojaTopologia_(candadoTomado);
+  if (hoja.getLastRow() < 2) return { revision: 0, topologia: null, autor: '', actualizado: '' };
+  var meta = hoja.getRange(2, 1, 1, Math.max(4, hoja.getLastColumn())).getValues()[0];
+  var cantidad = Number(meta[3]) || 0;
+  if (!cantidad) return { revision: Number(meta[0]) || 0, topologia: null, autor: String(meta[2] || ''), actualizado: String(meta[1] || '') };
+  var fragmentos = hoja.getRange(2, 5, 1, cantidad).getValues()[0];
+  var texto = fragmentos.map(String).join('');
+  return { revision: Number(meta[0]) || 0, topologia: JSON.parse(texto), autor: String(meta[2] || ''), actualizado: String(meta[1] || '') };
+}
+
+function topologiaLeer_(datos) {
+  if (!autorizarTecnico_(datos.correo)) return { ok: false, codigo: 'SIN_PERMISO', error: 'Tu correo ya no tiene acceso a la beta.' };
+  var candado = LockService.getScriptLock();
+  candado.waitLock(10000);
+  var estado;
+  try { estado = estadoTopologia_(null, true); } finally { candado.releaseLock(); }
+  estado.ok = true;
+  return estado;
+}
+
+function topologiaGuardar_(datos) {
+  var tecnico = autorizarTecnico_(datos.correo);
+  if (!tecnico) return { ok: false, codigo: 'SIN_PERMISO', error: 'Tu correo ya no tiene acceso a la beta.' };
+  if (!Number.isSafeInteger(datos.revision) || datos.revision < 0 || typeof datos.topologia !== 'string' || datos.topologia.length > MAXIMO_TOPOLOGIA) {
+    return { ok: false, error: 'La topología excede el tamaño permitido o no es válida.' };
+  }
+  var topologia;
+  try { topologia = JSON.parse(datos.topologia); } catch (_) { return { ok: false, error: 'La topología no es JSON válido.' }; }
+  if (!topologia || typeof topologia !== 'object' || Array.isArray(topologia)) return { ok: false, error: 'La topología no es válida.' };
+  var candado = LockService.getScriptLock();
+  candado.waitLock(10000);
+  try {
+    var hoja = hojaTopologia_(true);
+    var actual = estadoTopologia_(hoja, true);
+    if (actual.revision !== datos.revision) return { ok: true, conflicto: true, revision: actual.revision, autor: actual.autor, actualizado: actual.actualizado };
+    var texto = JSON.stringify(topologia);
+    var partes = [];
+    for (var i = 0; i < texto.length; i += TAMANO_FRAGMENTO_TOPOLOGIA) partes.push(texto.slice(i, i + TAMANO_FRAGMENTO_TOPOLOGIA));
+    var anchoAnterior = Math.max(0, hoja.getLastColumn() - 4);
+    if (anchoAnterior) hoja.getRange(2, 5, 1, anchoAnterior).clearContent();
+    hoja.getRange(2, 1, 1, 4 + partes.length).setValues([[actual.revision + 1, new Date().toISOString(), tecnico.nombre, partes.length].concat(partes)]);
+    return { ok: true, revision: actual.revision + 1, autor: tecnico.nombre, actualizado: new Date().toISOString() };
+  } finally { candado.releaseLock(); }
+}
+
+function topologiaFotoGuardar_(datos) {
+  var tecnico = autorizarTecnico_(datos.correo);
+  if (!tecnico) return { ok: false, codigo: 'SIN_PERMISO', error: 'Tu correo ya no tiene acceso a la beta.' };
+  if (['image/jpeg', 'image/png', 'image/webp'].indexOf(datos.mime) < 0 || typeof datos.base64 !== 'string' || datos.base64.length > MAXIMO_FOTO * 4 / 3 + 8) {
+    return { ok: false, error: 'La foto debe ser JPG, PNG o WebP de hasta 550 KB.' };
+  }
+  var bytes;
+  try { bytes = Utilities.base64Decode(datos.base64); } catch (_) { return { ok: false, error: 'La foto no es válida.' }; }
+  if (!bytes.length || bytes.length > MAXIMO_FOTO) return { ok: false, error: 'La foto debe pesar hasta 550 KB.' };
+  var blob = Utilities.newBlob(bytes, datos.mime, 'foto-topologia-' + Date.now());
+  var archivo = carpetaFotos_().createFile(blob);
+  archivo.setDescription('systecad-beta:' + correo_(datos.correo));
+  return { ok: true, id: archivo.getId() };
+}
+
+function carpetaFotos_() {
+  var propiedades = PropertiesService.getScriptProperties();
+  var id = propiedades.getProperty('CARPETA_FOTOS_ID');
+  if (id) {
+    try { return DriveApp.getFolderById(id); } catch (_) { propiedades.deleteProperty('CARPETA_FOTOS_ID'); }
+  }
+  var candado = LockService.getScriptLock();
+  candado.waitLock(10000);
+  try {
+    id = propiedades.getProperty('CARPETA_FOTOS_ID');
+    if (id) {
+      try { return DriveApp.getFolderById(id); } catch (_) { propiedades.deleteProperty('CARPETA_FOTOS_ID'); }
+    }
+    var carpeta = DriveApp.createFolder('Systecad beta · Fotos del lienzo compartido');
+    propiedades.setProperty('CARPETA_FOTOS_ID', carpeta.getId());
+    return carpeta;
+  } finally { candado.releaseLock(); }
+}
+
+/** Ejecutar una vez en Apps Script para aprobar el acceso privado a Drive antes de publicar. */
+function autorizarFotos() { return DriveApp.getRootFolder().getId(); }
+
+function topologiaFotoLeer_(datos) {
+  var correo = correo_(datos.correo);
+  if (!autorizarTecnico_(correo)) return { ok: false, codigo: 'SIN_PERMISO', error: 'Tu correo ya no tiene acceso a la beta.' };
+  if (typeof datos.id !== 'string' || !/^[a-zA-Z0-9_-]{10,100}$/.test(datos.id)) return { ok: false, error: 'La foto no es válida.' };
+  try {
+    var archivo = DriveApp.getFileById(datos.id);
+    if (archivo.getDescription() !== 'systecad-beta:' + correo && !topologiaTieneFoto_(leerEstadoTopologia_().topologia, datos.id)) {
+      return { ok: false, error: 'La foto no pertenece al lienzo compartido.' };
+    }
+    var mime = archivo.getMimeType();
+    if (['image/jpeg', 'image/png', 'image/webp'].indexOf(mime) < 0 || archivo.getSize() > MAXIMO_FOTO) return { ok: false, error: 'La foto no es válida.' };
+    return { ok: true, mime: mime, base64: Utilities.base64Encode(archivo.getBlob().getBytes()) };
+  } catch (_) { return { ok: false, error: 'No se encontró la foto.' }; }
+}
+
+function leerEstadoTopologia_() {
+  var candado = LockService.getScriptLock();
+  candado.waitLock(10000);
+  try { return estadoTopologia_(null, true); } finally { candado.releaseLock(); }
+}
+
+function topologiaTieneFoto_(valor, id) {
+  if (!valor || typeof valor !== 'object') return false;
+  if (Array.isArray(valor)) return valor.some(function (item) { return topologiaTieneFoto_(item, id); });
+  if (typeof valor.uri === 'string' && valor.uri.indexOf('/api/topologia/foto?id=' + encodeURIComponent(id)) >= 0) return true;
+  if (typeof valor.photo === 'string' && valor.photo.indexOf('/api/topologia/foto?id=' + encodeURIComponent(id)) >= 0) return true;
+  return Object.keys(valor).some(function (key) { return topologiaTieneFoto_(valor[key], id); });
 }
