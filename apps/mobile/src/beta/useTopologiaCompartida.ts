@@ -104,6 +104,8 @@ export function useTopologiaCompartida(activa: boolean) {
   useEffect(() => {
     if (!activa) {
       setEstado("paused");
+      // el aviso de conflicto es de Práctica: no se queda encima de un nodo o del ejemplo
+      setConflicto(null);
       return;
     }
     const ciclo = ++cicloSync.current;
@@ -132,7 +134,10 @@ export function useTopologiaCompartida(activa: boolean) {
       try {
         const remoto = await leerTopologiaCompartida();
         if (ciclo !== cicloSync.current || !vivo.current) return;
-        if (remoto.topologia && revisionCompartidaLocal() !== remoto.revision && hayTopologiaLocal()) {
+        // de vuelta a Práctica sin haber cambiado nada desde la última sincronización: solo se trae lo más nuevo
+        const reanuda = revision.current !== null && revision.current === revisionCompartidaLocal() && !sucia.current;
+        if (remoto.topologia && reanuda) aplicar(remoto);
+        else if (remoto.topologia && revisionCompartidaLocal() !== remoto.revision && hayTopologiaLocal()) {
           revision.current = remoto.revision;
           tieneConflicto = true;
           await leerConflicto(remoto, true);
