@@ -8,6 +8,8 @@ interface Props {
   seccion: Seccion;
   onSeccion: (s: Seccion) => void;
   plegada: boolean;
+  /** En tablet la barra va siempre plegada: no se muestra el botón para desplegarla. */
+  puedePlegar?: boolean;
   onPlegar: () => void;
   ejemplo: boolean;
   onVerEjemplo: () => void;
@@ -27,7 +29,7 @@ const SECCIONES: { id: Seccion; texto: string; Icono: typeof Share2; sub?: boole
 ];
 
 /** Escritorio: navegación a la izquierda, plegable a solo íconos para dejarle espacio al lienzo. */
-export default function BarraLateral({ seccion, onSeccion, plegada, onPlegar, ejemplo, onVerEjemplo, hayNovedades, onNovedades, onTutorial, usuario, onCerrarSesion }: Props) {
+export default function BarraLateral({ seccion, onSeccion, plegada, puedePlegar = true, onPlegar, ejemplo, onVerEjemplo, hayNovedades, onNovedades, onTutorial, usuario, onCerrarSesion }: Props) {
   const Plegar = plegada ? PanelLeftOpen : PanelLeftClose;
   const Item = ({ texto, Icono, activa, onPress, color = "#475569", id, sub, punto }: {
     texto: string; Icono: typeof Share2; activa?: boolean; onPress: () => void; color?: string; id: string; sub?: boolean; punto?: boolean;
@@ -42,11 +44,11 @@ export default function BarraLateral({ seccion, onSeccion, plegada, onPlegar, ej
 
   return (
     <View style={[styles.barra, { width: plegada ? 64 : 220 }]} testID="barra-lateral" accessibilityRole="menu">
-      <TouchableOpacity onPress={onPlegar} accessibilityRole="button" testID="barra-plegar"
+      {puedePlegar ? <TouchableOpacity onPress={onPlegar} accessibilityRole="button" testID="barra-plegar"
         accessibilityLabel={plegada ? "Mostrar barra lateral" : "Plegar barra lateral"} style={[styles.item, plegada && styles.itemPlegado]}>
         <Plegar size={18} color="#64748B" />
         {plegada ? null : <Text style={[styles.texto, { color: "#64748B" }]}>Plegar</Text>}
-      </TouchableOpacity>
+      </TouchableOpacity> : null}
       <View style={styles.grupo}>
         {SECCIONES.map(s => <Item key={s.id} texto={s.texto} Icono={s.Icono} sub={s.sub} id={`barra-${s.id}`}
           activa={seccion === s.id} onPress={() => onSeccion(s.id)} />)}
