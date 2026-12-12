@@ -144,7 +144,8 @@ export function cargarTopologiaCompartida(valor: unknown): number {
   const texto = JSON.stringify(valor);
   const previa = typeof texto === "string" ? leerSesion(texto) : null;
   if (!previa) throw new Error("El lienzo compartido no tiene un formato válido.");
-  useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {}, ...previa.datos });
+  // lo trae el servidor: no cuenta como "pusiste tu primer equipo" (no pide el Enterado)
+  cambiar(() => useDataStore.setState({ buildings: {}, containers: {}, devices: {}, connections: {}, ...previa.datos }));
   useCatalogStore.setState(previa.listas);
   return previa.recuperados;
 }

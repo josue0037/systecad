@@ -117,7 +117,6 @@ export default function BetaApp() {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [fichaComentada, setFichaComentada] = useState<string | null>(null);
   const [ejemplo, setEjemplo] = useState(false);
-  const sincronizacion = useTopologiaCompartida(listo && !ejemplo);
   // nodo compartido abierto en solo lectura (va con ejemplo = true: nada se guarda)
   const [compartido, setCompartido] = useState<CompartidoAbierto | null>(null);
   const reportes = useReportes(compartido?.id ?? null);
@@ -134,6 +133,9 @@ export default function BetaApp() {
   const [archivo, setArchivo] = useState(false);
   // Mis nodos: el nodo de campo abierto en el lienzo (null: Práctica) y cómo va su guardado
   const [nodo, setNodo] = useState<string | null>(null);
+  // El lienzo común del equipo es Práctica: con un nodo de campo, un borrador o el ejemplo abiertos no se sincroniza,
+  // para no subir el nodo al lienzo común ni ponerle encima el lienzo común.
+  const sincronizacion = useTopologiaCompartida(listo && !ejemplo && !nodo);
   const [guardadoNodo, setGuardadoNodo] = useState<"guardado" | "guardando" | "error">("guardado");
   const [versionNodos, setVersionNodos] = useState(0);
   const nombreDiagrama = useDataStore(s => s.diagram.name);
@@ -469,12 +471,53 @@ export default function BetaApp() {
       {conBarra ? <BarraLateral seccion={pestana} onSeccion={setPestana} plegada={barraPlegada} onPlegar={() => useUiStore.getState().alternarBarra()}
         ejemplo={ejemplo} onVerEjemplo={verEjemplo} hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()}
         onTutorial={() => setTutorial(true)} usuario={usuario?.nombre ?? null} onCerrarSesion={cerrarSesion} /> : null}
-    <View style={{ flex: 1, minHeight: 0, minWidth: 0 }}>      {completa ? null : <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
+    <View style={{ flex: 1, minHeight: 0, minWidth: 0, overflow: "hidden" }}>      {completa ? null : <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
           <Text style={{ flex: 1, fontSize: 11, color: sincronizacion.estado === "error" ? "#B91C1C" : "#6B7280" }} numberOfLines={1} accessibilityLabel={`Lienzo compartido: ${sincronizacion.estado}`}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}{sincronizacion.estado === "saved" ? " · Guardado" : sincronizacion.estado === "saving" ? " · Guardando…" : sincronizacion.estado === "loading" ? " · Cargando lienzo" : sincronizacion.estado === "error" ? " · Sin sincronizar" : ""}</Text>
-          {compartido ? <View testID="beta-compartido-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, maxWidth: compacto ? 120 : 340, borderRadius: 999, backgroundColor: "#CCFBF1" }}
+          {!compacto && !conBarra && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={verEjemplo} accessibilityRole="button" accessibilityLabel="Ver lienzo de ejemplo" testID="beta-ejemplo"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <Lightbulb size={16} color="#B45309" />
+            {angosta ? null : <Text style={{ color: "#B45309", fontWeight: "700" }}>Ver ejemplo</Text>}
+          </TouchableOpacity> : null}
+          {!compacto && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={() => setArchivo(true)} accessibilityRole="button" accessibilityLabel="Exportar o importar el lienzo" testID="beta-archivo"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <FolderOpen size={16} color="#1D4ED8" />
+            {angosta ? null : <Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Archivo</Text>}
+          </TouchableOpacity> : null}
+          {!compacto && pestana === "lienzo" && !ejemplo && !campo ? <TouchableOpacity onPress={limpiar} accessibilityRole="button" accessibilityLabel="Limpiar topología" testID="beta-limpiar"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <Eraser size={16} color="#B91C1C" />
+            {angosta ? null : <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Limpiar</Text>}
+          </TouchableOpacity> : null}
+          {!compacto && !conBarra ? <TouchableOpacity onPress={() => setPestana("nodos")} accessibilityRole="button" accessibilityLabel="Mis nodos" testID="beta-mis-nodos"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1,
+              borderColor: pestana === "nodos" ? "#1D4ED8" : "#E5E7EB", backgroundColor: pestana === "nodos" ? "#EFF6FF" : "#fff" }}>
+            <MapPin size={16} color="#1D4ED8" />
+            {angosta ? null : <Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Mis nodos</Text>}
+          </TouchableOpacity> : null}
+          {compacto || conBarra ? null : <TouchableOpacity onPress={() => abrirNovedades()} accessibilityRole="button"
+            accessibilityLabel={hayNovedades ? "Novedades (hay algo sin leer)" : "Novedades"} testID="beta-novedades"
+            style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <Sparkles size={16} color="#1D4ED8" />
+            {hayNovedades ? <View testID="beta-novedades-punto" style={{ position: "absolute", top: 6, right: 6, width: 9, height: 9, borderRadius: 5, backgroundColor: "#2563EB", borderWidth: 1.5, borderColor: "#fff" }} /> : null}
+          </TouchableOpacity>}
+          {compacto || conBarra ? null : <TouchableOpacity onPress={() => setTutorial(true)} accessibilityRole="button" accessibilityLabel="Ver el tutorial" testID="beta-tutorial"
+            style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <CircleHelp size={16} color="#374151" />
+          </TouchableOpacity>}
+          {compacto || conBarra ? null : <TouchableOpacity onPress={cerrarSesion}
+            accessibilityRole="button" accessibilityLabel="Cerrar sesión" testID="beta-salir"
+            style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
+            <LogOut size={16} color="#374151" />
+          </TouchableOpacity>}
+        </View>
+        {/* Barra de contexto (nodo compartido, ejemplo o nodo de campo) en su propia fila: se acomoda en varias
+            líneas si no cabe, para que sus botones nunca se salgan de la pantalla en el teléfono o la tablet. */}
+        {compartido || ejemplo || campo ? <View testID="beta-contexto" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: angosta ? 6 : 8,
+          paddingHorizontal: angosta ? 8 : 12, paddingTop: 8, minWidth: 0 }}>
+          {compartido ? <View testID="beta-compartido-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, flexShrink: 1, maxWidth: "100%", borderRadius: 999, backgroundColor: "#CCFBF1" }}
             accessibilityLabel={`Nodo compartido ${compartido.nombre}, versión ${compartido.version}, solo para ver`}>
             <Users size={14} color="#115E59" />
             <Text style={{ color: "#115E59", fontWeight: "700", fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
@@ -521,7 +564,7 @@ export default function BetaApp() {
           </TouchableOpacity> : null}
           {campo ? <TouchableOpacity onPress={() => setPestana("nodos")} accessibilityRole="button" testID="beta-nodo-abierto"
             accessibilityLabel={`Nodo abierto: ${nombreDiagrama}. ${guardadoNodo === "error" ? "No se pudo guardar" : guardadoNodo === "guardando" ? "Guardando" : "Guardado"}`}
-            style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, maxWidth: compacto ? 150 : 300, borderRadius: 999,
+            style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, flexShrink: 1, maxWidth: "100%", borderRadius: 999,
               backgroundColor: guardadoNodo === "error" ? "#FEE2E2" : "#DCFCE7" }}>
             <MapPin size={14} color={guardadoNodo === "error" ? "#B91C1C" : "#166534"} />
             <Text style={{ color: guardadoNodo === "error" ? "#B91C1C" : "#166534", fontWeight: "700", fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
@@ -553,43 +596,7 @@ export default function BetaApp() {
             <Undo2 size={16} color="#fff" />
             {compacto ? null : <Text style={{ color: "#fff", fontWeight: "700" }}>Salir</Text>}
           </TouchableOpacity> : null}
-          {!compacto && !conBarra && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={verEjemplo} accessibilityRole="button" accessibilityLabel="Ver lienzo de ejemplo" testID="beta-ejemplo"
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
-            <Lightbulb size={16} color="#B45309" />
-            {angosta ? null : <Text style={{ color: "#B45309", fontWeight: "700" }}>Ver ejemplo</Text>}
-          </TouchableOpacity> : null}
-          {!compacto && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={() => setArchivo(true)} accessibilityRole="button" accessibilityLabel="Exportar o importar el lienzo" testID="beta-archivo"
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
-            <FolderOpen size={16} color="#1D4ED8" />
-            {angosta ? null : <Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Archivo</Text>}
-          </TouchableOpacity> : null}
-          {!compacto && pestana === "lienzo" && !ejemplo && !campo ? <TouchableOpacity onPress={limpiar} accessibilityRole="button" accessibilityLabel="Limpiar topología" testID="beta-limpiar"
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
-            <Eraser size={16} color="#B91C1C" />
-            {angosta ? null : <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Limpiar</Text>}
-          </TouchableOpacity> : null}
-          {!compacto && !conBarra ? <TouchableOpacity onPress={() => setPestana("nodos")} accessibilityRole="button" accessibilityLabel="Mis nodos" testID="beta-mis-nodos"
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1,
-              borderColor: pestana === "nodos" ? "#1D4ED8" : "#E5E7EB", backgroundColor: pestana === "nodos" ? "#EFF6FF" : "#fff" }}>
-            <MapPin size={16} color="#1D4ED8" />
-            {angosta ? null : <Text style={{ color: "#1D4ED8", fontWeight: "700" }}>Mis nodos</Text>}
-          </TouchableOpacity> : null}
-          {compacto || conBarra ? null : <TouchableOpacity onPress={() => abrirNovedades()} accessibilityRole="button"
-            accessibilityLabel={hayNovedades ? "Novedades (hay algo sin leer)" : "Novedades"} testID="beta-novedades"
-            style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
-            <Sparkles size={16} color="#1D4ED8" />
-            {hayNovedades ? <View testID="beta-novedades-punto" style={{ position: "absolute", top: 6, right: 6, width: 9, height: 9, borderRadius: 5, backgroundColor: "#2563EB", borderWidth: 1.5, borderColor: "#fff" }} /> : null}
-          </TouchableOpacity>}
-          {compacto || conBarra ? null : <TouchableOpacity onPress={() => setTutorial(true)} accessibilityRole="button" accessibilityLabel="Ver el tutorial" testID="beta-tutorial"
-            style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
-            <CircleHelp size={16} color="#374151" />
-          </TouchableOpacity>}
-          {compacto || conBarra ? null : <TouchableOpacity onPress={cerrarSesion}
-            accessibilityRole="button" accessibilityLabel="Cerrar sesión" testID="beta-salir"
-            style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
-            <LogOut size={16} color="#374151" />
-          </TouchableOpacity>}
-        </View>
+        </View> : null}
         {conBarra ? <View style={{ height: 8 }} /> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, width: "100%" }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">          {PESTANAS.map(({ id, texto, Icono }) => {
             const activa = pestana === id;
             return <TouchableOpacity key={id} onPress={() => setPestana(id)} accessibilityRole="tab" accessibilityState={{ selected: activa }} testID={`pestana-${id}`}
