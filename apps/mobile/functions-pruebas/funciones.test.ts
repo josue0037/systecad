@@ -248,6 +248,8 @@ describe('/api/feedback', () => {
     assert.match(await codigo(), /código H4/);
     respuestaHoja = { ok: false, error: 'acción desconocida' };
     assert.match(await codigo(), /código H5/);
+    const conId = (await (await feedback({ request: await peticion(feedbackValido, await cookie()), env: { ...env, HOJA_URL: 'https://script.google.com/macros/s/AKfycbXYZ123abc456/exec' } })).json() as { error: string }).error;
+    assert.match(conId, /código H5, implementación …abc456\)/);
   });
   test('el límite diario de la hoja llega como 429', async () => {
     respuestaHoja = { ok: false, codigo: 'LIMITE', error: 'Llegaste al límite de 20 envíos por día.' };
