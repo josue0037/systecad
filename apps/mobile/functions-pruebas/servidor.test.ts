@@ -1,11 +1,13 @@
-// Feedback y validaciones con servidor propio (SERVIDOR_URL + SERVIDOR_CLAVE).
-// La hoja sigue diciendo nombre y permiso; lo demás se guarda en el servidor.
+// Todo va al servidor propio (SERVIDOR_URL + SERVIDOR_CLAVE): la lista de
+// técnicos (nombre y permiso), feedback, validaciones, nodos y el lienzo de Práctica.
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 import { COOKIE, firmarSesion } from '../functions/_lib/sesion.ts';
 import { onRequestPost as feedback } from '../functions/api/feedback.ts';
 import { onRequestPost as validacion } from '../functions/api/validacion.ts';
 import { onRequestGet as estado } from '../functions/api/estado.ts';
+import { onRequestGet as practicaGet, onRequestPut as practicaPut } from '../functions/api/topologia.ts';
+import { onRequestGet as fotoGet, onRequestPost as fotoPost } from '../functions/api/topologia/foto.ts';
 import { onRequestGet as nodosGet, onRequestPost as nodosPost } from '../functions/api/nodos/[[ruta]].ts';
 
 const SECRETO = 's'.repeat(40);
@@ -13,11 +15,11 @@ const ORIGEN = 'https://systecad.yskrow.com';
 const SLUG = 'bateria-agm-12v-100ah-pl100d12v2';
 const SERVIDOR = 'https://datos.example';
 const CLAVE = 'c'.repeat(40);
-const env = { SESION_SECRETO: SECRETO, HOJA_URL: 'https://hoja.example/exec', HOJA_CLAVE: 'secreta', TURNSTILE_SECRET: 'ts', SERVIDOR_URL: `${SERVIDOR}/`, SERVIDOR_CLAVE: CLAVE };
+const env = { SESION_SECRETO: SECRETO, TURNSTILE_SECRET: 'ts', SERVIDOR_URL: `${SERVIDOR}/`, SERVIDOR_CLAVE: CLAVE };
 
 interface Llamada { url: string; metodo: string; auth?: string | null; cuerpo?: Record<string, unknown>; tecnico?: (string | null)[] }
 const llamadas: Llamada[] = [];
-let tecnico: Record<string, unknown> = { ok: true, registrado: true, nombre: 'Ana López', validador: true, pendientes: [{ ficha: 'de-la-hoja', decision: 'VALIDAR', nombre: 'X' }] };
+let tecnico: Record<string, unknown> = { ok: true, registrado: true, nombre: 'Ana López', validador: true, terminos: '' };
 let respuestaServidor: () => Response = () => Response.json({ ok: true });
 globalThis.fetch = (async (entrada: RequestInfo | URL, init?: RequestInit) => {
   const url = String(entrada);
@@ -25,7 +27,7 @@ globalThis.fetch = (async (entrada: RequestInfo | URL, init?: RequestInit) => {
   const headers = new Headers(init?.headers);
   llamadas.push({ url, metodo: init?.method ?? 'GET', auth: headers.get('authorization'), cuerpo: init?.body ? JSON.parse(String(init.body)) : undefined,
     tecnico: [headers.get('x-systecad-correo'), headers.get('x-systecad-nombre'), headers.get('x-systecad-validador')] });
-  if (url.startsWith('https://hoja.example')) return Response.json(tecnico);
+  if (url === `${SERVIDOR}/api/beta/tecnicos/estado`) return Response.json(tecnico);
   if (url.startsWith('https://datos.example')) return respuestaServidor();
   throw new Error(`fetch inesperado ${url}`);
 }) as typeof fetch;
@@ -34,26 +36,33 @@ const cookie = async () => `${COOKIE}=${await firmarSesion('tecnico@ejemplo.com'
 const peticion = async (cuerpo: unknown) => new Request(`${ORIGEN}/api/x`, {
   method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGEN, cookie: await cookie() }, body: JSON.stringify(cuerpo),
 });
-const alServidor = () => llamadas.filter(l => l.url.startsWith(SERVIDOR));
+/** Lo que va al servidor además de preguntar quién es el técnico */
+const alServidor = () => llamadas.filter(l => l.url.startsWith(SERVIDOR) && !l.url.endsWith('/tecnicos/estado'));
 
 beforeEach(() => {
   llamadas.length = 0;
-  tecnico = { ok: true, registrado: true, nombre: 'Ana López', validador: true, pendientes: [{ ficha: 'de-la-hoja', decision: 'VALIDAR', nombre: 'X' }] };
+  tecnico = { ok: true, registrado: true, nombre: 'Ana López', validador: true, terminos: '' };
   respuestaServidor = () => Response.json({ ok: true });
 });
 
-describe('con servidor propio', () => {
-  test('el feedback va al servidor con la clave, el correo de la sesión y el nombre de Tecnicos', async () => {
+describe('servidor propio', () => {
+  test('quién es el técnico se pregunta al servidor con la clave y el correo de la sesión', async () => {
+    await feedback({ request: await peticion({ tipo: 'error', texto: 'x', turnstile: 't', version: '0.17.0' }), env });
+    const [t] = llamadas.filter(l => l.url.endsWith('/tecnicos/estado'));
+    assert.equal(t.auth, `Bearer ${CLAVE}`);
+    assert.deepEqual(t.cuerpo, { correo: 'tecnico@ejemplo.com' });
+  });
+
+  test('el feedback va al servidor con la clave, el correo de la sesión y el nombre registrado', async () => {
     const r = await feedback({ request: await peticion({ tipo: 'error', texto: '=HYPERLINK("x")', turnstile: 't', version: '0.17.0', nombre: 'Otro' }), env });
     assert.equal(r.status, 200);
     const [s] = alServidor();
     assert.equal(s.url, `${SERVIDOR}/api/beta/feedback`);
     assert.equal(s.auth, `Bearer ${CLAVE}`);
     assert.deepEqual([s.cuerpo?.correo, s.cuerpo?.nombre, s.cuerpo?.texto], ['tecnico@ejemplo.com', 'Ana López', '=HYPERLINK("x")']);
-    assert.equal(llamadas.filter(l => l.cuerpo?.accion === 'feedback').length, 0, 'no se escribe en la hoja');
   });
 
-  test('la validación pide permiso a la hoja y se guarda en el servidor', async () => {
+  test('la validación pide permiso al servidor y se guarda en el servidor', async () => {
     const r = await validacion({ request: await peticion({ ficha: SLUG, decision: 'RECHAZAR', motivo: 'Faltan puertos' }), env });
     assert.equal(r.status, 200);
     const [s] = alServidor();
@@ -61,7 +70,7 @@ describe('con servidor propio', () => {
     assert.deepEqual([s.cuerpo?.nombre, s.cuerpo?.decision, s.cuerpo?.motivo], ['Ana López', 'RECHAZAR', 'Faltan puertos']);
   });
 
-  test('sin "sí" en Validador: 403 y el servidor no recibe nada', async () => {
+  test('sin permiso de validador: 403 y el servidor no recibe nada', async () => {
     tecnico = { ...tecnico, validador: false };
     const r = await validacion({ request: await peticion({ ficha: SLUG, decision: 'VALIDAR' }), env });
     assert.equal(r.status, 403);
@@ -87,11 +96,11 @@ describe('con servidor propio', () => {
     assert.equal((await feedback({ request: await peticion({ tipo: 'error', texto: 'x', turnstile: 't' }), env })).status, 429);
   });
 
-  test('sin SERVIDOR_CLAVE todo sigue yendo a la hoja', async () => {
+  test('sin SERVIDOR_CLAVE: 500 C1 y no se guarda nada', async () => {
     const r = await feedback({ request: await peticion({ tipo: 'error', texto: 'x', turnstile: 't' }), env: { ...env, SERVIDOR_CLAVE: undefined } });
-    assert.equal(r.status, 200);
-    assert.equal(alServidor().length, 0);
-    assert.equal(llamadas.filter(l => l.cuerpo?.accion === 'feedback').length, 1);
+    assert.equal(r.status, 500);
+    assert.match(await r.text(), /código C1/);
+    assert.equal(llamadas.filter(l => !l.url.includes('turnstile')).length, 0);
   });
 });
 
@@ -102,7 +111,7 @@ describe('nodos compartidos', () => {
     request: new Request(`${ORIGEN}/api/nodos/${ruta.join('/')}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGEN, cookie: await cookie(), ...extra }, body: JSON.stringify(cuerpo) }),
     env, params: { ruta } });
 
-  test('reenvía con la clave y el técnico verificado (nombre y permiso de la hoja)', async () => {
+  test('reenvía con la clave y el técnico verificado (nombre y permiso registrados)', async () => {
     respuestaServidor = () => Response.json({ ok: true, nodos: [{ id: ID, nombre: 'Torre' }] });
     const r = await leer([]);
     assert.equal(r.status, 200);
@@ -136,7 +145,7 @@ describe('nodos compartidos', () => {
     assert.equal(alServidor().length, 1);
   });
 
-  test('si ya no está en Tecnicos: 401', async () => {
+  test('si ya no está en la lista de técnicos: 401', async () => {
     tecnico = { ok: true, registrado: false };
     assert.equal((await leer([])).status, 401);
     assert.equal(alServidor().length, 0);
@@ -186,9 +195,59 @@ describe('nodos compartidos', () => {
       assert.equal((await escribir(ruta, { motivo: 'x' })).status, 404, ruta.join('/'));
   });
 
-  test('sin servidor configurado: 503 con un mensaje claro', async () => {
+  test('sin servidor configurado: 500 C1', async () => {
     const r = await nodosGet({ request: new Request(`${ORIGEN}/api/nodos`, { headers: { cookie: await cookie() } }), env: { ...env, SERVIDOR_URL: undefined }, params: {} });
-    assert.equal(r.status, 503);
-    assert.match(((await r.json()) as { error: string }).error, /todavía no están disponibles/);
+    assert.equal(r.status, 500);
+    assert.match(await r.text(), /código C1/);
+  });
+});
+
+describe('lienzo común de Práctica', () => {
+  const FOTO = '3c4d5e6f-3333-4444-8555-b66677788899';
+  const pedir = async (ruta: string, init: RequestInit = {}) => new Request(`${ORIGEN}${ruta}`, { ...init, headers: { 'content-type': 'application/json', origin: ORIGEN, cookie: await cookie(), ...(init.headers as Record<string, string> ?? {}) } });
+
+  test('leer pide la topología al servidor y la devuelve sin "ok"', async () => {
+    respuestaServidor = () => Response.json({ ok: true, revision: 4, topologia: { a: 1 }, autor: 'Luis', actualizado: '2026-12-14T00:00:00.000Z' });
+    const r = await practicaGet({ request: await pedir('/api/topologia'), env });
+    assert.deepEqual(await r.json(), { revision: 4, topologia: { a: 1 }, autor: 'Luis', actualizado: '2026-12-14T00:00:00.000Z' });
+    assert.deepEqual(alServidor().map(l => [l.url, l.metodo]), [[`${SERVIDOR}/api/beta/practica`, 'GET']]);
+  });
+
+  test('guardar manda revisión, topología y quién guarda; un conflicto llega como 409', async () => {
+    respuestaServidor = () => Response.json({ ok: true, revision: 5, autor: 'Ana López', actualizado: 'x' });
+    const r = await practicaPut({ request: await pedir('/api/topologia', { method: 'PUT', body: JSON.stringify({ revision: 4, topologia: { b: 2 } }) }), env });
+    assert.equal(r.status, 200);
+    const [s] = alServidor();
+    assert.deepEqual([s.url, s.metodo, s.cuerpo], [`${SERVIDOR}/api/beta/practica`, 'POST', { revision: 4, topologia: { b: 2 } }]);
+    assert.deepEqual(s.tecnico, ['tecnico@ejemplo.com', encodeURIComponent('Ana López'), '1']);
+    respuestaServidor = () => Response.json({ ok: true, conflicto: true, revision: 6, autor: 'Luis', actualizado: 'y' });
+    assert.equal((await practicaPut({ request: await pedir('/api/topologia', { method: 'PUT', body: JSON.stringify({ revision: 4, topologia: { b: 2 } }) }), env })).status, 409);
+  });
+
+  test('revisión o topología no válidas: 400 sin llegar al servidor; sin registro, 401', async () => {
+    for (const cuerpo of [{ revision: -1, topologia: {} }, { revision: 1, topologia: [] }, { revision: '1', topologia: {} }])
+      assert.equal((await practicaPut({ request: await pedir('/api/topologia', { method: 'PUT', body: JSON.stringify(cuerpo) }), env })).status, 400);
+    assert.equal(alServidor().length, 0);
+    tecnico = { ok: true, registrado: false };
+    assert.equal((await practicaGet({ request: await pedir('/api/topologia'), env })).status, 401);
+    assert.equal(alServidor().length, 0);
+  });
+
+  test('una foto se sube al servidor y se sirve como imagen privada', async () => {
+    respuestaServidor = () => Response.json({ ok: true, id: FOTO });
+    const r = await fotoPost({ request: await pedir('/api/topologia/foto', { method: 'POST', body: JSON.stringify({ data: 'data:image/jpeg;base64,/9j/AA==' }) }), env });
+    assert.deepEqual(await r.json(), { id: FOTO, uri: `/api/topologia/foto?id=${FOTO}` });
+    assert.equal(alServidor()[0].url, `${SERVIDOR}/api/beta/practica/fotos`);
+    assert.equal((await fotoPost({ request: await pedir('/api/topologia/foto', { method: 'POST', body: JSON.stringify({ data: 'data:image/gif;base64,AA==' }) }), env })).status, 400);
+
+    respuestaServidor = () => Response.json({ ok: true, mime: 'image/jpeg', base64: Buffer.from([0xff, 0xd8, 1]).toString('base64') });
+    const f = await fotoGet({ request: await pedir(`/api/topologia/foto?id=${FOTO}`), env });
+    assert.equal(f.status, 200);
+    assert.equal(f.headers.get('content-type'), 'image/jpeg');
+    assert.match(f.headers.get('cache-control') ?? '', /^private/);
+    assert.deepEqual([...new Uint8Array(await f.arrayBuffer())], [0xff, 0xd8, 1]);
+    respuestaServidor = () => Response.json({ ok: false, error: 'No se encontró la foto.' }, { status: 404 });
+    assert.equal((await fotoGet({ request: await pedir(`/api/topologia/foto?id=${FOTO}`), env })).status, 404);
+    assert.equal((await fotoGet({ request: await pedir('/api/topologia/foto?id=../x'), env })).status, 404);
   });
 });

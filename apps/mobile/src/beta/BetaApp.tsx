@@ -63,15 +63,14 @@ const textoRecuperados = (n: number) => !n ? "" : n === 1
   : ` ${n} elementos estaban fuera del lienzo y se regresaron a la vista.`;
 
 /** Beta web: lienzo, catálogo y feedback, con la topología guardada en la pestaña. */
-/** Qué hacer según el código que devuelve el servidor (tabla en docs/beta/configuracion.md). */
+/** Qué hacer según el código que devuelve el servidor (tabla en docs/beta/servidor-local.md). */
 function pistaSync(detalle: string | null): string | null {
   const codigo = detalle?.match(/código (\w+)/)?.[1];
-  if (codigo === "H5") return "El Apps Script de la hoja es una versión vieja. Pega hoja-beta/Codigo.gs y publica una versión nueva (Implementar → Administrar implementaciones → editar → Nueva versión).";
-  if (codigo === "H2") return "El Apps Script no devolvió datos: suele faltar aceptar sus permisos nuevos o publicarlo para \"Cualquier usuario\".";
-  if (codigo === "H3") return "La clave del Apps Script no coincide con HOJA_CLAVE en Cloudflare.";
-  if (codigo === "H1") return "HOJA_URL no apunta a la implementación vigente del Apps Script (/exec).";
-  if (codigo === "H4") return "El Apps Script falló por dentro: revisa Apps Script → Ejecuciones.";
-  if (codigo === "C1") return "Falta una variable en Cloudflare (HOJA_URL o HOJA_CLAVE).";
+  if (codigo === "S1") return "El servidor no contestó o respondió con error: revisa docker compose ps y docker compose logs api.";
+  if (codigo === "S2") return "Cloudflare no llegó al servidor: el túnel está caído (docker compose logs tunel).";
+  if (codigo === "S3") return "SERVIDOR_CLAVE en Cloudflare no coincide con BETA_CLAVE del servidor.";
+  if (codigo === "S4") return "El servidor no aceptó los datos: revisa docker compose logs api.";
+  if (codigo === "C1") return "Falta una variable en Cloudflare (SERVIDOR_URL o SERVIDOR_CLAVE).";
   return null;
 }
 

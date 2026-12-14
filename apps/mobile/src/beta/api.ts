@@ -3,7 +3,7 @@
 import { ACTUAL, COMMIT } from "./novedades";
 
 export interface Pendiente { ficha: string; decision: "VALIDAR" | "RECHAZAR"; nombre: string }
-/** Lo pone el servidor según la sesión (Google + pestaña Tecnicos); el nombre es el registrado para ese correo. */
+/** Lo pone el servidor según la sesión (Google + lista de técnicos del servidor); el nombre es el registrado para ese correo. */
 export interface Usuario { correo: string; nombre: string; validador: boolean; pendientes: Pendiente[] }
 export type Resultado = { ok: true } | { ok: false; mensaje: string };
 export interface TopologiaCompartida { revision: number; topologia: unknown | null; autor: string; actualizado: string }

@@ -40,7 +40,7 @@ function ficha(o: Objeto, requerida: boolean): string | undefined {
   return slug;
 }
 
-// El nombre no se acepta del navegador: lo pone la hoja según el correo de la sesión.
+// El nombre no se acepta del navegador: lo pone el servidor según el correo de la sesión.
 const comunes = (o: Objeto) => ({
   version: texto(o, 'version', 40, false) ?? 'desconocida',
   turnstile: texto(o, 'turnstile', 4096, false),
@@ -68,13 +68,4 @@ export function leerValidacion(cuerpo: unknown) {
   const datos = { ...comunes(cuerpo), ficha: ficha(cuerpo, true)!, decision, motivo: texto(cuerpo, 'motivo', 1000, decision === 'RECHAZAR') };
   if (estadoFicha(datos.ficha) !== 'EN_REVISION') throw new EntradaInvalida('esa ficha no está en revisión');
   return datos;
-}
-
-/**
- * Google Sheets interpreta como fórmula lo que empieza con = + - @ o tabulador.
- * Se antepone un apóstrofo para que siempre quede como texto.
- */
-export function celda(valor: string | undefined): string {
-  if (!valor) return '';
-  return /^[=+\-@\t\r]/.test(valor) ? `'${valor}` : valor;
 }

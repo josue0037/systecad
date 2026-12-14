@@ -4,7 +4,7 @@ import { beforeEach, describe, test } from 'node:test';
 import { olvidarLlaves } from '../functions/_lib/jwt.ts';
 import { verificarGoogle } from '../functions/_lib/google.ts';
 import { COOKIE, firmarSesion, leerSesion } from '../functions/_lib/sesion.ts';
-import { celda, leerFeedback, leerValidacion } from '../functions/_lib/entrada.ts';
+import { leerFeedback, leerValidacion } from '../functions/_lib/entrada.ts';
 import { onRequestPost as feedback } from '../functions/api/feedback.ts';
 import { onRequestPost as validacion } from '../functions/api/validacion.ts';
 import { onRequestGet as estado } from '../functions/api/estado.ts';
@@ -34,17 +34,17 @@ const ahora = Date.now();
 const google = (extra: Record<string, unknown> = {}) => ({ aud: CLIENTE, iss: 'https://accounts.google.com', email: 'Tecnico@Ejemplo.com', email_verified: true, name: 'Téc', exp: ahora / 1000 + 600, ...extra });
 
 const llamadas: { url: string; cuerpo?: Record<string, unknown> }[] = [];
-let respuestaHoja: Record<string, unknown> = { ok: true };
+let respuestaServidor: Record<string, unknown> = { ok: true };
 let turnstileOk = true;
 globalThis.fetch = (async (entrada: RequestInfo | URL, init?: RequestInit) => {
   const url = String(entrada);
   if (url === 'https://www.googleapis.com/oauth2/v3/certs') return Response.json({ keys: [{ ...jwk, kid: 'k1' }] });
   if (url.includes('turnstile')) return Response.json({ success: turnstileOk });
-  llamadas.push({ url, cuerpo: JSON.parse(String(init?.body)) });
-  return Response.json(respuestaHoja);
+  llamadas.push({ url, cuerpo: init?.body ? JSON.parse(String(init.body)) : undefined });
+  return Response.json(respuestaServidor);
 }) as typeof fetch;
 
-const env = { GOOGLE_CLIENT_ID: CLIENTE, SESION_SECRETO: SECRETO, HOJA_URL: 'https://hoja.example/exec', HOJA_CLAVE: 'secreta', TURNSTILE_SECRET: 'ts' };
+const env = { GOOGLE_CLIENT_ID: CLIENTE, SESION_SECRETO: SECRETO, SERVIDOR_URL: 'https://datos.example', SERVIDOR_CLAVE: 'c'.repeat(40), TURNSTILE_SECRET: 'ts' };
 const cookie = async (correo = 'tecnico@ejemplo.com', secreto = SECRETO) => `${COOKIE}=${await firmarSesion(correo, secreto)}`;
 async function peticion(cuerpo: unknown, galleta?: string, extra: Record<string, string> = {}, ruta = '/api/x') {
   return new Request(`${ORIGEN}${ruta}`, {
@@ -53,9 +53,10 @@ async function peticion(cuerpo: unknown, galleta?: string, extra: Record<string,
     body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo),
   });
 }
+const ESTADO = 'https://datos.example/api/beta/tecnicos/estado';
 const feedbackValido = { tipo: 'error', texto: 'No conecta', turnstile: 'tok', version: '0.1.0' };
 
-beforeEach(() => { olvidarLlaves(); llamadas.length = 0; respuestaHoja = { ok: true }; turnstileOk = true; });
+beforeEach(() => { olvidarLlaves(); llamadas.length = 0; respuestaServidor = { ok: true }; turnstileOk = true; });
 
 describe('token de Google', () => {
   test('acepta un token firmado y devuelve el correo en minúsculas', async () => {
@@ -117,7 +118,7 @@ describe('puerta (middleware)', () => {
 
 describe('entrar', () => {
   test('correo aprobado: deja cookie HttpOnly, Secure y SameSite=Strict', async () => {
-    respuestaHoja = { ok: true, registrado: true };
+    respuestaServidor = { ok: true, registrado: true };
     const r = await entrar({ request: await peticion({ credencial: await firmar(google()), acepto: TERMINOS_VERSION }), env });
     assert.equal(r.status, 200);
     const galleta = r.headers.get('set-cookie') ?? '';
@@ -125,8 +126,8 @@ describe('entrar', () => {
     assert.equal(llamadas[0].cuerpo?.correo, 'tecnico@ejemplo.com');
     assert.equal(llamadas[0].cuerpo?.acepto, TERMINOS_VERSION);
   });
-  test('una versión de términos que no es la vigente: 400 y no consulta la hoja', async () => {
-    respuestaHoja = { ok: true, registrado: true, terminos: TERMINOS_VERSION };
+  test('una versión de términos que no es la vigente: 400 y no consulta al servidor', async () => {
+    respuestaServidor = { ok: true, registrado: true, terminos: TERMINOS_VERSION };
     for (const acepto of [true, '2020-01-01', '']) {
       const r = await entrar({ request: await peticion({ credencial: await firmar(google()), acepto }), env });
       assert.equal(r.status, 400);
@@ -134,8 +135,8 @@ describe('entrar', () => {
     }
     assert.equal(llamadas.length, 0);
   });
-  test('ya aceptó la versión vigente: entra sin la casilla y la hoja no anota de nuevo', async () => {
-    respuestaHoja = { ok: true, registrado: true, nombre: 'Téc', terminos: TERMINOS_VERSION };
+  test('ya aceptó la versión vigente: entra sin la casilla y el servidor no anota de nuevo', async () => {
+    respuestaServidor = { ok: true, registrado: true, nombre: 'Téc', terminos: TERMINOS_VERSION };
     const r = await entrar({ request: await peticion({ credencial: await firmar(google()) }), env });
     assert.equal(r.status, 200);
     assert.deepEqual(await r.json(), { ok: true, nombre: 'Téc', correo: 'tecnico@ejemplo.com' });
@@ -144,7 +145,7 @@ describe('entrar', () => {
   });
   test('primera vez o términos nuevos: 409 TERMINOS y sin cookie hasta marcar la casilla', async () => {
     for (const terminos of [undefined, '', '2020-01-01']) {
-      respuestaHoja = { ok: true, registrado: true, terminos };
+      respuestaServidor = { ok: true, registrado: true, terminos };
       const r = await entrar({ request: await peticion({ credencial: await firmar(google()) }), env });
       assert.equal(r.status, 409);
       assert.equal((await r.json() as { codigo: string }).codigo, 'TERMINOS');
@@ -152,11 +153,11 @@ describe('entrar', () => {
     }
   });
   test('correo no aprobado sin casilla: 403 (no se le piden términos)', async () => {
-    respuestaHoja = { ok: true, registrado: false };
+    respuestaServidor = { ok: true, registrado: false };
     assert.equal((await entrar({ request: await peticion({ credencial: await firmar(google()) }), env })).status, 403);
   });
   test('mantener la sesión abierta: cookie y firma de 30 días', async () => {
-    respuestaHoja = { ok: true, registrado: true, terminos: TERMINOS_VERSION };
+    respuestaServidor = { ok: true, registrado: true, terminos: TERMINOS_VERSION };
     const r = await entrar({ request: await peticion({ credencial: await firmar(google()), mantener: true }), env });
     const galleta = r.headers.get('set-cookie') ?? '';
     assert.match(galleta, /Max-Age=2592000; HttpOnly; Secure; SameSite=Strict$/);
@@ -171,18 +172,17 @@ describe('entrar', () => {
     assert.match(js, new RegExp(`var TERMINOS = '${TERMINOS_VERSION}'`));
   });
   test('correo no aprobado: 403 y sin cookie', async () => {
-    respuestaHoja = { ok: true, registrado: false };
+    respuestaServidor = { ok: true, registrado: false };
     const r = await entrar({ request: await peticion({ credencial: await firmar(google()), acepto: TERMINOS_VERSION }), env });
     assert.equal(r.status, 403);
     assert.equal(r.headers.get('set-cookie'), null);
   });
   test('variables pegadas con espacios o salto de línea siguen funcionando', async () => {
-    respuestaHoja = { ok: true, registrado: true };
+    respuestaServidor = { ok: true, registrado: true };
     const sucio = Object.fromEntries(Object.entries(env).map(([k, v]) => [k, ` ${v}\n`]));
     const r = await entrar({ request: await peticion({ credencial: await firmar(google()), acepto: TERMINOS_VERSION }), env: sucio });
     assert.equal(r.status, 200);
-    assert.equal(llamadas[0].url, env.HOJA_URL);
-    assert.equal(llamadas[0].cuerpo?.clave, env.HOJA_CLAVE);
+    assert.equal(llamadas[0].url, ESTADO);
     assert.deepEqual(await (await config({ request: new Request(`${ORIGEN}/api/config`), env: sucio })).json(), { googleClientId: CLIENTE });
     assert.equal((await config({ request: new Request(`${ORIGEN}/api/config`), env: { GOOGLE_CLIENT_ID: ' \n' } })).status, 500);
   });
@@ -206,21 +206,16 @@ describe('entrada', () => {
     assert.throws(() => leerValidacion({ ficha: SLUG, decision: 'RECHAZAR' }));
     assert.throws(() => leerValidacion({ ficha: SLUG, decision: 'ADMIN' }));
   });
-  test('celda: nada se guarda como fórmula', () => {
-    assert.equal(celda('=HYPERLINK("http://x")'), `'=HYPERLINK("http://x")`);
-    for (const v of ['+1', '-1', '@a', '\tx']) assert.ok(celda(v).startsWith("'"));
-    assert.equal(celda('<script>alert(1)</script>'), '<script>alert(1)</script>');
-  });
 });
 
 describe('/api/feedback', () => {
   test('quién lo manda sale de la sesión: correo y nombre del cuerpo se ignoran', async () => {
     const r = await feedback({ request: await peticion({ ...feedbackValido, correo: 'josue@ejemplo.com', nombre: 'Josue' }, await cookie()), env });
     assert.equal(r.status, 200);
-    assert.equal(llamadas.length, 1);
-    assert.equal(llamadas[0].cuerpo?.correo, 'tecnico@ejemplo.com');
-    assert.equal(llamadas[0].cuerpo?.clave, 'secreta');
-    assert.equal(llamadas[0].cuerpo?.nombre, undefined);
+    assert.deepEqual(llamadas.map(l => l.url), [ESTADO, 'https://datos.example/api/beta/feedback']);
+    assert.equal(llamadas[1].cuerpo?.correo, 'tecnico@ejemplo.com');
+    // sin nombre registrado firma con el correo, nunca con lo que manda el navegador
+    assert.equal(llamadas[1].cuerpo?.nombre, 'tecnico@ejemplo.com');
   });
   test('sin sesión 401, otro sitio 403, sin Turnstile 403, cuerpo grande 413, no JSON 400', async () => {
     const galleta = await cookie();
@@ -240,39 +235,37 @@ describe('/api/feedback', () => {
     assert.doesNotMatch(texto, /TURNSTILE/);
     assert.match(texto, /código C1/);
   });
-  test('las fallas de la hoja dicen su código y nada más', async () => {
-    const codigo = async () => (await (await feedback({ request: await peticion(feedbackValido, await cookie()), env })).json() as { error: string }).error;
-    respuestaHoja = { ok: false, error: 'clave' };
-    assert.equal(await codigo(), 'No se pudo completar (código H3). Intenta más tarde.');
-    respuestaHoja = { ok: false, error: 'error interno' };
-    assert.match(await codigo(), /código H4/);
-    respuestaHoja = { ok: false, error: 'acción desconocida' };
-    assert.match(await codigo(), /código H5/);
+  test('las fallas del servidor dicen su código y nada más', async () => {
+    respuestaServidor = { ok: false, error: 'error interno' };
+    const r = await feedback({ request: await peticion(feedbackValido, await cookie()), env });
+    assert.equal(((await r.json()) as { error: string }).error, 'No se pudo completar (código S4). Intenta más tarde.');
   });
-  test('el límite diario de la hoja llega como 429', async () => {
-    respuestaHoja = { ok: false, codigo: 'LIMITE', error: 'Llegaste al límite de 20 envíos por día.' };
+  test('el límite diario del servidor llega como 429', async () => {
+    respuestaServidor = { ok: false, codigo: 'LIMITE', error: 'Llegaste al límite de 20 envíos por día.' };
     assert.equal((await feedback({ request: await peticion(feedbackValido, await cookie()), env })).status, 429);
   });
 });
 
 describe('/api/validacion y /api/estado', () => {
   test('quien no es validador recibe 403', async () => {
-    respuestaHoja = { ok: false, codigo: 'SIN_PERMISO' };
+    respuestaServidor = { ok: true, registrado: true, validador: false };
     const r = await validacion({ request: await peticion({ ficha: SLUG, decision: 'VALIDAR' }, await cookie()), env });
     assert.equal(r.status, 403);
   });
   test('un validador registra la decisión con su correo de sesión', async () => {
+    respuestaServidor = { ok: true, registrado: true, validador: true, nombre: 'Ana' };
     const r = await validacion({ request: await peticion({ nombre: 'Josue', ficha: SLUG, decision: 'RECHAZAR', motivo: 'Faltan puertos' }, await cookie()), env });
     assert.equal(r.status, 200);
-    assert.deepEqual([llamadas[0].cuerpo?.accion, llamadas[0].cuerpo?.correo, llamadas[0].cuerpo?.motivo, llamadas[0].cuerpo?.nombre], ['validacion', 'tecnico@ejemplo.com', 'Faltan puertos', undefined]);
+    assert.deepEqual([llamadas[1].url, llamadas[1].cuerpo?.correo, llamadas[1].cuerpo?.motivo, llamadas[1].cuerpo?.nombre],
+      ['https://datos.example/api/beta/validaciones', 'tecnico@ejemplo.com', 'Faltan puertos', 'Ana']);
   });
   test('estado devuelve nombre registrado y si es validador', async () => {
-    respuestaHoja = { ok: true, registrado: true, nombre: 'Ana López', validador: true, pendientes: [{ ficha: SLUG, decision: 'VALIDAR', nombre: 'Ana' }] };
+    respuestaServidor = { ok: true, registrado: true, nombre: 'Ana López', validador: true, pendientes: [{ ficha: SLUG, decision: 'VALIDAR', nombre: 'Ana' }] };
     const r = await estado({ request: new Request(`${ORIGEN}/api/estado`, { headers: { cookie: await cookie() } }), env });
     assert.deepEqual(await r.json(), { correo: 'tecnico@ejemplo.com', nombre: 'Ana López', validador: true, pendientes: [{ ficha: SLUG, decision: 'VALIDAR', nombre: 'Ana' }] });
   });
-  test('si Josue lo quitó de Tecnicos, estado cierra la sesión', async () => {
-    respuestaHoja = { ok: true, registrado: false };
+  test('si Josue lo quitó de la lista de técnicos, estado cierra la sesión', async () => {
+    respuestaServidor = { ok: true, registrado: false };
     const r = await estado({ request: new Request(`${ORIGEN}/api/estado`, { headers: { cookie: await cookie() } }), env });
     assert.equal(r.status, 401);
     assert.match(r.headers.get('set-cookie') ?? '', /Max-Age=0/);

@@ -1,13 +1,14 @@
 # Servidor propio: dónde se guardan los datos de la beta
 
 La app sigue en Cloudflare Pages (`systecad.yskrow.com`). El servidor Ubuntu de
-la oficina solo guarda datos: hoy el **feedback** y las **validaciones** (antes
-iban a la hoja de Google). La hoja sigue siendo la lista de acceso: quién entra,
-su nombre y si es validador (pestaña Tecnicos).
+la oficina guarda todos los datos de la beta: la lista de técnicos (quién entra,
+su nombre, si es validador y qué términos aceptó), el feedback, las validaciones,
+los nodos compartidos y el lienzo común de Práctica con sus fotos. La hoja de
+Google y el Apps Script ya no se usan.
 
 ```
 Técnico ──▶ systecad.yskrow.com (Pages)
-              │ la función revisa la sesión de Google y pregunta nombre/permiso a la hoja
+              │ la función revisa la sesión de Google y le pregunta al servidor quién es el técnico
               ▼
             https://systecad-datos.yskrow.com/api/beta/…   (Authorization: Bearer SERVIDOR_CLAVE)
               │ Cloudflare Tunnel: sin abrir puertos en el módem
@@ -15,9 +16,9 @@ Técnico ──▶ systecad.yskrow.com (Pages)
             Servidor Ubuntu ── docker compose: tunel (cloudflared) → api (NestJS) → db (PostgreSQL)
 ```
 
-El navegador nunca habla con el servidor ni ve la clave. Si el servidor no está
-configurado en Pages, todo sigue yendo a la hoja como antes, así que se puede
-cambiar sin cortar nada.
+El navegador nunca habla con el servidor ni ve la clave. Sin `SERVIDOR_URL` y
+`SERVIDOR_CLAVE` en Pages, las funciones responden "No se pudo completar
+(código C1)" y nadie puede entrar.
 
 ## 1. Instalar Docker en el servidor (una vez)
 
@@ -81,13 +82,10 @@ Sin la clave debe responder `{"ok":false,"error":"clave"}`.
 Luego **Deployments → Retry deployment** del último de `main` para que tome las variables.
 
 **GitHub → Settings → Secrets and variables → Actions**: agrega `SERVIDOR_URL` y
-`SERVIDOR_CLAVE` con los mismos valores. La acción "Validaciones de la beta" los
-prefiere sobre `HOJA_URL`/`HOJA_CLAVE`.
+`SERVIDOR_CLAVE` con los mismos valores, para la acción "Validaciones de la beta".
 
-Desde ese momento, un comentario o una validación nueva queda en la base de datos
-del servidor. Lo que ya estaba en la hoja se queda ahí; si hay validaciones
-"pendiente" en la hoja, corre la acción a mano **antes** de poner los secretos
-para que no se queden fuera.
+Antes de abrir la beta, da de alta a los técnicos (ver [Técnicos](#técnicos-quién-entra-a-la-beta)):
+sin fila en `tecnico_beta`, nadie entra.
 
 ## 5. Ver los datos
 
@@ -99,8 +97,7 @@ docker compose exec db psql -U systecad -c 'select fecha, nombre, ficha, decisio
 
 ## Técnicos: quién entra a la beta
 
-La lista de acceso vive en la tabla `tecnico_beta` del servidor (antes era la
-pestaña Tecnicos de la hoja). Solo entra quien está ahí, y su nombre es el que
+La lista de acceso vive en la tabla `tecnico_beta` del servidor. Solo entra quien está ahí, y su nombre es el que
 firma comentarios, validaciones y versiones; el técnico no lo puede cambiar.
 Se maneja en el servidor con `tecnicos.sh`:
 
@@ -129,13 +126,11 @@ docker compose exec db psql -U systecad -c 'select revision, autor_nombre, actua
 
 ## Nodos compartidos
 
-Un validador (columna Validador de la pestaña Tecnicos) comparte un nodo desde Mis nodos y queda como versión 1. Todos lo ven en solo lectura, salvo que se restrinja a algunos técnicos. Ver qué hay guardado:
+Un validador (`tecnicos.sh agregar … validador`) comparte un nodo desde Mis nodos y queda como versión 1. Todos lo ven en solo lectura, salvo que se restrinja a algunos técnicos. Ver qué hay guardado:
 
 ```bash
 docker compose exec db psql -U systecad -c 'select n.nombre, n.version_actual, n.visibilidad, v.aprobado_nombre, v.fecha from nodo_compartido n join version_nodo v on v.nodo_id = n.id and v.numero = n.version_actual;'
 ```
-
-Sin `SERVIDOR_URL` y `SERVIDOR_CLAVE` en Pages, la sección Compartidos no aparece en la app.
 
 Avance por etapas:
 

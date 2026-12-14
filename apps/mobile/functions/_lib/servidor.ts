@@ -1,10 +1,7 @@
 import { FalloInterno, Limite, requerir } from './http.ts';
 import { variable, type Entorno } from './tipos.ts';
 
-/** ¿Ya hay servidor propio configurado? Si no, todo sigue yendo a la hoja. */
-export const usaServidor = (env: Entorno) => !!(variable(env, 'SERVIDOR_URL') && variable(env, 'SERVIDOR_CLAVE'));
-
-/** Quién llama, ya verificado (sesión de Google + pestaña Tecnicos); el servidor lo recibe en encabezados. */
+/** Quién llama, ya verificado (sesión de Google + lista de técnicos); el servidor lo recibe en encabezados. */
 export interface TecnicoVerificado { correo: string; nombre: string; validador: boolean }
 
 interface Peticion { metodo?: 'GET' | 'POST'; datos?: unknown; tecnico?: TecnicoVerificado; buscar?: typeof fetch }
@@ -38,11 +35,11 @@ export async function pedirServidor(env: Entorno, ruta: string, p: Peticion = {}
 }
 
 /**
- * Para guardar feedback y validaciones: responde con la misma forma que el
- * Apps Script ({ ok, error?, codigo? }) y convierte las fallas en códigos.
+ * Para lo que no se reenvía tal cual al navegador: responde { ok, error?, codigo? }
+ * y convierte las fallas en códigos S1–S4.
  */
-export async function servidor<T>(env: Entorno, ruta: string, datos?: Record<string, unknown>, buscar: typeof fetch = fetch): Promise<T> {
-  const { status, cuerpo } = await pedirServidor(env, ruta, { datos, buscar });
+export async function servidor<T>(env: Entorno, ruta: string, datos?: Record<string, unknown>, buscar: typeof fetch = fetch, tecnico?: TecnicoVerificado): Promise<T> {
+  const { status, cuerpo } = await pedirServidor(env, ruta, { datos, buscar, tecnico });
   if (status >= 500 || (status >= 300 && status !== 400)) throw new FalloInterno('S1', `servidor: HTTP ${status}`);
   if (!cuerpo.ok) {
     if (cuerpo.codigo === 'LIMITE') throw new Limite(cuerpo.error ?? 'Llegaste al límite de envíos de hoy.');

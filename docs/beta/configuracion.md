@@ -2,66 +2,46 @@
 
 La beta es un sitio estático en Cloudflare Pages. Una función que corre antes
 de cada petición (`apps/mobile/functions/_middleware.ts`) solo deja pasar a
-quien entró con Google y está registrado en la pestaña Tecnicos de la hoja;
-los demás solo ven la página de entrada. El feedback y las validaciones van a
-la hoja a través de `apps/mobile/functions/api/`. Ningún secreto vive en el
-repo ni en el navegador.
-
-> Con servidor propio (`SERVIDOR_URL` y `SERVIDOR_CLAVE` en Pages), el feedback y las
-> validaciones se guardan en el servidor en lugar de la hoja; la hoja sigue siendo
-> la lista de Tecnicos. Ver [servidor-local.md](servidor-local.md).
+quien entró con Google y está en la lista de técnicos del servidor propio; los
+demás solo ven la página de entrada. Todo lo que guarda la beta (técnicos,
+feedback, validaciones, nodos compartidos y el lienzo común de Práctica con sus
+fotos) vive en el servidor, al que solo llegan las funciones de
+`apps/mobile/functions/api/`. Ningún secreto vive en el repo ni en el navegador.
 
 ```
 Técnico ──"Iniciar sesión con Google"──▶ /api/sesion
                                           │ verifica el token de Google y que el correo
-                                          │ esté en Tecnicos → cookie firmada (12 h o 30 días, HttpOnly)
+                                          │ esté en la lista de técnicos → cookie firmada (12 h o 30 días, HttpOnly)
                                           ▼
-systecad.yskrow.com ── sitio (catálogo, lienzo, feedback) + /api/estado · /api/feedback · /api/validacion · /api/topologia
+systecad.yskrow.com ── sitio (catálogo, lienzo, feedback) + /api/estado · /api/feedback · /api/validacion · /api/topologia · /api/nodos
                                           │ cookie + Turnstile en el feedback
                                           ▼
-                       Apps Script (clave compartida) ──▶ Hoja de Google (Feedback · Tecnicos · Validaciones · Topologia beta)
-                                │ fotos privadas en Google Drive, servidas solo a técnicos autorizados
+                       Servidor propio (Cloudflare Tunnel, clave compartida) ──▶ PostgreSQL
+                       técnicos · feedback · validaciones · nodos · lienzo de Práctica y fotos
                                                                               ▲
 GitHub Action "Validaciones de la beta" (diario) ─── lee validaciones ────────┘
         └─▶ PR que cambia packages/db/catalogo/estado-fichas.json ──▶ Josue lo integra
 ```
 
-## 1. Hoja de Google y Apps Script
+## 1. Servidor propio y lista de técnicos
 
-1. Crea una hoja de Google nueva, por ejemplo "Systecad beta".
-2. **Extensiones → Apps Script**. Borra lo que trae y pega el contenido de
-   `apps/mobile/hoja-beta/Codigo.gs`. Guarda.
-3. **Configuración del proyecto (engrane) → Propiedades del script → Agregar**:
-   - Propiedad: `CLAVE`
-   - Valor: una clave larga al azar (mínimo 32 caracteres). Puedes generarla
-     en una terminal con `openssl rand -hex 32`. Guárdala; la usarás en Pages y en GitHub.
-4. **Implementar → Nueva implementación → Aplicación web**:
-   - Ejecutar como: **Yo**
-   - Quién tiene acceso: **Cualquier persona** (el script rechaza todo lo que no traiga la clave)
-   - Copia la URL que termina en `/exec`. Es `HOJA_URL`.
-5. Las pestañas Feedback, Tecnicos y Validaciones se crean solas con el primer uso. `Topologia beta` se crea al abrir el lienzo compartido.
-6. **Tecnicos** (la lista de acceso): para aprobar a alguien, regístralo aquí con su
-   correo (columna A), su nombre (B) y "sí" en Validador (C) si puede validar
-   fichas. Ese nombre es el que aparece en cada comentario y validación: la
-   beta no deja que el técnico lo escriba, así nadie puede firmar como otro.
-   Un correo que no está registrado no puede entrar. Para quitar el permiso
-   de validar, borra el "sí"; para quitar el acceso, borra la fila. No hace
-   falta publicar nada.
-7. La columna D, **Aceptó términos**, la llena la beta: la primera vez que un
-   técnico entra con la casilla "Estoy de acuerdo" marcada, guarda la versión
-   de los términos y la fecha. No la edites a mano. La página de entrada solo
-   muestra la casilla si la versión de esta columna no es la vigente: quien ya
-   aceptó entra directo. Si cambias los términos, sube `TERMINOS_VERSION` en
-   `functions/_lib/terminos.ts` y `TERMINOS` en `public/entrar.js` (una prueba
-   revisa que coincidan): a cada técnico se le vuelve a pedir la casilla una vez
-   y la columna se actualiza.
+Instala el servidor con [servidor-local.md](servidor-local.md) (Docker, túnel de
+Cloudflare y `docker compose up`). La lista de acceso es la tabla `tecnico_beta`
+y se maneja en el servidor con `deploy/servidor/tecnicos.sh`:
 
-Cuando cambies `Codigo.gs`, vuelve a pegarlo y usa **Implementar → Gestionar
-implementaciones → Editar → Nueva versión** para conservar la misma URL. Para
-las fotos, selecciona `autorizarFotos` en el editor y pulsa **Ejecutar** una
-vez; acepta el permiso de Google Drive con la misma cuenta que ejecuta la app.
-Después publica una nueva versión. Las fotos quedan en una carpeta privada de
-Drive, y Cloudflare las entrega solo después de validar la sesión del técnico.
+- Para aprobar a alguien: `./tecnicos.sh agregar correo@gmail.com "Nombre" validador`
+  (sin `validador`, solo ve y comenta). Ese nombre es el que aparece en cada
+  comentario, validación y versión: la beta no deja que el técnico lo escriba,
+  así nadie puede firmar como otro. Un correo que no está no puede entrar.
+- Para quitar el permiso de validar: `./tecnicos.sh validador correo no`; para
+  quitar el acceso: `./tecnicos.sh quitar correo`. No hace falta publicar nada.
+- La primera vez que un técnico entra con la casilla "Estoy de acuerdo"
+  marcada, el servidor guarda la versión de los términos y la fecha
+  (`./tecnicos.sh lista` la muestra). La página de entrada solo muestra la
+  casilla si esa versión no es la vigente: quien ya aceptó entra directo. Si
+  cambias los términos, sube `TERMINOS_VERSION` en `functions/_lib/terminos.ts`
+  y `TERMINOS` en `public/entrar.js` (una prueba revisa que coincidan): a cada
+  técnico se le vuelve a pedir la casilla una vez.
 
 ## 2. Turnstile (anti-bots)
 
@@ -95,21 +75,20 @@ Variables de las **funciones** (mismas pantallas; las marcadas como secreto, tip
 | Variable | Valor |
 |---|---|
 | `GOOGLE_CLIENT_ID` | el ID de cliente de Google del paso 4 (termina en `.apps.googleusercontent.com`) |
-| `SESION_SECRETO` (secreto) | una clave larga al azar, distinta de la de la hoja (mínimo 32 caracteres) |
-| `HOJA_URL` | la URL `/exec` del Apps Script |
-| `HOJA_CLAVE` (secreto) | la clave del paso 1.3 |
+| `SESION_SECRETO` (secreto) | una clave larga al azar, distinta de la del servidor (mínimo 32 caracteres) |
+| `SERVIDOR_URL` | `https://systecad-datos.yskrow.com` |
+| `SERVIDOR_CLAVE` (secreto) | la `BETA_CLAVE` del `.env` del servidor |
 | `TURNSTILE_SECRET` (secreto) | el Secret Key de Turnstile |
 
 Si falta cualquiera de estas, las funciones responden "No se pudo completar" y
-no guardan nada (fallan cerradas). El lienzo compartido usa la hoja y la carpeta
-privada de Drive que crea Apps Script; no requiere una variable nueva en Pages.
+no guardan nada (fallan cerradas).
 
-La hoja `Topologia beta` guarda una única topología común con revisión
+El lienzo común de Práctica es una única topología en el servidor con revisión
 optimista. Cada guardado compara la revisión para detectar escrituras
 simultáneas; la beta ofrece cargar la versión del equipo o publicar la local.
-El JSON se divide en celdas de menos de 40 000 caracteres. Las fotos de hasta
-550 KB se guardan como archivos privados en Drive y la topología solo conserva
-sus identificadores. No compartas los archivos de esa carpeta públicamente.
+Las fotos de hasta 750 KB se guardan en la base del servidor y la topología solo
+conserva `/api/topologia/foto?id=…`; se sirven solo a técnicos con sesión
+aprobada.
 
 **Custom domains → Set up a domain**: `systecad.yskrow.com`.
 
@@ -134,8 +113,8 @@ avisó a Pages del push, ahí mismo se reintenta o se crea un despliegue de `mai
    - No hace falta URI de redireccionamiento.
 4. Copia el **ID de cliente** para `GOOGLE_CLIENT_ID`.
 
-**Quién entra**: solo los correos registrados en la pestaña Tecnicos. Aprobar a
-alguien es agregar su fila; quitarlo es borrarla (su sesión se cierra la
+**Quién entra**: solo los correos de la lista de técnicos (`tecnicos.sh`). Aprobar a
+alguien es `tecnicos.sh agregar`; quitarlo, `tecnicos.sh quitar` (su sesión se cierra la
 próxima vez que la app consulte su estado, lo que pasa cada vez que se abre).
 
 Las vistas previas de cada PR (`<algo>.systecad.pages.dev`) no pueden usar el
@@ -148,20 +127,20 @@ Cloudflare (dominio yskrow.com) → **Security → WAF → Rate limiting rules**
 - Si la ruta empieza con `/api/` y el método es `POST`
 - 5 peticiones por minuto por IP → bloquear 10 minutos.
 
-Además, la hoja limita 20 comentarios y 60 validaciones por día por correo.
+Además, el servidor limita 20 comentarios y 60 validaciones por día por correo.
 
 ## 6. GitHub: PR de validaciones
 
 1. **Settings → Secrets and variables → Actions → New repository secret**:
-   `HOJA_URL` y `HOJA_CLAVE` (los mismos de arriba).
+   `SERVIDOR_URL` y `SERVIDOR_CLAVE` (los mismos de Pages).
 2. **Settings → Actions → General → Workflow permissions**: activa
    "Allow GitHub Actions to create and approve pull requests".
 
 La acción "Validaciones de la beta" corre cada día a las 8:00 (Ciudad de
 México) y también a mano desde **Actions → Validaciones de la beta → Run
 workflow**. Si hay validaciones nuevas, abre un PR con el cambio en
-`estado-fichas.json` y el catálogo regenerado, y marca esas filas como "en PR"
-en la hoja. Al integrarlo, la siguiente publicación muestra las fichas como
+`estado-fichas.json` y el catálogo regenerado, y marca esas validaciones como
+"en PR" en el servidor. Al integrarlo, la siguiente publicación muestra las fichas como
 validadas o rechazadas. Si no estás de acuerdo con alguna, cierra el PR.
 
 Los PR que abre una acción no disparan CI por sí solos; por eso la acción corre
@@ -172,11 +151,6 @@ las pruebas antes de abrirlo, y el CI completo corre al integrarlo en `main`.
 | Código | Qué falló | Qué revisar |
 |---|---|---|
 | C1 | Falta una variable de las funciones | Settings → Variables and Secrets (Production) y Retry deployment |
-| H1 | El Apps Script respondió con error HTTP | Que `HOJA_URL` sea la URL `/exec` de la implementación vigente |
-| H2 | El Apps Script no devolvió JSON | Implementación como Aplicación web, "Ejecutar como: Yo", acceso "Cualquier usuario" |
-| H3 | El Apps Script rechazó la clave | `HOJA_CLAVE` igual a la propiedad `CLAVE` del script (32+ caracteres) |
-| H4 | Error dentro del Apps Script | Ejecuciones del script en Apps Script → Ejecuciones |
-| H5 | El Apps Script publicado es una versión vieja (no conoce la acción) | Pegar `hoja-beta/Codigo.gs`, Implementar → Administrar implementaciones → editar → Versión: Nueva versión |
 | S1–S4 | Falla del servidor propio | Ver la tabla en [servidor-local.md](servidor-local.md) |
 | X1 | Otro error (p. ej. no se pudieron bajar las llaves de Google) | Real-time logs de las funciones |
 
@@ -217,12 +191,12 @@ Cada PR que cambie algo que vea el técnico agrega su versión al inicio de
 
 En `systecad.pages.dev` o en el dominio final:
 - Sin sesión, cualquier ruta lleva a la página de entrada y `/api/estado` responde 401.
-- Un correo de Google que no está en Tecnicos ve "no tiene acceso a la beta".
-- El botón de Google no responde hasta marcar "Estoy de acuerdo"; al entrar, la columna D de Tecnicos guarda la versión y la fecha.
-- Mandar un comentario con `=HYPERLINK("http://x")` y `<script>`: en la hoja queda como texto.
-- Un correo sin "sí" en Validador no ve los botones; si los fuerza desde el navegador, recibe "Tu correo no tiene permiso de validador".
-- El nombre que aparece en la hoja es el de la pestaña Tecnicos, aunque el navegador mande otro.
+- Un correo de Google que no está en la lista de técnicos ve "no tiene acceso a la beta".
+- El botón de Google no responde hasta marcar "Estoy de acuerdo"; al entrar, `./tecnicos.sh lista` muestra la versión y la fecha.
+- Mandar un comentario con `=HYPERLINK("http://x")` y `<script>`: en el servidor queda como texto y en la app se muestra como texto.
+- Un técnico sin `validador` no ve los botones; si los fuerza desde el navegador, recibe "Tu correo no tiene permiso de validador".
+- El nombre que guarda el servidor es el de la lista de técnicos, aunque el navegador mande otro.
 - En dos sesiones aprobadas, los cambios y las fotos del lienzo aparecen en ambos dispositivos; al quitar una foto, deja de aparecer en la topología compartida.
 - Con dos sesiones editando a la vez, el segundo guardado recibe conflicto y la interfaz permite cargar lo del equipo o publicar la versión local.
-- Una foto no puede abrirse sin una sesión aprobada y no tiene enlace público de Google Drive.
+- Una foto no puede abrirse sin una sesión aprobada y no tiene enlace público.
 - La consola del navegador no muestra errores de CSP (incluido el widget de Turnstile).
