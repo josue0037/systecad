@@ -130,7 +130,7 @@ export function FormPropuesta({ visible, propuesta, onCerrar, onEnviada }: {
           </View>
           <TextInput value={texto} onChangeText={setTexto} multiline maxLength={2000} placeholder="¿Qué cambiaste y por qué? (p. ej. se cambió el switch dañado por uno nuevo)"
             style={styles.entrada} accessibilityLabel="Descripción del cambio" testID="form-propuesta-texto" />
-          <PhotoPicker label={`Fotos de cómo quedó (al menos 1, máximo ${MAXIMO_FOTOS})`} photos={fotos} onChange={setFotos} />
+          <PhotoPicker label={`Fotos de cómo quedó (al menos 1, máximo ${MAXIMO_FOTOS})`} photos={fotos} onChange={setFotos} subirAlLienzo={false} />
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <TouchableOpacity onPress={() => void enviar()} disabled={!!falta || enviando} accessibilityRole="button" accessibilityState={{ disabled: !!falta || enviando }}
             style={[styles.principal, (falta || enviando) && { opacity: 0.5 }]} testID="form-propuesta-enviar">

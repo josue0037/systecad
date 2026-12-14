@@ -203,7 +203,7 @@ function FormReporte({ visible, nodo, version, objeto, onCerrar, onListo }: {
           </View> : null}
           <TextInput value={texto} onChangeText={setTexto} multiline maxLength={2000} placeholder="¿Qué viste?" style={styles.entrada}
             accessibilityLabel="Descripción" testID="form-reporte-texto" />
-          <PhotoPicker label={tipo === "reporte" ? `Fotos (al menos 1, máximo ${MAXIMO_FOTOS})` : `Fotos (opcional, máximo ${MAXIMO_FOTOS})`} photos={fotos} onChange={setFotos} />
+          <PhotoPicker label={tipo === "reporte" ? `Fotos (al menos 1, máximo ${MAXIMO_FOTOS})` : `Fotos (opcional, máximo ${MAXIMO_FOTOS})`} photos={fotos} onChange={setFotos} subirAlLienzo={false} />
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <TouchableOpacity onPress={() => void enviar()} disabled={!!falta || enviando} accessibilityRole="button" accessibilityState={{ disabled: !!falta || enviando }}
             style={[styles.enviar, (falta || enviando) && { opacity: 0.5 }]} testID="form-reporte-enviar">

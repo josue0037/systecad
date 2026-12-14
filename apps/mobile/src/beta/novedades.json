@@ -1,6 +1,18 @@
 {
   "versiones": [
     {
+      "version": "0.24.2",
+      "fecha": "2026-12-14",
+      "titulo": "Las fotos de reportes y propuestas se envían de nuevo",
+      "resumen": "Al mandar un reporte, una observación o una propuesta con fotos del teléfono, salía \"Las fotos deben ser JPG, PNG o WebP\". Ya se envían bien.",
+      "detalle": [
+        {
+          "tipo": "correccion",
+          "texto": "Las fotos de reportes, observaciones y propuestas viajan completas con el envío; antes se guardaban como foto del lienzo de Práctica y el servidor no las reconocía."
+        }
+      ]
+    },
+    {
       "version": "0.24.1",
       "fecha": "2026-12-14",
       "titulo": "El lienzo común de Práctica ya guarda en el servidor",

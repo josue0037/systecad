@@ -14,9 +14,15 @@ interface Props {
   multiple?: boolean;
   /** Si es false, no se permite eliminar fotos desde este componente */
   allowDeletion?: boolean;
+  /**
+   * En la beta, las fotos del lienzo se suben al almacenamiento del lienzo de
+   * Práctica y quedan como /api/topologia/foto?id=…. Los reportes y las
+   * propuestas mandan la foto completa con su envío: ahí va false.
+   */
+  subirAlLienzo?: boolean;
 }
 
-export default function PhotoPicker({ label = "Fotos", photos, onChange, multiple = true, allowDeletion = true }: Props) {
+export default function PhotoPicker({ label = "Fotos", photos, onChange, multiple = true, allowDeletion = true, subirAlLienzo = true }: Props) {
   const [error, setError] = useState<string | undefined>(undefined);
   const pick = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -33,7 +39,7 @@ export default function PhotoPicker({ label = "Fotos", photos, onChange, multipl
       const mime = a.mimeType ?? "image/jpeg";
       if (!a.base64 || !["image/jpeg", "image/png", "image/webp"].includes(mime)) { setError("Selecciona fotos JPG, PNG o WebP."); continue; }
       const data = await comprimirSiNecesario(`data:${mime};base64,${a.base64}`);
-      const uri = esBeta ? await subirFotoTopologia(data).then(f => f.uri).catch(e => {
+      const uri = esBeta && subirAlLienzo ? await subirFotoTopologia(data).then(f => f.uri).catch(e => {
         setError(e instanceof Error ? e.message : "No se pudo guardar la foto compartida.");
         return "";
       }) : data;
