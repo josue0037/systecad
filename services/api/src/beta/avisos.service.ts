@@ -36,7 +36,10 @@ export interface NuevoAviso {
 const MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 
 /** data:image/jpeg;base64,... → bytes. Revisa también la firma del archivo, no solo lo que dice el texto. */
-export function leerFoto(uri: string): { mime: string; datos: Buffer } {
+export function leerFoto(
+  uri: string,
+  maximo = MAXIMO_FOTO_BYTES,
+): { mime: string; datos: Buffer } {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/.exec(
     uri,
   );
@@ -46,7 +49,7 @@ export function leerFoto(uri: string): { mime: string; datos: Buffer } {
       error: 'Las fotos deben ser JPG, PNG o WebP.',
     });
   const datos = Buffer.from(m[2], 'base64');
-  if (datos.length > MAXIMO_FOTO_BYTES)
+  if (datos.length > maximo)
     throw new BadRequestException({
       ok: false,
       error: 'Una foto pesa demasiado.',
@@ -143,7 +146,7 @@ export class AvisosService {
         ok: false,
         error: 'Falta a qué parte del nodo se refiere.',
       });
-    const fotos = d.fotos.map(leerFoto);
+    const fotos = d.fotos.map((f) => leerFoto(f));
     const aviso = await this.prisma.avisoNodo.create({
       data: {
         nodoId,

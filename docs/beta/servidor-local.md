@@ -97,6 +97,36 @@ docker compose exec db psql -U systecad -c 'select fecha, nombre, tipo, ficha, t
 docker compose exec db psql -U systecad -c 'select fecha, nombre, ficha, decision, estado_pr from validacion_beta order by fecha desc limit 20;'
 ```
 
+## Técnicos: quién entra a la beta
+
+La lista de acceso vive en la tabla `tecnico_beta` del servidor (antes era la
+pestaña Tecnicos de la hoja). Solo entra quien está ahí, y su nombre es el que
+firma comentarios, validaciones y versiones; el técnico no lo puede cambiar.
+Se maneja en el servidor con `tecnicos.sh`:
+
+```bash
+cd ~/systecad/deploy/servidor
+./tecnicos.sh agregar correo@gmail.com "Nombre Apellido" validador   # sin "validador" solo puede ver y comentar
+./tecnicos.sh validador correo@gmail.com no                           # quitar o dar (si) el permiso de validar
+./tecnicos.sh nombre correo@gmail.com "Nombre nuevo"
+./tecnicos.sh quitar correo@gmail.com                                 # ya no entra; su sesión se cierra al abrir la app
+./tecnicos.sh lista                                                   # incluye qué versión de los términos aceptó y cuándo
+```
+
+El correo es el de la cuenta de Google con la que entra (se guarda en minúsculas).
+Los cambios aplican en la siguiente petición del técnico, sin reiniciar nada.
+
+## Lienzo común de Práctica
+
+Una sola topología que comparten todos los técnicos (tabla `topologia_practica`,
+con revisión para detectar dos guardados a la vez) y sus fotos (tabla
+`foto_practica`, de hasta 750 KB). Las fotos que llevan una semana sin aparecer
+en la topología se borran solas al guardar. Ver quién guardó la última vez:
+
+```bash
+docker compose exec db psql -U systecad -c 'select revision, autor_nombre, actualizado, length(datos) bytes from topologia_practica;'
+```
+
 ## Nodos compartidos
 
 Un validador (columna Validador de la pestaña Tecnicos) comparte un nodo desde Mis nodos y queda como versión 1. Todos lo ven en solo lectura, salvo que se restrinja a algunos técnicos. Ver qué hay guardado:

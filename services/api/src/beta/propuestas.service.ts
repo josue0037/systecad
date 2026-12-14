@@ -141,7 +141,7 @@ export class PropuestasService {
     const base = await this.datosVersion(nodoId, d.base);
     const cambios = compararNodos(base, d.datos).cambios;
     if (!cambios.length) throw no('La propuesta no cambia nada del nodo.');
-    const fotos = d.fotos.map(leerFoto);
+    const fotos = d.fotos.map((f) => leerFoto(f));
     const p = await this.prisma.propuestaNodo.create({
       data: {
         nodoId,
