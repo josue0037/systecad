@@ -631,3 +631,56 @@ model PropuestaNodo {
   @@index([nodoId, estado])
   @@map("propuesta_nodo")
 }
+
+// ---------------------------------------------------------------------------
+// Lista de acceso de la beta (antes, la pestaña Tecnicos de la hoja de Google).
+// Solo entra quien tiene fila aquí; el nombre que firma comentarios,
+// validaciones y versiones sale de esta tabla, nunca del navegador. Se maneja
+// desde el servidor con deploy/servidor/tecnicos.sh.
+// ---------------------------------------------------------------------------
+
+model TecnicoBeta {
+  /// En minúsculas
+  correo        String    @id
+  nombre        String
+  validador     Boolean   @default(false)
+  /// Versión de los términos que aceptó al entrar (AAAA-MM-DD) y cuándo
+  terminos      String?
+  terminosFecha DateTime? @map("terminos_fecha")
+  alta          DateTime  @default(now())
+
+  @@map("tecnico_beta")
+}
+
+// ---------------------------------------------------------------------------
+// Lienzo común de Práctica (antes, la pestaña "Topologia beta" y una carpeta
+// de Drive). Una sola topología con revisión optimista: quien guarda manda la
+// revisión que leyó y, si alguien guardó antes, recibe conflicto. Sus fotos
+// se guardan aparte y la topología solo lleva /api/topologia/foto?id=…
+// ---------------------------------------------------------------------------
+
+model TopologiaPractica {
+  /// Siempre 1: hay una sola topología común
+  id          Int      @id @default(1)
+  revision    Int
+  /// El JSON de la topología, tal cual
+  datos       String
+  autorCorreo String   @map("autor_correo")
+  autorNombre String   @map("autor_nombre")
+  actualizado DateTime @default(now())
+
+  @@map("topologia_practica")
+}
+
+model FotoPractica {
+  id     String   @id @default(uuid()) @db.Uuid
+  /// Quien la subió
+  correo String
+  mime   String
+  bytes  Int
+  datos  Bytes
+  fecha  DateTime @default(now())
+
+  @@index([fecha])
+  @@map("foto_practica")
+}

@@ -7,6 +7,9 @@ import { NodosController } from './nodos.controller';
 import { NodosService } from './nodos.service';
 import { PropuestasController } from './propuestas.controller';
 import { PropuestasService } from './propuestas.service';
+import { PracticaService } from './practica.service';
+import { TecnicosController } from './tecnicos.controller';
+import { TecnicosService } from './tecnicos.service';
 
 @Module({
   controllers: [
@@ -14,7 +17,15 @@ import { PropuestasService } from './propuestas.service';
     NodosController,
     AvisosController,
     PropuestasController,
+    TecnicosController,
   ],
-  providers: [BetaService, NodosService, AvisosService, PropuestasService],
+  providers: [
+    BetaService,
+    NodosService,
+    AvisosService,
+    PropuestasService,
+    TecnicosService,
+    PracticaService,
+  ],
 })
 export class BetaModule {}
