@@ -73,13 +73,13 @@ function Esquema({ esquema, marcas, escala, seleccion, onElegir, testID }: {
 }
 
 /** Leyenda de colores de la comparación. */
-export function LeyendaComparacion() {
+export function LeyendaComparacion({ lienzo = false }: { lienzo?: boolean } = {}) {
   const item = (m: MarcaComparacion, texto: string) => <View style={styles.leyendaItem}>
     <View style={[styles.muestra, { backgroundColor: PINTA[m].fondo, borderColor: PINTA[m].borde }]} /><Text style={styles.meta}>{texto}</Text>
   </View>;
   return <View style={styles.leyenda} testID="comparacion-leyenda">
     {item("agregado", "Se agrega")}{item("quitado", "Se quita")}{item("cambiado", "Cambia (serie, configuración, puerto…)")}
-    <Text style={styles.meta}>Toca una pieza para ver qué le cambió.</Text>
+    <Text style={styles.meta}>{lienzo ? "Toca un equipo o un cable para ver sus datos; abajo está la lista de cambios." : "Toca una pieza para ver qué le cambió."}</Text>
   </View>;
 }
 

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform, Modal, useWindowDimensions } from "react-native";
+import type { ComparacionNodo, MarcaComparacion } from "@compuzells/core";
 import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2, Maximize, Minimize2, ChevronRight } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
@@ -38,7 +39,7 @@ import DiagramSettingsForm from "../forms/DiagramSettingsForm";
 import { useDataStore } from "../store/dataStore";
 import { useCatalogStore } from "../store/catalogStore";
 import { useUiStore } from "../store/uiStore";
-import { Building, Connection, Container, DeviceInstance, ID, Marca } from "../types";
+import { Building, Connection, Container, DeviceInstance, DeviceModel, ID, Marca } from "../types";
 import { clavePuerto, conexionesActivas, unidadCable, marcaDePuerto, mensajeBloqueo, motivosPuerto, puertosNoDisponibles, situacionCable, textoMarca, unidadPuerto } from "../utils/estados";
 import EditorMarca from "../components/EditorMarca";
 import { calcularMagnitudes, recomendar, colorMedio, describirCable, estadoEquipos, estadoTopologia, medioCable, planoVista, validarConexion, validarCortocircuito, validarDiagrama, type FichaModelo, type PasoRecomendado, type Resultado, conductoresDeCable, entradaJackUnica, nombreDeConector, plugUnico, poloPrincipalDeJack } from '@compuzells/core';
@@ -90,13 +91,22 @@ const SEPARACION_AMBOS = 120;
  * `contenedorId`, de donde se viene), con el cable resaltado. Un extremo fuera de contenedor se dibuja suelto.
  * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
-export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta, autor, extraDetalle, extraCable }: {
+/** Colores de la comparación de versiones (los mismos de la leyenda). */
+const PINTA_MARCA: Record<MarcaComparacion, { borde: string; fondo: string; texto: string }> = {
+  agregado: { borde: "#15803D", fondo: "rgba(220,252,231,0.7)", texto: "Nuevo" },
+  quitado: { borde: "#B91C1C", fondo: "rgba(254,226,226,0.7)", texto: "Se quita" },
+  cambiado: { borde: "#B45309", fondo: "rgba(254,243,199,0.7)", texto: "Cambió" },
+};
+
+export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecomendaciones = false, soloLectura = false, contenedorId, ambosDe, cableInicial, focoInicial, onAbrirContenedor, onSalida, onVerEjemplo, pantallaCompleta = false, onPantallaCompleta, autor, extraDetalle, extraCable, marcas }: {
   /** Algo más que mostrar arriba de los Detalles de un equipo o caja (en la beta: reportes y observaciones del nodo compartido). */
   extraDetalle?: (objeto: ObjetoDetalle) => React.ReactNode;
   /** Lo mismo en la tarjeta del cable seleccionado (tipo "cable"; los dos conductores de un plug cuentan como uno). */
   extraCable?: (objeto: ObjetoDetalle) => React.ReactNode;
   /** Quién marca puertos y cables en campo (se guarda con la fecha). */
   autor?: string;
+  /** Al comparar dos versiones: qué piezas se agregan, se quitan o cambian (se pintan en verde, rojo o ámbar). */
+  marcas?: ComparacionNodo["marcas"];
   onIrCatalogo?: () => void; onVerCompatibles?: () => void; conRecomendaciones?: boolean; onVerEjemplo?: () => void; soloLectura?: boolean;
   contenedorId?: ID | null; ambosDe?: ID | null; cableInicial?: ID | null; onAbrirContenedor?: (id: ID) => void; onSalida?: (connectionId: ID) => void;
   /** Equipo que se centra y resalta al llegar (Volver al origen). */
@@ -106,6 +116,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
 }) {
   const { width: windowWidth } = useWindowDimensions();
   const compact = windowWidth <= 600;
+  const marcaDe = (pieza: "equipo" | "contenedor" | "edificio" | "cable", id: ID): MarcaComparacion | undefined => marcas?.[pieza]?.[id];
   // el "!" en escritorio es un panel junto al lienzo; entre 600 y 900 px flota encima sin velo
   const panelRecom = windowWidth > 600, panelAlLado = windowWidth > 900;
   const [showHelp, setShowHelp] = useState(false);
@@ -1163,6 +1174,16 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
       desplazarA(Math.max(0, (left + right) * escala / 2 - w / 2), Math.max(0, (top + bottom) * escala / 2 - h / 2), true);
     }, 80);
   };
+  // al comparar versiones, cada lado arranca mostrando toda la topología (cuando ya se midieron las cajas)
+  const ajustarRef = useRef(ajustarTodaTopologia);
+  ajustarRef.current = ajustarTodaTopologia;
+  const conMarcas = !!marcas;
+  useEffect(() => {
+    // si llega con un equipo a enfocar (el primer cambio), se queda en él
+    if (!conMarcas || focoInicial) return;
+    const t = setTimeout(() => ajustarRef.current(), 450);
+    return () => clearTimeout(t);
+  }, [conMarcas]);
 
   // el equipo y su eliminador se acomodan como un bloque para que no queden separados
   const colocarNuevoEquipo = (id: ID, eliminadorId?: ID) => {
@@ -1226,6 +1247,14 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     const model = deviceModels[d.modelId];
     const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
     const ficha = fichas[d.modelId];
+    const marca = marcaDe("equipo", d.id);
+    if (marca) return <View key={d.id} testID={`marca-${marca}-${d.id}`} style={[styles.marcaEquipo, { borderColor: PINTA_MARCA[marca].borde, backgroundColor: PINTA_MARCA[marca].fondo }]}>
+      <Text style={[styles.marcaEtiqueta, { backgroundColor: PINTA_MARCA[marca].borde }]}>{PINTA_MARCA[marca].texto}</Text>
+      {tarjetaEquipo(d, model, ficha)}
+    </View>;
+    return tarjetaEquipo(d, model, ficha);
+  };
+  const tarjetaEquipo = (d: DeviceInstance, model: DeviceModel | undefined, ficha: FichaModelo | undefined) => {
     if (ficha && conFicha) return <View key={d.id} ref={node => { nestedRefs.current[d.id] = node; }}
       onLayout={e => { medirAnidados(); medirReal(d.modelId)(e); }}>
       <FichaDispositivo ficha={ficha} marcas={d.puertosEstado} status={d.status} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
@@ -1268,9 +1297,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         onDragCancel={draggable ? clearDrag : undefined}
         onDragStart={draggable ? closeObjectMenuOnDrag : undefined}
         icon={type?.icon ?? "server"}
-        title={c.name}
+        title={marcaDe("contenedor", c.id) ? `${c.name} · ${PINTA_MARCA[marcaDe("contenedor", c.id)!].texto}` : c.name}
         subtitle={type?.label}
-        accentColor="#7C3AED"
+        accentColor={marcaDe("contenedor", c.id) ? PINTA_MARCA[marcaDe("contenedor", c.id)!].borde : "#7C3AED"}
         onEdit={soloLectura ? undefined : () => setContainerForm({ visible: true, id: c.id })}
         onHeaderSingleTap={soloLectura ? () => abrirDetalle({ type: "container", id: c.id }) : () => { setObjectMenu({ type: "container", id: c.id }); seguirDetalle({ type: "container", id: c.id }); }}
         onAdd={soloLectura ? undefined : () => setDeviceForm({ visible: true, at: { x: c.x, y: c.y, buildingId: c.buildingId, containerId: c.id } })}
@@ -1301,9 +1330,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         onMove={(x, y) => moveBuilding(b.id, x, y)}
         onDragStart={closeObjectMenuOnDrag}
         icon="building"
-        title={b.name}
+        title={marcaDe("edificio", b.id) ? `${b.name} · ${PINTA_MARCA[marcaDe("edificio", b.id)!].texto}` : b.name}
         subtitle="Edificio"
-        accentColor="#1D4ED8"
+        accentColor={marcaDe("edificio", b.id) ? PINTA_MARCA[marcaDe("edificio", b.id)!].borde : "#1D4ED8"}
         onEdit={soloLectura ? undefined : () => setBuildingForm({ visible: true, id: b.id })}
         onHeaderSingleTap={soloLectura ? () => abrirDetalle({ type: "building", id: b.id }) : () => { setObjectMenu({ type: "building", id: b.id }); seguirDetalle({ type: "building", id: b.id }); }}
         onAdd={soloLectura ? undefined : () => setBuildingAddMenu({ visible: true, buildingId: b.id })}
@@ -1569,6 +1598,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
               onPressConnection={handlePressConnection}
               buscarCable={buscarCable}
               situacion={situacionDe}
+              realce={marcas ? c => { const m = marcaDe("cable", c.id); return m ? PINTA_MARCA[m].borde : undefined; } : undefined}
               highlight={cableSel ?? (focusHighlight?.kind === "connection" ? focusHighlight.id : null)}
             />
 
@@ -2010,6 +2040,8 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
 }
 
 const styles = StyleSheet.create({
+  marcaEquipo: { borderWidth: 3, borderRadius: 12, padding: 3, paddingTop: 22 },
+  marcaEtiqueta: { position: 'absolute', top: 2, left: 6, color: '#fff', fontSize: 11, fontWeight: '800', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' },
   pistaHerramientas: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 32, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 2,
     backgroundColor: 'rgba(255,255,255,0.92)', borderTopLeftRadius: 8, borderBottomLeftRadius: 8 },
   // cable tocado: el velo atenúa todo (encima de edificios y equipos, debajo de la tarjeta del cable)

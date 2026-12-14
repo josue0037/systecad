@@ -18,7 +18,8 @@ import {
 import { catalogoBeta } from "./catalogo";
 import type { PropuestaLocal } from "./nodos";
 import { instantanea } from "./sesion";
-import { DiagramasLadoALado, type Seleccion } from "./DiagramaComparado";
+import { DiagramasLadoALado, LeyendaComparacion, type Seleccion } from "./DiagramaComparado";
+import { LienzosComparados } from "./LienzoComparado";
 
 const MAXIMO_FOTOS = 4;
 
@@ -214,6 +215,8 @@ function AccionesRevision({ nodo, p, onCambio }: { nodo: string; p: PropuestaRes
 export interface Comparacion {
   antes: EsquemaNodo; despues: EsquemaNodo; etiquetaAntes: string; etiquetaDespues: string;
   marcas: ComparacionNodo["marcas"]; cambios: CambioNodo[]; conflictos: string[]; aviso: string | null;
+  /** Los datos de cada lado, para dibujarlos con los modelos 2D del lienzo. */
+  datosAntes: string; datosDespues: string;
 }
 
 /** Arma lo que se dibuja: los dos esquemas, las marcas y la lista de cambios. */
@@ -223,7 +226,7 @@ export function armarComparacion(antes: string, despues: string, etiquetaAntes: 
   const cortos = nombresCortos();
   return {
     antes: esquemaNodo(antes, cortos, { ancho: ANCHO_ESQUEMA }), despues: esquemaNodo(despues, cortos, { ancho: ANCHO_ESQUEMA }),
-    etiquetaAntes, etiquetaDespues, marcas: c.marcas, cambios: c.cambios, conflictos: extra.conflictos ?? [], aviso: extra.aviso ?? null,
+    etiquetaAntes, etiquetaDespues, marcas: c.marcas, cambios: c.cambios, datosAntes: antes, datosDespues: despues, conflictos: extra.conflictos ?? [], aviso: extra.aviso ?? null,
   };
 }
 
@@ -263,14 +266,25 @@ async function compararPropuesta(nodo: string, p: PropuestaResumen): Promise<Com
 /** Los dos diagramas con los cambios resaltados y la lista, que se filtra al tocar una pieza. */
 export function CuerpoComparacion({ comp, conflictosTexto }: { comp: Comparacion; conflictosTexto: string }) {
   const [seleccion, setSeleccion] = useState<Seleccion>(null);
+  // los mismos modelos 2D del lienzo; el esquema de cajas queda como vista rápida
+  const [vista, setVista] = useState<"lienzo" | "esquema">("lienzo");
   const lista = seleccion ? comp.cambios.filter(c => `${c.pieza}:${c.id}` === seleccion) : comp.cambios;
   return <>
     {comp.aviso ? <Text style={styles.avisoAmbar}>{comp.aviso}</Text> : null}
     {comp.conflictos.length ? <Text style={[styles.avisoAmbar, { backgroundColor: "#FEE2E2", color: "#7F1D1D" }]} testID="revision-conflictos">
       {conflictosTexto} {comp.conflictos.join(", ")}.
     </Text> : null}
-    <DiagramasLadoALado antes={comp.antes} despues={comp.despues} etiquetaAntes={comp.etiquetaAntes} etiquetaDespues={comp.etiquetaDespues}
-      marcas={comp.marcas} seleccion={seleccion} onElegir={setSeleccion} />
+    <View style={styles.vistas} accessibilityRole="tablist">
+      {([["lienzo", "Modelos 2D"], ["esquema", "Esquema"]] as const).map(([v, texto]) => <TouchableOpacity key={v} onPress={() => setVista(v)}
+        accessibilityRole="tab" accessibilityState={{ selected: vista === v }} testID={`comparar-vista-${v}`} style={[styles.vista, vista === v && styles.vistaActiva]}>
+        <Text style={[styles.vistaTexto, vista === v && { color: "#1D4ED8" }]}>{texto}</Text>
+      </TouchableOpacity>)}
+    </View>
+    {vista === "lienzo" ? <>
+      <LeyendaComparacion lienzo />
+      <LienzosComparados antes={comp.datosAntes} despues={comp.datosDespues} etiquetaAntes={comp.etiquetaAntes} etiquetaDespues={comp.etiquetaDespues} marcas={comp.marcas} />
+    </> : <DiagramasLadoALado antes={comp.antes} despues={comp.despues} etiquetaAntes={comp.etiquetaAntes} etiquetaDespues={comp.etiquetaDespues}
+      marcas={comp.marcas} seleccion={seleccion} onElegir={setSeleccion} />}
     <View style={styles.caja}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Text style={[styles.seccion, { flex: 1 }]}>{seleccion ? `Cambios de la pieza elegida (${lista.length})` : `Qué cambia (${comp.cambios.length})`}</Text>
@@ -386,6 +400,10 @@ export function PanelPropuestas({ visible, nodo, nombre, version, validador, pro
 }
 
 const styles = StyleSheet.create({
+  vistas: { flexDirection: "row", alignSelf: "flex-start", padding: 3, gap: 3, borderRadius: 10, backgroundColor: "#F3F4F6" },
+  vista: { minHeight: 36, paddingHorizontal: 14, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  vistaActiva: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#BFDBFE" },
+  vistaTexto: { fontWeight: "700", color: "#4B5563" },
   fondo: { flex: 1, backgroundColor: "rgba(17,24,39,0.45)", justifyContent: "center", alignItems: "center", padding: 12 },
   hoja: { width: "100%", maxWidth: 560, maxHeight: "92%", backgroundColor: "#F9FAFB", borderRadius: 14, overflow: "hidden" },
   encabezado: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
