@@ -20,10 +20,12 @@ interface Props {
   /** Hay versiones sin leer en Novedades: punto azul en Más y en la opción. */
   hayNovedades: boolean;
   onNovedades: () => void;
+  /** Versión, usuario y rol: en el móvil salen del encabezado y se leen aquí. */
+  cuenta?: string;
 }
 
 /** Móvil: la hoja que abre Más en la barra inferior, con las acciones que no caben en el encabezado. */
-export default function MenuMas({ abierto, onCerrar, ejemplo, campo, onFeedback, onVerEjemplo, onArchivo, onLimpiar, onTutorial, onCerrarSesion, hayNovedades, onNovedades }: Props) {
+export default function MenuMas({ abierto, onCerrar, ejemplo, campo, onFeedback, onVerEjemplo, onArchivo, onLimpiar, onTutorial, onCerrarSesion, hayNovedades, onNovedades, cuenta }: Props) {
   const setAbierto = (v: boolean) => { if (!v) onCerrar(); };
   const elegir = (accion: () => void) => () => { setAbierto(false); accion(); };
   const opciones = [
@@ -47,6 +49,7 @@ export default function MenuMas({ abierto, onCerrar, ejemplo, campo, onFeedback,
               <X size={18} color="#374151" />
             </TouchableOpacity>
           </View>
+          {cuenta ? <Text style={styles.cuenta} testID="beta-mas-cuenta" numberOfLines={2}>{cuenta}</Text> : null}
           {opciones.map(({ texto, Icono, color, accion, id }) => <TouchableOpacity key={id} onPress={elegir(accion)} accessibilityRole="button" testID={id} style={styles.opcion}>
             <Icono size={20} color={color} />
             <Text style={[styles.opcionTexto, { color }]}>{texto}</Text>
@@ -63,6 +66,7 @@ const styles = StyleSheet.create({
   hoja: { backgroundColor: "#fff", borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 16, paddingBottom: 24, gap: 4 },
   encabezado: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   titulo: { fontSize: 18, fontWeight: "800", color: "#111827" },
+  cuenta: { fontSize: 12, color: "#6B7280", paddingHorizontal: 8, paddingBottom: 4 },
   cerrar: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   opcion: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 8, borderRadius: 10 },
   opcionTexto: { fontSize: 15, fontWeight: "700" },

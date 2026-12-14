@@ -65,6 +65,8 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
 
   const [area, setArea] = useState({ ancho: 0, alto: 0 });
   const [zoom, setZoom] = useState<number | null>(null);
+  // en el teléfono (vertical) el dibujo arranca llenando el alto y se desliza de lado; "Ver todo" lo mete completo
+  const [verTodo, setVerTodo] = useState(false);
   const [seleccion, setSeleccion] = useState<Extremo | null>(null);
   const [cableElegido, setCableElegido] = useState<ID | null>(null);
   // cable al frente, como en el lienzo: el primer toque lo resalta y el segundo abre su detalle
@@ -188,7 +190,9 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   const izquierda = Math.min(0, ...[...cajas.values()].map(c => c.x));
   const anchoMm = limites.ancho - izquierda;
   const ajuste = area.ancho > 0 && anchoMm > 0
-    ? Math.min((area.ancho - 2 * MARGEN_PX - DERECHA_PX) / anchoMm, (area.alto - ARRIBA_PX - ABAJO_PX - 2 * MARGEN_PX) / limites.alto)
+    ? (angosta && !verTodo
+      ? (area.alto - ARRIBA_PX - ABAJO_PX - 2 * MARGEN_PX) / limites.alto
+      : Math.min((area.ancho - 2 * MARGEN_PX - DERECHA_PX) / anchoMm, (area.alto - ARRIBA_PX - ABAJO_PX - 2 * MARGEN_PX) / limites.alto))
     : 0.1;
   const k = zoom ?? Math.max(ESCALA_MINIMA, ajuste);
   const escala = escalaPantalla(k);
@@ -354,16 +358,16 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
     <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: "#E5E7EB", flexWrap: "wrap" }}>
         <Text style={{ fontWeight: "800", color: "#111827" }}>Escala real</Text>
-        <Text style={{ color: "#6B7280", fontSize: 12, flex: 1 }} numberOfLines={angosta ? 1 : 2}>
-          {angosta ? "Toca un equipo para abrir su contenedor"
-            : `Toca un equipo para abrir su contenedor, o el nombre de la estructura para acomodar.${puertosTocables ? " Toca dos puertos RJ45 o SFP para tender un cable." : soloLectura ? "" : " Acerca (+) para tender cables."}`}
-        </Text>
+        {/* en el teléfono no cabe la ayuda: el espacio queda para el total de cables y los botones */}
+        {angosta ? <View style={{ flex: 1 }} /> : <Text style={{ color: "#6B7280", fontSize: 12, flex: 1 }} numberOfLines={2}>
+          {`Toca un equipo para abrir su contenedor, o el nombre de la estructura para acomodar.${puertosTocables ? " Toca dos puertos RJ45 o SFP para tender un cable." : soloLectura ? "" : " Acerca (+) para tender cables."}`}
+        </Text>}
         {cables.length > 0 ? <Text style={{ color: "#1E3A8A", fontSize: 12, fontWeight: "700" }} testID="escala-total">
           {`${cables.length} ${cables.length === 1 ? "cable" : "cables"} · ${textoMedida(largoTotal)}`}
         </Text> : null}
         <Boton etiqueta="Alejar" onPress={() => setZoom(Math.max(0.02, k / 1.5))}><Minus size={16} color="#1D4ED8" /></Boton>
         <Boton etiqueta="Acercar" onPress={() => setZoom(Math.min(5, k * 1.5))}><Plus size={16} color="#1D4ED8" /></Boton>
-        <Boton etiqueta="Ver todo" onPress={() => setZoom(null)}><Maximize size={16} color="#1D4ED8" /></Boton>
+        <Boton etiqueta="Ver todo" onPress={() => { setZoom(null); setVerTodo(true); }}><Maximize size={16} color="#1D4ED8" /></Boton>
       </View>
       {mensaje ? <TouchableOpacity onPress={() => setMensaje(null)} style={{ padding: 8, backgroundColor: "#FEF3C7" }}>
         <Text style={{ color: "#78350F" }}>{mensaje}  Cerrar</Text>

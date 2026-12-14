@@ -25,6 +25,7 @@ import TutorialBeta from "./TutorialBeta";
 import AvisoResponsabilidad from "./AvisoResponsabilidad";
 import EscalaReal from "./EscalaReal";
 import MenuMas from "./MenuMas";
+import { colorBoton, estiloBoton, textoBoton } from "./tema";
 import BarraInferior from "./BarraInferior";
 import { BotonReportes, PanelReportes, ReportesDeObjetivo, useReportes } from "./ReportesNodo";
 import NovedadesBeta from "./NovedadesBeta";
@@ -468,6 +469,8 @@ export default function BetaApp() {
   const completa = pantallaCompleta && pestana === "lienzo";
   // tablet y escritorio: barra lateral (en tablet, plegada a íconos); teléfono: barra inferior
   const conBarra = !compacto && !completa;
+  const cuenta = `v${VERSION}${usuario ? ` · ${usuario.nombre}` : ""}${usuario?.validador ? " · validador" : ""}`;
+  const textoSync = sincronizacion.estado === "saved" ? "Guardado" : sincronizacion.estado === "saving" ? "Guardando…" : sincronizacion.estado === "loading" ? "Cargando lienzo" : sincronizacion.estado === "error" ? "Sin sincronizar" : "";
   const conBarraInferior = compacto && !completa;
   // en un nodo de campo no hay Limpiar: borrar todo se hace desde Mis nodos, confirmando con el nombre
   const campo = !!nodo && !ejemplo;
@@ -480,7 +483,7 @@ export default function BetaApp() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
-          <Text style={{ flex: 1, fontSize: 11, color: sincronizacion.estado === "error" ? "#B91C1C" : "#6B7280" }} numberOfLines={1} accessibilityLabel={`Lienzo compartido: ${sincronizacion.estado}`}>v{VERSION}{usuario ? ` · ${usuario.nombre}` : ""}{usuario?.validador ? " · validador" : ""}{sincronizacion.estado === "saved" ? " · Guardado" : sincronizacion.estado === "saving" ? " · Guardando…" : sincronizacion.estado === "loading" ? " · Cargando lienzo" : sincronizacion.estado === "error" ? " · Sin sincronizar" : ""}</Text>
+          <Text style={{ flex: 1, fontSize: 11, color: sincronizacion.estado === "error" ? "#B91C1C" : "#6B7280" }} numberOfLines={1} accessibilityLabel={`Lienzo compartido: ${sincronizacion.estado}`}>{compacto ? textoSync || " " : `${cuenta}${textoSync ? ` · ${textoSync}` : ""}`}</Text>
           {!compacto && !conBarra && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={verEjemplo} accessibilityRole="button" accessibilityLabel="Ver lienzo de ejemplo" testID="beta-ejemplo"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Lightbulb size={16} color="#B45309" />
@@ -530,42 +533,42 @@ export default function BetaApp() {
           </View> : null}
           {compartido ? <TouchableOpacity onPress={() => setVerReportes(true)} accessibilityRole="button" testID="beta-compartido-reportes"
             accessibilityLabel={`Reportes y observaciones del nodo: ${reportes.avisos.length}`}
-            style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#FED7AA", backgroundColor: "#FFF7ED" }}>
-            <MessageSquareWarning size={16} color="#9A3412" />
-            <Text style={{ color: "#9A3412", fontWeight: "700" }}>{compacto ? reportes.avisos.length : `Reportes (${reportes.avisos.length})`}</Text>
+            style={estiloBoton("aviso", compacto)}>
+            <MessageSquareWarning size={16} color={colorBoton("aviso")} />
+            <Text style={textoBoton("aviso")}>{compacto ? reportes.avisos.length : `Reportes (${reportes.avisos.length})`}</Text>
           </TouchableOpacity> : null}
           {compartido ? <TouchableOpacity onPress={() => setVerHistorial(true)} accessibilityRole="button" testID="beta-compartido-historial"
             accessibilityLabel={`Historial de versiones de ${compartido.nombre}`}
-            style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
-            <History size={16} color="#374151" />
-            {compacto ? null : <Text style={{ color: "#374151", fontWeight: "700" }}>Historial</Text>}
+            style={estiloBoton("secundario", compacto)}>
+            <History size={16} color={colorBoton("secundario")} />
+            {compacto ? null : <Text style={textoBoton("secundario")}>Historial</Text>}
           </TouchableOpacity> : null}
           {compartido ? <TouchableOpacity onPress={() => void editar()} accessibilityRole="button" testID="beta-compartido-editar"
             accessibilityLabel={borrador ? `Seguir editando ${compartido.nombre}` : `Editar ${compartido.nombre} y mandar una solicitud de cambio`}
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#1D4ED8" }}>
-            <Pencil size={16} color="#fff" />
-            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Editar" : borrador ? (borrador.propuesta.enviada ? "Editar otra vez" : "Seguir editando") : "Editar"}</Text>
+            style={estiloBoton("principal", compacto)}>
+            <Pencil size={16} color={colorBoton("principal")} />
+            <Text style={textoBoton("principal")}>{compacto ? "Editar" : borrador ? (borrador.propuesta.enviada ? "Editar otra vez" : "Seguir editando") : "Editar"}</Text>
           </TouchableOpacity> : null}
           {compartido ? <TouchableOpacity onPress={() => setVerPropuestas(true)} accessibilityRole="button" testID="beta-compartido-cambios"
             accessibilityLabel={`Cambios del nodo${propuestas.pendientes ? `: ${propuestas.pendientes} pendientes` : ""}`}
-            style={{ flexDirection: "row", alignItems: "center", gap: compacto ? 3 : 6, minHeight: 44, paddingHorizontal: compacto ? 6 : 10, borderRadius: 8, borderWidth: 1, borderColor: "#99F6E4", backgroundColor: "#F0FDFA" }}>
-            <GitPullRequestArrow size={16} color="#115E59" />
-            {compacto ? (propuestas.pendientes ? <Text style={{ color: "#115E59", fontWeight: "800" }}>{propuestas.pendientes}</Text> : null)
-              : <Text style={{ color: "#115E59", fontWeight: "700" }}>{propuestas.pendientes ? `Cambios (${propuestas.pendientes})` : "Cambios"}</Text>}
+            style={estiloBoton("secundario", compacto)}>
+            <GitPullRequestArrow size={16} color={colorBoton("secundario")} />
+            {compacto ? (propuestas.pendientes ? <Text style={[textoBoton("secundario"), { fontWeight: "800" }]}>{propuestas.pendientes}</Text> : null)
+              : <Text style={textoBoton("secundario")}>{propuestas.pendientes ? `Cambios (${propuestas.pendientes})` : "Cambios"}</Text>}
           </TouchableOpacity> : null}
           {compartido ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del nodo compartido y volver a mi topología" testID="beta-compartido-salir"
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#115E59" }}>
-            <Undo2 size={16} color="#fff" />
-            <Text style={{ color: "#fff", fontWeight: "700" }}>Salir</Text>
+            style={estiloBoton("secundario", compacto)}>
+            <Undo2 size={16} color={colorBoton("secundario")} />
+            <Text style={textoBoton("secundario")}>Salir</Text>
           </TouchableOpacity> : null}
           {ejemplo && !compartido ? <View testID="beta-ejemplo-aviso" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, borderRadius: 999, backgroundColor: "#FEF3C7" }}            accessibilityLabel="Ejemplo solo para ver">
             <Lightbulb size={14} color="#92400E" />
             <Text style={{ color: "#92400E", fontWeight: "700", fontSize: 12 }}>{compacto ? "Ejemplo" : "Ejemplo · solo para ver"}</Text>
           </View> : null}
           {ejemplo && !compartido ? <TouchableOpacity onPress={salirEjemplo} accessibilityRole="button" accessibilityLabel="Salir del ejemplo y volver a mi topología" testID="beta-ejemplo-salir"
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#92400E" }}>
-            <Undo2 size={16} color="#fff" />
-            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Salir" : "Salir del ejemplo"}</Text>
+            style={estiloBoton("principal", compacto)}>
+            <Undo2 size={16} color={colorBoton("principal")} />
+            <Text style={textoBoton("principal")}>{compacto ? "Salir" : "Salir del ejemplo"}</Text>
           </TouchableOpacity> : null}
           {campo ? <TouchableOpacity onPress={() => setPestana("nodos")} accessibilityRole="button" testID="beta-nodo-abierto"
             accessibilityLabel={`Nodo abierto: ${nombreDiagrama}. ${guardadoNodo === "error" ? "No se pudo guardar" : guardadoNodo === "guardando" ? "Guardando" : "Guardado"}`}
@@ -579,27 +582,27 @@ export default function BetaApp() {
           </TouchableOpacity> : null}
           {campo && propuestaLocal ? <TouchableOpacity onPress={() => setEnviarPropuesta(true)} accessibilityRole="button" testID="beta-propuesta-enviar"
             accessibilityLabel={`Mandar solicitud de cambio para ${propuestaLocal.nombre}`}
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#115E59" }}>
-            <GitPullRequestArrow size={16} color="#fff" />
-            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Mandar" : "Mandar solicitud de cambio"}</Text>
+            style={estiloBoton("principal", compacto)}>
+            <GitPullRequestArrow size={16} color={colorBoton("principal")} />
+            <Text style={textoBoton("principal")}>{compacto ? "Mandar" : "Mandar solicitud de cambio"}</Text>
           </TouchableOpacity> : null}
           {campo && propuestaLocal && usuario?.validador ? <TouchableOpacity onPress={() => setPublicar(true)} accessibilityRole="button" testID="beta-propuesta-publicar"
             accessibilityLabel={`Publicar sin revisión el cambio a ${propuestaLocal.nombre} (validador)`}
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#B45309" }}>
-            <ShieldCheck size={16} color="#fff" />
-            <Text style={{ color: "#fff", fontWeight: "700" }}>{compacto ? "Publicar" : "Publicar sin revisión"}</Text>
+            style={estiloBoton("aviso", compacto)}>
+            <ShieldCheck size={16} color={colorBoton("aviso")} />
+            <Text style={textoBoton("aviso")}>{compacto ? "Publicar" : "Publicar sin revisión"}</Text>
           </TouchableOpacity> : null}
           {campo && propuestaLocal ? <TouchableOpacity onPress={() => void descartarBorrador()} accessibilityRole="button" testID="beta-propuesta-descartar"
             accessibilityLabel="Descartar mis cambios"
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#FCA5A5" }}>
-            <Trash2 size={16} color="#B91C1C" />
-            {compacto ? null : <Text style={{ color: "#B91C1C", fontWeight: "700" }}>Descartar</Text>}
+            style={estiloBoton("peligro", compacto)}>
+            <Trash2 size={16} color={colorBoton("peligro")} />
+            {compacto ? null : <Text style={textoBoton("peligro")}>Descartar</Text>}
           </TouchableOpacity> : null}
           {campo && propuestaLocal ? <TouchableOpacity onPress={() => void volverAOficial("Tus cambios quedaron guardados. Toca Editar para seguir.")} accessibilityRole="button" testID="beta-propuesta-salir"
             accessibilityLabel="Salir y volver a la versión oficial; tus cambios se guardan"
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: compacto ? 8 : 12, borderRadius: 8, backgroundColor: "#374151" }}>
-            <Undo2 size={16} color="#fff" />
-            {compacto ? null : <Text style={{ color: "#fff", fontWeight: "700" }}>Salir</Text>}
+            style={estiloBoton("secundario", compacto)}>
+            <Undo2 size={16} color={colorBoton("secundario")} />
+            {compacto ? null : <Text style={textoBoton("secundario")}>Salir</Text>}
           </TouchableOpacity> : null}
         </View> : null}
         {conBarra || conBarraInferior ? <View style={{ height: 8 }} /> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, width: "100%" }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">          {PESTANAS.map(({ id, texto, Icono }) => {
@@ -706,7 +709,7 @@ export default function BetaApp() {
         hayNovedades={hayNovedades} /> : null}
       {conBarraInferior ? <MenuMas abierto={masAbierto} onCerrar={() => setMasAbierto(false)} ejemplo={ejemplo} campo={campo} onFeedback={() => setPestana("feedback")} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
         onTutorial={() => setTutorial(true)} onCerrarSesion={cerrarSesion}
-        hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()} /> : null}
+        hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()} cuenta={cuenta} /> : null}
       {compartido ? <PanelPropuestas visible={verPropuestas} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
         validador={!!usuario?.validador} propuestas={propuestas} onProponer={() => void editar()} onCerrar={() => setVerPropuestas(false)}
         onAprobada={v => { setVerPropuestas(false); void verCompartido(compartido.id).then(() => setAviso(`Aprobado: ${compartido.nombre} ya está en la versión ${v}.`)); }} /> : null}
