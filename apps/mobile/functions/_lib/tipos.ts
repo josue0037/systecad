@@ -4,16 +4,11 @@ export interface Entorno {
   GOOGLE_CLIENT_ID?: string;
   /** Secreto para firmar la cookie de sesión (mínimo 32 caracteres). */
   SESION_SECRETO?: string;
-  /** URL del Apps Script publicado como aplicación web. */
-  HOJA_URL?: string;
-  /** Clave compartida con el Apps Script (propiedad CLAVE del script). */
-  HOJA_CLAVE?: string;
   /** Llave secreta de Turnstile. */
   TURNSTILE_SECRET?: string;
   /**
    * Servidor propio (Cloudflare Tunnel), p. ej. https://systecad-datos.yskrow.com.
-   * Con esta y SERVIDOR_CLAVE, el feedback y las validaciones se guardan allá en
-   * vez de en la hoja. La hoja sigue diciendo quién entra y su nombre (Tecnicos).
+   * Guarda todo: la lista de técnicos, feedback, validaciones, nodos y el lienzo de Práctica.
    */
   SERVIDOR_URL?: string;
   /** Clave compartida con el servidor (BETA_CLAVE allá; mínimo 32 caracteres). */

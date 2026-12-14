@@ -1,6 +1,22 @@
 {
   "versiones": [
     {
+      "version": "0.24.1",
+      "fecha": "2026-12-14",
+      "titulo": "El lienzo común de Práctica ya guarda en el servidor",
+      "resumen": "El lienzo compartido y sus fotos se guardan en el servidor de Systecad en lugar de Google. Ya no aparece el error H5 al sincronizar.",
+      "detalle": [
+        {
+          "tipo": "correccion",
+          "texto": "El lienzo común de Práctica sincroniza de nuevo: el error H5 venía de la hoja de Google, que ya no se usa."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Las fotos del lienzo común se guardan de forma privada en el servidor de Systecad y se muestran solo a técnicos con acceso vigente."
+        }
+      ]
+    },
+    {
       "version": "0.24.0",
       "fecha": "2026-12-11",
       "titulo": "Un lienzo compartido para el equipo",

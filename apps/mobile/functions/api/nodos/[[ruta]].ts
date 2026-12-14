@@ -1,11 +1,11 @@
 // Nodos compartidos: la versión oficial de cada nodo, guardada en el servidor
-// propio. Esta función revisa la sesión, pregunta a la hoja nombre y permiso
+// propio. Esta función revisa la sesión, pregunta al servidor nombre y permiso
 // de validador, y reenvía al servidor con la clave. El servidor decide quién
 // ve qué; aquí solo se deja pasar lo que tiene forma de ruta conocida.
 import { EntradaInvalida } from '../../_lib/entrada.ts';
-import { hoja } from '../../_lib/hoja.ts';
 import { AccesoDenegado, atender, error, json, leerCuerpo, mismoOrigen, quien } from '../../_lib/http.ts';
-import { pedirServidor, usaServidor, type TecnicoVerificado } from '../../_lib/servidor.ts';
+import { pedirServidor, type TecnicoVerificado } from '../../_lib/servidor.ts';
+import { estadoTecnico } from '../../_lib/tecnicos.ts';
 import type { Contexto, Manejador } from '../../_lib/tipos.ts';
 
 /** Un nodo exportado pesa de 20 a 200 KB; el servidor acepta hasta 1.5 MB. */
@@ -57,10 +57,9 @@ function rutaEscritura(p: string[]): string | null {
 }
 
 async function tecnico(c: Contexto): Promise<TecnicoVerificado> {
-  const correo = await quien(c);
-  const r = await hoja<{ registrado?: unknown; nombre?: unknown; validador?: unknown }>(c.env, 'estado', { correo });
-  if (r.registrado !== true) throw new AccesoDenegado('ya no está en Tecnicos');
-  return { correo, nombre: typeof r.nombre === 'string' && r.nombre ? r.nombre.slice(0, 120) : correo, validador: r.validador === true };
+  const { registrado, correo, nombre, validador } = await estadoTecnico(c.env, await quien(c));
+  if (!registrado) throw new AccesoDenegado('ya no está en la lista de técnicos');
+  return { correo, nombre, validador };
 }
 
 /** Lo que el servidor dice (un nodo, un "no tienes acceso") llega tal cual; sus fallas, como código. */
@@ -73,10 +72,7 @@ function responder(status: number, cuerpo: Record<string, unknown>) {
   return error(502, `No se pudo completar (código S1). Intenta más tarde.`);
 }
 
-const sinServidor = () => error(503, 'Los nodos compartidos todavía no están disponibles.');
-
 export const onRequestGet: Manejador = contexto => atender(async () => {
-  if (!usaServidor(contexto.env)) return sinServidor();
   const ruta = rutaLectura(partes(contexto));
   if (!ruta) return error(404, 'No existe esa ruta.');
   const t = await tecnico(contexto);
@@ -88,7 +84,6 @@ export const onRequestGet: Manejador = contexto => atender(async () => {
 });
 
 export const onRequestPost: Manejador = contexto => atender(async () => {
-  if (!usaServidor(contexto.env)) return sinServidor();
   mismoOrigen(contexto.request);
   const ruta = rutaEscritura(partes(contexto));
   if (!ruta) return error(404, 'No existe esa ruta.');
