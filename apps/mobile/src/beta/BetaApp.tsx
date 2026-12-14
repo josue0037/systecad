@@ -25,6 +25,7 @@ import TutorialBeta from "./TutorialBeta";
 import AvisoResponsabilidad from "./AvisoResponsabilidad";
 import EscalaReal from "./EscalaReal";
 import MenuMas from "./MenuMas";
+import BarraInferior from "./BarraInferior";
 import { BotonReportes, PanelReportes, ReportesDeObjetivo, useReportes } from "./ReportesNodo";
 import NovedadesBeta from "./NovedadesBeta";
 import AvisoVersion from "./AvisoVersion";
@@ -131,6 +132,7 @@ export default function BetaApp() {
   // viendo un nodo compartido: el borrador de cambios que el técnico tiene para él (si tiene)
   const [borrador, setBorrador] = useState<{ id: string; propuesta: PropuestaLocal } | null>(null);  const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
+  const [masAbierto, setMasAbierto] = useState(false);
   // Mis nodos: el nodo de campo abierto en el lienzo (null: Práctica) y cómo va su guardado
   const [nodo, setNodo] = useState<string | null>(null);
   // El lienzo común del equipo es Práctica: con un nodo de campo, un borrador o el ejemplo abiertos no se sincroniza,
@@ -382,7 +384,8 @@ export default function BetaApp() {
     setEjemplo(true);
     setCompartido(meta);
     setPestana("lienzo");
-    setAviso(`${n.nombre} · versión ${v.numero}: solo para ver.${textoRecuperados(abierto.recuperados)}`);
+    // la barra de contexto ya dice qué nodo y versión es: aquí solo se avisa si algo no se pudo recuperar
+    setAviso(abierto.recuperados ? `${n.nombre} · versión ${v.numero}.${textoRecuperados(abierto.recuperados)}` : null);
   };
 
   /** Un validador sube un nodo de Mis nodos para que todos lo vean (versión 1). */
@@ -463,12 +466,14 @@ export default function BetaApp() {
 
   // pantalla completa del lienzo: se ocultan encabezado, pestañas y avisos
   const completa = pantallaCompleta && pestana === "lienzo";
-  const conBarra = ancha && !completa;
+  // tablet y escritorio: barra lateral (en tablet, plegada a íconos); teléfono: barra inferior
+  const conBarra = !compacto && !completa;
+  const conBarraInferior = compacto && !completa;
   // en un nodo de campo no hay Limpiar: borrar todo se hace desde Mis nodos, confirmando con el nombre
   const campo = !!nodo && !ejemplo;
   return (
     <View style={{ flex: 1, minHeight: 0, flexDirection: "row", backgroundColor: "#F8FAFC" }}>
-      {conBarra ? <BarraLateral seccion={pestana} onSeccion={setPestana} plegada={barraPlegada} onPlegar={() => useUiStore.getState().alternarBarra()}
+      {conBarra ? <BarraLateral seccion={pestana} onSeccion={setPestana} plegada={barraPlegada || !ancha} puedePlegar={ancha} onPlegar={() => useUiStore.getState().alternarBarra()}
         ejemplo={ejemplo} onVerEjemplo={verEjemplo} hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()}
         onTutorial={() => setTutorial(true)} usuario={usuario?.nombre ?? null} onCerrarSesion={cerrarSesion} /> : null}
     <View style={{ flex: 1, minHeight: 0, minWidth: 0, overflow: "hidden" }}>      {completa ? null : <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" }}>
@@ -597,7 +602,7 @@ export default function BetaApp() {
             {compacto ? null : <Text style={{ color: "#fff", fontWeight: "700" }}>Salir</Text>}
           </TouchableOpacity> : null}
         </View> : null}
-        {conBarra ? <View style={{ height: 8 }} /> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, width: "100%" }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">          {PESTANAS.map(({ id, texto, Icono }) => {
+        {conBarra || conBarraInferior ? <View style={{ height: 8 }} /> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, width: "100%" }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">          {PESTANAS.map(({ id, texto, Icono }) => {
             const activa = pestana === id;
             return <TouchableOpacity key={id} onPress={() => setPestana(id)} accessibilityRole="tab" accessibilityState={{ selected: activa }} testID={`pestana-${id}`}
               style={{ flex: 1, minWidth: angosta ? 92 : 104, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 8, borderBottomWidth: 3, borderBottomColor: activa ? "#1D4ED8" : "transparent" }}>
@@ -629,10 +634,8 @@ export default function BetaApp() {
         ? <AvisoVersion modo="nueva" v={avisoNueva.version} compacto={compacto} pierdeSesion={avisoNueva.pierdeSesion}
           onDetalle={() => abrirNovedades(avisoNueva.version.version)} onCerrar={() => setActualizacionCerrada(avisoNueva.version.commit)}
           onRecargar={recargar} onArchivo={() => setArchivo(true)} />
-        : hayNovedades
-          ? <AvisoVersion modo="leer" v={ACTUAL} compacto={compacto} onDetalle={() => abrirNovedades(ACTUAL.version)}
-            onCerrar={() => useUiStore.getState().marcarNovedades(ACTUAL.version)} />
-          : null}
+        // lo nuevo de esta versión ya no ocupa una franja arriba del lienzo: queda el punto azul en Novedades / Más
+        : null}
       {!completa && (pila.length > 0 || (pestana === "lienzo" && lugar.contenedor)) ? <View testID="beta-navegacion"
         style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: angosta ? 8 : 12, paddingVertical: 4, backgroundColor: "#EEF2FF", borderBottomWidth: 1, borderBottomColor: "#C7D2FE" }}>
         <TouchableOpacity onPress={volver} accessibilityRole="button" accessibilityLabel={`Volver a ${nombreLugar(pila[pila.length - 1] ?? { pestana })}`} testID="beta-volver"
@@ -699,7 +702,9 @@ export default function BetaApp() {
       <View style={{ flex: 1, minHeight: 0, display: pestana === "feedback" ? "flex" : "none" }}>
         <FeedbackBeta usuario={usuario} ficha={fichaComentada} onQuitarFicha={() => setFichaComentada(null)} />
       </View>
-      {compacto && !completa ? <MenuMas ejemplo={ejemplo} campo={campo} onMisNodos={() => setPestana("nodos")} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
+      {conBarraInferior ? <BarraInferior seccion={pestana} onSeccion={setPestana} onMas={() => setMasAbierto(true)} masActivo={masAbierto || pestana === "feedback"}
+        hayNovedades={hayNovedades} /> : null}
+      {conBarraInferior ? <MenuMas abierto={masAbierto} onCerrar={() => setMasAbierto(false)} ejemplo={ejemplo} campo={campo} onFeedback={() => setPestana("feedback")} onVerEjemplo={verEjemplo} onArchivo={() => setArchivo(true)} onLimpiar={limpiar}
         onTutorial={() => setTutorial(true)} onCerrarSesion={cerrarSesion}
         hayNovedades={hayNovedades} onNovedades={() => abrirNovedades()} /> : null}
       {compartido ? <PanelPropuestas visible={verPropuestas} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}

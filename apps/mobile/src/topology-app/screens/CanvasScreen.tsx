@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, GestureResponderEvent, PanResponder, Platform, Modal, useWindowDimensions } from "react-native";
-import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2, Maximize, Minimize2 } from "lucide-react-native";
+import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2, Maximize, Minimize2, ChevronRight } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
 import Draggable from "../components/Draggable";
@@ -159,6 +159,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const [connectionForm, setConnectionForm] = useState<{ visible: boolean; id?: ID; between?: { sourceDeviceId: ID; targetDeviceId: ID } }>({ visible: false });
   const [diagramSettings, setDiagramSettings] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // barra de herramientas deslizable en el teléfono: una pista a la derecha mientras haya botones ocultos
+  const [barraHerr, setBarraHerr] = useState({ ancho: 0, contenido: 0, x: 0 });
+  const hayMasHerramientas = barraHerr.contenido > barraHerr.ancho + barraHerr.x + 4;
 
   // ---- modo conectar dispositivos ----
   const [connectMode, setConnectMode] = useState(false);
@@ -1427,7 +1430,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
               style={[styles.statusBadge, { backgroundColor: e.color }]}>
               <Text style={styles.statusBadgeText}>{e.texto}</Text>
             </TouchableOpacity>)}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, maxWidth: '100%', width: compact ? '100%' : undefined }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexGrow: 0, maxWidth: '100%', width: compact ? '100%' : undefined }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, maxWidth: '100%', width: compact ? '100%' : undefined }} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+          scrollEventThrottle={32} onLayout={e => { const ancho = e.nativeEvent.layout.width; setBarraHerr(b => b.ancho === ancho ? b : { ...b, ancho }); }}
+          onContentSizeChange={w => setBarraHerr(b => b.contenido === w ? b : { ...b, contenido: w })}
+          onScroll={e => { const x = e.nativeEvent.contentOffset.x; setBarraHerr(b => Math.abs(b.x - x) < 2 ? b : { ...b, x }); }}>
         {compact ? botonPantallaCompleta : null}
         {compact && recomendaciones ? botonAyuda : null}
         {soloLectura ? null : <TouchableOpacity
@@ -1495,6 +1502,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         </TouchableOpacity>}
         {compact ? null : botonPantallaCompleta}
         </ScrollView>
+        {hayMasHerramientas ? <View pointerEvents="none" testID="herramientas-mas" style={styles.pistaHerramientas}>
+          <ChevronRight size={16} color="#6B7280" />
+        </View> : null}
+        </View>
       </View>}
 
       {guia && recomendaciones ? (pasoGuia
@@ -1999,6 +2010,8 @@ onSelect={(type, id) => focusOnCanvas(type, id)}
 }
 
 const styles = StyleSheet.create({
+  pistaHerramientas: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 32, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 2,
+    backgroundColor: 'rgba(255,255,255,0.92)', borderTopLeftRadius: 8, borderBottomLeftRadius: 8 },
   // cable tocado: el velo atenúa todo (encima de edificios y equipos, debajo de la tarjeta del cable)
   velo: { position: "absolute", left: 0, top: 0, zIndex: 20, elevation: 20, backgroundColor: "rgba(241,245,249,0.82)" },
   alFrente: { position: "absolute", left: 0, top: 0, zIndex: 21, elevation: 21 },
