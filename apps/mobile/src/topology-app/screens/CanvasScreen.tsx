@@ -92,6 +92,8 @@ const SEPARACION_AMBOS = 120;
  * `onAbrirContenedor`: si se da, cada contenedor lleva un botón Abrir.
  */
 /** Colores de la comparación de versiones (los mismos de la leyenda). */
+/** Lo que el marco de una marca corre la ficha: borde 3 + relleno 3, y arriba el espacio de la etiqueta (22). */
+const MARCO_MARCA = { x: 6, y: 25 };
 const PINTA_MARCA: Record<MarcaComparacion, { borde: string; fondo: string; texto: string }> = {
   agregado: { borde: "#15803D", fondo: "rgba(220,252,231,0.7)", texto: "Nuevo" },
   quitado: { borde: "#B91C1C", fondo: "rgba(254,226,226,0.7)", texto: "Se quita" },
@@ -1241,6 +1243,28 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     return plano ? { width: plano.ancho, height: plano.alto + 30 } : { width: undefined, height: undefined };
   };
 
+  /**
+   * Copia de un equipo encima del velo, en el mismo lugar. Con `conMarca` lleva su marco de
+   * comparación (Nuevo / Se quita / Cambió), corrido lo que mide ese marco para que la ficha no se mueva.
+   */
+  const alFrente = (deviceId: ID, conMarca = false) => {
+    const d = devices[deviceId];
+    const ficha = d && fichas[d.modelId];
+    if (!d || !ficha || !conFicha) return null;
+    const pos = d.containerId || d.buildingId ? nestedOrigins[deviceId] : { x: d.x, y: d.y };
+    if (!pos) return null;
+    const marca = conMarca ? marcaDe("equipo", deviceId) : undefined;
+    const tarjeta = <FichaDispositivo ficha={ficha} marcas={d.puertosEstado} status={d.status} estado={estados.get(deviceId)} zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(deviceId)}
+      onPortPress={puerto => tocarPuerto(deviceId, puerto)}
+      onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId, puerto: poloPrincipalDeJack(ficha, puerto) }); }} />;
+    if (marca) return <View key={deviceId} testID={`al-frente-${marca}-${deviceId}`} pointerEvents="box-none"
+      style={[styles.marcaEquipo, { position: "absolute", left: pos.x - MARCO_MARCA.x, top: pos.y - MARCO_MARCA.y, borderColor: PINTA_MARCA[marca].borde, backgroundColor: PINTA_MARCA[marca].fondo }]}>
+      <Text style={[styles.marcaEtiqueta, { backgroundColor: PINTA_MARCA[marca].borde }]}>{PINTA_MARCA[marca].texto}</Text>
+      {tarjeta}
+    </View>;
+    return <View key={deviceId} pointerEvents="box-none" style={{ position: "absolute", left: pos.x, top: pos.y }}>{tarjeta}</View>;
+  };
+
   const deviceCard = (deviceId: ID) => {
     const d = devices[deviceId];
     if (!d) return null;
@@ -1662,23 +1686,33 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
               return pos ? <BarraSeleccion x={pos.x} y={pos.y} acciones={objectMenuActions} onClose={() => setObjectMenu(null)} /> : null;
             })()}
 
+            {marcas && !cableSel && (() => {
+              // Comparación: lo que cambió va al frente y lo demás se atenúa. Tocar un cable lo deja solo a él;
+              // tocar fuera vuelve a esta vista.
+              const cables = cablesDibujados.filter(c => marcaDe("cable", c.id));
+              const equipos = new Set(Object.keys(marcas.equipo ?? {}).filter(id => devices[id]));
+              for (const c of cables) { equipos.add(c.sourceDeviceId); equipos.add(c.targetDeviceId); }
+              if (!cables.length && !equipos.size) return null;
+              return <>
+                <View testID="velo-cambios" pointerEvents="none" style={[styles.velo, { width: lienzo.w, height: lienzo.h }]} />
+                <View testID="cambios-al-frente" pointerEvents="box-none" style={[styles.alFrente, { width: lienzo.w, height: lienzo.h }]}>
+                  {/* los cables de aquí se tocan directo; un toque fuera de ellos sube al fondo del lienzo */}
+                  <ConnectionsLayer connections={cables} getDevicePos={getAnchorPos} getPortAnchor={anclaPuerto} getPort={getPuerto}
+                    resultados={resultados} width={lienzo.w} height={lienzo.h} canvasOrigin={canvasOrigin} zoom={zoomLevel} situacion={situacionDe}
+                    onPressConnection={handlePressConnection}
+                    realce={c => { const m = marcaDe("cable", c.id); return m ? PINTA_MARCA[m].borde : undefined; }} />
+                  {[...equipos].map(id => alFrente(id, true))}
+                  <ConnectionTerminalsLayer connections={cables} getPortAnchor={anclaPuerto} getPort={getPuerto} resultados={resultados} zoom={zoomLevel}
+                    width={lienzo.w} height={lienzo.h} selectedConnectionId={null} pending={null} />
+                </View>
+              </>;
+            })()}
+
             {cableSel && (() => {
               // Al tocar un cable, lo demás se atenúa y el cable, sus dos equipos y sus bornes quedan al frente.
               const c = cablesDibujados.find(x => x.id === cableSel);
               const salida = !c && propsSalidas ? salidas.find(x => x.id === cableSel) : undefined;
               if (!c && !salida) return null;
-              const alFrente = (deviceId: ID) => {
-                const d = devices[deviceId];
-                const ficha = d && fichas[d.modelId];
-                if (!d || !ficha || !conFicha) return null;
-                const pos = d.containerId || d.buildingId ? nestedOrigins[deviceId] : { x: d.x, y: d.y };
-                if (!pos) return null;
-                return <View key={deviceId} pointerEvents="box-none" style={{ position: "absolute", left: pos.x, top: pos.y }}>
-                  <FichaDispositivo ficha={ficha} marcas={devices[deviceId]?.puertosEstado} status={devices[deviceId]?.status} estado={estados.get(deviceId)} zoom={zoomLevel} simplificada={simplificada} rotulo={rotuloDe(deviceId)}
-                    onPortPress={puerto => tocarPuerto(deviceId, puerto)}
-                    onPortLongPress={puerto => { setPendingPort(null); setPortInfo({ deviceId, puerto: poloPrincipalDeJack(ficha, puerto) }); }} />
-                </View>;
-              };
               if (salida && propsSalidas) return <>
                 {/* cable que sale: al frente quedan su equipo de adentro, el tramo y la etiqueta (el segundo toque la sigue) */}
                 <View testID="velo-cable" pointerEvents="none" style={[styles.velo, { width: lienzo.w, height: lienzo.h }]} />
