@@ -498,11 +498,25 @@ export async function propuestaDeNodo(id: string): Promise<PropuestaLocal | null
   return nodo?.propuesta ?? null;
 }
 
-export async function marcarPropuestaEnviada(id: string, enviada: { id: string; fecha: string }): Promise<boolean> {
+export async function marcarPropuestaEnviada(id: string, enviada: { id: string; fecha: string; enCola?: boolean } | null): Promise<boolean> {
   const almacenN = almacenNodos();
   const nodo = await almacenN?.leer(id).catch(() => null);
   if (!almacenN || !nodo?.propuesta) return false;
-  try { await almacenN.guardar({ ...nodo, propuesta: { ...nodo.propuesta, enviada } }); return true; } catch { return false; }
+  const { enviada: _previa, ...propuesta } = nodo.propuesta;
+  try { await almacenN.guardar({ ...nodo, propuesta: enviada ? { ...propuesta, enviada } : propuesta }); return true; } catch { return false; }
+}
+
+/**
+ * El nodo compartido avanzó mientras el borrador esperaba sin internet: el
+ * borrador pasa a partir de la versión nueva con los cambios del técnico ya
+ * juntados (`datos`), y deja de estar marcado como enviado. No debe estar abierto.
+ */
+export async function reemplazarBorrador(id: string, datos: string, base: number): Promise<boolean> {
+  const almacenN = almacenNodos();
+  const nodo = await almacenN?.leer(id).catch(() => null);
+  if (!almacenN || !nodo?.propuesta || !leerSesion(datos)) return false;
+  const { enviada: _enviada, ...propuesta } = nodo.propuesta;
+  try { await almacenN.guardar({ ...armarNodo(id, datos, new Date(), nodo), propuesta: { ...propuesta, base } }); return true; } catch { return false; }
 }
 
 /** El borrador de cambios de un nodo compartido (el más reciente, si hubiera varios). */

@@ -11,6 +11,9 @@ import type { ObjetoDetalle } from "../topology-app/components/DetalleEquipo";
 import type { Photo } from "../topology-app/types";
 import { confirmar } from "../lib/confirm";
 import { descartarAviso, leerFoto, listarAvisos, publicarAviso, type Aviso, type MotivoReporte, type TipoAviso } from "./api";
+import type { CuerpoAviso } from "./cola";
+import { encolarAviso } from "./pendientes";
+import { useCola } from "./sinConexion";
 
 export const MOTIVOS: { id: MotivoReporte; texto: string }[] = [
   { id: "roto", texto: "Roto o dañado" },
@@ -20,6 +23,12 @@ export const MOTIVOS: { id: MotivoReporte; texto: string }[] = [
 ];
 const textoMotivo = (m: MotivoReporte | null) => MOTIVOS.find(x => x.id === m)?.texto ?? "Reporte";
 const MAXIMO_FOTOS = 4;
+const NOTA_COLA = "Sin internet: tu reporte quedó guardado en este dispositivo y se publica solo cuando vuelva la señal.";
+
+const fechaHora = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+};
 
 const fecha = (iso: string) => {
   const d = new Date(iso);
@@ -30,13 +39,22 @@ const fecha = (iso: string) => {
 export function useReportes(nodo: string | null) {
   const [avisos, setAvisos] = useState<Aviso[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // sin internet: fecha de la copia guardada que se está mostrando
+  const [copia, setCopia] = useState<string | null>(null);
   const recargar = useCallback(async () => {
-    if (!nodo) { setAvisos([]); setError(null); return; }
+    if (!nodo) { setAvisos([]); setError(null); setCopia(null); return; }
     const r = await listarAvisos(nodo);
-    if (r.ok) { setAvisos(r.datos.avisos); setError(null); } else setError(r.mensaje);
+    if (r.ok) { setAvisos(r.datos.avisos); setError(null); setCopia(r.copia ?? null); } else setError(r.mensaje);
   }, [nodo]);
   useEffect(() => { void recargar(); }, [recargar]);
-  return { avisos, error, recargar };
+  // al volver el internet se leen otra vez (pueden traer lo que se mandó desde la cola)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const alVolver = () => { setTimeout(() => void recargar(), 3000); };
+    window.addEventListener?.("online", alVolver);
+    return () => window.removeEventListener?.("online", alVolver);
+  }, [recargar]);
+  return { avisos, error, recargar, copia };
 }
 
 export type Reportes = ReturnType<typeof useReportes>;
@@ -77,9 +95,10 @@ async function descartar(nodo: string, aviso: Aviso, reportes: Reportes, onError
 }
 
 /** Va arriba de los Detalles de un equipo o caja de un nodo compartido: sus reportes y el botón para reportar. */
-export function ReportesDeObjetivo({ nodo, version, objeto, reportes }: { nodo: string; version: number; objeto: ObjetoDetalle; reportes: Reportes }) {
+export function ReportesDeObjetivo({ nodo, nombreNodo, version, objeto, reportes }: { nodo: string; nombreNodo: string; version: number; objeto: ObjetoDetalle; reportes: Reportes }) {
   const [form, setForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nota, setNota] = useState<string | null>(null);
   const suyos = reportes.avisos.filter(a => a.objetivoId === objeto.id);
   return <View style={{ gap: 8 }} testID="detalle-reportes">
     <TouchableOpacity onPress={() => setForm(true)} accessibilityRole="button" style={styles.reportar} testID="detalle-reportar">
@@ -88,13 +107,14 @@ export function ReportesDeObjetivo({ nodo, version, objeto, reportes }: { nodo: 
     </TouchableOpacity>
     {suyos.map(a => <TarjetaReporte key={a.id} aviso={a} onDescartar={() => void descartar(nodo, a, reportes, setError)} />)}
     {error ? <Text style={styles.error}>{error}</Text> : null}
-    <FormReporte visible={form} nodo={nodo} version={version} objeto={objeto} onCerrar={() => setForm(false)}
-      onListo={() => { setForm(false); void reportes.recargar(); }} />
+    {nota ? <Text style={styles.copia} testID="reporte-en-cola">{nota}</Text> : null}
+    <FormReporte visible={form} nodo={nodo} nombreNodo={nombreNodo} version={version} objeto={objeto} onCerrar={() => setForm(false)}
+      onListo={enCola => { setForm(false); setNota(enCola ? NOTA_COLA : null); void reportes.recargar(); }} />
   </View>;
 }
 
 /** Botón compacto (tarjeta del cable): cuántos reportes tiene y, al tocarlo, sus reportes y el formulario. */
-export function BotonReportes({ nodo, version, objeto, reportes }: { nodo: string; version: number; objeto: ObjetoDetalle; reportes: Reportes }) {
+export function BotonReportes({ nodo, nombreNodo, version, objeto, reportes }: { nodo: string; nombreNodo: string; version: number; objeto: ObjetoDetalle; reportes: Reportes }) {
   const [abierto, setAbierto] = useState(false);
   const n = reportes.avisos.filter(a => a.objetivoId === objeto.id).length;
   return <>
@@ -110,7 +130,7 @@ export function BotonReportes({ nodo, version, objeto, reportes }: { nodo: strin
             <TouchableOpacity onPress={() => setAbierto(false)} accessibilityRole="button" accessibilityLabel="Cerrar" style={styles.cerrar} testID="cable-reportes-cerrar"><X size={18} color="#374151" /></TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={{ padding: 14 }}>
-            <ReportesDeObjetivo nodo={nodo} version={version} objeto={objeto} reportes={reportes} />
+            <ReportesDeObjetivo nodo={nodo} nombreNodo={nombreNodo} version={version} objeto={objeto} reportes={reportes} />
           </ScrollView>
         </View>
       </View>
@@ -124,7 +144,9 @@ export function PanelReportes({ visible, nodo, nombre, version, reportes, onCerr
 }) {
   const [form, setForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nota, setNota] = useState<string | null>(null);
   useEffect(() => { if (visible) void reportes.recargar(); }, [visible]);
+  const enCola = useCola().filter(e => e.nodo === nodo && e.tipo === "aviso");
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
     <View style={styles.fondo}>
       <View style={styles.hoja} testID="panel-reportes">
@@ -137,6 +159,17 @@ export function PanelReportes({ visible, nodo, nombre, version, reportes, onCerr
           <TouchableOpacity onPress={() => setForm(true)} accessibilityRole="button" style={styles.reportar} testID="panel-reportes-nuevo">
             <MessageSquareWarning size={16} color="#9A3412" /><Text style={styles.reportarTexto}>Reportar algo del nodo</Text>
           </TouchableOpacity>
+          {nota ? <Text style={styles.copia} testID="reporte-en-cola">{nota}</Text> : null}
+          {reportes.copia ? <Text style={styles.copia} testID="reportes-copia">Sin internet: ves los reportes como estaban el {fechaHora(reportes.copia)}.</Text> : null}
+          {enCola.length ? <View style={{ gap: 6 }} testID="reportes-en-cola">
+            <Text style={styles.seccion}>Por enviar ({enCola.length})</Text>
+            {enCola.map(e => e.tipo === "aviso" ? <View key={e.id} style={[styles.tarjeta, styles.tarjetaCola]}>
+              <Text style={[styles.etiqueta, { alignSelf: "flex-start", backgroundColor: "#E5E7EB", color: "#374151" }]}>
+                {e.cuerpo.tipo === "reporte" ? textoMotivo(e.cuerpo.motivo ?? null) : "Observación"}{e.cuerpo.objetivoNombre ? ` · ${e.cuerpo.objetivoNombre}` : ""}</Text>
+              <Text style={styles.texto}>{e.cuerpo.texto}</Text>
+              <Text style={styles.meta}>{e.estado === "esperando" ? "Se publica solo cuando vuelva el internet." : "Revisa Pendientes en la parte de arriba."} · v{e.cuerpo.version}</Text>
+            </View> : null)}
+          </View> : null}
           {reportes.error ? <Text style={styles.error}>{reportes.error}</Text> : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
           {!reportes.error && reportes.avisos.length === 0 ? <Text style={styles.meta}>No hay reportes ni observaciones abiertos.</Text> : null}
@@ -144,13 +177,18 @@ export function PanelReportes({ visible, nodo, nombre, version, reportes, onCerr
         </ScrollView>
       </View>
     </View>
-    <FormReporte visible={form} nodo={nodo} version={version} objeto={null} onCerrar={() => setForm(false)}
-      onListo={() => { setForm(false); void reportes.recargar(); }} />
+    <FormReporte visible={form} nodo={nodo} nombreNodo={nombre} version={version} objeto={null} onCerrar={() => setForm(false)}
+      onListo={enCola => { setForm(false); setNota(enCola ? NOTA_COLA : null); void reportes.recargar(); }} />
   </Modal>;
 }
 
-function FormReporte({ visible, nodo, version, objeto, onCerrar, onListo }: {
-  visible: boolean; nodo: string; version: number; objeto: ObjetoDetalle | null; onCerrar: () => void; onListo: () => void;
+/**
+ * Sin internet el reporte no se pierde: queda en la cola y se publica solo al
+ * volver la red. `inicial`: uno de la cola que se corrige antes de mandarlo.
+ */
+export function FormReporte({ visible, nodo, nombreNodo, version, objeto, inicial, onCerrar, onListo }: {
+  visible: boolean; nodo: string; nombreNodo: string; version: number; objeto: ObjetoDetalle | null; inicial?: CuerpoAviso;
+  onCerrar: () => void; onListo: (enCola: boolean) => void;
 }) {
   const [tipo, setTipo] = useState<TipoAviso>("reporte");
   const [motivo, setMotivo] = useState<MotivoReporte | null>(null);
@@ -158,7 +196,11 @@ function FormReporte({ visible, nodo, version, objeto, onCerrar, onListo }: {
   const [fotos, setFotos] = useState<Photo[]>([]);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => { if (visible) { setTipo("reporte"); setMotivo(null); setTexto(""); setFotos([]); setError(null); } }, [visible]);
+  useEffect(() => {
+    if (!visible) return;
+    setTipo(inicial?.tipo ?? "reporte"); setMotivo(inicial?.motivo ?? null); setTexto(inicial?.texto ?? "");
+    setFotos((inicial?.fotos ?? []).map((uri, n) => ({ id: `cola-${n}`, uri }))); setError(null);
+  }, [visible]);
 
   const falta = texto.trim().length < 3 ? "Describe lo que viste." :
     tipo === "reporte" && !motivo ? "Elige qué pasa." :
@@ -173,8 +215,18 @@ function FormReporte({ visible, nodo, version, objeto, onCerrar, onListo }: {
       ...(objeto ? { objetivoTipo: objeto.tipo, objetivoId: objeto.id, objetivoNombre: objeto.nombre.slice(0, 160) } : {}),
       texto: texto.trim(), fotos: fotos.map(f => f.uri),
     });
+    if (!r.ok && r.sinRed) {
+      // sin internet: espera en este dispositivo y se publica sola al volver la red
+      const cuerpo: CuerpoAviso = { version, tipo, ...(tipo === "reporte" && motivo ? { motivo } : {}),
+        ...(objeto ? { objetivoTipo: objeto.tipo, objetivoId: objeto.id, objetivoNombre: objeto.nombre.slice(0, 160) } : {}),
+        texto: texto.trim(), fotos: fotos.map(f => f.uri) };
+      const guardado = await encolarAviso(nodo, nombreNodo, cuerpo);
+      setEnviando(false);
+      if (guardado) onListo(true); else setError("No hay internet y este navegador no permite guardarlo para después. Intenta cuando tengas señal.");
+      return;
+    }
     setEnviando(false);
-    if (r.ok) onListo(); else setError(r.mensaje);
+    if (r.ok) onListo(false); else setError(r.mensaje);
   };
 
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
@@ -210,7 +262,7 @@ function FormReporte({ visible, nodo, version, objeto, onCerrar, onListo }: {
             {enviando ? <ActivityIndicator color="#fff" /> : <Camera size={16} color="#fff" />}
             <Text style={{ color: "#fff", fontWeight: "800" }}>{enviando ? "Enviando…" : "Publicar"}</Text>
           </TouchableOpacity>
-          {falta ? <Text style={styles.meta}>{falta}</Text> : <Text style={styles.meta}>Lo verán todos los técnicos con acceso a este nodo.</Text>}
+          {falta ? <Text style={styles.meta}>{falta}</Text> : <Text style={styles.meta}>Lo verán todos los técnicos con acceso a este nodo. Si no hay internet, se guarda y se publica solo al volver la señal.</Text>}
         </ScrollView>
       </View>
     </View>
@@ -244,4 +296,7 @@ const styles = StyleSheet.create({
   entrada: { minHeight: 80, borderWidth: 1, borderColor: "#D1D5DB", borderRadius: 8, padding: 10, backgroundColor: "#fff", textAlignVertical: "top" },
   enviar: { minHeight: 46, borderRadius: 10, backgroundColor: "#115E59", flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   error: { color: "#B91C1C", fontSize: 13 },
+  copia: { color: "#92400E", backgroundColor: "#FEF3C7", padding: 8, borderRadius: 8, fontSize: 12 },
+  seccion: { fontWeight: "800", color: "#374151", fontSize: 13 },
+  tarjetaCola: { borderColor: "#D1D5DB", borderLeftColor: "#9CA3AF", borderStyle: "dashed" },
 });

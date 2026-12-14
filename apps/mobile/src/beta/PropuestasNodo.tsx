@@ -18,6 +18,7 @@ import {
 import { catalogoBeta } from "./catalogo";
 import type { PropuestaLocal } from "./nodos";
 import { instantanea } from "./sesion";
+import { encolarPropuesta } from "./pendientes";
 import { DiagramasLadoALado, LeyendaComparacion, type Seleccion } from "./DiagramaComparado";
 import { LienzosComparados } from "./LienzoComparado";
 
@@ -85,8 +86,9 @@ const fecha = (iso: string) => {
 };
 
 /** Enviar a revisión la copia abierta: qué cambió, una descripción y fotos de cómo quedó. */
-export function FormPropuesta({ visible, propuesta, onCerrar, onEnviada }: {
-  visible: boolean; propuesta: PropuestaLocal; onCerrar: () => void; onEnviada: (id: string) => void;
+export function FormPropuesta({ visible, propuesta, borradorId, onCerrar, onEnviada }: {
+  /** onEnviada(null): sin internet, quedó en la cola y se manda sola al volver la red. */
+  visible: boolean; propuesta: PropuestaLocal; borradorId: string; onCerrar: () => void; onEnviada: (id: string | null) => void;
 }) {
   const [cambios, setCambios] = useState<CambioNodo[] | null>(null);
   const [texto, setTexto] = useState("");
@@ -110,7 +112,14 @@ export function FormPropuesta({ visible, propuesta, onCerrar, onEnviada }: {
   const enviar = async () => {
     if (falta || enviando) return;
     setEnviando(true); setError(null);
-    const r = await mandarPropuesta(propuesta.nodoId, { base: propuesta.base, datos: JSON.stringify(instantanea()), texto: texto.trim(), fotos: fotos.map(f => f.uri) });
+    const cuerpo = { base: propuesta.base, datos: JSON.stringify(instantanea()), texto: texto.trim(), fotos: fotos.map(f => f.uri) };
+    const r = await mandarPropuesta(propuesta.nodoId, cuerpo);
+    if (!r.ok && r.sinRed) {
+      const guardada = await encolarPropuesta(propuesta.nodoId, propuesta.nombre, borradorId, cuerpo);
+      setEnviando(false);
+      if (guardada) onEnviada(null); else setError("No hay internet y este navegador no permite guardarla para después. Intenta cuando tengas señal.");
+      return;
+    }
     setEnviando(false);
     if (r.ok) onEnviada(r.datos.id); else setError(r.mensaje);
   };
@@ -137,7 +146,7 @@ export function FormPropuesta({ visible, propuesta, onCerrar, onEnviada }: {
             {enviando ? <ActivityIndicator color="#fff" /> : <GitPullRequestArrow size={16} color="#fff" />}
             <Text style={{ color: "#fff", fontWeight: "800" }}>{enviando ? "Mandando…" : "Mandar solicitud de cambio"}</Text>
           </TouchableOpacity>
-          {falta ? <Text style={styles.meta}>{falta}</Text> : null}
+          {falta ? <Text style={styles.meta}>{falta}</Text> : <Text style={styles.meta}>Si no hay internet, se guarda y se manda sola al volver la señal.</Text>}
         </ScrollView>
       </View>
     </View>

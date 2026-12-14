@@ -13,8 +13,8 @@ export interface PropuestaLocal {
   nodoId: string;
   base: number;
   nombre: string;
-  /** La última vez que se mandó a revisión. */
-  enviada?: { id: string; fecha: string };
+  /** La última vez que se mandó a revisión. enCola: se hizo sin internet y espera para mandarse (id vacío). */
+  enviada?: { id: string; fecha: string; enCola?: boolean };
 }
 
 export interface ResumenNodo {
