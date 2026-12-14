@@ -176,6 +176,7 @@ las pruebas antes de abrirlo, y el CI completo corre al integrarlo en `main`.
 | H2 | El Apps Script no devolvió JSON | Implementación como Aplicación web, "Ejecutar como: Yo", acceso "Cualquier usuario" |
 | H3 | El Apps Script rechazó la clave | `HOJA_CLAVE` igual a la propiedad `CLAVE` del script (32+ caracteres) |
 | H4 | Error dentro del Apps Script | Ejecuciones del script en Apps Script → Ejecuciones |
+| H5 | El Apps Script publicado es una versión vieja (no conoce la acción) | Pegar `hoja-beta/Codigo.gs`, Implementar → Administrar implementaciones → editar → Versión: Nueva versión |
 | S1–S4 | Falla del servidor propio | Ver la tabla en [servidor-local.md](servidor-local.md) |
 | X1 | Otro error (p. ej. no se pudieron bajar las llaves de Google) | Real-time logs de las funciones |
 

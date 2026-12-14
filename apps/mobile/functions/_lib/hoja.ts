@@ -20,6 +20,8 @@ export async function hoja<T>(env: Entorno, accion: string, datos: Record<string
     if (respuesta.codigo === 'LIMITE') throw new Limite(respuesta.error ?? 'Llegaste al límite de envíos de hoy.');
     if (respuesta.codigo === 'SIN_PERMISO') throw new SinPermiso(respuesta.error ?? 'No tienes permiso para validar fichas.');
     if (respuesta.error === 'clave') throw new FalloInterno('H3', 'hoja: rechazó la clave');
+    // el script publicado es anterior a esta acción: falta pegar Codigo.gs y publicar una versión nueva
+    if (respuesta.error === 'acción desconocida') throw new FalloInterno('H5', `hoja: el script no conoce "${accion}"`);
     throw new FalloInterno('H4', `hoja: ${respuesta.error ?? 'respuesta sin ok'}`);
   }
   return respuesta;
