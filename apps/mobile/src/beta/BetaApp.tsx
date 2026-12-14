@@ -32,6 +32,13 @@ import NovedadesBeta from "./NovedadesBeta";
 import AvisoVersion from "./AvisoVersion";
 import { ACTUAL, sinLeer, useActualizacion } from "./novedades";
 import { useTopologiaCompartida } from "./useTopologiaCompartida";
+import { useBotonAtras } from "./atras";
+import { hayRed, quitarDeCola, registrarCopiaApp, useCola, useConexion } from "./sinConexion";
+import { descartarEnvio, enviarPendientes, mandarEnvio, rehacerSobreActual } from "./pendientes";
+import { textoCambio, type EnvioPendiente } from "./cola";
+import PanelPendientes, { BotonesCambio, type AccionesPendiente } from "./PanelPendientes";
+import { FormReporte } from "./ReportesNodo";
+import { CloudOff } from "lucide-react-native";
 
 type Pestana = "lienzo" | "escala" | "nodos" | "catalogo" | "feedback";
 /** Dónde está el técnico: la pestaña y, en Lienzo, el contenedor abierto; en Escala real, lo resaltado. */
@@ -132,6 +139,14 @@ export default function BetaApp() {
   const [ejemplo, setEjemplo] = useState(false);
   // nodo compartido abierto en solo lectura (va con ejemplo = true: nada se guarda)
   const [compartido, setCompartido] = useState<CompartidoAbierto | null>(null);
+  // sin internet: el nodo compartido abierto es la copia guardada en esta fecha
+  const [copiaCompartido, setCopiaCompartido] = useState<string | null>(null);
+  // ── sin internet: conexión, lo que espera envío y la corrección de un reporte de la cola ──
+  const enLinea = useConexion();
+  const cola = useCola();
+  const [verPendientes, setVerPendientes] = useState(false);
+  const [corrigiendo, setCorrigiendo] = useState<(EnvioPendiente & { tipo: "aviso" }) | null>(null);
+  const primeraPregunta = cola.find(e => e.estado === "cambio") ?? null;
   const reportes = useReportes(compartido?.id ?? null);
   const [verReportes, setVerReportes] = useState(false);
   const propuestas = usePropuestas(compartido?.id ?? null);
@@ -200,6 +215,26 @@ export default function BetaApp() {
   };
 
   const actualizarUsuario = useCallback(() => { pedirUsuario().then(setUsuario); }, []);
+
+  // la app se guarda para abrirla sin internet; lo pendiente se manda al volver la red
+  const mandarPendientes = useCallback(async () => {
+    const r = await enviarPendientes();
+    if (r.enviados) setAviso(r.enviados === 1 ? "Volvió el internet: se mandó 1 envío pendiente." : `Volvió el internet: se mandaron ${r.enviados} envíos pendientes.`);
+    if (r.enviados || r.preguntas) setVersionNodos(v => v + 1);
+  }, []);
+  useEffect(() => {
+    registrarCopiaApp();
+    void mandarPendientes();
+    const intervalo = setInterval(() => { if (hayRed()) void mandarPendientes(); }, 60000);
+    return () => clearInterval(intervalo);
+  }, [mandarPendientes]);
+  useEffect(() => {
+    if (enLinea) { void mandarPendientes(); actualizarUsuario(); sincronizacion.reintentar(); }
+  }, [enLinea]);
+  // al volver el internet, el nodo compartido abierto como copia se lee otra vez (puede haber versión nueva)
+  useEffect(() => {
+    if (enLinea && compartido && copiaCompartido) void verCompartido(compartido.id);
+  }, [enLinea]);
 
   useEffect(() => {
     const { restaurada, almacenamiento, recuperados } = iniciarSesion();
@@ -375,7 +410,10 @@ export default function BetaApp() {
     document.addEventListener?.("fullscreenchange", alCambiar);
     return () => document.removeEventListener?.("fullscreenchange", alCambiar);
   }, []);
-  const cerrarSesion = () => { if (confirmar("¿Cerrar sesión? Tu topología se queda en esta pestaña.")) salir(); };
+  const cerrarSesion = () => {
+    const pendientes = cola.length ? ` Ojo: tienes ${cola.length} ${cola.length === 1 ? "envío" : "envíos"} sin mandar (hechos sin internet) y se borrarán, igual que la copia para usar sin internet.` : "";
+    if (confirmar(`¿Cerrar sesión? Tu topología se queda en esta pestaña.${pendientes}`)) void salir();
+  };
 
   const salirEjemplo = async () => {
     await cerrarEjemplo();
@@ -396,6 +434,7 @@ export default function BetaApp() {
     useHistorial.getState().reiniciar();
     setEjemplo(true);
     setCompartido(meta);
+    setCopiaCompartido(r.copia ?? null);
     setPestana("lienzo");
     // la barra de contexto ya dice qué nodo y versión es: aquí solo se avisa si algo no se pudo recuperar
     setAviso(abierto.recuperados ? `${n.nombre} · versión ${v.numero}.${textoRecuperados(abierto.recuperados)}` : null);
@@ -456,13 +495,45 @@ export default function BetaApp() {
     setBorrador(null);
   };
 
-  const propuestaEnviada = async (id: string) => {
+  const propuestaEnviada = async (id: string | null) => {
     setEnviarPropuesta(false);
     if (!nodo || !propuestaLocal) return;
+    if (id === null) {
+      // sin internet: ya quedó en la cola (y el borrador marcado); se manda sola al volver la red
+      await volverAOficial(`Sin internet: tu solicitud quedó guardada en este dispositivo y se manda sola cuando vuelva la señal. Si ${propuestaLocal.nombre} cambia mientras tanto, te preguntaremos antes de mandarla.`);
+      return;
+    }
     const enviada = { id, fecha: new Date().toISOString() };
     await marcarPropuestaEnviada(nodo, enviada);
     setPropuestaLocal({ ...propuestaLocal, enviada });
     await volverAOficial(`Tu solicitud se mandó a revisión. Cuando un validador la apruebe, todos verán ${propuestaLocal.nombre} con tu cambio.`);
+  };
+
+  /** Decisiones sobre lo que esperaba envío y cuyo nodo cambió mientras no había internet. */
+  const accionesPendiente: AccionesPendiente = {
+    onMandarAsi: async e => {
+      const r = await mandarEnvio({ ...e, estado: "esperando" });
+      setAviso(r.ok ? `Se mandó ${e.tipo === "aviso" ? "tu reporte" : "tu solicitud"} de ${e.nombreNodo} (hecho sobre la versión ${e.tipo === "aviso" ? e.cuerpo.version : e.cuerpo.base}).`
+        : r.sinRed ? "Todavía no hay internet: se queda en la cola." : r.mensaje);
+      if (r.ok) { setVersionNodos(v => v + 1); if (compartido?.id === e.nodo) { void reportes.recargar(); void propuestas.recargar(); } }
+    },
+    onCambiar: async e => {
+      setVerPendientes(false);
+      if (e.tipo === "aviso") { setCorrigiendo(e); return; }
+      // la solicitud se junta con la versión nueva y se abre el borrador para revisarla
+      await guardarNodoAbierto();
+      if (nodoAbiertoId() === e.borradorId) { volverAPractica(); setNodo(null); }
+      const r = await rehacerSobreActual(e);
+      if (typeof r === "string") { setAviso(r); return; }
+      await abrirEnLienzo(e.borradorId, `Tu cambio ya está sobre la versión ${r.version} de ${e.nombreNodo}.` +
+        (r.conflictos.length ? ` Estas piezas también cambiaron en la versión nueva y se dejó la nueva; revísalas: ${r.conflictos.slice(0, 5).join(", ")}${r.conflictos.length > 5 ? "…" : ""}.` : "") +
+        " Revisa y toca Mandar solicitud de cambio.");
+    },
+    onDescartar: async e => {
+      await descartarEnvio(e);
+      setVersionNodos(v => v + 1);
+      setAviso(e.tipo === "aviso" ? "Descartaste el reporte que estaba por enviar." : "Quitaste la solicitud de la cola; tu borrador sigue en este navegador.");
+    },
   };
 
   /** Un validador publicó su borrador directo: el borrador ya no hace falta. */
@@ -475,6 +546,15 @@ export default function BetaApp() {
     setBorrador(null);
   };
 
+  // Botón atrás (teléfono o navegador): cierra lo abierto o regresa dentro de la app en vez de salir de Systecad
+  useBotonAtras(() => {
+    if (verPorQue) { setVerPorQue(false); return true; }
+    if (pantallaCompleta) { setPantallaCompleta(false); return true; }
+    if (pila.length || lugar.contenedor || lugar.ambos || lugar.cable || lugar.foco) { volver(); return true; }
+    if (pestana !== "lienzo") { setPestana("lienzo"); return true; }
+    return false;
+  }, () => setAviso("Toca atrás otra vez para salir de Systecad."));
+
   if (!listo) return null;
 
   // pantalla completa del lienzo: se ocultan encabezado, pestañas y avisos
@@ -482,7 +562,7 @@ export default function BetaApp() {
   // tablet y escritorio: barra lateral (en tablet, plegada a íconos); teléfono: barra inferior
   const conBarra = !compacto && !completa;
   const cuenta = `v${VERSION}${usuario ? ` · ${usuario.nombre}` : ""}${usuario?.validador ? " · validador" : ""}`;
-  const textoSync = sincronizacion.estado === "saved" ? "Guardado" : sincronizacion.estado === "saving" ? "Guardando…" : sincronizacion.estado === "loading" ? "Cargando lienzo" : sincronizacion.estado === "error" ? "Sin sincronizar" : "";
+  const textoSync = !enLinea ? (ejemplo || nodo ? "" : "Práctica se sube al volver el internet") : sincronizacion.estado === "saved" ? "Guardado" : sincronizacion.estado === "saving" ? "Guardando…" : sincronizacion.estado === "loading" ? "Cargando lienzo" : sincronizacion.estado === "error" ? "Sin sincronizar" : "";
   const conBarraInferior = compacto && !completa;
   // en un nodo de campo no hay Limpiar: borrar todo se hace desde Mis nodos, confirmando con el nombre
   const campo = !!nodo && !ejemplo;
@@ -495,7 +575,15 @@ export default function BetaApp() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
-          {sincronizacion.estado === "error"
+          {!enLinea || cola.length ? <TouchableOpacity onPress={() => setVerPendientes(true)} accessibilityRole="button" testID="beta-sin-internet"
+            accessibilityLabel={`${enLinea ? "" : "Sin internet. "}${cola.length ? `${cola.length} por enviar.` : ""} Ver lo pendiente`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 32, paddingHorizontal: 8, borderRadius: 999,
+              backgroundColor: primeraPregunta ? "#FFEDD5" : enLinea ? "#E0F2FE" : "#FEF3C7" }}>
+            {enLinea ? null : <CloudOff size={14} color="#92400E" />}
+            <Text style={{ fontSize: 11, fontWeight: "800", color: primeraPregunta ? "#9A3412" : enLinea ? "#075985" : "#92400E" }} numberOfLines={1}>
+              {enLinea ? `${cola.length} por enviar` : compacto ? (cola.length ? `Sin internet · ${cola.length}` : "Sin internet") : `Sin internet${cola.length ? ` · ${cola.length} por enviar` : ""}`}</Text>
+          </TouchableOpacity> : null}
+          {sincronizacion.estado === "error" && enLinea
             ? <TouchableOpacity onPress={() => setVerPorQue(v => !v)} accessibilityRole="button" accessibilityLabel="Sin sincronizar: ver por qué" testID="beta-sync-error"
                 style={{ flex: 1, minHeight: 32, justifyContent: "center" }}>
                 <Text style={{ fontSize: 11, color: "#B91C1C", fontWeight: "700", textDecorationLine: "underline" }} numberOfLines={1}>{compacto ? "Sin sincronizar · ¿por qué?" : `${cuenta} · Sin sincronizar · ¿por qué?`}</Text>
@@ -547,6 +635,12 @@ export default function BetaApp() {
             <Users size={14} color="#115E59" />
             <Text style={{ color: "#115E59", fontWeight: "700", fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
               {compacto ? `${compartido.nombre} · v${compartido.version}` : `${compartido.nombre} · v${compartido.version} · solo para ver`}</Text>
+          </View> : null}
+          {compartido && copiaCompartido ? <View testID="beta-compartido-copia" style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 28, borderRadius: 999, backgroundColor: "#FEF3C7" }}
+            accessibilityLabel={`Sin internet: copia guardada el ${new Date(copiaCompartido).toLocaleString("es-MX")}`}>
+            <CloudOff size={14} color="#92400E" />
+            <Text style={{ color: "#92400E", fontWeight: "700", fontSize: 12 }} numberOfLines={1}>
+              {compacto ? "Copia guardada" : `Copia guardada · ${new Date(copiaCompartido).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}</Text>
           </View> : null}
           {compartido ? <TouchableOpacity onPress={() => setVerReportes(true)} accessibilityRole="button" testID="beta-compartido-reportes"
             accessibilityLabel={`Reportes y observaciones del nodo: ${reportes.avisos.length}`}
@@ -664,6 +758,14 @@ export default function BetaApp() {
         </View>
       </View> : null}
 
+      {primeraPregunta && !completa ? <View testID="beta-envio-cambio" style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6, backgroundColor: "#FFF7ED", borderBottomWidth: 1, borderBottomColor: "#FED7AA" }}>
+        <Text style={{ color: "#9A3412", fontSize: 13, fontWeight: "700" }}>{textoCambio(primeraPregunta)}</Text>
+        <BotonesCambio key={primeraPregunta.id} e={primeraPregunta} acciones={accionesPendiente} compacto={compacto} />
+        {cola.filter(e => e.estado === "cambio").length > 1 ? <TouchableOpacity onPress={() => setVerPendientes(true)} accessibilityRole="button">
+          <Text style={{ color: "#9A3412", fontSize: 12, textDecorationLine: "underline" }}>Hay {cola.filter(e => e.estado === "cambio").length - 1} más por decidir · ver todo</Text>
+        </TouchableOpacity> : null}
+      </View> : null}
+
       {completa ? null : avisoNueva
         ? <AvisoVersion modo="nueva" v={avisoNueva.version} compacto={compacto} pierdeSesion={avisoNueva.pierdeSesion}
           onDetalle={() => abrirNovedades(avisoNueva.version.version)} onCerrar={() => setActualizacionCerrada(avisoNueva.version.commit)}
@@ -712,8 +814,8 @@ export default function BetaApp() {
             onAbrirContenedor={id => ir({ pestana: "lienzo", contenedor: id })}
             focoInicial={pestana === "lienzo" ? lugar.foco : null}
             onSalida={seguirSalida} autor={usuario?.nombre}
-            extraDetalle={compartido ? objeto => <ReportesDeObjetivo nodo={compartido.id} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined}
-            extraCable={compartido ? objeto => <BotonReportes nodo={compartido.id} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined} />
+            extraDetalle={compartido ? objeto => <ReportesDeObjetivo nodo={compartido.id} nombreNodo={compartido.nombre} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined}
+            extraCable={compartido ? objeto => <BotonReportes nodo={compartido.id} nombreNodo={compartido.nombre} version={compartido.version} objeto={objeto} reportes={reportes} /> : undefined} />
         </View>
       </View>
       {pestana === "escala" ? <View style={{ flex: 1, minHeight: 0 }}>
@@ -749,12 +851,26 @@ export default function BetaApp() {
         onRestaurada={v => { setVerHistorial(false); void verCompartido(compartido.id).then(() => setAviso(`Restauraste: ${compartido.nombre} ya está en la versión ${v}.`)); }} /> : null}
       {propuestaLocal && campo && usuario?.validador ? <FormPublicar visible={publicar} propuesta={propuestaLocal} usuario={usuario.nombre}
         onCerrar={() => setPublicar(false)} onPublicada={v => void publicada(v)} /> : null}
-      {propuestaLocal && campo ? <FormPropuesta visible={enviarPropuesta} propuesta={propuestaLocal} onCerrar={() => setEnviarPropuesta(false)}
+      {propuestaLocal && campo && nodo ? <FormPropuesta visible={enviarPropuesta} propuesta={propuestaLocal} borradorId={nodo} onCerrar={() => setEnviarPropuesta(false)}
         onEnviada={id => void propuestaEnviada(id)} /> : null}
       {compartido ? <PanelReportes visible={verReportes} nodo={compartido.id} nombre={compartido.nombre} version={compartido.version}
         reportes={reportes} onCerrar={() => setVerReportes(false)} /> : null}
       <NovedadesBeta visible={!!novedades} vista={novedades?.vista ?? null} abrir={novedades?.abrir} actualizacion={actualizacion}
         onCerrar={() => setNovedades(null)} onRecargar={recargar} onArchivo={() => { setNovedades(null); setArchivo(true); }} />
+      <PanelPendientes visible={verPendientes} cola={cola} enLinea={enLinea} acciones={accionesPendiente} onReintentar={mandarPendientes} onCerrar={() => setVerPendientes(false)} />
+      {corrigiendo ? <FormReporte visible nodo={corrigiendo.nodo} nombreNodo={corrigiendo.nombreNodo} version={corrigiendo.versionActual ?? corrigiendo.cuerpo.version}
+        inicial={corrigiendo.cuerpo}
+        objeto={corrigiendo.cuerpo.objetivoId && corrigiendo.cuerpo.objetivoTipo
+          ? { tipo: corrigiendo.cuerpo.objetivoTipo, id: corrigiendo.cuerpo.objetivoId, nombre: corrigiendo.cuerpo.objetivoNombre ?? "" } : null}
+        onCerrar={() => setCorrigiendo(null)}
+        onListo={enCola => {
+          const viejo = corrigiendo;
+          setCorrigiendo(null);
+          void quitarDeCola(viejo.id).then(() => {
+            setAviso(enCola ? "Sin internet otra vez: el reporte corregido quedó guardado y se manda al volver la señal." : `Se publicó tu reporte corregido en ${viejo.nombreNodo}.`);
+            if (compartido?.id === viejo.nodo) void reportes.recargar();
+          });
+        }} /> : null}
       <ArchivoLienzo visible={archivo} campo={campo} onExportar={exportar} onImportar={importar} onCerrar={() => setArchivo(false)} />
       <AvisoResponsabilidad visible={avisoResponsabilidad} onEnterado={() => setAvisoResponsabilidad(false)} />
       <TutorialBeta visible={tutorial} onCerrar={noMostrar => { if (noMostrar) useUiStore.getState().ocultarTutorialBeta(); setTutorial(false); }} />

@@ -1,6 +1,34 @@
 {
   "versiones": [
     {
+      "version": "0.25.0",
+      "fecha": "2026-12-14",
+      "titulo": "Funciona sin internet en las torres",
+      "resumen": "La beta abre sin señal, muestra la última copia de los nodos compartidos y guarda tus reportes y solicitudes de cambio para mandarlos al volver el internet. El botón atrás ya no saca de Systecad.",
+      "detalle": [
+        {
+          "tipo": "nuevo",
+          "texto": "Con internet, la beta y la última versión de cada nodo compartido (con sus reportes) se guardan en tu dispositivo. Sin señal puedes abrirlos y arriba verás «Sin internet» y «Copia guardada»."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Los reportes, observaciones y solicitudes de cambio hechos sin internet esperan en «Por enviar» y se mandan solos cuando vuelve la señal."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Si mientras no tenías internet alguien publicó otra versión del nodo, no se manda nada sin preguntarte: eliges mandarlo así (con la versión anterior), cambiarlo antes de enviar o descartarlo. Una solicitud de cambio se junta con la versión nueva para que la revises."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "El botón atrás del teléfono o del navegador cierra la ventana o el panel abierto y regresa a la vista anterior dentro de la app. En el inicio te avisa, y solo un segundo atrás sale de Systecad."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Al cerrar sesión se borra del dispositivo todo lo guardado para usar sin internet."
+        }
+      ]
+    },
+    {
       "version": "0.24.2",
       "fecha": "2026-12-14",
       "titulo": "Las fotos de reportes y propuestas se envían de nuevo",

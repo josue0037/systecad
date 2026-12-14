@@ -4,6 +4,7 @@ import { Archive, ArchiveRestore, ChevronDown, ChevronUp, Download, FilePlus2, F
 import type { ResumenNodo } from "./nodos";
 import { listarCompartidos, recuperarNodo, type NodoArchivado, type NodoCompartidoResumen } from "./api";
 import { ModalArchivar } from "./ArchivarNodo";
+import { guardarCopiasCompartidos } from "./pendientes";
 import { confirmar } from "../lib/confirm";
 import { almacenNodos, borrarNodo, crearNodo, renombrarNodo } from "./sesion";
 
@@ -55,11 +56,17 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
   const [verArchivados, setVerArchivados] = useState(false);
   const [archivando, setArchivando] = useState<{ id: string; nombre: string } | null>(null);
   const [sinServidor, setSinServidor] = useState(false);
+  // sin internet: la lista es la copia guardada en esta fecha
+  const [copia, setCopia] = useState<string | null>(null);
   const leerCompartidos = useCallback(() => {
     setErrorCompartidos(null);
     listarCompartidos().then(r => {
-      if (r.ok) { setCompartidos(r.datos.nodos); setArchivados(r.datos.archivados ?? []); setSinServidor(false); }
-      else { setCompartidos([]); setSinServidor(!!r.sinServidor); setErrorCompartidos(r.mensaje); }
+      if (r.ok) {
+        setCompartidos(r.datos.nodos); setArchivados(r.datos.archivados ?? []); setSinServidor(false); setCopia(r.copia ?? null);
+        // con internet se guarda la última versión de cada nodo para abrirlo en la torre sin señal
+        if (!r.copia) void guardarCopiasCompartidos(r.datos.nodos);
+      }
+      else { setCompartidos([]); setSinServidor(!!r.sinServidor); setErrorCompartidos(r.sinRed ? "Sin internet, y este dispositivo todavía no tiene copia de los nodos compartidos. Ábrelos una vez con señal para guardarlos." : r.mensaje); }
     });
   }, []);
   useEffect(leerCompartidos, [leerCompartidos, version]);
@@ -118,7 +125,8 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
             <RefreshCw size={15} color="#1D4ED8" />
           </TouchableOpacity>
         </View>
-        <Text style={styles.nota}>La versión oficial de cada nodo, la misma para todos los técnicos. Se abre solo para ver.</Text>
+        <Text style={styles.nota}>La versión oficial de cada nodo, la misma para todos los técnicos. Se abre solo para ver. Con internet se guarda una copia en este dispositivo para verla sin señal.</Text>
+        {copia ? <Text style={styles.copia} testID="compartidos-copia">Sin internet: ves la copia guardada el {fecha(copia)}. Puedes abrirlos, reportar y pedir cambios; se mandan al volver la señal.</Text> : null}
         {compartidos === null ? <Text style={styles.nota}>Leyendo…</Text>
           : errorCompartidos ? <Text style={styles.peligroTexto} testID="compartidos-error">{errorCompartidos}</Text>
           : compartidos.length === 0 ? <Text style={styles.nota} testID="compartidos-vacio">
@@ -263,5 +271,6 @@ const styles = StyleSheet.create({
   detalle: { fontSize: 12, color: "#64748B" },
   insigniaPendiente: { fontSize: 11, fontWeight: "800", color: "#92400E", backgroundColor: "#FEF3C7", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   insigniaVersion: { fontSize: 11, fontWeight: "800", color: "#115E59", backgroundColor: "#CCFBF1", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  copia: { fontSize: 12, color: "#92400E", backgroundColor: "#FEF3C7", padding: 8, borderRadius: 8 },
   botonCompartido: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 8, backgroundColor: "#115E59" },
 });

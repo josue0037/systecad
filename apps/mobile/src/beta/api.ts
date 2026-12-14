@@ -1,6 +1,7 @@
 // Llamadas de la beta a sus funciones (/api/*). Todo lo que responde el
 // servidor decide; lo que se muestra aquí es solo comodidad.
 import { ACTUAL, COMMIT } from "./novedades";
+import { borrarTodoSinConexion, guardarCopia, hayRed, leerCopia } from "./sinConexion";
 
 export interface Pendiente { ficha: string; decision: "VALIDAR" | "RECHAZAR"; nombre: string }
 /** Lo pone el servidor según la sesión (Google + lista de técnicos del servidor); el nombre es el registrado para ese correo. */
@@ -29,17 +30,26 @@ export async function guardarTopologiaCompartida(revision: number, topologia: un
 /** Sale de la primera entrada de novedades.json: ya no se escribe a mano en Cloudflare. */
 export const VERSION = ACTUAL.version;
 
+/** El último usuario que contestó el servidor: sin internet la beta sigue sabiendo quién es (nombre y si valida). */
+const CLAVE_USUARIO = "systecad-beta-usuario";
+function usuarioGuardado(): Usuario | null {
+  try { const t = localStorage.getItem(CLAVE_USUARIO); return t ? JSON.parse(t) as Usuario : null; } catch { return null; }
+}
+export function olvidarUsuario() { try { localStorage.removeItem(CLAVE_USUARIO); } catch { /* sin almacenamiento */ } }
+
 export async function pedirUsuario(): Promise<Usuario | null> {
   try {
     const r = await fetch("/api/estado", { credentials: "same-origin", headers: { accept: "application/json" } });
     // sesión vencida o correo dado de baja: de vuelta a la página de entrada
-    if (r.status === 401) { irAEntrar(); return null; }
-    if (!r.ok) return null;
+    if (r.status === 401) { olvidarUsuario(); irAEntrar(); return null; }
+    if (!r.ok) return usuarioGuardado();
     const datos = await r.json() as Partial<Usuario>;
     if (typeof datos.correo !== "string") return null;
-    return { correo: datos.correo, nombre: typeof datos.nombre === "string" && datos.nombre ? datos.nombre : datos.correo, validador: datos.validador === true, pendientes: Array.isArray(datos.pendientes) ? datos.pendientes : [] };
+    const usuario = { correo: datos.correo, nombre: typeof datos.nombre === "string" && datos.nombre ? datos.nombre : datos.correo, validador: datos.validador === true, pendientes: Array.isArray(datos.pendientes) ? datos.pendientes : [] };
+    try { localStorage.setItem(CLAVE_USUARIO, JSON.stringify({ ...usuario, pendientes: [] })); } catch { /* sin almacenamiento */ }
+    return usuario;
   } catch {
-    return null;
+    return usuarioGuardado();
   }
 }
 
@@ -68,6 +78,8 @@ function irAEntrar(salio = false) {
 /** Cierra la sesión (borra la cookie en el servidor) y vuelve a la página de entrada. */
 export async function salir() {
   try { await fetch("/api/salir", { method: "POST", credentials: "same-origin" }); } catch { /* igual se sale */ }
+  olvidarUsuario();
+  await borrarTodoSinConexion();
   irAEntrar(true);
 }
 
@@ -83,24 +95,64 @@ export interface VersionCompartida {
   nodo: { id: string; nombre: string; versionActual: number; visibilidad: string };
   version: { numero: number; resumen: string; propuestoNombre: string; aprobadoNombre: string; fecha: string; datos: string; origen?: OrigenVersion; restauraDe?: number | null };
 }
-/** "sin-servidor": la beta todavía no tiene servidor propio; la sección no se muestra. */
-export type Respuesta<T> = { ok: true; datos: T } | { ok: false; mensaje: string; sinServidor?: boolean };
+/**
+ * "sin-servidor": la beta todavía no tiene servidor propio; la sección no se muestra.
+ * copia: sin internet se respondió con lo último que se leyó (fecha ISO de esa lectura).
+ * sinRed: no hubo respuesta (sin internet o el servidor no contestó): lo que se mandaba puede esperar en la cola.
+ * sesion: la sesión venció (solo con { sinRedirigir }: la cola no saca al técnico de lo que está haciendo).
+ */
+export type Respuesta<T> = { ok: true; datos: T; copia?: string } | { ok: false; mensaje: string; sinServidor?: boolean; sinRed?: boolean; sesion?: boolean };
 
-async function pedirJson<T>(ruta: string, cuerpo?: unknown): Promise<Respuesta<T>> {
+/** Lo que se lee de los nodos compartidos se guarda para verlo sin internet. */
+const guardable = (ruta: string) => ruta.startsWith("/api/nodos");
+/** En la torre la señal va y viene: una lectura que tarda más que esto usa la copia. */
+const ESPERA_LECTURA_MS = 12000;
+const SIN_RED = "No hay internet. Revisa tu conexión e intenta de nuevo.";
+
+export async function pedirJson<T>(ruta: string, cuerpo?: unknown, opciones: { sinRedirigir?: boolean; sinCopia?: boolean } = {}): Promise<Respuesta<T>> {
+  const lectura = cuerpo === undefined;
+  const conCopia = lectura && guardable(ruta) && !opciones.sinCopia;
+  const usarCopia = async (): Promise<Respuesta<T>> => {
+    const c = conCopia ? await leerCopia<T>(ruta) : null;
+    return c ? { ok: true, datos: c.datos, copia: c.fecha } : { ok: false, mensaje: SIN_RED, sinRed: true };
+  };
+  if (!hayRed()) return usarCopia();
+  const control = typeof AbortController === "undefined" ? null : new AbortController();
+  const reloj = lectura && control ? setTimeout(() => control.abort(), ESPERA_LECTURA_MS) : null;
   try {
     const r = await fetch(ruta, {
-      method: cuerpo === undefined ? "GET" : "POST",
+      method: lectura ? "GET" : "POST",
       credentials: "same-origin",
-      headers: { accept: "application/json", ...(cuerpo === undefined ? {} : { "content-type": "application/json" }) },
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      headers: { accept: "application/json", ...(lectura ? {} : { "content-type": "application/json" }) },
+      body: lectura ? undefined : JSON.stringify(cuerpo),
+      signal: control?.signal,
     });
-    if (r.status === 401) { irAEntrar(); return { ok: false, mensaje: "Tu sesión venció." }; }
+    if (r.status === 401) {
+      if (!opciones.sinRedirigir) irAEntrar();
+      return { ok: false, mensaje: "Tu sesión venció.", sesion: true };
+    }
+    // el túnel o el servidor caídos se tratan como sin internet: se ve la copia y lo enviado espera
+    if (r.status === 502 || r.status === 504 || r.status === 522 || r.status === 530) {
+      if (!lectura) return { ok: false, mensaje: "El servidor no contestó. Se intentará de nuevo.", sinRed: true };
+      const copia = await usarCopia();
+      if (copia.ok) return copia;
+    }
     const datos = await r.json().catch(() => null) as (T & { error?: unknown }) | null;
-    if (r.ok && datos) return { ok: true, datos };
+    if (r.ok && datos) {
+      if (conCopia) {
+        void guardarCopia(ruta, datos);
+        // la versión actual de un nodo también es "la versión N": así se puede comparar sin internet
+        const v = (datos as { version?: { numero?: unknown } }).version?.numero;
+        if (/^\/api\/nodos\/[^/]+$/.test(ruta) && typeof v === "number") void guardarCopia(`${ruta}/versiones/${v}`, datos);
+      }
+      return { ok: true, datos };
+    }
     const mensaje = datos && typeof datos.error === "string" ? datos.error : `No se pudo completar (HTTP ${r.status}).`;
     return { ok: false, mensaje, sinServidor: r.status === 503 };
   } catch {
-    return { ok: false, mensaje: "No hubo respuesta del servidor. Revisa tu conexión e intenta de nuevo." };
+    return usarCopia();
+  } finally {
+    if (reloj) clearTimeout(reloj);
   }
 }
 

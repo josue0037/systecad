@@ -31,7 +31,7 @@
     "web:build": "expo export --platform web && node copy-worker.mjs",
     "web:serve": "node serve-static.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p functions",
-    "test:funciones": "node --test functions-pruebas/funciones.test.ts functions-pruebas/ejemplo.test.ts functions-pruebas/novedades.test.ts functions-pruebas/lienzo.test.ts functions-pruebas/fotos.test.ts functions-pruebas/colores.test.ts functions-pruebas/nodos.test.ts functions-pruebas/estados.test.ts functions-pruebas/servidor.test.ts",
+    "test:funciones": "node --test functions-pruebas/funciones.test.ts functions-pruebas/ejemplo.test.ts functions-pruebas/novedades.test.ts functions-pruebas/lienzo.test.ts functions-pruebas/fotos.test.ts functions-pruebas/colores.test.ts functions-pruebas/nodos.test.ts functions-pruebas/estados.test.ts functions-pruebas/servidor.test.ts functions-pruebas/cola.test.ts",
     "web:build:beta": "EXPO_PUBLIC_MODO=beta EXPO_PUBLIC_COMMIT=$CF_PAGES_COMMIT_SHA expo export --platform web --clear && node version-json.mjs"
   },
   "private": true
