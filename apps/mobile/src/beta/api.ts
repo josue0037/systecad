@@ -10,7 +10,10 @@ export interface TopologiaCompartida { revision: number; topologia: unknown | nu
 
 export async function leerTopologiaCompartida(): Promise<TopologiaCompartida> {
   const r = await fetch("/api/topologia", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
-  if (!r.ok) throw new Error(r.status === 401 ? "Tu sesión venció. Recarga para volver a entrar." : `No se pudo cargar el lienzo compartido (HTTP ${r.status}).`);
+  if (!r.ok) {
+    const datos = await r.json().catch(() => ({})) as { error?: string };
+    throw new Error(r.status === 401 ? "Tu sesión venció. Recarga para volver a entrar." : datos.error ?? `No se pudo cargar el lienzo compartido (HTTP ${r.status}).`);
+  }
   return await r.json() as TopologiaCompartida;
 }
 

@@ -246,6 +246,8 @@ describe('/api/feedback', () => {
     assert.equal(await codigo(), 'No se pudo completar (código H3). Intenta más tarde.');
     respuestaHoja = { ok: false, error: 'error interno' };
     assert.match(await codigo(), /código H4/);
+    respuestaHoja = { ok: false, error: 'acción desconocida' };
+    assert.match(await codigo(), /código H5/);
   });
   test('el límite diario de la hoja llega como 429', async () => {
     respuestaHoja = { ok: false, codigo: 'LIMITE', error: 'Llegaste al límite de 20 envíos por día.' };

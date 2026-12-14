@@ -11,6 +11,10 @@ interface Conflicto { autor: string; actualizado: string; lienzoLocal: boolean }
 export function useTopologiaCompartida(activa: boolean) {
   const [estado, setEstado] = useState<EstadoSync>("paused");
   const [conflicto, setConflicto] = useState<Conflicto | null>(null);
+  /** Por qué no se sincroniza: el mensaje del servidor, con su código si lo trae. */
+  const [detalle, setDetalle] = useState<string | null>(null);
+  const [intento, setIntento] = useState(0);
+  const fallo = useCallback((e: unknown) => { setDetalle(e instanceof Error ? e.message : String(e)); setEstado("error"); }, []);
   const revision = useRef<number | null>(null);
   const cicloSync = useRef(0);
   const generacion = useRef(0);
@@ -68,10 +72,10 @@ export function useTopologiaCompartida(activa: boolean) {
         setEstado("saved");
         return true;
       }
-    } catch {
+    } catch (e) {
       if (!vivo.current || ciclo !== cicloSync.current) return false;
       reintentos.current += 1;
-      setEstado("error");
+      fallo(e);
       return false;
     } finally {
       guardando.current = false;
@@ -80,7 +84,7 @@ export function useTopologiaCompartida(activa: boolean) {
         temporizador.current = setTimeout(() => void guardar(), demora);
       }
     }
-  }, [leerConflicto]);
+  }, [leerConflicto, fallo]);
 
   const resolver = useCallback(async (decision: "remote" | "local") => {
     try {
@@ -95,11 +99,11 @@ export function useTopologiaCompartida(activa: boolean) {
       bloqueo.current = false;
       setConflicto(null);
       return await guardar();
-    } catch {
-      setEstado("error");
+    } catch (e) {
+      fallo(e);
       return false;
     }
-  }, [aplicar, guardar]);
+  }, [aplicar, guardar, fallo]);
 
   useEffect(() => {
     if (!activa) {
@@ -160,9 +164,9 @@ export function useTopologiaCompartida(activa: boolean) {
             if (generacion.current === inicio) sucia.current = false;
           }
         }
-        if (!tieneConflicto) setEstado("saved");
-      } catch {
-        if (ciclo === cicloSync.current && vivo.current) setEstado("error");
+        if (!tieneConflicto) { setDetalle(null); setEstado("saved"); }
+      } catch (e) {
+        if (ciclo === cicloSync.current && vivo.current) fallo(e);
       }
       if (ciclo !== cicloSync.current || !vivo.current) return;
       inicializando.current = false;
@@ -183,13 +187,14 @@ export function useTopologiaCompartida(activa: boolean) {
             sucia.current = true;
             if (!await guardar()) return;
           }
+          setDetalle(null);
           setEstado("saved");
           return;
         }
         if (remoto.revision === revision.current) return;
         if (sucia.current) await leerConflicto(remoto);
         else if (aplicar(remoto)) setEstado("saved");
-      } catch { if (ciclo === cicloSync.current && vivo.current && revision.current === null) setEstado("error"); }
+      } catch (e) { if (ciclo === cicloSync.current && vivo.current && revision.current === null) fallo(e); }
     };
     const alVolver = () => { if (document.visibilityState === "visible") void revisar(); };
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", alVolver);
@@ -203,7 +208,10 @@ export function useTopologiaCompartida(activa: boolean) {
       unsubDatos?.();
       unsubCatalogo?.();
     };
-  }, [activa, aplicar, guardar, leerConflicto]);
+  }, [activa, aplicar, guardar, leerConflicto, fallo, intento]);
 
-  return { estado, conflicto, resolver };
+  /** Vuelve a empezar la sincronización desde cero (leer y, si hace falta, guardar). */
+  const reintentar = useCallback(() => { reintentos.current = 0; setIntento(n => n + 1); }, []);
+
+  return { estado, conflicto, resolver, detalle, reintentar };
 }

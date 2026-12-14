@@ -63,6 +63,18 @@ const textoRecuperados = (n: number) => !n ? "" : n === 1
   : ` ${n} elementos estaban fuera del lienzo y se regresaron a la vista.`;
 
 /** Beta web: lienzo, catálogo y feedback, con la topología guardada en la pestaña. */
+/** Qué hacer según el código que devuelve el servidor (tabla en docs/beta/configuracion.md). */
+function pistaSync(detalle: string | null): string | null {
+  const codigo = detalle?.match(/código (\w+)/)?.[1];
+  if (codigo === "H5") return "El Apps Script de la hoja es una versión vieja. Pega hoja-beta/Codigo.gs y publica una versión nueva (Implementar → Administrar implementaciones → editar → Nueva versión).";
+  if (codigo === "H2") return "El Apps Script no devolvió datos: suele faltar aceptar sus permisos nuevos o publicarlo para \"Cualquier usuario\".";
+  if (codigo === "H3") return "La clave del Apps Script no coincide con HOJA_CLAVE en Cloudflare.";
+  if (codigo === "H1") return "HOJA_URL no apunta a la implementación vigente del Apps Script (/exec).";
+  if (codigo === "H4") return "El Apps Script falló por dentro: revisa Apps Script → Ejecuciones.";
+  if (codigo === "C1") return "Falta una variable en Cloudflare (HOJA_URL o HOJA_CLAVE).";
+  return null;
+}
+
 export default function BetaApp() {
   const [listo, setListo] = useState(false);
   // en el teléfono los botones van solo con ícono y más juntos para que quepan en una fila
@@ -134,6 +146,7 @@ export default function BetaApp() {
   const [borrador, setBorrador] = useState<{ id: string; propuesta: PropuestaLocal } | null>(null);  const [avisoResponsabilidad, setAvisoResponsabilidad] = useState(false);
   const [archivo, setArchivo] = useState(false);
   const [masAbierto, setMasAbierto] = useState(false);
+  const [verPorQue, setVerPorQue] = useState(false);
   // Mis nodos: el nodo de campo abierto en el lienzo (null: Práctica) y cómo va su guardado
   const [nodo, setNodo] = useState<string | null>(null);
   // El lienzo común del equipo es Práctica: con un nodo de campo, un borrador o el ejemplo abiertos no se sincroniza,
@@ -483,7 +496,12 @@ export default function BetaApp() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: angosta ? 4 : 8, paddingHorizontal: angosta ? 8 : 12, paddingTop: 8 }}>
           <Text style={{ fontWeight: "800", color: "#111827", fontSize: 16 }}>Systecad</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8", backgroundColor: "#DBEAFE", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>Beta</Text>
-          <Text style={{ flex: 1, fontSize: 11, color: sincronizacion.estado === "error" ? "#B91C1C" : "#6B7280" }} numberOfLines={1} accessibilityLabel={`Lienzo compartido: ${sincronizacion.estado}`}>{compacto ? textoSync || " " : `${cuenta}${textoSync ? ` · ${textoSync}` : ""}`}</Text>
+          {sincronizacion.estado === "error"
+            ? <TouchableOpacity onPress={() => setVerPorQue(v => !v)} accessibilityRole="button" accessibilityLabel="Sin sincronizar: ver por qué" testID="beta-sync-error"
+                style={{ flex: 1, minHeight: 32, justifyContent: "center" }}>
+                <Text style={{ fontSize: 11, color: "#B91C1C", fontWeight: "700", textDecorationLine: "underline" }} numberOfLines={1}>{compacto ? "Sin sincronizar · ¿por qué?" : `${cuenta} · Sin sincronizar · ¿por qué?`}</Text>
+              </TouchableOpacity>
+            : <Text style={{ flex: 1, fontSize: 11, color: "#6B7280" }} numberOfLines={1} accessibilityLabel={`Lienzo compartido: ${sincronizacion.estado}`}>{compacto ? textoSync || " " : `${cuenta}${textoSync ? ` · ${textoSync}` : ""}`}</Text>}
           {!compacto && !conBarra && pestana === "lienzo" && !ejemplo ? <TouchableOpacity onPress={verEjemplo} accessibilityRole="button" accessibilityLabel="Ver lienzo de ejemplo" testID="beta-ejemplo"
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: angosta ? 0 : 12, borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB" }}>
             <Lightbulb size={16} color="#B45309" />
@@ -614,6 +632,20 @@ export default function BetaApp() {
             </TouchableOpacity>;
           })}
         </ScrollView>}      </View>}
+
+      {verPorQue && sincronizacion.estado === "error" && !completa ? <View testID="beta-sync-detalle" style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6, backgroundColor: "#FEF2F2", borderBottomWidth: 1, borderBottomColor: "#FECACA" }}>
+        <Text style={{ color: "#991B1B", fontSize: 13, fontWeight: "700" }}>Tus cambios se guardan en este dispositivo, pero no llegan al lienzo compartido.</Text>
+        <Text style={{ color: "#7F1D1D", fontSize: 12 }} selectable>{sincronizacion.detalle ?? "No hubo respuesta del servidor."}</Text>
+        {pistaSync(sincronizacion.detalle) ? <Text style={{ color: "#7F1D1D", fontSize: 12 }}>{pistaSync(sincronizacion.detalle)}</Text> : null}
+        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+          <TouchableOpacity onPress={() => { setVerPorQue(false); sincronizacion.reintentar(); }} accessibilityRole="button" testID="beta-sync-reintentar" style={estiloBoton("principal", compacto)}>
+            <Text style={textoBoton("principal")}>Reintentar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setVerPorQue(false)} accessibilityRole="button" style={estiloBoton("secundario", compacto)}>
+            <Text style={textoBoton("secundario")}>Cerrar</Text>
+          </TouchableOpacity>
+        </View>
+      </View> : null}
 
       {sincronizacion.conflicto && !completa ? <View testID="beta-conflicto-compartido" style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6, backgroundColor: "#FFF7ED", borderBottomWidth: 1, borderBottomColor: "#FED7AA" }}>
         <Text style={{ color: "#9A3412", fontSize: 13, fontWeight: "700" }}>
