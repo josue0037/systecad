@@ -35,6 +35,8 @@ interface Props {
   buscarCable?: MutableRefObject<((p: NodePos, preferido?: string | null) => string | null) | null>;
   /** Estado de campo del cable: marcado, de un equipo retirado o en un puerto que no funciona. */
   situacion?: (c: Connection) => SituacionCable | undefined;
+  /** Color de un halo bajo el cable (al comparar versiones: verde si se agrega, rojo si se quita, ámbar si cambia). */
+  realce?: (c: Connection) => string | undefined;
 }
 
 
@@ -97,6 +99,7 @@ export default function ConnectionsLayer({
   zoom = 1,
   buscarCable,
   situacion,
+  realce,
 }: Props) {
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
@@ -203,7 +206,9 @@ export default function ConnectionsLayer({
 {art.map(({ c, d, color, aviso, bloqueo, polo, estado, medio }) => {
           // marcado o retirado: punteado con su color real; deshabilitado y retirado, además, tenue
           const fuera = estado === 'no-funciona' || estado === 'deshabilitado' || estado === 'retirado';
-          return <React.Fragment key={c.id}>{bloqueo && <Path d={d} fill="none" stroke="#FFFFFF" strokeWidth={7 * g} strokeLinecap="round" />}
+          const halo = realce?.(c);
+          return <React.Fragment key={c.id}>{halo && <Path d={d} fill="none" stroke={halo} strokeWidth={11 * g} strokeOpacity={0.45} strokeLinecap="round" strokeLinejoin="round" />}
+          {bloqueo && <Path d={d} fill="none" stroke="#FFFFFF" strokeWidth={7 * g} strokeLinecap="round" />}
           <Path
             d={d}
             fill="none"

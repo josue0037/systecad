@@ -1,4 +1,5 @@
-import { create } from "zustand";
+import React, { createContext, useContext, useState } from "react";
+import { create, createStore, useStore, type StateCreator, type StoreApi } from "zustand";
 import {
   Building,
   Container,
@@ -71,8 +72,7 @@ function computeStatus(devices: Record<ID, DeviceInstance>): "operativo" | "mant
   return "operativo";
 }
 
-export const useDataStore = create<DataState>()(
-    (set, get) => ({
+const crearDatos: StateCreator<DataState> = (set, get) => ({
       diagram: {
         id: genId("diag"),
         name: "Nuevo diagrama",
@@ -324,5 +324,42 @@ export const useDataStore = create<DataState>()(
           },
         }));
       },
-    })
-);
+    });
+
+const almacenPrincipal = create<DataState>()(crearDatos);
+
+/** Datos que reemplazan a los del lienzo principal dentro de un ProveedorDatos (p. ej. una versión que se compara). */
+export type DatosLienzo = Pick<DataState, "diagram" | "buildings" | "containers" | "devices" | "connections">;
+const ContextoDatos = createContext<StoreApi<DataState> | null>(null);
+
+/**
+ * Da a sus hijos (CanvasScreen, formularios…) un almacén propio con estos datos en lugar del lienzo principal.
+ * Sirve para dibujar otra versión de un nodo con los mismos modelos 2D, sin tocar lo que el técnico tiene abierto.
+ * El almacén se crea una vez: para otros datos, monta el proveedor de nuevo (con otra key).
+ */
+export function ProveedorDatos({ datos, children }: { datos: DatosLienzo; children: React.ReactNode }) {
+  const [almacen] = useState(() => {
+    const a = createStore<DataState>()(crearDatos);
+    a.setState({ ...datos, deviceModels: almacenPrincipal.getState().deviceModels });
+    return a;
+  });
+  return React.createElement(ContextoDatos.Provider, { value: almacen }, children);
+}
+
+function useDatos(): DataState;
+function useDatos<T>(selector: (s: DataState) => T): T;
+function useDatos<T>(selector?: (s: DataState) => T) {
+  const propio = useContext(ContextoDatos);
+  return useStore(propio ?? almacenPrincipal, selector ?? ((s: DataState) => s as unknown as T));
+}
+
+/**
+ * Hook del lienzo. Dentro de un ProveedorDatos lee ese almacén; fuera, el principal.
+ * getState/setState/subscribe son siempre del lienzo principal.
+ */
+export const useDataStore = Object.assign(useDatos, {
+  getState: almacenPrincipal.getState,
+  getInitialState: almacenPrincipal.getInitialState,
+  setState: almacenPrincipal.setState,
+  subscribe: almacenPrincipal.subscribe,
+});
