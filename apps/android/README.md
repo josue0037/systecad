@@ -1,8 +1,11 @@
 # APK de Systecad
 
-App de Android que abre la beta (`https://systecad.yskrow.com`) en Chrome a pantalla completa
+App de Android que abre la beta (`https://systecad.pages.dev`) en Chrome a pantalla completa
 (Trusted Web Activity). Todo lo que se ve es la beta publicada: cada versión nueva de la beta
 llega sola al teléfono, sin reinstalar. El APK solo cambia si cambian el ícono, el nombre o el dominio.
+
+El sitio está en `sitio` dentro de `app/build.gradle` (o en la variable `APK_SITIO` al compilar).
+Ese dominio debe resolver y servir `/.well-known/assetlinks.json` sin sesión.
 
 ## Cómo se compila
 El flujo `.github/workflows/apk.yml` lo compila en GitHub:

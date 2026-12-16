@@ -1,4 +1,4 @@
-// APK de Systecad: abre la beta (https://systecad.yskrow.com) en Chrome a pantalla completa
+// APK de Systecad: abre la beta (https://systecad.pages.dev) en Chrome a pantalla completa
 // (Trusted Web Activity). Lo que se ve dentro es la beta publicada, así que cada versión nueva
 // de la beta llega sola al teléfono sin reinstalar el APK.
 plugins {
@@ -6,6 +6,9 @@ plugins {
 }
 
 def env = { String nombre, String porOmision -> System.getenv(nombre) ?: porOmision }
+// Sitio que abre la app. La beta se publica en Cloudflare Pages (systecad.pages.dev); si algún día
+// se conecta un dominio propio, se cambia aquí (o con APK_SITIO) y en assetlinks.json no hace falta nada.
+def sitio = env('APK_SITIO', 'systecad.pages.dev')
 
 android {
     namespace 'com.yskrow.systecad'
@@ -18,6 +21,11 @@ android {
         // el flujo de GitHub numera cada compilación; así Android acepta instalar encima
         versionCode env('APK_VERSION_CODE', '1').toInteger()
         versionName env('APK_VERSION_NAME', '1.0.0')
+
+        manifestPlaceholders = [hostName: sitio]
+        resValue 'string', 'launchUrl', "https://${sitio}/"
+        resValue 'string', 'assetStatements',
+            "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${sitio}\\\"}}]"
     }
 
     signingConfigs {
