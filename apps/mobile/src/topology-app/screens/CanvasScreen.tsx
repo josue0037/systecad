@@ -200,6 +200,11 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const [hoverTarget, setHoverTarget] = useState<HoverTarget>(null);
   const [draggingKind, setDraggingKind] = useState<"device" | "container" | null>(null);
   const [dropPrompt, setDropPrompt] = useState<{ deviceId: ID; buildingId: ID } | null>(null);
+  // Lo que se arrastra se mueve solo en pantalla y el store cambia al soltar. Los cables se dibujan
+  // con el store, así que guardamos aquí cuánto lleva recorrido el objeto para que lo sigan en vivo.
+  const [arrastre, setArrastre] = useState<{ kind: "device" | "container" | "building"; id: ID; dx: number; dy: number } | null>(null);
+  const arrastrePendiente = useRef<typeof arrastre>(null);
+  const arrastreCuadro = useRef<number | null>(null);
 
   // ---- menú de acciones de un objeto (sacar al lienzo / editar) ----
   const [objectMenu, setObjectMenu] = useState<{ type: "device" | "container" | "building"; id: ID } | null>(null);
@@ -955,6 +960,44 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     setHoverTarget(null);
   };
 
+  /** Posición viva del objeto arrastrado: a lo más un repintado de cables por cuadro. */
+  const moverEnVivo = (kind: "device" | "container" | "building", id: ID, base: { x: number; y: number }, x: number, y: number) => {
+    arrastrePendiente.current = { kind, id, dx: x - base.x, dy: y - base.y };
+    if (arrastreCuadro.current !== null) return;
+    arrastreCuadro.current = requestAnimationFrame(() => {
+      arrastreCuadro.current = null;
+      setArrastre(arrastrePendiente.current);
+    });
+  };
+  /** Termina el seguimiento en vivo. Con `final` (se soltó), los equipos de adentro de una caja o un
+   *  edificio quedan ya en su lugar nuevo, sin esperar a que se vuelvan a medir. */
+  const terminarEnVivo = (final?: { kind: "container" | "building"; id: ID; dx: number; dy: number }) => {
+    if (arrastreCuadro.current !== null) cancelAnimationFrame(arrastreCuadro.current);
+    arrastreCuadro.current = null;
+    arrastrePendiente.current = null;
+    setArrastre(null);
+    if (!final || (!final.dx && !final.dy)) return;
+    const mueve = new Set(devicesList.filter(d => dentroDe(d, final)).map(d => d.id));
+    if (mueve.size) setNestedOrigins(actual => {
+      const nuevo = { ...actual };
+      for (const id of mueve) if (nuevo[id]) nuevo[id] = { x: nuevo[id].x + final.dx, y: nuevo[id].y + final.dy };
+      return nuevo;
+    });
+  };
+  useEffect(() => () => { if (arrastreCuadro.current !== null) cancelAnimationFrame(arrastreCuadro.current); }, []);
+  /** ¿El equipo va dentro (directo o por su caja) del contenedor o edificio indicado? */
+  const dentroDe = (d: DeviceInstance, caja: { kind: "device" | "container" | "building"; id: ID }) => {
+    if (caja.kind === "device") return d.id === caja.id && !d.containerId && !d.buildingId;
+    if (caja.kind === "container") return d.containerId === caja.id;
+    return d.buildingId === caja.id || (!!d.containerId && containers[d.containerId]?.buildingId === caja.id);
+  };
+  /** Suma a una posición guardada lo que lleva recorrido el arrastre, si el equipo va en lo arrastrado. */
+  const enVivo = (deviceId: ID, p: { x: number; y: number } | null | undefined) => {
+    const d = devices[deviceId];
+    if (!p || !arrastre || !d || !dentroDe(d, arrastre)) return p ?? null;
+    return { x: p.x + arrastre.dx, y: p.y + arrastre.dy };
+  };
+
   const containDevice = (deviceId: ID, target: { id: ID; kind: "building" | "container" }) => {
     if (target.kind === "container") {
       const c = containers[target.id];
@@ -1022,7 +1065,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     if (!conFicha || !fichas[devices[deviceId]?.modelId]) return null;
     const local = portAnchors[`${deviceId}:${puertoId}`];
     const d = devices[deviceId];
-    const pos = d?.containerId || d?.buildingId ? nestedOrigins[deviceId] : getAnchorPos(deviceId);
+    const pos = d?.containerId || d?.buildingId ? enVivo(deviceId, nestedOrigins[deviceId]) : getAnchorPos(deviceId);
     return local && pos ? { x: pos.x + local.x, y: pos.y + local.y } : null;
   };
 
@@ -1046,7 +1089,8 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [devices, containers, buildings, fichas, vista, zoomLevel, medidas, soloLectura, enContenedor, cajaContenedor, salidas.length]);
 
-  const getAnchorPos = (deviceId: ID) => {
+  const getAnchorPos = (deviceId: ID) => enVivo(deviceId, anclaGuardada(deviceId));
+  const anclaGuardada = (deviceId: ID) => {
     const d = devices[deviceId];
     if (!d) return null;
     if (enContenedor) return dentro(deviceId) ? nestedOrigins[deviceId] ?? { x: ORIGEN_CONTENEDOR, y: ORIGEN_CONTENEDOR } : null;
@@ -1315,10 +1359,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         zoom={zoomLevel}
         x={draggable ? c.x : undefined}
         y={draggable ? c.y : undefined}
-        onMove={draggable ? (x, y) => moveContainer(c.id, x, y) : undefined}
-        onDragMove={draggable ? handleContainerDragMove : undefined}
+        onMove={draggable ? (x, y) => { terminarEnVivo({ kind: "container", id: c.id, dx: x - c.x, dy: y - c.y }); moveContainer(c.id, x, y); } : undefined}
+        onDragMove={draggable ? (x, y) => { handleContainerDragMove(x, y); moverEnVivo("container", c.id, c, x, y); } : undefined}
         onDrop={draggable ? (x, y) => handleContainerDrop(c.id, x, y) : undefined}
-        onDragCancel={draggable ? clearDrag : undefined}
+        onDragCancel={draggable ? () => { terminarEnVivo(); clearDrag(); } : undefined}
         onDragStart={draggable ? closeObjectMenuOnDrag : undefined}
         icon={type?.icon ?? "server"}
         title={marcaDe("contenedor", c.id) ? `${c.name} · ${PINTA_MARCA[marcaDe("contenedor", c.id)!].texto}` : c.name}
@@ -1351,7 +1395,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
         zoom={zoomLevel}
         x={b.x}
         y={b.y}
-        onMove={(x, y) => moveBuilding(b.id, x, y)}
+        onMove={(x, y) => { terminarEnVivo({ kind: "building", id: b.id, dx: x - b.x, dy: y - b.y }); moveBuilding(b.id, x, y); }}
+        onDragMove={(x, y) => moverEnVivo("building", b.id, b, x, y)}
+        onDragCancel={terminarEnVivo}
         onDragStart={closeObjectMenuOnDrag}
         icon="building"
         title={marcaDe("edificio", b.id) ? `${b.name} · ${PINTA_MARCA[marcaDe("edificio", b.id)!].texto}` : b.name}
@@ -1643,10 +1689,10 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
               const type = model ? getDeviceTypes(model.classificationId).find((t) => t.id === model.typeId) : undefined;
               const ficha = fichas[d.modelId];
               if (ficha && conFicha) return <Draggable key={d.id} x={d.x} y={d.y}
-                onMove={(x, y) => moveDevice(d.id, x, y)}
+                onMove={(x, y) => { terminarEnVivo(); moveDevice(d.id, x, y); }}
                 onDoubleTap={() => handleDeviceDoubleTap(d.id)}
-                onDragMove={handleDeviceDragMove} onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
-                onDragCancel={clearDrag} onDragStart={closeObjectMenuOnDrag} captureTap={false} zIndex={2} bloqueado={soloLectura}>
+                onDragMove={(x, y) => { handleDeviceDragMove(x, y); moverEnVivo("device", d.id, d, x, y); }} onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
+                onDragCancel={() => { terminarEnVivo(); clearDrag(); }} onDragStart={closeObjectMenuOnDrag} captureTap={false} zIndex={2} bloqueado={soloLectura}>
                 <View onLayout={medirReal(d.modelId)}>
                 <FichaDispositivo ficha={ficha} marcas={d.puertosEstado} status={d.status} estado={estados.get(d.id)} selected={pendingPort?.deviceId === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
                   onPress={() => handleDeviceSingleTap(d.id)} onDoublePress={() => handleDeviceDoubleTap(d.id)}
@@ -1667,12 +1713,12 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                     subtitle={d.status !== "operativo" ? d.status : model?.brand}
                     color={STATUS_COLOR[d.status]}
                     selected={pendingSource === d.id || (objectMenu?.type === "device" && objectMenu.id === d.id) || enDetalle(d.id)}
-                    onMove={(x, y) => moveDevice(d.id, x, y)}
+                    onMove={(x, y) => { terminarEnVivo(); moveDevice(d.id, x, y); }}
                     onTap={() => handleDeviceSingleTap(d.id)}
                     onDoubleTap={() => handleDeviceDoubleTap(d.id)}
-                    onDragMove={handleDeviceDragMove}
+                    onDragMove={(x, y) => { handleDeviceDragMove(x, y); moverEnVivo("device", d.id, d, x, y); }}
                     onDrop={(x, y) => handleDeviceDrop(d.id, x, y)}
-                    onDragCancel={clearDrag}
+                    onDragCancel={() => { terminarEnVivo(); clearDrag(); }}
                     onDragStart={closeObjectMenuOnDrag}
                     bloqueado={soloLectura}
                     rotulo={rotuloTarjeta(d.id, d.modelId)}

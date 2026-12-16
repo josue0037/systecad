@@ -134,6 +134,12 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
         // un micro-movimiento (p. ej. un tap con wobble) se trata como tap
         // para no contener objetos accidentalmente
         if (!dragging.current || moved < 12) {
+          // un arrastre que no llegó a serlo: el objeto vuelve a su lugar y quien seguía el
+          // arrastre (resaltado de cajas, cables en vivo) lo suelta
+          if (dragging.current) {
+            pan.setValue({ ...startPos.current });
+            onDragCancelRef.current?.();
+          }
           dragging.current = false;
           const { pageX, pageY } = evt.nativeEvent;
           triggerTap(pageX, pageY);
