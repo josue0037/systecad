@@ -78,14 +78,28 @@ jobs:
           fi
           echo "EAS_PROJECT_ID=$id" >> "$GITHUB_ENV"
 
+      # Con los secretos de la llave, el APK se firma con la misma llave del APK de Chrome.
+      # Sin ellos, solo el perfil preview sigue, con una llave de prueba de este run
+      # (sirve para probar, pero no se instala encima de otra versión).
       - name: Llave de firma
         if: steps.token.outputs.hay == '1' && github.event_name == 'workflow_dispatch'
         env:
           LLAVE: ${{ secrets.APK_KEYSTORE_BASE64 }}
           CLAVE: ${{ secrets.APK_KEYSTORE_PASSWORD }}
         run: |
-          echo "$LLAVE" | base64 -d > systecad-apk.jks
-          node -e '
+          if [ -n "$LLAVE" ] && [ -n "$CLAVE" ]; then
+            echo "$LLAVE" | base64 -d > systecad-apk.jks
+          elif [ "${{ inputs.perfil }}" = preview ]; then
+            CLAVE=$(openssl rand -hex 16)
+            echo "::add-mask::$CLAVE"
+            keytool -genkeypair -keystore systecad-apk.jks -alias systecad -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass "$CLAVE" -keypass "$CLAVE" -dname "CN=Systecad prueba"
+            echo "::warning::Sin APK_KEYSTORE_BASE64 / APK_KEYSTORE_PASSWORD: el APK de prueba sale con una llave temporal."
+          else
+            echo "::error::production necesita los secretos APK_KEYSTORE_BASE64 y APK_KEYSTORE_PASSWORD."
+            exit 1
+          fi
+          CLAVE="$CLAVE" node -e '
             const c = process.env.CLAVE;
             require("fs").writeFileSync("credentials.json", JSON.stringify({ android: { keystore: {
               keystorePath: "systecad-apk.jks", keystorePassword: c, keyAlias: "systecad", keyPassword: c } } }));'
@@ -94,7 +108,7 @@ jobs:
         if: steps.token.outputs.hay == '1' && github.event_name == 'workflow_dispatch'
         run: |
           npx --yes eas-cli@latest build -p android --profile "${{ inputs.perfil }}" --non-interactive --no-wait --json > build.json
-          url=$(node -p "'https://expo.dev/accounts/' + process.env.CUENTA_EXPO + '/projects/systecad/builds/' + require('./build.json')[0].id")
+          url=$(node -p "'https://expo.dev/accounts/' + require('./app.json').expo.owner + '/projects/systecad/builds/' + require('./build.json')[0].id")
           echo "### APK (${{ inputs.perfil }}) en compilación" >> "$GITHUB_STEP_SUMMARY"
           echo "Descarga cuando termine: $url" >> "$GITHUB_STEP_SUMMARY"
 
