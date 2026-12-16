@@ -109,7 +109,7 @@ describe('puerta (middleware)', () => {
     assert.equal((await puerta({ request: pedir('/api/estado'), env, next: pasar })).status, 401);
   });
   test('la página de entrada y el login siempre pasan', async () => {
-    for (const ruta of ['/entrar', '/entrar.js', '/api/sesion', '/api/config', '/terminos', '/privacidad.html']) assert.equal(await (await puerta({ request: pedir(ruta), env, next: pasar })).text(), 'app');
+    for (const ruta of ['/entrar', '/entrar.js', '/api/sesion', '/api/config', '/terminos', '/privacidad.html', '/.well-known/assetlinks.json']) assert.equal(await (await puerta({ request: pedir(ruta), env, next: pasar })).text(), 'app');
   });
   test('con sesión pasa', async () => {
     assert.equal(await (await puerta({ request: pedir('/', await cookie()), env, next: pasar })).text(), 'app');
