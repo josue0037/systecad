@@ -22,7 +22,7 @@ Reemplaza al APK de Chrome (`apps/android`, Trusted Web Activity).
   - En web no cambia nada: Metro elige los archivos `.native.ts` solo en Android/iOS.
 
 ## Fase 1 — Cuenta de Expo y primer APK
-Cuenta: `yaelsrc` (`owner` en `app.json`). Todo se hace desde GitHub con `.github/workflows/app-nativa.yml`:
+El proyecto se crea en la cuenta dueña del token (`yaelsrc`). Todo se hace desde GitHub con `.github/workflows/app-nativa.yml`:
 1. En expo.dev → *Account settings → Access tokens* crear un token y guardarlo en el repo como
    secreto `EXPO_TOKEN`.
 2. *Actions → App nativa → Run workflow* con perfil `preview`. La primera vez crea el proyecto en

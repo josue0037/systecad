@@ -30,7 +30,6 @@
     "scheme": "systecad",
     "runtimeVersion": {
       "policy": "appVersion"
-    },
-    "owner": "yaelsrc"
+    }
   }
 }

@@ -63,6 +63,10 @@ jobs:
       - name: Vincular con el proyecto de expo.dev
         if: steps.token.outputs.hay == '1'
         run: |
+          # La cuenta es la del token (sin "owner" fijo en app.json).
+          cuenta=$(npx --yes eas-cli@latest whoami | head -1)
+          echo "Cuenta de Expo del token: $cuenta"
+          echo "CUENTA_EXPO=$cuenta" >> "$GITHUB_ENV"
           id=$(node -p "require('./app.json').expo.extra?.eas?.projectId ?? ''")
           if [ -z "$id" ]; then
             mv app.config.ts app.config.ts.aparte
@@ -90,7 +94,7 @@ jobs:
         if: steps.token.outputs.hay == '1' && github.event_name == 'workflow_dispatch'
         run: |
           npx --yes eas-cli@latest build -p android --profile "${{ inputs.perfil }}" --non-interactive --no-wait --json > build.json
-          url=$(node -p "'https://expo.dev/accounts/yaelsrc/projects/systecad/builds/' + require('./build.json')[0].id")
+          url=$(node -p "'https://expo.dev/accounts/' + process.env.CUENTA_EXPO + '/projects/systecad/builds/' + require('./build.json')[0].id")
           echo "### APK (${{ inputs.perfil }}) en compilación" >> "$GITHUB_STEP_SUMMARY"
           echo "Descarga cuando termine: $url" >> "$GITHUB_STEP_SUMMARY"
 
