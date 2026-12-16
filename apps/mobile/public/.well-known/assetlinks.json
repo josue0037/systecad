@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.yskrow.systecad",
+    "sha256_cert_fingerprints": ["C7:D1:57:6F:A1:4A:8C:47:48:5A:80:16:19:5C:A1:06:CF:0A:1E:32:0E:E5:D3:04:D5:05:76:A7:33:0C:F5:8F"]
+  }
+}]

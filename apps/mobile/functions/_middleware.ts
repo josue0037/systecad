@@ -8,7 +8,9 @@ import { variable, type Manejador } from './_lib/tipos.ts';
 const PUBLICAS = new Set(['/entrar', '/entrar.html', '/entrar.js', '/favicon.ico', '/api/sesion', '/api/config',
   '/terminos', '/terminos.html', '/privacidad', '/privacidad.html',
   // el service worker no lleva datos: así se actualiza aunque la sesión haya vencido
-  '/sw.js']);
+  '/sw.js',
+  // Android lo lee sin sesión para confirmar que el APK es de este sitio (sin barra de direcciones)
+  '/.well-known/assetlinks.json']);
 
 export const onRequest: Manejador = async ({ request, env, next }) => {
   const url = new URL(request.url);

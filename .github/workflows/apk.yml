@@ -1,0 +1,85 @@
+name: APK
+
+# Compila el APK de Systecad (abre la beta en Chrome a pantalla completa).
+# - En un PR que toca el APK: compila para comprobar que no se rompió.
+# - En main o a mano (Actions → APK → Run workflow): compila, firma con la llave del
+#   repositorio y lo publica en Releases para descargarlo e instalarlo.
+on:
+  pull_request:
+    paths: ['apps/android/**', '.github/workflows/apk.yml']
+  push:
+    branches: [main]
+    paths: ['apps/android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Compilar APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APK_VERSION_CODE: ${{ github.run_number }}
+      APK_VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+
+      # Con la llave del repositorio el APK se puede instalar encima del anterior.
+      # Sin ella (p. ej. en PRs) se firma con una llave de prueba que no sirve para actualizar.
+      - name: Llave de firma
+        env:
+          LLAVE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          LLAVE_CLAVE: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$LLAVE_BASE64" ] && [ -n "$LLAVE_CLAVE" ]; then
+            echo "$LLAVE_BASE64" | base64 -d > "$RUNNER_TEMP/systecad.jks"
+            echo "APK_KEYSTORE_PASSWORD=$LLAVE_CLAVE" >> "$GITHUB_ENV"
+            echo "FIRMA=oficial" >> "$GITHUB_ENV"
+          else
+            clave=$(openssl rand -hex 16)
+            echo "::add-mask::$clave"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/systecad.jks" -alias systecad -keyalg RSA -keysize 2048 \
+              -validity 30 -storepass "$clave" -keypass "$clave" -dname "CN=Systecad prueba"
+            echo "APK_KEYSTORE_PASSWORD=$clave" >> "$GITHUB_ENV"
+            echo "FIRMA=prueba" >> "$GITHUB_ENV"
+            echo "::warning::Sin los secretos APK_KEYSTORE_BASE64 y APK_KEYSTORE_PASSWORD: el APK sale con una llave de prueba."
+          fi
+          echo "APK_KEYSTORE=$RUNNER_TEMP/systecad.jks" >> "$GITHUB_ENV"
+
+      - name: Compilar
+        working-directory: apps/android
+        run: gradle --no-daemon assembleRelease
+
+      - name: Nombrar el APK
+        run: |
+          nombre="systecad-${APK_VERSION_NAME}"
+          [ "$FIRMA" = prueba ] && nombre="${nombre}-prueba"
+          cp apps/android/app/build/outputs/apk/release/app-release.apk "$nombre.apk"
+          echo "APK=$nombre.apk" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK }}
+          path: ${{ env.APK }}
+
+      - name: Publicar en Releases
+        if: github.event_name != 'pull_request' && env.FIRMA == 'oficial'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-v${APK_VERSION_NAME}" "$APK" \
+            --title "Systecad APK ${APK_VERSION_NAME}" \
+            --notes "Instálalo en Android (permite instalar apps de origen desconocido). La app abre la beta, así que las versiones nuevas de la beta llegan solas; este APK solo se reinstala si cambia el ícono, el nombre o el dominio."

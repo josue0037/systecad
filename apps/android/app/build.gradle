@@ -1,0 +1,48 @@
+// APK de Systecad: abre la beta (https://systecad.yskrow.com) en Chrome a pantalla completa
+// (Trusted Web Activity). Lo que se ve dentro es la beta publicada, así que cada versión nueva
+// de la beta llega sola al teléfono sin reinstalar el APK.
+plugins {
+    id 'com.android.application'
+}
+
+def env = { String nombre, String porOmision -> System.getenv(nombre) ?: porOmision }
+
+android {
+    namespace 'com.yskrow.systecad'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.yskrow.systecad'
+        minSdk 26
+        targetSdk 35
+        // el flujo de GitHub numera cada compilación; así Android acepta instalar encima
+        versionCode env('APK_VERSION_CODE', '1').toInteger()
+        versionName env('APK_VERSION_NAME', '1.0.0')
+    }
+
+    signingConfigs {
+        release {
+            // la llave vive en los secretos del repositorio, nunca en el código
+            storeFile file(env('APK_KEYSTORE', 'no-hay-llave.jks'))
+            storePassword env('APK_KEYSTORE_PASSWORD', '')
+            keyAlias env('APK_KEY_ALIAS', 'systecad')
+            keyPassword env('APK_KEY_PASSWORD', env('APK_KEYSTORE_PASSWORD', ''))
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
