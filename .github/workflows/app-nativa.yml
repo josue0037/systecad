@@ -1,0 +1,103 @@
+name: App nativa
+
+# App nativa (Expo, apps/mobile) con EAS. Necesita el secreto EXPO_TOKEN
+# (expo.dev → Account settings → Access tokens) y la llave del APK
+# (APK_KEYSTORE_BASE64 / APK_KEYSTORE_PASSWORD, las mismas de apk.yml).
+# - A mano (Actions → App nativa → Run workflow): compila un APK en EAS.
+#   El enlace de descarga sale en el resumen del job y en expo.dev.
+# - En main, si cambia la app: publica una actualización (EAS Update) para
+#   los APK ya instalados de la misma versión.
+on:
+  workflow_dispatch:
+    inputs:
+      perfil:
+        description: 'preview = app de prueba aparte; production = reemplaza al APK de Chrome'
+        type: choice
+        options: [preview, production]
+        default: preview
+  push:
+    branches: [main]
+    paths: ['apps/mobile/src/**', 'apps/mobile/App.tsx', 'apps/mobile/index.ts', 'apps/mobile/assets/**', 'packages/core/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-nativa-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  eas:
+    name: EAS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      # Sin token: a mano es un error; en main solo se omite (aún no hay app instalada).
+      - name: ¿Hay EXPO_TOKEN?
+        id: token
+        working-directory: .
+        run: |
+          if [ -n "$EXPO_TOKEN" ]; then echo "hay=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "::warning::Falta el secreto EXPO_TOKEN (Settings → Secrets and variables → Actions)."
+          [ "${{ github.event_name }}" = "push" ] || exit 1
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.hay == '1'
+      - uses: pnpm/action-setup@v4
+        if: steps.token.outputs.hay == '1'
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.hay == '1'
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.token.outputs.hay == '1'
+        working-directory: .
+
+      # app.config.ts es dinámico y `eas init` no puede escribir en él: se aparta un
+      # momento para que el id quede en app.json, y luego se pasa como EAS_PROJECT_ID.
+      - name: Vincular con el proyecto de expo.dev
+        if: steps.token.outputs.hay == '1'
+        run: |
+          id=$(node -p "require('./app.json').expo.extra?.eas?.projectId ?? ''")
+          if [ -z "$id" ]; then
+            mv app.config.ts app.config.ts.aparte
+            npx --yes eas-cli@latest init --non-interactive --force
+            mv app.config.ts.aparte app.config.ts
+            id=$(node -p "require('./app.json').expo.extra.eas.projectId")
+            echo "### Id del proyecto en expo.dev: \`$id\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "Ponlo en extra.eas.projectId de apps/mobile/app.json." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "EAS_PROJECT_ID=$id" >> "$GITHUB_ENV"
+
+      - name: Llave de firma
+        if: steps.token.outputs.hay == '1' && github.event_name == 'workflow_dispatch'
+        env:
+          LLAVE: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          CLAVE: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$LLAVE" | base64 -d > systecad-apk.jks
+          node -e '
+            const c = process.env.CLAVE;
+            require("fs").writeFileSync("credentials.json", JSON.stringify({ android: { keystore: {
+              keystorePath: "systecad-apk.jks", keystorePassword: c, keyAlias: "systecad", keyPassword: c } } }));'
+
+      - name: Compilar APK en EAS
+        if: steps.token.outputs.hay == '1' && github.event_name == 'workflow_dispatch'
+        run: |
+          npx --yes eas-cli@latest build -p android --profile "${{ inputs.perfil }}" --non-interactive --no-wait --json > build.json
+          url=$(node -p "'https://expo.dev/accounts/yaelsrc/projects/systecad/builds/' + require('./build.json')[0].id")
+          echo "### APK (${{ inputs.perfil }}) en compilación" >> "$GITHUB_STEP_SUMMARY"
+          echo "Descarga cuando termine: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar actualización
+        if: steps.token.outputs.hay == '1' && github.event_name == 'push'
+        run: |
+          for canal in preview production; do
+            EXPO_PUBLIC_MODO=beta APP_VARIANT=$canal npx --yes eas-cli@latest update --channel "$canal" --platform android \
+              --message "$(git log -1 --pretty=%s)" --non-interactive
+          done
