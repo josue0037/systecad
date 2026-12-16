@@ -21,13 +21,16 @@ Reemplaza al APK de Chrome (`apps/android`, Trusted Web Activity).
     las **copias sin internet** y la **cola de envíos** (en web siguen en IndexedDB).
   - En web no cambia nada: Metro elige los archivos `.native.ts` solo en Android/iOS.
 
-## Fase 1 — Cuenta de Expo y primer APK (necesita a Josué)
-1. Crear cuenta en https://expo.dev (gratis) y un token en *Account settings → Access tokens*.
-2. `cd apps/mobile && npx eas-cli login && npx eas-cli init` → copia el `projectId` a
-   `extra.eas.projectId` en `app.json` (o como `EAS_PROJECT_ID`).
-3. `npx eas-cli build -p android --profile preview` → APK de prueba instalable.
-4. Guardar `EXPO_TOKEN` en los secretos del repo para que GitHub publique actualizaciones
-   (`eas update --channel production`) al fusionar a `main`.
+## Fase 1 — Cuenta de Expo y primer APK
+Cuenta: `yaelsrc` (`owner` en `app.json`). Todo se hace desde GitHub con `.github/workflows/app-nativa.yml`:
+1. En expo.dev → *Account settings → Access tokens* crear un token y guardarlo en el repo como
+   secreto `EXPO_TOKEN`.
+2. *Actions → App nativa → Run workflow* con perfil `preview`. La primera vez crea el proyecto en
+   expo.dev y muestra su id en el resumen; ese id va en `extra.eas.projectId` de `app.json`.
+3. El APK se compila en EAS y se firma con la llave del APK de Chrome (secretos
+   `APK_KEYSTORE_BASE64` / `APK_KEYSTORE_PASSWORD`). El enlace de descarga sale en el resumen.
+4. Cada cambio de la app que llega a `main` se publica como actualización (EAS Update) para los
+   APK instalados.
 
 ## Fase 2 — Servidor
 La beta llama `/api/...` con rutas relativas y sesión por cookie de Google; dentro de la app
