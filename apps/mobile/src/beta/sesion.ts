@@ -7,7 +7,8 @@ import { armarEjemplo } from "./ejemplo";
 import { alLienzoVisible } from "../topology-app/utils/posiciones";
 import { esHex } from "../topology-app/utils/colorCable";
 import { marcaValida } from "../topology-app/utils/estados";
-import { almacenIndexedDB, armarNodo, nombreSinRepetir, nuevoIdNodo, renombrarDatos, type AlmacenNodos, type PropuestaLocal } from "./nodos";
+import { esNativo, kvLocal } from "../plataforma/kv";
+import { almacenIndexedDB, almacenKv, armarNodo, nombreSinRepetir, nuevoIdNodo, renombrarDatos, type AlmacenNodos, type PropuestaLocal } from "./nodos";
 
 /** Sube cuando cambie la forma de lo guardado; una sesión de otro formato se descarta. */
 export const FORMATO_SESION = 1;
@@ -24,8 +25,12 @@ const LISTAS = ["containerTypes", "configFieldKeys", "cableTypes", "protocols", 
 type Datos = ReturnType<typeof useDataStore.getState>;
 type Registro = Record<string, Record<string, unknown>>;
 
+/** Web: sessionStorage (dura lo que la pestaña). App nativa: localStorage, para que el lienzo no se pierda al cerrar la app. */
 function almacen(): Storage | null {
-  try { return typeof sessionStorage === "undefined" ? null : sessionStorage; } catch { return null; }
+  try {
+    if (esNativo) return typeof localStorage === "undefined" ? null : localStorage;
+    return typeof sessionStorage === "undefined" ? null : sessionStorage;
+  } catch { return null; }
 }
 
 const esObjeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -339,7 +344,7 @@ function ponerEnLienzo(archivo: NonNullable<ReturnType<typeof leerSesion>>) {
 let nodos: AlmacenNodos | null | undefined;
 /** IndexedDB del navegador, o null si no hay dónde guardar nodos. */
 export function almacenNodos(): AlmacenNodos | null {
-  if (nodos === undefined) nodos = almacenIndexedDB();
+  if (nodos === undefined) { const kv = kvLocal(); nodos = almacenIndexedDB() ?? (kv ? almacenKv(kv) : null); }
   return nodos;
 }
 

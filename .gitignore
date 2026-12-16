@@ -43,3 +43,8 @@ Thumbs.db
 
 # Manuales locales usados como referencia de fichas
 /imagenes/_datos/docs/
+
+# Llave de firma de la app nativa (EAS, credentialsSource local): nunca al repo
+credentials.json
+*.jks
+*.keystore

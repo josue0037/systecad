@@ -1,3 +1,5 @@
+// Primero: en la app nativa instala localStorage antes de que arranquen los stores.
+import './src/plataforma/instalar';
 import { registerRootComponent } from 'expo';
 import type { ComponentType } from 'react';
 

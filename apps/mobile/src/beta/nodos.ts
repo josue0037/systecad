@@ -7,6 +7,8 @@
  * Este módulo no depende del lienzo para poder probarlo en node.
  */
 
+import type { Kv } from "../plataforma/kv";
+
 /** Este nodo es una copia de un nodo compartido para proponer un cambio. */
 export interface PropuestaLocal {
   /** Id del nodo compartido y versión de la que se copió. */
@@ -102,6 +104,25 @@ export function almacenMemoria(): AlmacenNodos {
     leer: async (id) => nodos.get(id) ?? null,
     guardar: async (nodo) => { nodos.set(nodo.id, { ...nodo }); },
     borrar: async (id) => { nodos.delete(id); },
+  };
+}
+
+/** Nodos en un almacén clave → texto (app nativa: SQLite). Cada nodo va en su propia clave. */
+export function almacenKv(kv: Kv): AlmacenNodos {
+  const PREFIJO = "nodo:";
+  const leer = async (id: string) => {
+    const t = await kv.leer(PREFIJO + id);
+    return t ? JSON.parse(t) as NodoGuardado : null;
+  };
+  return {
+    listar: async () => {
+      const ids = (await kv.claves()).filter(c => c.startsWith(PREFIJO)).map(c => c.slice(PREFIJO.length));
+      const nodos = await Promise.all(ids.map(leer));
+      return ordenarNodos(nodos.filter((n): n is NodoGuardado => !!n).map(sinDatos));
+    },
+    leer,
+    guardar: async (nodo) => { await kv.guardar(PREFIJO + nodo.id, JSON.stringify(nodo)); },
+    borrar: async (id) => { await kv.borrar(PREFIJO + id); },
   };
 }
 

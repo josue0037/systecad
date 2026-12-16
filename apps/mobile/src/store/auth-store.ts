@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { Platform } from 'react-native';
 import { API_URL } from '../lib/api';
 
 export interface User {
@@ -27,8 +26,9 @@ interface AuthState {
   refreshSession: () => Promise<boolean>;
 }
 
-// localStorage solo existe en web; en native el persist queda en memoria.
-const persister = Platform.OS === 'web' ? createJSONStorage(() => localStorage) : createJSONStorage(() => undefined as never);
+// En web es el localStorage del navegador; en la app nativa, el que instala
+// src/plataforma/instalar.native.ts (guardado en SQLite).
+const persister = createJSONStorage(() => localStorage);
 
 export const useAuthStore = create<AuthState>()(
   persist(
