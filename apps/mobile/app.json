@@ -30,6 +30,12 @@
     "scheme": "systecad",
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "owner": "yaelsrcs-team",
+    "extra": {
+      "eas": {
+        "projectId": "0328a97e-bebf-438f-a7f4-a630b58fd802"
+      }
     }
   }
 }
