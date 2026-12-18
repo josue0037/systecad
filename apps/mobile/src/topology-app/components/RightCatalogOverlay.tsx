@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { useEsperado } from "../utils/useEsperado";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput } from "react-native";
 import { Building, Container, Connection, DeviceInstance, DeviceModel, CatalogEntry, ID } from "../types";
 import { TopologyIcon } from "./TopologyIcon";
@@ -63,40 +64,41 @@ export default function RightCatalogOverlay({
   onClose,
 }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
+  const busqueda = useEsperado(searchQuery);
   const [filter, setFilter] = useState<"all" | "building" | "container" | "device" | "connection">("all");
 
   // --- Filtrado y Ordenamiento de datos ---
   const filteredBuildings = useMemo(() =>
     Object.values(buildings)
-      .filter(b => (filter === "all" || filter === "building") && b.name.toLowerCase().includes(searchQuery.toLowerCase()))
+      .filter(b => (filter === "all" || filter === "building") && b.name.toLowerCase().includes(busqueda.toLowerCase()))
       .sort((a, b) => a.name.localeCompare(b.name)),
-  [buildings, searchQuery, filter]);
+  [buildings, busqueda, filter]);
 
   const filteredContainers = useMemo(() =>
     Object.values(containers)
-      .filter(c => (filter === "all" || filter === "container") && c.name.toLowerCase().includes(searchQuery.toLowerCase()))
+      .filter(c => (filter === "all" || filter === "container") && c.name.toLowerCase().includes(busqueda.toLowerCase()))
       .sort((a, b) => a.name.localeCompare(b.name)),
-  [containers, searchQuery, filter]);
+  [containers, busqueda, filter]);
 
   const filteredDevices = useMemo(() =>
     Object.values(devices)
       .filter(d => {
         if (filter !== "all" && filter !== "device") return false;
         const model = deviceModels[d.modelId];
-        return (model?.name || "").toLowerCase().includes(searchQuery.toLowerCase());
+        return (model?.name || "").toLowerCase().includes(busqueda.toLowerCase());
       })
       .sort((a, b) => {
         const nameA = deviceModels[a.modelId]?.name || "";
         const nameB = deviceModels[b.modelId]?.name || "";
         return nameA.localeCompare(nameB);
       }),
-  [devices, deviceModels, searchQuery, filter]);
+  [devices, deviceModels, busqueda, filter]);
 
   const filteredConnections = useMemo(() =>
     Object.values(connections)
-      .filter(c => (filter === "all" || filter === "connection") && (c.name || "").toLowerCase().includes(searchQuery.toLowerCase()))
+      .filter(c => (filter === "all" || filter === "connection") && (c.name || "").toLowerCase().includes(busqueda.toLowerCase()))
       .sort((a, b) => (a.name || "").localeCompare(b.name || "")),
-  [connections, searchQuery, filter]);
+  [connections, busqueda, filter]);
 
   const deviceLabel = (id: ID) => {
     const m = devices[id] ? deviceModels[devices[id].modelId] : undefined;

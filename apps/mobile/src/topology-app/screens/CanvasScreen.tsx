@@ -46,8 +46,13 @@ import { calcularMagnitudes, recomendar, colorMedio, describirCable, estadoEquip
 
 const CANVAS_W = 2400;
 const CANVAS_H = 2400;
-/** Zoom del lienzo: botones, pellizco y Ajustar comparten el mismo rango (10 % a 300 %). */
-const ZOOM_MIN = 0.1;
+/**
+ * Zoom del lienzo: botones, pellizco y Ajustar comparten el mismo rango (web 10 %, app 30 %, hasta 300 %).
+ * En la app nativa no se aleja tanto: el lienzo mide la vista entre el zoom, y las capas de
+ * cables (Svg del tamaño del lienzo) se dibujan en un mapa de bits de ese tamaño. Al 10 % en
+ * un teléfono eran varios de ~4000 × 7000 px (cientos de MB) y Android cerraba la app.
+ */
+const ZOOM_MIN = Platform.OS === "web" ? 0.1 : 0.3;
 const ZOOM_MAX = 3;
 /**
  * En web, dos ScrollView anidados (uno horizontal con otro vertical adentro)
@@ -264,8 +269,18 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     zoomRef.current = z;
     setZoomLevel(z);
   };
-  const handleZoomIn = () => zoomHacia(zoomRef.current + 0.2);
-  const handleZoomOut = () => zoomHacia(zoomRef.current - 0.2);
+  // varios toques seguidos se juntan en un solo cambio: el lienzo se redibuja una vez
+  const zoomBotones = useRef<{ destino: number; t: ReturnType<typeof setTimeout> | null }>({ destino: 1, t: null });
+  const zoomPorBotones = (paso: number) => {
+    const b = zoomBotones.current;
+    if (!b.t) b.destino = zoomRef.current;
+    b.destino = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, b.destino + paso));
+    if (b.t) clearTimeout(b.t);
+    b.t = setTimeout(() => { b.t = null; zoomHacia(b.destino); }, 120);
+  };
+  useEffect(() => () => { if (zoomBotones.current.t) clearTimeout(zoomBotones.current.t); }, []);
+  const handleZoomIn = () => zoomPorBotones(0.2);
+  const handleZoomOut = () => zoomPorBotones(-0.2);
   const handleZoomReset = () => zoomHacia(1);
 
 

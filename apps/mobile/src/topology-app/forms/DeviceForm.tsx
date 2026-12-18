@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useEsperado } from "../utils/useEsperado";
 import { View, Text, TouchableOpacity, StyleSheet, TextInput } from "react-native";
 import FormModal from "../components/FormModal";
 import LabeledInput from "../components/LabeledInput";
@@ -147,6 +148,7 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
   // Por defecto solo los equipos MVP: los que ya tienen ficha y vista de conexiones.
   const [soloMvp, setSoloMvp] = useState(true);
   const [buscar, setBuscar] = useState("");
+  const buscarEsperado = useEsperado(buscar);
   const todosModelos = useMemo(() => Object.values(deviceModels), [deviceModels]);
   const totalMvp = useMemo(() => todosModelos.filter((m) => m.mvp).length, [todosModelos]);
   const modelOptions = useMemo(
@@ -155,13 +157,13 @@ export default function DeviceForm({ visible, onClose, deviceId, createAt, onIrC
   );
   // la búsqueda recorre todo el catálogo, aunque esté marcado "Con vista de conexiones"
   const resultados = useMemo(() => {
-    if (!buscar.trim()) return null;
+    if (!buscarEsperado.trim()) return null;
     const etiqueta = new Map(clasificaciones.map((c) => [c.id, c.label]));
     return buscarModelos(todosModelos.map((m) => {
       const rol = fichasCatalogo[m.id]?.rol;
       return { ...m, extra: `${etiqueta.get(m.classificationId) ?? ""} ${rol ? GRUPOS_ALIMENTACION[rol] ?? "" : ""}` };
-    }), buscar).map((m) => deviceModels[m.id]);
-  }, [buscar, todosModelos, clasificaciones, fichasCatalogo, deviceModels]);
+    }), buscarEsperado).map((m) => deviceModels[m.id]);
+  }, [buscarEsperado, todosModelos, clasificaciones, fichasCatalogo, deviceModels]);
   // un solo resultado: se elige solo, para que "Guardar" no se quede con el modelo de antes
   useEffect(() => {
     const unico = resultados?.length === 1 ? resultados[0] : undefined;
