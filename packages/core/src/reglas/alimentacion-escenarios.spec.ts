@@ -108,4 +108,8 @@ test('10. hEX S con su eliminador de 24 V pasa esos 24 V por ether5 y enciende u
   const actual = probar(equipos, cables);
   expect(actual.magnitudes.get('radio')?.poeEntradaV).toBe(24);
   expect(actual.resultados.get('poe')?.nivel).not.toBe('BLOQUEO');
+  // encendido, el hEX prende el LED de enlace del puerto con cable
+  expect(actual.estados.get('hex')?.enlaces).toEqual(['eth5']);
+  // sin el eliminador conectado no hay enlace que mostrar
+  expect(probar(equipos, [cables[3]]).estados.get('hex')?.enlaces).toBeUndefined();
 });

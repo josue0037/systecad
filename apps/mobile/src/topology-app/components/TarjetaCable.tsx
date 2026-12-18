@@ -1,6 +1,6 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
-import { Pencil, Trash2, X } from "lucide-react-native";
+import React, { useState } from "react";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform } from "react-native";
+import { ChevronDown, ChevronUp, Pencil, Trash2, X } from "lucide-react-native";
 import type { Hallazgo } from "@compuzells/core";
 import type { Photo } from "../types";
 import ImagePreview from "./ImagePreview";
@@ -39,13 +39,20 @@ interface Props {
   avisoCampo?: string;
   /** Algo más al final de la tarjeta (en la beta: reportar el cable de un nodo compartido). */
   extra?: React.ReactNode;
+  /** Zoom del lienzo: la tarjeta se contra-escala para leerse siempre a tamaño normal. */
+  zoom?: number;
 }
 
 /** Ficha flotante del cable seleccionado: de dónde a dónde va, qué lleva y
  *  sus avisos, sin tapar el lienzo (QA-03). */
 export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje, fotos, hallazgos, onEditar, onEliminar, onCerrar, colorManual, avisoColor, onColor,
-  estado, onEstado, unidadMedicion, autor, avisoCampo, extra }: Props) {  return (
-    <View style={[styles.tarjeta, { left: x - ANCHO / 2, top: y + 12 }]} testID="tarjeta-cable">
+  estado, onEstado, unidadMedicion, autor, avisoCampo, extra, zoom = 1 }: Props) {
+  // en el teléfono se ve primero lo principal (de dónde a dónde, avisos, estado y acciones); lo demás con "Ver más"
+  const [mas, setMas] = useState(Platform.OS === "web");
+  const z = zoom > 0 ? zoom : 1;
+  const hayMas = !!voltaje || !!fotos?.length || !!onColor || colorManual || !!extra;
+  return (
+    <View style={[styles.tarjeta, { left: x - ANCHO / 2, top: y + 12 / z, transform: [{ scale: 1 / z }], transformOrigin: "50% 0" }]} testID="tarjeta-cable">
       <View style={styles.fila}>
         <View style={[styles.muestra, { backgroundColor: color }]} />
         <Text style={styles.funcion}>{funcion}</Text>
@@ -56,14 +63,14 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
       {/* con color y estado la tarjeta crece: lo de abajo se desplaza dentro de ella para no salirse del lienzo */}
       <ScrollView style={{ maxHeight: 360 }} contentContainerStyle={{ gap: 4 }}>
       <Text style={styles.recorrido}>{recorrido}</Text>
-      {!!voltaje && <Text style={styles.recorrido}>{voltaje}</Text>}
-      {fotos?.length ? <View style={styles.fotos} accessibilityLabel={`${fotos.length} fotos del cable`}>
+      {mas && !!voltaje && <Text style={styles.recorrido}>{voltaje}</Text>}
+      {mas && fotos?.length ? <View style={styles.fotos} accessibilityLabel={`${fotos.length} fotos del cable`}>
         {fotos.map((foto, i) => <ImagePreview key={foto.id} accessibilityLabel={`Foto ${i + 1} del cable`} uri={foto.uri} imageStyle={styles.foto} compact />)}
       </View> : null}
       {hallazgos.map((h, i) => (
         <Text key={i} style={[styles.hallazgo, h.nivel === "BLOQUEO" && styles.bloqueo]}>{h.mensaje}</Text>
       ))}
-      {onColor ? <View style={styles.color} testID="tarjeta-cable-color">
+      {!mas ? null : onColor ? <View style={styles.color} testID="tarjeta-cable-color">
         <Text style={styles.etiqueta}>Color: {nombreColor(color)}{colorManual ? " · cambiado a mano" : " · el de su tipo"}</Text>
         <SelectorColorCable valor={colorManual ? color : null} onCambiar={onColor} />
         {avisoColor ? <Text style={styles.hallazgo} testID="aviso-polaridad">{avisoColor}</Text> : null}
@@ -72,7 +79,11 @@ export default function TarjetaCable({ x, y, color, recorrido, funcion, voltaje,
       {onEstado ? <EditorMarca titulo="Estado del cable" marca={estado} motivos={MOTIVOS_CABLE} unidad={unidadMedicion} autor={autor}
         onCambiar={onEstado} efecto="para el análisis cuenta como desconectado" testID="estado-cable" />
         : estado ? <Text style={[styles.hallazgo, styles.bloqueo]}>{textoMarca(estado)}</Text> : null}
-      {extra}
+      {mas ? extra : null}
+      {hayMas ? <TouchableOpacity style={styles.verMas} onPress={() => setMas(v => !v)} accessibilityRole="button" testID="tarjeta-cable-ver-mas">
+        {mas ? <ChevronUp size={14} color="#2563EB" /> : <ChevronDown size={14} color="#2563EB" />}
+        <Text style={styles.verMasTexto}>{mas ? "Ver menos" : "Ver más (color, voltaje, fotos)"}</Text>
+      </TouchableOpacity> : null}
       {onEditar || onEliminar ? <View style={styles.acciones}>
         {onEditar ? <TouchableOpacity style={styles.boton} onPress={onEditar} accessibilityRole="button">
           <Pencil size={13} color="#1E3A5F" /><Text style={styles.textoBoton}>Editar</Text>
@@ -108,4 +119,6 @@ const styles = StyleSheet.create({
   peligro: { color: "#B91C1C" },
   color: { borderTopWidth: 1, borderTopColor: "#E2E8F0", marginTop: 4, paddingTop: 6, gap: 6 },
   etiqueta: { fontSize: 11, fontWeight: "700", color: "#334155" },
+  verMas: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 4 },
+  verMasTexto: { fontSize: 12, fontWeight: "700", color: "#2563EB" },
 });

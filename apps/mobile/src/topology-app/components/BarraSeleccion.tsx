@@ -1,6 +1,6 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Cable, CircleArrowOutUpRight, Info, Pencil, Trash2, X } from "lucide-react-native";
+import React, { useState } from "react";
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
+import { Cable, CircleArrowOutUpRight, Info, MoreHorizontal, Pencil, Trash2, X } from "lucide-react-native";
 
 interface Accion {
   label: string;
@@ -16,14 +16,23 @@ interface Props {
   y: number;
   acciones: Accion[];
   onClose: () => void;
+  /** Zoom del lienzo: la barra se contra-escala para leerse siempre a tamaño normal. */
+  zoom?: number;
 }
+
+/** En el teléfono se ven las principales; las demás con "Más". */
+const PRINCIPALES = 2;
 
 /** Barra flotante del equipo seleccionado, sobre el lienzo y sin bloquearlo
  *  (estilo Tinkercad): el resto del diagrama sigue siendo tocable. */
-export default function BarraSeleccion({ x, y, acciones, onClose }: Props) {
+export default function BarraSeleccion({ x, y, acciones, onClose, zoom = 1 }: Props) {
+  const [todas, setTodas] = useState(Platform.OS === "web");
+  const z = zoom > 0 ? zoom : 1;
+  const recortar = !todas && acciones.length > PRINCIPALES + 1;
+  const visibles = recortar ? acciones.slice(0, PRINCIPALES) : acciones;
   return (
-    <View style={[styles.barra, { left: x, top: Math.max(0, y - ALTO - 6) }]} testID="barra-seleccion">
-      {acciones.map((a) => {
+    <View style={[styles.barra, { left: x, top: Math.max(0, y - (ALTO + 6) / z), transform: [{ scale: 1 / z }], transformOrigin: "0 0" }]} testID="barra-seleccion">
+      {visibles.map((a) => {
         const Icono = a.icon ? iconos[a.icon] : null;
         return (
           <TouchableOpacity key={a.label} style={styles.boton} onPress={a.onPress} accessibilityRole="button">
@@ -32,6 +41,9 @@ export default function BarraSeleccion({ x, y, acciones, onClose }: Props) {
           </TouchableOpacity>
         );
       })}
+      {recortar ? <TouchableOpacity style={styles.boton} onPress={() => setTodas(true)} accessibilityRole="button" accessibilityLabel="Ver más acciones" testID="barra-seleccion-mas">
+        <MoreHorizontal size={14} color="#1E3A5F" /><Text style={styles.texto}>Más</Text>
+      </TouchableOpacity> : null}
       <TouchableOpacity style={styles.cerrar} onPress={onClose} accessibilityLabel="Quitar selección">
         <X size={14} color="#64748B" />
       </TouchableOpacity>

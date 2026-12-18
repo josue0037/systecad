@@ -9,7 +9,9 @@ import type { DeviceStatus, Marca } from '../../types';
 import { clavePuerto } from '../../utils/estados';
 
 type Puerto = FichaModelo['puertos'][number];
-export type EstadoEquipo = { leds: Record<string, string>; pantalla?: string; alarmas: { nivel: 'AVISO' | 'BLOQUEO'; mensaje: string }[] };
+export type EstadoEquipo = { leds: Record<string, string>; pantalla?: string; alarmas: { nivel: 'AVISO' | 'BLOQUEO'; mensaje: string }[];
+  /** Puertos de datos con cable de un switch o router encendido: llevan su LED de enlace prendido. */
+  enlaces?: string[] };
 
 interface Props {
   ficha: FichaModelo;
@@ -52,6 +54,7 @@ export function MarcaPuerto({ x, y, ancho, alto, estado }: { x: number; y: numbe
 const BORDE = 2;
 const ENCABEZADO = 26;
 const LED = 10;
+const ENLACE = 6;
 
 function LedVista({ x, y, valor, nombre }: { x: number; y: number; valor: string; nombre: string }) {
   const { color, parpadeo } = estadoLed(valor);
@@ -96,6 +99,9 @@ export default function VistaEquipo({ ficha, plano, estado, selected, onPress, o
         </Svg>
       </Pressable>
       {marcadas.map(({ p, m }) => <MarcaPuerto key={`m-${p.id}`} x={p.x} y={p.y} ancho={p.ancho} alto={p.alto} estado={m.estado} />)}
+      {estado?.enlaces?.length ? plano.puertos.filter(p => estado.enlaces!.includes(p.id) && !marcas?.[clavePuerto(ficha, p.id)] && status !== 'retirado' && status !== 'falla').map(p =>
+        <View key={`enlace-${p.id}`} pointerEvents="none" testID={`enlace-${p.id}`} accessibilityLabel={`Enlace activo en ${p.id}`}
+          style={[styles.enlace, { left: p.x + p.ancho - ENLACE - 1, top: p.y + 1 }]} />) : null}
       {plano.leds.map(l => <LedVista key={l.id} x={l.x} y={l.y} nombre={l.nombre} valor={estado?.leds[l.id] ?? 'apagado'} />)}
       {simplificada ? null : plano.puertos.map(p => {
         const puerto = porId.get(p.id);
@@ -122,6 +128,8 @@ const styles = StyleSheet.create({
   nombre: { flex: 1, color: '#1E293B', fontSize: 11, fontWeight: '800' },
   led: { position: 'absolute', width: LED, height: LED, borderRadius: LED / 2, borderColor: '#1F2937', borderWidth: 1, shadowOpacity: 0.9, shadowRadius: 4 },
   toque: { position: 'absolute', borderRadius: 3 },
+  enlace: { position: 'absolute', width: ENLACE, height: ENLACE, borderRadius: 1, backgroundColor: '#22C55E', borderWidth: 0.5, borderColor: '#14532D',
+    shadowColor: '#22C55E', shadowOpacity: 0.9, shadowRadius: 3 },
   marca: { position: 'absolute', borderWidth: 2, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   etiquetaEstado: { position: 'absolute', top: -11, right: 8, zIndex: 2, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999 },
   etiquetaEstadoTexto: { color: '#FFF', fontWeight: '900', fontSize: 10 },
