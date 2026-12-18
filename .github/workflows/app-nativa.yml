@@ -57,6 +57,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
         if: steps.token.outputs.hay == '1'
         working-directory: .
+      # @compuzells/core se usa compilado (dist/); EAS Build lo compila con eas-build-post-install.
+      - run: pnpm --filter @compuzells/core build
+        if: steps.token.outputs.hay == '1'
+        working-directory: .
 
       # app.config.ts es dinámico y `eas init` no puede escribir en él: se aparta un
       # momento para que el id quede en app.json, y luego se pasa como EAS_PROJECT_ID.
