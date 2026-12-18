@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { Platform } from "react-native";
+import { Platform, type GestureResponderEvent, type View } from "react-native";
 
 /** Punto del gesto, en píxeles relativos a la esquina superior izquierda del área. */
 export interface PuntoZoom { x: number; y: number }
@@ -10,10 +10,15 @@ export interface PuntoZoom { x: number; y: number }
  * donde `factor` multiplica el zoom actual y `punto` es el lugar que debe quedar fijo.
  * Un dedo y la rueda sola siguen desplazando como siempre, salvo con `ruedaSola`
  * (el visor de fotos), donde la rueda sin tecla también hace zoom.
+ *
+ * En la app nativa no hay eventos del navegador: el pellizco llega por los toques de
+ * React Native. Por eso el hook devuelve props para el mismo View del área
+ * (`<View ref={area} {...gestos}>`); en web devuelve {}.
  */
-export function useZoomGestos(area: RefObject<unknown>, onZoom: (factor: number, punto: PuntoZoom) => void, activo = true, ruedaSola = false) {
+export function useZoomGestos(area: RefObject<unknown>, onZoom: (factor: number, punto: PuntoZoom) => void, activo = true, ruedaSola = false): GestosNativos {
   const onZoomRef = useRef(onZoom);
   onZoomRef.current = onZoom;
+  const nativos = useGestosNativos(area, onZoomRef, activo);
   useEffect(() => {
     if (Platform.OS !== "web" || !activo) return;
     const nodo = area.current as HTMLElement | null;
@@ -90,4 +95,57 @@ export function useZoomGestos(area: RefObject<unknown>, onZoom: (factor: number,
       nodo.removeEventListener("touchcancel", alSoltar);
     };
   }, [area, activo, ruedaSola]);
+  return nativos;
+}
+
+export interface GestosNativos {
+  onTouchStart?: (e: GestureResponderEvent) => void;
+  onTouchMove?: (e: GestureResponderEvent) => void;
+  onTouchEnd?: (e: GestureResponderEvent) => void;
+  onTouchCancel?: (e: GestureResponderEvent) => void;
+}
+
+/** Pellizco con dos dedos en Android/iOS, con los toques que llegan al View del área. */
+function useGestosNativos(area: RefObject<unknown>, onZoomRef: { current: (factor: number, punto: PuntoZoom) => void }, activo: boolean): GestosNativos {
+  const estado = useRef<{ origen: PuntoZoom; previo: { distancia: number; centro: PuntoZoom } | null; pendiente: number; cuadro: number }>(
+    { origen: { x: 0, y: 0 }, previo: null, pendiente: 1, cuadro: 0 });
+  const manejadores = useRef<GestosNativos | null>(null);
+  if (Platform.OS === "web") return {};
+  if (!manejadores.current) {
+    const medir = (e: GestureResponderEvent) => {
+      const [a, b] = e.nativeEvent.touches;
+      const o = estado.current.origen;
+      return {
+        distancia: Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY),
+        centro: { x: (a.pageX + b.pageX) / 2 - o.x, y: (a.pageY + b.pageY) / 2 - o.y },
+      };
+    };
+    const soltar = (e: GestureResponderEvent) => { if (e.nativeEvent.touches.length < 2) estado.current.previo = null; };
+    manejadores.current = {
+      onTouchStart: (e) => {
+        if (e.nativeEvent.touches.length !== 2) return;
+        // posición del área en pantalla, para dar el punto fijo relativo a ella
+        (area.current as View | null)?.measureInWindow?.((x, y) => { estado.current.origen = { x, y }; });
+        estado.current.previo = medir(e);
+      },
+      onTouchMove: (e) => {
+        const st = estado.current;
+        if (e.nativeEvent.touches.length !== 2) return;
+        const actual = medir(e);
+        if (!st.previo) { st.previo = actual; return; }
+        if (st.previo.distancia > 0) st.pendiente *= actual.distancia / st.previo.distancia;
+        st.previo = actual;
+        if (st.cuadro) return;
+        st.cuadro = requestAnimationFrame(() => {
+          st.cuadro = 0;
+          const f = st.pendiente;
+          st.pendiente = 1;
+          if (Number.isFinite(f) && f > 0 && f !== 1) onZoomRef.current(f, actual.centro);
+        });
+      },
+      onTouchEnd: soltar,
+      onTouchCancel: soltar,
+    };
+  }
+  return activo ? manejadores.current : {};
 }

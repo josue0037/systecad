@@ -29,7 +29,7 @@
     ],
     "scheme": "systecad",
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "owner": "yaelsrcs-team",
     "extra": {

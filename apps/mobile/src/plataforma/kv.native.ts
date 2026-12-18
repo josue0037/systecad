@@ -2,9 +2,9 @@
 // las copias para trabajar sin internet y la cola de envíos sobreviven al
 // cerrar la app o reiniciar el teléfono.
 import { SQLiteStorage } from "expo-sqlite/kv-store";
-import type { Kv } from "./kv";
+import type { Kv } from "./kvComun";
 
-export { esNativo, kvMemoria, type Kv } from "./kv";
+export { esNativo, kvMemoria, type Kv } from "./kvComun";
 
 let unico: Kv | null = null;
 

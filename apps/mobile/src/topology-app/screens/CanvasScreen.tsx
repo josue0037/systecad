@@ -328,7 +328,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   }, [zoomLevel]);
   // pellizco y Ctrl/⌘ + rueda: zoom solo del lienzo, no de toda la página
   const viewportRef = useRef<View | null>(null);
-  useZoomGestos(viewportRef, (factor, punto) => zoomHacia(zoomRef.current * factor, punto));
+  const gestosZoom = useZoomGestos(viewportRef, (factor, punto) => zoomHacia(zoomRef.current * factor, punto));
   const clearFocus = useCallback(() => {
     if (focusTimer.current) clearTimeout(focusTimer.current);
     setFocusHighlight(null);
@@ -1575,20 +1575,6 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
             <Redo2 size={15} color="#374151" />
           </TouchableOpacity>
         </View>}
-        {/* controles zoom sistema (cluster con divisores) */}
-        <View style={styles.zoomCluster}>
-          <TouchableOpacity accessibilityLabel="Acercar lienzo" style={styles.zoomBtn} onPress={handleZoomIn}>
-            <ZoomIn size={15} color="#374151" />
-          </TouchableOpacity>
-          <View style={styles.zoomDivider} />
-          <TouchableOpacity accessibilityLabel="Alejar lienzo" style={styles.zoomBtn} onPress={handleZoomOut}>
-            <ZoomOut size={15} color="#374151" />
-          </TouchableOpacity>
-          <View style={styles.zoomDivider} />
-          <TouchableOpacity accessibilityLabel={`Zoom ${Math.round(zoomLevel * 100)} %. Restablecer a 100 %`} style={styles.zoomPorcentaje} onPress={handleZoomReset} testID="canvas-zoom">
-            {zoomLevel === 1 ? <RotateCcw size={14} color="#374151" /> : <Text style={styles.zoomPorcentajeTexto}>{Math.round(zoomLevel * 100)} %</Text>}
-          </TouchableOpacity>
-        </View>
         <TouchableOpacity accessibilityLabel="Ajustar toda la topología" style={styles.listBtn} onPress={ajustarTodaTopologia}>
           <Text style={styles.listBtnText}>Ajustar</Text>
         </TouchableOpacity>
@@ -1622,7 +1608,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
 
       {/* ---- lienzo ---- */}
       <View style={styles.filaLienzo}>
-      <View testID="canvas-viewport" ref={viewportRef} style={styles.viewport} onLayout={(e) => {
+      <View testID="canvas-viewport" ref={viewportRef} {...gestosZoom} style={styles.viewport} onLayout={(e) => {
         viewSize.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height };
         setVista(v => v.w === viewSize.current.w && v.h === viewSize.current.h ? v : { ...viewSize.current });
       }}>
@@ -1870,6 +1856,20 @@ estado={c.estado}
       {navMode === "pan" && (
         <View testID="canvas-pan-surface" style={[StyleSheet.absoluteFill, { cursor: "grab", touchAction: "none" } as any]} {...panResponder.panHandlers} />
       )}
+      {/* zoom flotante abajo a la derecha del lienzo, como en los mapas */}
+      <View style={styles.zoomFlotante} testID="canvas-zoom-flotante">
+        <TouchableOpacity accessibilityLabel="Acercar lienzo" style={styles.zoomFlotanteBtn} onPress={handleZoomIn}>
+          <ZoomIn size={20} color="#374151" />
+        </TouchableOpacity>
+        <View style={styles.zoomFlotanteDivisor} />
+        <TouchableOpacity accessibilityLabel="Alejar lienzo" style={styles.zoomFlotanteBtn} onPress={handleZoomOut}>
+          <ZoomOut size={20} color="#374151" />
+        </TouchableOpacity>
+        <View style={styles.zoomFlotanteDivisor} />
+        <TouchableOpacity accessibilityLabel={`Zoom ${Math.round(zoomLevel * 100)} %. Restablecer a 100 %`} style={styles.zoomFlotanteBtn} onPress={handleZoomReset} testID="canvas-zoom">
+          {zoomLevel === 1 ? <RotateCcw size={18} color="#374151" /> : <Text style={styles.zoomPorcentajeTexto}>{Math.round(zoomLevel * 100)}%</Text>}
+        </TouchableOpacity>
+      </View>
       {/* panel lateral profesional con buscador (a la derecha SOLO del lienzo) */}
       {sidebarOpen && (
         <RightCatalogOverlay
@@ -2163,6 +2163,10 @@ const styles = StyleSheet.create({
   zoomPorcentaje: { minWidth: 26, height: 26, paddingHorizontal: 2, alignItems: "center", justifyContent: "center" },
   zoomPorcentajeTexto: { fontSize: 11, fontWeight: "700", color: "#374151" },
   zoomDivider: { width: 1, height: 18, backgroundColor: "#E5E7EB" },
+  zoomFlotante: { position: "absolute", right: 12, bottom: 12, zIndex: 20, backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E5E7EB",
+    shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4, overflow: "hidden" },
+  zoomFlotanteBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  zoomFlotanteDivisor: { height: 1, backgroundColor: "#E5E7EB", marginHorizontal: 8 },
   listBtn: { borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
   listBtnText: { color: "#374151", fontWeight: "700", fontSize: 12 },
   helpBtn: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: "#9CA3AF", alignItems: "center", justifyContent: "center" },

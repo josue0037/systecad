@@ -1,7 +1,7 @@
 // Mis nodos (campo): node --test functions-pruebas/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { kvMemoria } from '../src/plataforma/kv.ts';
+import { kvMemoria } from '../src/plataforma/kvComun.ts';
 import { almacenKv, almacenMemoria, armarNodo, nombreArchivo, nombreSinRepetir, ordenarNodos, renombrarDatos, resumirDatos } from '../src/beta/nodos.ts';
 
 const topologia = (nombre: string, equipos = 2, conexiones = 1) => JSON.stringify({
