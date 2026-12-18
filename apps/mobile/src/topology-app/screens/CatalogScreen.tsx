@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useEsperado } from "../utils/useEsperado";
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { apiFetch } from '../../lib/api';
@@ -36,6 +37,7 @@ export default function CatalogScreen() {
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState('');
+  const searchEsperado = useEsperado(search);
   const [estadoFiltro, setEstadoFiltro] = useState<'TODOS' | 'BORRADOR' | 'EN_REVISION' | 'VALIDADA'>('TODOS');
   const [soloMvp, setSoloMvp] = useState(false);
   const [fichaModelo, setFichaModelo] = useState<DeviceModel | null>(null);
@@ -94,7 +96,7 @@ const photo = await comprimirSiNecesario(`data:${mime};base64,${asset.base64}`);
   };
   const editEntry = (value: EntryDraft) => { setFormError(''); setEntry(value); };
   const models = Object.values(catalog.deviceModels).filter(m =>
-    [m.name, m.brand, m.model].some(v => v?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())) &&
+    [m.name, m.brand, m.model].some(v => v?.toLocaleLowerCase().includes(searchEsperado.trim().toLocaleLowerCase())) &&
     (estadoFiltro === 'TODOS' || m.fichaEstado === estadoFiltro) && (!soloMvp || m.mvp));
   return <View style={styles.root}>
     <View style={styles.header}>

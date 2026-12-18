@@ -136,12 +136,13 @@ function useGestosNativos(area: RefObject<unknown>, onZoomRef: { current: (facto
         if (st.previo.distancia > 0) st.pendiente *= actual.distancia / st.previo.distancia;
         st.previo = actual;
         if (st.cuadro) return;
-        st.cuadro = requestAnimationFrame(() => {
+        // cada cambio redibuja todo el lienzo: en el teléfono, a lo más uno cada 50 ms
+        st.cuadro = setTimeout(() => {
           st.cuadro = 0;
           const f = st.pendiente;
           st.pendiente = 1;
           if (Number.isFinite(f) && f > 0 && f !== 1) onZoomRef.current(f, actual.centro);
-        });
+        }, 50) as unknown as number;
       },
       onTouchEnd: soltar,
       onTouchCancel: soltar,

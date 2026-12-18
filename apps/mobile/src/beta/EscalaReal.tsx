@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { LayoutChangeEvent, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { LayoutChangeEvent, Platform, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, G, Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Maximize, Minus, Plus, Trash2 } from "lucide-react-native";
 import {
@@ -208,8 +208,13 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   kRef.current = k;
   const geometria = useRef({ izquierda, suelo });
   geometria.current = { izquierda, suelo };
+  // En la app nativa la vista entera se dibuja a ese tamaño en un mapa de bits: se limita
+  // a ~4000 px de lado (de cerca, una torre de 30 m al 5 × medía 150 000 px y cerraba la app).
+  const kMaximo = Platform.OS === "web" ? 5 : Math.min(5, 4000 / Math.max(1, limites.alto, anchoMm));
+  const kMaximoRef = useRef(kMaximo);
+  kMaximoRef.current = kMaximo;
   const gestosZoom = useZoomGestos(areaRef, (factor, punto) => {
-    const actual = kRef.current, nuevo = Math.min(5, Math.max(0.02, actual * factor));
+    const actual = kRef.current, nuevo = Math.min(Math.max(kMaximoRef.current, 0.02), Math.max(0.02, actual * factor));
     if (nuevo === actual) return;
     const cx = desplazado.current.x + punto.x, cy = desplazado.current.y + punto.y;
     anclaZoom.current = { xMm: (cx - MARGEN_PX) / actual + geometria.current.izquierda, yMm: (geometria.current.suelo - cy) / actual, px: punto.x, py: punto.y };
@@ -366,7 +371,7 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
           {`${cables.length} ${cables.length === 1 ? "cable" : "cables"} · ${textoMedida(largoTotal)}`}
         </Text> : null}
         <Boton etiqueta="Alejar" onPress={() => setZoom(Math.max(0.02, k / 1.5))}><Minus size={16} color="#1D4ED8" /></Boton>
-        <Boton etiqueta="Acercar" onPress={() => setZoom(Math.min(5, k * 1.5))}><Plus size={16} color="#1D4ED8" /></Boton>
+        <Boton etiqueta="Acercar" onPress={() => setZoom(Math.min(Math.max(kMaximo, 0.02), k * 1.5))}><Plus size={16} color="#1D4ED8" /></Boton>
         <Boton etiqueta="Ver todo" onPress={() => { setZoom(null); setVerTodo(true); }}><Maximize size={16} color="#1D4ED8" /></Boton>
       </View>
       {mensaje ? <TouchableOpacity onPress={() => setMensaje(null)} style={{ padding: 8, backgroundColor: "#FEF3C7" }}>

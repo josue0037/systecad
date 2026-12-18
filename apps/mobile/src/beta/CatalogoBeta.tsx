@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useEsperado } from "../topology-app/utils/useEsperado";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ChevronLeft, MessageSquare } from "lucide-react-native";
 import { confirmar } from "../lib/confirm";
@@ -28,6 +29,7 @@ interface Props {
 /** Catálogo de la beta: todas las fichas con su estado, para revisarlas y comentarlas. */
 export default function CatalogoBeta({ usuario, onComentar, onDecision }: Props) {
   const [buscar, setBuscar] = useState("");
+  const buscarEsperado = useEsperado(buscar);
   const [filtro, setFiltro] = useState<Filtro>("TODAS");
   const [abierta, setAbierta] = useState<string | null>(null);
   const pendientes = useMemo(() => new Map((usuario?.pendientes ?? []).map(p => [p.ficha, p])), [usuario]);
@@ -36,11 +38,11 @@ export default function CatalogoBeta({ usuario, onComentar, onDecision }: Props)
   const abrir = (m: ModeloBeta) => { if (m.nuevaDesde) marcarFichaVista(m.id); setAbierta(m.id); };
 
   const lista = useMemo(() => {
-    const q = normalizar(buscar.trim());
+    const q = normalizar(buscarEsperado.trim());
     return modelos.filter(m => (filtro === "TODAS" || (filtro === "NUEVAS" ? !!m.nuevaDesde : m.fichaEstado === filtro)) &&
       (!q || normalizar(`${m.name} ${m.brand} ${m.model} ${m.id}`).includes(q)))
       .sort((a, b) => (clasificacion.get(a.classificationId) ?? "").localeCompare(clasificacion.get(b.classificationId) ?? "", "es") || a.name.localeCompare(b.name, "es"));
-  }, [buscar, filtro]);
+  }, [buscarEsperado, filtro]);
 
   const modelo = abierta ? catalogoBeta.deviceModels[abierta] : undefined;
   if (modelo) {
