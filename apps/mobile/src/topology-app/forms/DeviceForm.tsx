@@ -56,7 +56,8 @@ function FotoModelo({ modelo }: { modelo?: DeviceModel }) {
   return (
     <View style={styles.fotoFija} testID="foto-modelo">
       {modelo?.photo
-        ? <ImagePreview accessibilityLabel={`Foto de ${nombreCorto(modelo)}`} uri={modelo.photo} imageStyle={styles.foto} resizeMode="contain" compact />
+        ? <ImagePreview accessibilityLabel={`Foto de ${nombreCorto(modelo)}`} uri={modelo.photo} imageStyle={styles.foto} resizeMode="contain" compact
+            alternativa={<View style={[styles.foto, styles.fotoVacia]}><TopologyIcon name={modelo.icon ?? "cable"} size={36} color="#94A3B8" /></View>} />
         : <View style={[styles.foto, styles.fotoVacia]}><TopologyIcon name={modelo?.icon ?? "cable"} size={36} color="#94A3B8" /></View>}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={styles.fotoNombre} numberOfLines={2}>{modelo ? nombreCorto(modelo) : "Elige un modelo"}</Text>

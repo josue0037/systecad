@@ -1,7 +1,8 @@
 // Primero: en la app nativa instala localStorage antes de que arranquen los stores.
 import './src/plataforma/instalar';
 import { registerRootComponent } from 'expo';
-import type { ComponentType } from 'react';
+import { createElement, type ComponentType } from 'react';
+import MarcoSeguro from './src/plataforma/MarcoSeguro';
 
 import { esBeta } from './src/beta/catalogo';
 
@@ -12,4 +13,4 @@ const Raiz: ComponentType = esBeta ? require('./src/beta/BetaApp').default : req
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
 // It also ensures that whether you load the app in Expo Go or in a native build,
 // the environment is set up appropriately
-registerRootComponent(Raiz);
+registerRootComponent(() => createElement(MarcoSeguro, null, createElement(Raiz)));

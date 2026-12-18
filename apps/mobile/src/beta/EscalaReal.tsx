@@ -208,7 +208,7 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
   kRef.current = k;
   const geometria = useRef({ izquierda, suelo });
   geometria.current = { izquierda, suelo };
-  useZoomGestos(areaRef, (factor, punto) => {
+  const gestosZoom = useZoomGestos(areaRef, (factor, punto) => {
     const actual = kRef.current, nuevo = Math.min(5, Math.max(0.02, actual * factor));
     if (nuevo === actual) return;
     const cx = desplazado.current.x + punto.x, cy = desplazado.current.y + punto.y;
@@ -382,7 +382,7 @@ export default function EscalaReal({ cableResaltado, contenedorResaltado, onAbri
       {hallazgos.length > 0 || sinLugar.length > 0 ? <Text style={{ padding: 8, backgroundColor: "#FEE2E2", color: "#7F1D1D", fontSize: 12 }} numberOfLines={3}>
         {[...hallazgos.map(h => h.mensaje), ...sinLugar.map(e => `${e.nombre} no cabe en ${escena.estructuras.find(l => l.id === e.lugarId)?.nombre}: está flotando en Sin contenedor`)].join(" · ")}
       </Text> : null}
-      <View ref={areaRef} style={{ flex: 1, touchAction: "pan-x pan-y" } as any} onLayout={medir} testID="escala-real">
+      <View ref={areaRef} {...gestosZoom} style={{ flex: 1, touchAction: "pan-x pan-y" } as any} onLayout={medir} testID="escala-real">
         <ScrollView ref={vRef} style={{ flex: 1 }} contentContainerStyle={{ minHeight: "100%" }} scrollEventThrottle={16}
           onScroll={e => { desplazado.current.y = e.nativeEvent.contentOffset.y; }}>
           <ScrollView ref={hRef} horizontal contentContainerStyle={{ minWidth: "100%" }} scrollEventThrottle={16}

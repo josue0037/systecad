@@ -1,3 +1,4 @@
+import { fuenteImagen } from "../../plataforma/fuenteImagen";
 import React from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { useDoubleTap } from "../utils/useDoubleTap";
@@ -39,7 +40,7 @@ export default function NodeCard({ photo, icon, title, subtitle, color, selected
   const card = (
     <>
       {/* en el lienzo la foto no lleva visor: tocar el equipo lo selecciona; se amplía desde Detalles */}
-      {!!photo && <Image accessibilityLabel={`Foto de ${title}`} source={{ uri: photo }} style={{ width: 72, height: 44, marginBottom: 4 }} resizeMode="contain" />}
+      {!!photo && <Image accessibilityLabel={`Foto de ${title}`} source={fuenteImagen(photo)} style={{ width: 72, height: 44, marginBottom: 4 }} resizeMode="contain" />}
       <TopologyIcon name={icon} size={20} color={color} />
       <Text style={styles.title} numberOfLines={1}>
         {title}

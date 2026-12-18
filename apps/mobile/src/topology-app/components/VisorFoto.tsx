@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Image, Modal, PanResponder, Platform, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
 import { ChevronLeft, ChevronRight, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react-native";
 import { useZoomGestos } from "../utils/useZoomGestos";
+import { fuenteImagen } from "../../plataforma/fuenteImagen";
 import {
   ajustada, alternar, limitar, mover, PASO_ZOOM, VISTA_INICIAL, ZOOM_MAX, ZOOM_MIN, zoomEn,
   type Punto, type Tamano, type VistaFoto,
@@ -59,7 +60,7 @@ function Contenido({ fotos, inicio, titulo, onCerrar }: Omit<Props, "visible">) 
   const zoomBoton = (factor: number) => aplicar((v, m, c) => zoomEn(v, factor, { x: 0, y: 0 }, m, c));
   const cambiar = (paso: number) => setIndice(i => (i + paso + fotos.length) % fotos.length);
 
-  useZoomGestos(area, (factor, p) => aplicar((v, m, c) => zoomEn(v, factor, desdeCentro(p.x, p.y), m, c)), true, true);
+  const gestosZoom = useZoomGestos(area, (factor, p) => aplicar((v, m, c) => zoomEn(v, factor, desdeCentro(p.x, p.y), m, c)), true, true);
 
   const medirOrigen = () => area.current?.measure?.((_x, _y, _w, _h, pageX, pageY) => { origen.current = { x: pageX, y: pageY }; });
 
@@ -132,10 +133,10 @@ function Contenido({ fotos, inicio, titulo, onCerrar }: Omit<Props, "visible">) 
       {fotos.length > 1 ? <Text style={styles.contador} testID="visor-foto-contador">{indice + 1} de {fotos.length}</Text> : null}
       <Boton etiqueta="Cerrar foto" onPress={onCerrar} testID="visor-foto-cerrar"><X size={22} color="#fff" /></Boton>
     </View>
-    <View ref={area} style={[styles.area, Platform.OS === "web" && ({ cursor: conZoom ? "grab" : "zoom-in", touchAction: "none" } as object)]}
+    <View ref={area} {...gestosZoom} style={[styles.area, Platform.OS === "web" && ({ cursor: conZoom ? "grab" : "zoom-in", touchAction: "none" } as object)]}
       onLayout={e => { setCaja({ ancho: e.nativeEvent.layout.width, alto: e.nativeEvent.layout.height }); medirOrigen(); }}
       {...pan.panHandlers} testID="visor-foto-area">
-      <Image source={{ uri }} resizeMode="contain" accessibilityLabel={titulo} testID="visor-foto-imagen"
+      <Image source={fuenteImagen(uri)} resizeMode="contain" accessibilityLabel={titulo} testID="visor-foto-imagen"
         style={{ width: caja.ancho, height: caja.alto, transform: [{ translateX: vista.x }, { translateY: vista.y }, { scale: vista.escala }] }} />
       {fotos.length > 1 ? <>
         <Boton etiqueta="Foto anterior" onPress={() => cambiar(-1)} estilo={[styles.flecha, { left: 8 }]} testID="visor-foto-anterior"><ChevronLeft size={24} color="#fff" /></Boton>

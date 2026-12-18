@@ -64,7 +64,8 @@ export default function CatalogoBeta({ usuario, onComentar, onDecision }: Props)
       {lista.map(m => {
         const i = insignia(m, pendientes.get(m.id));
         return <Pressable key={m.id} onPress={() => abrir(m)} accessibilityRole="button" testID={`catalogo-${m.id}`} style={styles.fila}>
-          {m.photo ? <ImagePreview uri={m.photo} accessibilityLabel={`Foto de ${m.name}`} imageStyle={styles.foto} compact testID={`catalogo-foto-${m.id}`} /> : <View style={[styles.foto, styles.sinFoto]}><Text style={styles.sinFotoTexto}>{catalogoBeta.fichas[m.id]?.sigla ?? "?"}</Text></View>}
+          {m.photo ? <ImagePreview uri={m.photo} accessibilityLabel={`Foto de ${m.name}`} imageStyle={styles.foto} compact testID={`catalogo-foto-${m.id}`}
+            alternativa={<View style={[styles.foto, styles.sinFoto]}><Text style={styles.sinFotoTexto}>{catalogoBeta.fichas[m.id]?.sigla ?? "?"}</Text></View>} /> : <View style={[styles.foto, styles.sinFoto]}><Text style={styles.sinFotoTexto}>{catalogoBeta.fichas[m.id]?.sigla ?? "?"}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.nombre} numberOfLines={2}>{m.name}</Text>
             <Text style={styles.sub} numberOfLines={1}>{m.brand} · {m.model} · {clasificacion.get(m.classificationId)}</Text>
