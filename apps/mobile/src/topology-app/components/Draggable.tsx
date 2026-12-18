@@ -1,6 +1,10 @@
-import React, { useEffect, useRef } from "react";
+import React, { createContext, useContext, useEffect, useRef } from "react";
 import { StyleSheet, PanResponder, Animated } from "react-native";
 import { useDoubleTap } from "../utils/useDoubleTap";
+
+/** Zoom del lienzo donde vive el objeto: el dedo se mueve en pixeles de pantalla y el objeto en
+ *  unidades del lienzo, así que el desplazamiento se divide entre el zoom para que siga al dedo. */
+export const EscalaLienzo = createContext(1);
 
 interface Props {
   x: number;
@@ -41,6 +45,9 @@ interface Props {
  *  con un tap y abra menús sin querer. */
 export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStart, onDragMove, onDrop, onDragCancel, children, zIndex, captureTap = true, bloqueado = false }: Props) {
   const pan = useRef(new Animated.ValueXY({ x, y })).current;
+  const escala = useContext(EscalaLienzo);
+  const escalaRef = useRef(escala);
+  escalaRef.current = escala > 0 ? escala : 1;
   const dragging = useRef(false);
   const startPos = useRef({ x, y });
   // desplazamiento del gesto YA consumido cuando el responder se concedió
@@ -104,10 +111,10 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
           if (!multitoque.current) { multitoque.current = true; cancelTaps(); pan.setValue({ ...startPos.current }); }
           return;
         }
-        const tx = g.dx - grantDelta.current.dx;
-        const ty = g.dy - grantDelta.current.dy;
+        const tx = (g.dx - grantDelta.current.dx) / escalaRef.current;
+        const ty = (g.dy - grantDelta.current.dy) / escalaRef.current;
         // un arrastre real empieza: marcamos estado y avisamos hacia arriba
-        if (!dragging.current && (Math.abs(tx) > 4 || Math.abs(ty) > 4)) {
+        if (!dragging.current && (Math.abs(tx) * escalaRef.current > 4 || Math.abs(ty) * escalaRef.current > 4)) {
           dragging.current = true;
         }
         // el lienzo empieza en (0, 0): más a la izquierda o arriba el objeto se perdería
@@ -126,11 +133,11 @@ export default function Draggable({ x, y, onMove, onTap, onDoubleTap, onDragStar
           onDragCancelRef.current?.();
           return;
         }
-        const tx = g.dx - grantDelta.current.dx;
-        const ty = g.dy - grantDelta.current.dy;
+        const tx = (g.dx - grantDelta.current.dx) / escalaRef.current;
+        const ty = (g.dy - grantDelta.current.dy) / escalaRef.current;
         const nx = Math.max(0, startPos.current.x + tx);
         const ny = Math.max(0, startPos.current.y + ty);
-        const moved = Math.hypot(tx, ty);
+        const moved = Math.hypot(tx, ty) * escalaRef.current; // en pixeles de pantalla
         // un micro-movimiento (p. ej. un tap con wobble) se trata como tap
         // para no contener objetos accidentalmente
         if (!dragging.current || moved < 12) {

@@ -4,7 +4,7 @@ import type { ComparacionNodo, MarcaComparacion } from "@compuzells/core";
 import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2, Maximize, Minimize2, ChevronRight } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
-import Draggable from "../components/Draggable";
+import Draggable, { EscalaLienzo } from "../components/Draggable";
 import FichaDispositivo from "../components/FichaDispositivo";
 import { useZoomGestos } from "../utils/useZoomGestos";
 import NodeCard from "../components/NodeCard";
@@ -960,14 +960,17 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   );
 
   // handlers vivos durante el arrastre
+  /** Solo repinta el lienzo cuando el arrastre entra o sale de una caja, no en cada movimiento del dedo. */
+  const cambiarHover = (nuevo: HoverTarget) => setHoverTarget(prev =>
+    prev?.id === nuevo?.id && prev?.kind === nuevo?.kind ? prev : nuevo);
   const handleDeviceDragMove = (x: number, y: number) => {
     setDraggingKind("device");
-    setHoverTarget(findDropTarget(x, y, "any"));
+    cambiarHover(findDropTarget(x, y, "any"));
   };
 
   const handleContainerDragMove = (x: number, y: number) => {
     setDraggingKind("container");
-    setHoverTarget(findDropTarget(x, y, "building"));
+    cambiarHover(findDropTarget(x, y, "building"));
   };
 
   const clearDrag = () => {
@@ -979,6 +982,15 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const moverEnVivo = (kind: "device" | "container" | "building", id: ID, base: { x: number; y: number }, x: number, y: number) => {
     arrastrePendiente.current = { kind, id, dx: x - base.x, dy: y - base.y };
     if (arrastreCuadro.current !== null) return;
+    // en el teléfono repintar todo el lienzo en cada cuadro lo traba con muchos equipos: los cables
+    // se ponen al día cada 50 ms y el equipo sigue al dedo sin esperar (va en su propia animación)
+    if (Platform.OS !== "web") {
+      arrastreCuadro.current = setTimeout(() => {
+        arrastreCuadro.current = null;
+        setArrastre(arrastrePendiente.current);
+      }, 50) as unknown as number;
+      return;
+    }
     arrastreCuadro.current = requestAnimationFrame(() => {
       arrastreCuadro.current = null;
       setArrastre(arrastrePendiente.current);
@@ -987,7 +999,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   /** Termina el seguimiento en vivo. Con `final` (se soltó), los equipos de adentro de una caja o un
    *  edificio quedan ya en su lugar nuevo, sin esperar a que se vuelvan a medir. */
   const terminarEnVivo = (final?: { kind: "container" | "building"; id: ID; dx: number; dy: number }) => {
-    if (arrastreCuadro.current !== null) cancelAnimationFrame(arrastreCuadro.current);
+    if (arrastreCuadro.current !== null) {
+      if (Platform.OS !== "web") clearTimeout(arrastreCuadro.current); else cancelAnimationFrame(arrastreCuadro.current);
+    }
     arrastreCuadro.current = null;
     arrastrePendiente.current = null;
     setArrastre(null);
@@ -999,7 +1013,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
       return nuevo;
     });
   };
-  useEffect(() => () => { if (arrastreCuadro.current !== null) cancelAnimationFrame(arrastreCuadro.current); }, []);
+  useEffect(() => () => { if (arrastreCuadro.current === null) return; if (Platform.OS !== "web") clearTimeout(arrastreCuadro.current); else cancelAnimationFrame(arrastreCuadro.current); }, []);
   /** ¿El equipo va dentro (directo o por su caja) del contenedor o edificio indicado? */
   const dentroDe = (d: DeviceInstance, caja: { kind: "device" | "container" | "building"; id: ID }) => {
     if (caja.kind === "device") return d.id === caja.id && !d.containerId && !d.buildingId;
@@ -1655,6 +1669,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
             onResponderTerminate={cortarPresion}
             onResponderRelease={handleBackgroundPress}
           >
+            <EscalaLienzo.Provider value={zoomLevel}>
 <ConnectionsLayer
               connections={cablesDibujados}
               getDevicePos={getAnchorPos}
@@ -1730,7 +1745,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
             {objectMenu?.type === "device" && (() => {
               const d = devices[objectMenu.id];
               const pos = d?.containerId || d?.buildingId ? nestedOrigins[objectMenu.id] : d && { x: d.x, y: d.y };
-              return pos ? <BarraSeleccion x={pos.x} y={pos.y} acciones={objectMenuActions} onClose={() => setObjectMenu(null)} /> : null;
+              return pos ? <BarraSeleccion key={objectMenu.id} x={pos.x} y={pos.y} zoom={zoomLevel} acciones={objectMenuActions} onClose={() => setObjectMenu(null)} /> : null;
             })()}
 
             {marcas && !cableSel && (() => {
@@ -1805,6 +1820,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
                   ? devices[c.sourceDeviceId]?.ajustes?.origen ?? 'batería/solar' : deviceLabel(c.sourceDeviceId);
               return <TarjetaCable
                 x={(a.x + b.x) / 2} y={(a.y + b.y) / 2}
+                zoom={zoomLevel}
                 color={colorDeCable(c, pA, pB)}
                 colorManual={!!c.colorManual}
                 avisoColor={avisoPolaridad(c, pA, pB)}
@@ -1863,6 +1879,7 @@ estado={c.estado}
                 />
               );
             })()}
+            </EscalaLienzo.Provider>
           </View>
         </ScrollView>
       </ScrollView>

@@ -115,7 +115,7 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
       }
     }
   }
-  const resultados = new Map<string, ReturnType<typeof evaluarEstados>>();
+  const resultados = new Map<string, ReturnType<typeof evaluarEstados> & { enlaces?: string[] }>();
   for (const d of dispositivos) {
     const ficha = modelos.get(d.modeloId);
     if (ficha) {
@@ -141,6 +141,20 @@ export function estadoEquipos(catalogo: FichaModelo[], dispositivos: Dispositivo
       }
       resultados.set(d.id, estado);
     }
+  }
+  // Switch y router encendidos prenden el LED de enlace de cada puerto de datos con cable, como el real.
+  for (const d of dispositivos) {
+    const ficha = modelos.get(d.modeloId), estado = resultados.get(d.id);
+    if (!ficha || !estado || !['switch', 'router'].includes(ficha.rol)) continue;
+    const leds = Object.values(estado.leds);
+    const m = magnitudes.get(d.id) ?? {};
+    // sin LED de encendido en su ficha, basta con que le llegue energía
+    const energizado = leds.length ? leds.some(v => v !== 'apagado')
+      : [m.voltajeEntrada, m.poeEntradaV, m.voltajeCA].some(v => v !== undefined && Number.isFinite(v) && v > 0);
+    const encendido = energizado && !estado.alarmas.some(a => a.nivel === 'BLOQUEO');
+    if (!encendido) continue;
+    const polos = conectados.get(d.id) ?? new Set<string>();
+    estado.enlaces = ficha.puertos.filter(p => ['datos', 'poe-in', 'poe-out', 'sfp', 'fibra'].includes(p.tipo) && polos.has(p.id)).map(p => p.id);
   }
   const validaciones = validarDiagrama(catalogo, dispositivos, conexiones, {});
   for (const conexion of conexiones) {
