@@ -23,7 +23,7 @@ const STEPS: Step[] = [
   {
     icon: "package",
     title: "Arrastra para anidar",
-    text: "Arrastra un dispositivo y suéltalo encima de un contenedor o edificio para colocarlo dentro. Arrastra un contenedor sobre un edificio para guardarlo en él.",
+    text: "Deja presionado un dispositivo hasta que se levante, arrástralo y suéltalo encima de un contenedor o edificio para colocarlo dentro. Arrastra un contenedor sobre un edificio para guardarlo en él.",
   },
   {
     icon: "cable",

@@ -4,7 +4,7 @@ import type { ComparacionNodo, MarcaComparacion } from "@compuzells/core";
 import { ZoomIn, ZoomOut, RotateCcw, Hand, MousePointer2, Undo2, Redo2, Maximize, Minimize2, ChevronRight } from "lucide-react-native";
 import AddMenu from "../components/AddMenu";
 import CanvasNode from "../components/CanvasNode";
-import Draggable, { EscalaLienzo } from "../components/Draggable";
+import Draggable, { EscalaLienzo, BloqueoDesplazamiento } from "../components/Draggable";
 import FichaDispositivo from "../components/FichaDispositivo";
 import { useZoomGestos } from "../utils/useZoomGestos";
 import NodeCard from "../components/NodeCard";
@@ -72,7 +72,7 @@ const STATUS_COLOR: Record<string, string> = {
 type HoverTarget = { id: ID; kind: "building" | "container" } | null;
 
 const DEFAULT_HELP =
-  "Tap en un equipo: seleccionar · Tap en un borne: empezar cable · Mantén presionado un borne: ver datos · Doble tap: editar o crear";
+  "Tap en un equipo: seleccionar · Mantén presionado y arrastra un equipo: moverlo · Tap en un borne: empezar cable · Mantén presionado un borne: ver datos · Doble tap: editar o crear";
 
 /** Cuánto hay que dejar presionado el lienzo vacío para abrir el menú de agregar. */
 const PRESION_LARGA_MS = 500;
@@ -247,6 +247,9 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   const [zoomLevel, setZoomLevel] = useState(1);
   const [pendingFocusId, setPendingFocusId] = useState<ID | null>(null);
   const [navMode, setNavMode] = useState<"edit" | "pan">("edit");
+  // app nativa: mientras un objeto va levantado (presión larga) el lienzo no se desplaza
+  const [desplazamientoBloqueado, setDesplazamientoBloqueado] = useState(false);
+  const bloquearDesplazamiento = useCallback((b: boolean) => { if (Platform.OS !== "web") setDesplazamientoBloqueado(b); }, []);
 
   const zoomRef = useRef(zoomLevel);
   zoomRef.current = zoomLevel;
@@ -1644,12 +1647,14 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
       <ScrollView
           horizontal={!SCROLL_UNICO}
           ref={hScrollRef}
+          scrollEnabled={!desplazamientoBloqueado}
           contentContainerStyle={SCROLL_UNICO ? { flex: 1 } : { width: lienzo.w * zoomLevel }}
           onScroll={(e) => { scrollOffset.current.x = e.nativeEvent.contentOffset.x; handleCanvasScroll(); }}
           scrollEventThrottle={16}
         >
           <ScrollView
             ref={vScrollRef}
+            scrollEnabled={!desplazamientoBloqueado}
             style={SCROLL_UNICO ? ({ overflowX: "auto", overflowY: "auto" } as any) : undefined}
             contentContainerStyle={SCROLL_UNICO ? { width: lienzo.w * zoomLevel, height: lienzo.h * zoomLevel } : { height: lienzo.h * zoomLevel }}
             onScroll={(e) => {
@@ -1669,7 +1674,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
             onResponderTerminate={cortarPresion}
             onResponderRelease={handleBackgroundPress}
           >
-            <EscalaLienzo.Provider value={zoomLevel}>
+            <EscalaLienzo.Provider value={zoomLevel}><BloqueoDesplazamiento.Provider value={bloquearDesplazamiento}>
 <ConnectionsLayer
               connections={cablesDibujados}
               getDevicePos={getAnchorPos}
@@ -1879,7 +1884,7 @@ estado={c.estado}
                 />
               );
             })()}
-            </EscalaLienzo.Provider>
+            </BloqueoDesplazamiento.Provider></EscalaLienzo.Provider>
           </View>
         </ScrollView>
       </ScrollView>
