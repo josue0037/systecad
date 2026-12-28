@@ -1,6 +1,7 @@
 import React, { useRef, type MutableRefObject } from "react";
 import { View, StyleSheet, PanResponder, GestureResponderEvent, Animated } from "react-native";
-import Svg, { Path, Defs, Marker, Circle, Text as SvgText } from "react-native-svg";
+import { Path, Defs, Marker, Circle, Text as SvgText } from "react-native-svg";
+import SvgLienzo from "./SvgLienzo";
 import { useLocatePulse } from "../utils/useLocatePulse";
 import { grosorEnPantalla } from "../utils/nivelDetalle";
 import { Connection } from "../types";
@@ -50,11 +51,11 @@ function PulsePath({ d, width, height, g = 1 }: { d: string; width: number; heig
   const { opacity } = useLocatePulse();
   return (
     <Animated.View testID="connection-locator" pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity }]}>
-      <Svg width={width} height={height}>
+      <SvgLienzo width={width} height={height}>
         <Path d={d} fill="none" stroke="#93C5FD" strokeWidth={14 * g} strokeOpacity={0.4} strokeLinecap="round" />
         <Path d={d} fill="none" stroke="#2563EB" strokeWidth={5 * g} strokeLinecap="round" />
         <Path d={d} fill="none" stroke="#EFF6FF" strokeWidth={1.5 * g} strokeLinecap="round" />
-      </Svg>
+      </SvgLienzo>
     </Animated.View>
   );
 }
@@ -185,7 +186,7 @@ export default function ConnectionsLayer({
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width={width} height={height}>
+      <SvgLienzo width={width} height={height}>
         <Defs>
           {art.map(({ c, color }) => (
             <Marker
@@ -235,7 +236,7 @@ export default function ConnectionsLayer({
           </React.Fragment>}
           </React.Fragment>;
         })}
-      </Svg>
+      </SvgLienzo>
 
       {highlight && art.some(({ c }) => c.id === highlight) && (
         <PulsePath key={highlightNonce} d={art.find(({ c }) => c.id === highlight)!.d} width={width} height={height} g={g} />
@@ -270,7 +271,7 @@ export function ConnectionTerminalsLayer({
   // el borne conectado no baja de 3 px de radio en pantalla
   const g = grosorEnPantalla(5, zoom, 3) / 5;
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 3, elevation: 3 }]}>
-    <Svg width={width} height={height}>
+    <SvgLienzo width={width} height={height}>
       {puntos.map(p => <React.Fragment key={p.id}>
         {(selectedConnectionId && p.id.startsWith(`${selectedConnectionId}:`)) && <Circle cx={p.x} cy={p.y} r={11 * g} fill="none" stroke="#2563EB" strokeWidth={3 * g} />}
         <Circle cx={p.x} cy={p.y} r={5 * g} fill="#FFF" />
@@ -283,6 +284,6 @@ export function ConnectionTerminalsLayer({
           <Circle cx={p.x} cy={p.y} r={5 * g} fill="#2563EB" />
         </React.Fragment> : null;
       })()}
-    </Svg>
+    </SvgLienzo>
   </View>;
 }
