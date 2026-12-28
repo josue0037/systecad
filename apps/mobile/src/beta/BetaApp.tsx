@@ -9,6 +9,7 @@ import { useUiStore } from "../topology-app/store/uiStore";
 import type { ID } from "../topology-app/types";
 import { calcularAvisos, textoGuiaPoe } from "../topology-app/utils/avisos";
 import { confirmar } from "../lib/confirm";
+import { elegirArchivo, guardarArchivo, preguntar } from "../plataforma/archivo";
 import { VERSION, compartirNodo, leerCompartido, pedirUsuario, salir, type Usuario } from "./api";
 import { catalogoBeta } from "./catalogo";
 import CatalogoBeta from "./CatalogoBeta";
@@ -50,19 +51,21 @@ const PESTANAS: { id: Pestana; texto: string; Icono: typeof Share2 }[] = [
   { id: "feedback", texto: "Feedback", Icono: MessageSquare },
 ];
 
-/** Descarga un texto como archivo .json; false si el navegador no lo permite. */
-function descargar(nombre: string, texto: string): boolean {
-  try {
-    const url = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
-    const enlace = document.createElement("a");
-    enlace.href = url;
-    enlace.download = nombre;
-    enlace.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    return true;
-  } catch {
-    return false;
-  }
+/** Texto del aviso tras exportar o descargar un respaldo. */
+async function avisoGuardar(nombre: string, texto: string): Promise<string | null> {
+  const r = await guardarArchivo(nombre, texto);
+  if (r.estado === "guardado") return `${r.donde} ${nombre}.`;
+  if (r.estado === "cancelado") return null;
+  return "No se pudo guardar el archivo.";
+}
+
+/** Elige un .json exportado; null si se canceló (con el aviso ya puesto si hubo error). */
+async function leerElegido(setAviso: (t: string | null) => void): Promise<string | null> {
+  const r = await elegirArchivo(MAXIMO_ARCHIVO);
+  if (r.estado === "ok") return r.texto;
+  if (r.estado === "grande") setAviso("Ese archivo es demasiado grande para ser un lienzo exportado.");
+  else if (r.estado === "error") setAviso("No se pudo abrir el archivo.");
+  return null;
 }
 
 const textoRecuperados = (n: number) => !n ? "" : n === 1
@@ -307,17 +310,18 @@ export default function BetaApp() {
     setAviso(null);
   };
 
-  const exportar = () => {
+  const exportar = async () => {
     setArchivo(false);
     const { nombre, texto } = exportarLienzo();
-    setAviso(descargar(nombre, texto) ? `Se descargó ${nombre}.` : "Este navegador no permitió descargar el archivo.");
+    const mensaje = await avisoGuardar(nombre, texto);
+    if (mensaje) setAviso(mensaje);
   };
 
   const descargarNodo = async (id: string) => {
     const guardado = await textoDeNodo(id);
     if (!guardado) { setAviso("No se pudo leer ese nodo."); return; }
-    const nombre = nombreArchivo(guardado.nombre);
-    setAviso(descargar(nombre, guardado.texto) ? `Se descargó ${nombre}.` : "Este navegador no permitió descargar el archivo.");
+    const mensaje = await avisoGuardar(nombreArchivo(guardado.nombre), guardado.texto);
+    if (mensaje) setAviso(mensaje);
   };
 
   /** Abre un nodo de Mis nodos en el lienzo; lo que estaba abierto queda guardado. */
@@ -347,41 +351,27 @@ export default function BetaApp() {
   };
 
   /** En campo un archivo se vuelve un nodo nuevo: nunca reemplaza al nodo abierto. */
-  const importarNodo = () => {
+  const importarNodo = async () => {
     setArchivo(false);
-    const entrada = document.createElement("input");
-    entrada.type = "file";
-    entrada.accept = ".json,application/json";
-    entrada.onchange = async () => {
-      const elegido = entrada.files?.[0];
-      if (!elegido) return;
-      if (elegido.size > MAXIMO_ARCHIVO) { setAviso("Ese archivo es demasiado grande para ser un lienzo exportado."); return; }
-      const creado = await importarComoNodo(await elegido.text());
-      if (!creado) { setAviso("Ese archivo no es un lienzo exportado de Systecad."); return; }
-      await abrirEnLienzo(creado.id, `Se importó como el nodo ${creado.nombre}.`);
-    };
-    entrada.click();
+    const texto = await leerElegido(setAviso);
+    if (texto === null) return;
+    const creado = await importarComoNodo(texto);
+    if (!creado) { setAviso("Ese archivo no es un lienzo exportado de Systecad."); return; }
+    await abrirEnLienzo(creado.id, `Se importó como el nodo ${creado.nombre}.`);
   };
 
-  const importar = () => {
-    if (nodo) { importarNodo(); return; }
+  const importar = async () => {
+    if (nodo) { await importarNodo(); return; }
     setArchivo(false);
-    const entrada = document.createElement("input");
-    entrada.type = "file";
-    entrada.accept = ".json,application/json";
-    entrada.onchange = async () => {
-      const elegido = entrada.files?.[0];
-      if (!elegido) return;
-      if (elegido.size > MAXIMO_ARCHIVO) { setAviso("Ese archivo es demasiado grande para ser un lienzo exportado."); return; }
-      const d = useDataStore.getState();
-      const hayAlgo = Object.keys(d.buildings).length + Object.keys(d.containers).length + Object.keys(d.devices).length > 0;
-      if (hayAlgo && !confirmar("¿Reemplazar la topología actual con la del archivo? Si no la exportaste, se pierde.")) return;
-      const importado = importarLienzo(await elegido.text());
-      if (!importado) { setAviso("Ese archivo no es un lienzo exportado de Systecad."); return; }
-      useHistorial.getState().reiniciar();
-      setAviso(`Se importó el lienzo.${textoRecuperados(importado.recuperados)}`);
-    };
-    entrada.click();
+    const texto = await leerElegido(setAviso);
+    if (texto === null) return;
+    const d = useDataStore.getState();
+    const hayAlgo = Object.keys(d.buildings).length + Object.keys(d.containers).length + Object.keys(d.devices).length > 0;
+    if (hayAlgo && !await preguntar("¿Reemplazar la topología actual con la del archivo? Si no la exportaste, se pierde.", "Reemplazar")) return;
+    const importado = importarLienzo(texto);
+    if (!importado) { setAviso("Ese archivo no es un lienzo exportado de Systecad."); return; }
+    useHistorial.getState().reiniciar();
+    setAviso(`Se importó el lienzo.${textoRecuperados(importado.recuperados)}`);
   };
 
   const verEjemplo = async () => {

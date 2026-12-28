@@ -47,7 +47,7 @@ nativa no hay dominio ni cookie de navegador. Hace falta:
 | Hoy (web) | En nativo |
 |---|---|
 | Mapa `maplibre-gl` (`NodoMapa.tsx`) | `@maplibre/maplibre-react-native` o `react-native-maps` |
-| Importar/exportar archivo (`<input type=file>`, descarga) | `expo-document-picker`, `expo-file-system`, `expo-sharing` |
+| Importar/exportar archivo (`<input type=file>`, descarga) | Hecho: `src/plataforma/archivo.native.ts` con el selector de `expo-file-system` (ya va en el APK) |
 | Zoom con rueda/gestos del navegador | `react-native-gesture-handler` (pellizco) |
 | `navigator.onLine` y eventos online/offline | `expo-network` |
 | Botón atrás con `history` (`atras.ts`) | `BackHandler` de Android |
