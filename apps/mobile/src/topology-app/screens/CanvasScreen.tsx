@@ -31,6 +31,7 @@ import { nivelDetalle, ZOOM_CERCA } from "../utils/nivelDetalle";
 import RightCatalogOverlay from "../components/RightCatalogOverlay";
 import FocusRing from "../components/FocusRing";
 import SalidasContenedor from "../components/SalidasContenedor";
+import { VentanaSvg, ventanaSirve, ventanaVisible, type VentanaLienzo } from "../components/SvgLienzo";
 import BuildingForm from "../forms/BuildingForm";
 import ContainerForm from "../forms/ContainerForm";
 import DeviceForm from "../forms/DeviceForm";
@@ -363,14 +364,26 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
     }
   }, []);
   const scrollLock = useRef(false);
+  // App nativa: las capas Svg del lienzo se dibujan solo en la parte visible más un margen (ver SvgLienzo).
+  const [ventanaSvg, setVentanaSvg] = useState<VentanaLienzo | null>(null);
+  const ventanaRef = useRef<VentanaLienzo | null>(null);
+  const medidaVentana = useRef({ zoom: 1, vista: { w: 800, h: 600 }, lienzo: { w: 800, h: 600 } });
+  const revisarVentana = useCallback(() => {
+    if (Platform.OS === "web") return;
+    const { zoom, vista: v, lienzo: l } = medidaVentana.current;
+    if (ventanaSirve(ventanaRef.current, scrollOffset.current, v, zoom, l)) return;
+    ventanaRef.current = ventanaVisible(scrollOffset.current, v, zoom, l);
+    setVentanaSvg(ventanaRef.current);
+  }, []);
   const handleCanvasScroll = useCallback(() => {
     if (scrollLock.current) return;
     scrollLock.current = true;
     requestAnimationFrame(() => {
       scrollLock.current = false;
       measureCanvas();
+      revisarVentana();
     });
-  }, [measureCanvas]);
+  }, [measureCanvas, revisarVentana]);
 
   useEffect(() => {
     const t1 = setTimeout(measureCanvas, 80);
@@ -1121,6 +1134,13 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [devices, containers, buildings, fichas, vista, zoomLevel, medidas, soloLectura, enContenedor, cajaContenedor, salidas.length]);
 
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    medidaVentana.current = { zoom: zoomLevel, vista, lienzo };
+    ventanaRef.current = null; // cambió el zoom, la pantalla o el lienzo: se vuelve a medir
+    revisarVentana();
+  }, [zoomLevel, vista, lienzo, revisarVentana]);
+
   const getAnchorPos = (deviceId: ID) => enVivo(deviceId, anclaGuardada(deviceId));
   const anclaGuardada = (deviceId: ID) => {
     const d = devices[deviceId];
@@ -1674,7 +1694,7 @@ export default function CanvasScreen({ onIrCatalogo, onVerCompatibles, conRecome
             onResponderTerminate={cortarPresion}
             onResponderRelease={handleBackgroundPress}
           >
-            <EscalaLienzo.Provider value={zoomLevel}><BloqueoDesplazamiento.Provider value={bloquearDesplazamiento}>
+            <EscalaLienzo.Provider value={zoomLevel}><BloqueoDesplazamiento.Provider value={bloquearDesplazamiento}><VentanaSvg.Provider value={Platform.OS === "web" ? null : ventanaSvg ?? { x: 0, y: 0, w: vista.w / zoomLevel, h: vista.h / zoomLevel, zoom: zoomLevel }}>
 <ConnectionsLayer
               connections={cablesDibujados}
               getDevicePos={getAnchorPos}
@@ -1884,7 +1904,7 @@ estado={c.estado}
                 />
               );
             })()}
-            </BloqueoDesplazamiento.Provider></EscalaLienzo.Provider>
+            </VentanaSvg.Provider></BloqueoDesplazamiento.Provider></EscalaLienzo.Provider>
           </View>
         </ScrollView>
       </ScrollView>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import Svg, { Circle, Polyline } from "react-native-svg";
+import { Circle, Polyline } from "react-native-svg";
+import SvgLienzo from "./SvgLienzo";
 import type { Connection, ID } from "../types";
 
 type Punto = { x: number; y: number };
@@ -45,7 +46,7 @@ export default function SalidasContenedor({ salidas, dentro, anclaPuerto, getAnc
     return { ...t, y, carril: borde + 12 + (i % 6) * 6 };
   }).filter(t => !solo || t.c.id === solo);
   return <>
-    <Svg pointerEvents="none" width={ancho} height={alto} style={{ position: "absolute", left: 0, top: 0 }}>
+    <SvgLienzo width={ancho} height={alto}>
       {trazos.map(t => {
         const activo = t.c.id === resaltada;
         const puntos = `${t.a.x},${t.a.y} ${t.carril},${t.a.y} ${t.carril},${t.y} ${borde + SEPARACION + 40},${t.y}`;
@@ -55,7 +56,7 @@ export default function SalidasContenedor({ salidas, dentro, anclaPuerto, getAnc
           <Circle cx={t.a.x} cy={t.a.y} r={3.5} fill={color(t.c)} />
         </React.Fragment>;
       })}
-    </Svg>
+    </SvgLienzo>
     {trazos.map(t => <TouchableOpacity key={t.c.id} onPress={() => onSalida(t.c.id)} accessibilityRole="button"
       accessibilityLabel={`Cable hacia ${etiqueta(t.otro)}: ver a escala real`} testID={`salida-${t.c.id}`}
       style={{ position: "absolute", left: borde + SEPARACION + 40, top: t.y - 16, height: 32, maxWidth: 280, flexDirection: "row", alignItems: "center",
