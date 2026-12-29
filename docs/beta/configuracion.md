@@ -113,6 +113,21 @@ avisó a Pages del push, ahí mismo se reintenta o se crea un despliegue de `mai
    - No hace falta URI de redireccionamiento.
 4. Copia el **ID de cliente** para `GOOGLE_CLIENT_ID`.
 
+5. **App nativa (APK)**: en el mismo proyecto, **Credenciales → Crear credenciales →
+   ID de cliente de OAuth → Android**, una vez por paquete:
+
+   | Nombre | Nombre del paquete | Huella SHA-1 |
+   |---|---|---|
+   | Systecad app | `com.yskrow.systecad` | `FB:94:E5:84:B8:B7:8D:92:C1:C7:57:F4:B9:92:67:BF:00:60:DF:65` |
+   | Systecad app (prueba) | `com.yskrow.systecad.prueba` | la misma |
+
+   La huella es la de la llave del APK (`systecad-apk.jks`, alias `systecad`), con la
+   que EAS firma todas las variantes. Estos clientes no se copian a ningún lado: la app
+   pide el token con el ID del cliente web (lo lee de `/api/config`) y Google la reconoce
+   por paquete y huella. Sin ellos, el botón "Entrar con Google" del APK muestra el
+   código 10. Para ver la huella otra vez:
+   `keytool -list -v -keystore systecad-apk.jks -alias systecad`.
+
 **Quién entra**: solo los correos de la lista de técnicos (`tecnicos.sh`). Aprobar a
 alguien es `tecnicos.sh agregar`; quitarlo, `tecnicos.sh quitar` (su sesión se cierra la
 próxima vez que la app consulte su estado, lo que pasa cada vez que se abre).

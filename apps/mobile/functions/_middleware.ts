@@ -5,7 +5,7 @@ import { leerSesion } from './_lib/sesion.ts';
 import { variable, type Manejador } from './_lib/tipos.ts';
 
 // los términos y el aviso de privacidad se pueden leer antes de entrar
-const PUBLICAS = new Set(['/entrar', '/entrar.html', '/entrar.js', '/favicon.ico', '/api/sesion', '/api/config',
+const PUBLICAS = new Set(['/entrar', '/entrar.html', '/entrar.js', '/favicon.ico', '/api/sesion', '/api/sesion-app', '/api/config',
   '/terminos', '/terminos.html', '/privacidad', '/privacidad.html',
   // el service worker no lleva datos: así se actualiza aunque la sesión haya vencido
   '/sw.js',

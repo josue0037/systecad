@@ -23,9 +23,20 @@ export async function firmarSesion(correo: string, secreto: string, ahora = Date
   return `${datos}.${aB64(firma)}`;
 }
 
+/**
+ * La app nativa no tiene cookie de navegador: manda la misma sesión firmada en
+ * `Authorization: Bearer`. Ese encabezado no lo pone solo el navegador en una
+ * petición desde otro sitio, así que no abre la puerta a falsificaciones.
+ */
+export function tokenBearer(request: Request): string | null {
+  const m = /^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(request.headers.get('authorization') ?? '');
+  return m ? m[1] : null;
+}
+
 export async function leerSesion(request: Request, secreto: string | undefined, ahora = Date.now()): Promise<Sesion | null> {
   if (!secreto || secreto.length < 32) return null;
-  const valor = (request.headers.get('cookie') ?? '').split(/;\s*/).find(c => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+  const valor = tokenBearer(request)
+    ?? (request.headers.get('cookie') ?? '').split(/;\s*/).find(c => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
   if (!valor) return null;
   const [datos, firma, sobra] = valor.split('.');
   if (!datos || !firma || sobra !== undefined) return null;

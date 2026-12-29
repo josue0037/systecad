@@ -9,6 +9,8 @@ import { onRequestPost as feedback } from '../functions/api/feedback.ts';
 import { onRequestPost as validacion } from '../functions/api/validacion.ts';
 import { onRequestGet as estado } from '../functions/api/estado.ts';
 import { onRequestPost as entrar } from '../functions/api/sesion.ts';
+import { onRequestPost as entrarApp } from '../functions/api/sesion-app.ts';
+import { mismoOrigen } from '../functions/_lib/http.ts';
 import { onRequest as puerta } from '../functions/_middleware.ts';
 import { onRequestGet as config } from '../functions/api/config.ts';
 import { TERMINOS_VERSION } from '../functions/_lib/terminos.ts';
@@ -189,6 +191,50 @@ describe('entrar', () => {
   test('token falso 401, desde otro sitio 403', async () => {
     assert.equal((await entrar({ request: await peticion({ credencial: await firmar(google(), otro.privateKey), acepto: TERMINOS_VERSION }), env })).status, 401);
     assert.equal((await entrar({ request: await peticion({ credencial: await firmar(google()), acepto: TERMINOS_VERSION }, undefined, { origin: 'https://evil.example' }), env })).status, 403);
+  });
+});
+
+describe('entrar desde la app nativa', () => {
+  const desdeApp = (cuerpo: unknown) => new Request(`${ORIGEN}/api/sesion-app`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  test('correo aprobado: devuelve una sesión de 30 días que sirve como Bearer, sin cookie', async () => {
+    respuestaServidor = { ok: true, registrado: true, nombre: 'Téc', terminos: TERMINOS_VERSION };
+    const r = await entrarApp({ request: desdeApp({ credencial: await firmar(google()) }), env });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('set-cookie'), null);
+    const d = await r.json() as { token: string; nombre: string; correo: string };
+    assert.equal(d.nombre, 'Téc');
+    assert.equal(d.correo, 'tecnico@ejemplo.com');
+    const sesion = await leerSesion(new Request(ORIGEN, { headers: { authorization: `Bearer ${d.token}` } }), SECRETO);
+    assert.ok(sesion && sesion.exp > Date.now() / 1000 + 29 * 24 * 3600);
+  });
+  test('términos pendientes: 409 con la versión vigente, y con ella entra', async () => {
+    respuestaServidor = { ok: true, registrado: true };
+    const r = await entrarApp({ request: desdeApp({ credencial: await firmar(google()) }), env });
+    assert.equal(r.status, 409);
+    const d = await r.json() as { codigo: string; terminos: string };
+    assert.equal(d.codigo, 'TERMINOS');
+    assert.equal(d.terminos, TERMINOS_VERSION);
+    const r2 = await entrarApp({ request: desdeApp({ credencial: await firmar(google()), acepto: d.terminos }), env });
+    assert.equal(r2.status, 200);
+    assert.equal(llamadas.at(-1)?.cuerpo?.acepto, TERMINOS_VERSION);
+  });
+  test('no aprobado 403, token falso 401, otro cliente de Google 401', async () => {
+    respuestaServidor = { ok: true, registrado: false };
+    assert.equal((await entrarApp({ request: desdeApp({ credencial: await firmar(google()) }), env })).status, 403);
+    assert.equal((await entrarApp({ request: desdeApp({ credencial: await firmar(google(), otro.privateKey) }), env })).status, 401);
+    assert.equal((await entrarApp({ request: desdeApp({ credencial: await firmar(google({ aud: 'otro.apps.googleusercontent.com' })) }), env })).status, 401);
+  });
+  test('la puerta deja pasar el login de la app y la sesión en Bearer', async () => {
+    const pasar = async () => new Response('app');
+    assert.equal(await (await puerta({ request: new Request(`${ORIGEN}/api/sesion-app`), env, next: pasar })).text(), 'app');
+    const token = await firmarSesion('tecnico@ejemplo.com', SECRETO);
+    assert.equal(await (await puerta({ request: new Request(`${ORIGEN}/api/estado`, { headers: { authorization: `Bearer ${token}` } }), env, next: pasar })).text(), 'app');
+    assert.equal((await puerta({ request: new Request(`${ORIGEN}/api/estado`, { headers: { authorization: 'Bearer basura' } }), env, next: pasar })).status, 401);
+  });
+  test('con Bearer no se pide Origin; sin Bearer, otro origen sigue rechazado', async () => {
+    const token = await firmarSesion('tecnico@ejemplo.com', SECRETO);
+    assert.doesNotThrow(() => mismoOrigen(new Request(`${ORIGEN}/api/feedback`, { method: 'POST', headers: { authorization: `Bearer ${token}` } })));
+    assert.throws(() => mismoOrigen(new Request(`${ORIGEN}/api/feedback`, { method: 'POST', headers: { origin: 'https://evil.example' } })));
   });
 });
 

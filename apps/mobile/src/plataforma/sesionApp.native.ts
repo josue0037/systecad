@@ -1,0 +1,15 @@
+// App nativa: no hay dominio ni cookie de navegador. Las llamadas van al sitio
+// de la beta con la sesión que devolvió /api/sesion-app, en Authorization: Bearer.
+// El token queda en el localStorage de la app (SQLite, privado de la app).
+export const esApp = true;
+export const BASE_BETA = (process.env.EXPO_PUBLIC_BETA_URL || "https://systecad.yskrow.com").replace(/\/+$/, "");
+
+const CLAVE = "systecad-app-sesion";
+
+export function tokenApp(): string | null {
+  try { return localStorage.getItem(CLAVE); } catch { return null; }
+}
+
+export function guardarTokenApp(token: string | null): void {
+  try { if (token) localStorage.setItem(CLAVE, token); else localStorage.removeItem(CLAVE); } catch { /* sin almacenamiento */ }
+}
