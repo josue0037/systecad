@@ -1,6 +1,7 @@
 // Llamadas de la beta a sus funciones (/api/*). Todo lo que responde el
 // servidor decide; lo que se muestra aquí es solo comodidad.
 import { ACTUAL, COMMIT } from "./novedades";
+import { pedirBeta, pedirEntrada } from "./red";
 import { borrarTodoSinConexion, guardarCopia, hayRed, leerCopia } from "./sinConexion";
 
 export interface Pendiente { ficha: string; decision: "VALIDAR" | "RECHAZAR"; nombre: string }
@@ -10,7 +11,7 @@ export type Resultado = { ok: true } | { ok: false; mensaje: string };
 export interface TopologiaCompartida { revision: number; topologia: unknown | null; autor: string; actualizado: string }
 
 export async function leerTopologiaCompartida(): Promise<TopologiaCompartida> {
-  const r = await fetch("/api/topologia", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
+  const r = await pedirBeta("/api/topologia", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
   if (!r.ok) {
     const datos = await r.json().catch(() => ({})) as { error?: string };
     throw new Error(r.status === 401 ? "Tu sesión venció. Recarga para volver a entrar." : datos.error ?? `No se pudo cargar el lienzo compartido (HTTP ${r.status}).`);
@@ -19,7 +20,7 @@ export async function leerTopologiaCompartida(): Promise<TopologiaCompartida> {
 }
 
 export async function guardarTopologiaCompartida(revision: number, topologia: unknown): Promise<TopologiaCompartida & { conflicto?: boolean }> {
-  const r = await fetch("/api/topologia", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json", accept: "application/json" },
+  const r = await pedirBeta("/api/topologia", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ revision, topologia }) });
   const datos = await r.json().catch(() => ({})) as TopologiaCompartida & { error?: string; conflicto?: boolean };
   if (r.status === 409) return { ...datos, conflicto: true };
@@ -39,7 +40,7 @@ export function olvidarUsuario() { try { localStorage.removeItem(CLAVE_USUARIO);
 
 export async function pedirUsuario(): Promise<Usuario | null> {
   try {
-    const r = await fetch("/api/estado", { credentials: "same-origin", headers: { accept: "application/json" } });
+    const r = await pedirBeta("/api/estado", { credentials: "same-origin", headers: { accept: "application/json" } });
     // sesión vencida o correo dado de baja: de vuelta a la página de entrada
     if (r.status === 401) { olvidarUsuario(); irAEntrar(); return null; }
     if (!r.ok) return usuarioGuardado();
@@ -55,7 +56,7 @@ export async function pedirUsuario(): Promise<Usuario | null> {
 
 export async function enviar(ruta: "/api/feedback" | "/api/validacion", cuerpo: Record<string, unknown>): Promise<Resultado> {
   try {
-    const r = await fetch(ruta, {
+    const r = await pedirBeta(ruta, {
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json", accept: "application/json" },
@@ -70,14 +71,12 @@ export async function enviar(ruta: "/api/feedback" | "/api/validacion", cuerpo: 
   }
 }
 
-function irAEntrar(salio = false) {
-  // ?salio=1: la página de entrada apaga la entrada automática de Google tras cerrar sesión
-  if (typeof location !== "undefined") location.replace(salio ? "/entrar?salio=1" : "/entrar");
-}
+// web: a la página /entrar (?salio=1 apaga la entrada automática de Google); app nativa: a su pantalla de entrada
+const irAEntrar = (salio = false) => pedirEntrada(salio);
 
 /** Cierra la sesión (borra la cookie en el servidor) y vuelve a la página de entrada. */
 export async function salir() {
-  try { await fetch("/api/salir", { method: "POST", credentials: "same-origin" }); } catch { /* igual se sale */ }
+  try { await pedirBeta("/api/salir", { method: "POST", credentials: "same-origin" }); } catch { /* igual se sale */ }
   olvidarUsuario();
   await borrarTodoSinConexion();
   irAEntrar(true);
@@ -120,7 +119,7 @@ export async function pedirJson<T>(ruta: string, cuerpo?: unknown, opciones: { s
   const control = typeof AbortController === "undefined" ? null : new AbortController();
   const reloj = lectura && control ? setTimeout(() => control.abort(), ESPERA_LECTURA_MS) : null;
   try {
-    const r = await fetch(ruta, {
+    const r = await pedirBeta(ruta, {
       method: lectura ? "GET" : "POST",
       credentials: "same-origin",
       headers: { accept: "application/json", ...(lectura ? {} : { "content-type": "application/json" }) },

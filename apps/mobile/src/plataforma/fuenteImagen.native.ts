@@ -3,6 +3,7 @@
 // catalogo-beta.json. Si agregas una foto a public/catalogo-beta/fotos, agrégala aquí;
 // la prueba fotos-nativas.test.ts avisa si falta alguna.
 import type { ImageSourcePropType } from "react-native";
+import { BASE_BETA, tokenApp } from "./sesionApp";
 
 export const FOTOS_EMPAQUETADAS: Record<string, number> = {
   "/catalogo-beta/fotos/antena-plato-25dbi-c060900d021a.webp": require("../../public/catalogo-beta/fotos/antena-plato-25dbi-c060900d021a.webp"),
@@ -64,5 +65,12 @@ export const FOTOS_EMPAQUETADAS: Record<string, number> = {
 };
 
 export function fuenteImagen(uri: string): ImageSourcePropType {
-  return FOTOS_EMPAQUETADAS[uri] ?? { uri };
+  const empaquetada = FOTOS_EMPAQUETADAS[uri];
+  if (empaquetada !== undefined) return empaquetada;
+  // fotos guardadas en el servidor (lienzo de Práctica): se piden al sitio de la beta con la sesión de la app
+  if (uri.startsWith("/api/")) {
+    const t = tokenApp();
+    return { uri: `${BASE_BETA}${uri}`, headers: t ? { authorization: `Bearer ${t}` } : undefined };
+  }
+  return { uri };
 }

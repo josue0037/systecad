@@ -1,5 +1,5 @@
 import { TokenInvalido } from './jwt.ts';
-import { leerSesion } from './sesion.ts';
+import { leerSesion, tokenBearer } from './sesion.ts';
 import { EntradaInvalida, MAX_CUERPO } from './entrada.ts';
 import { variable, type Contexto, type Entorno } from './tipos.ts';
 
@@ -37,8 +37,13 @@ export async function quien({ request, env }: Contexto): Promise<string> {
   return sesion.correo;
 }
 
-/** Las peticiones que cambian algo solo se aceptan desde la propia beta. */
+/**
+ * Las peticiones que cambian algo solo se aceptan desde la propia beta, o desde
+ * la app nativa con su sesión en `Authorization: Bearer` (no manda Origin, y otro
+ * sitio no puede poner ese encabezado sin que el navegador lo bloquee por CORS).
+ */
 export function mismoOrigen(request: Request) {
+  if (tokenBearer(request)) return;
   const origen = request.headers.get('origin');
   if (origen !== new URL(request.url).origin) throw new OrigenAjeno();
 }

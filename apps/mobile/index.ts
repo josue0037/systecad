@@ -8,7 +8,7 @@ import { esBeta } from './src/beta/catalogo';
 
 // La beta web (EXPO_PUBLIC_MODO=beta) arranca solo el lienzo; la app completa
 // no se ejecuta ahí, así que su login, API y pantallas de administración no corren.
-const Raiz: ComponentType = esBeta ? require('./src/beta/BetaApp').default : require('./App').default;
+const Raiz: ComponentType = esBeta ? require('./src/beta/BetaConEntrada').default : require('./App').default;
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
 // It also ensures that whether you load the app in Expo Go or in a native build,

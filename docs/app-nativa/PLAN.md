@@ -33,15 +33,20 @@ El proyecto se crea en la cuenta dueña del token (`yaelsrc`). Todo se hace desd
    APK instalados.
 
 ## Fase 2 — Servidor
-La beta llama `/api/...` con rutas relativas y sesión por cookie de Google; dentro de la app
-nativa no hay dominio ni cookie de navegador. Hace falta:
-- URL absoluta del servidor (`EXPO_PUBLIC_API_URL`) para todas las llamadas de `src/beta/api.ts`,
-  `pendientes.ts`, `fotos-api.ts`, etc.
-- Inicio de sesión con Google en nativo (`expo-auth-session` / `expo-web-browser`) y un token
-  en lugar de la cookie.
-- Turnstile no corre en nativo: quitarlo en la app o cambiarlo por otra verificación.
-- Apuntar al servidor anterior (validación en Google Sheets, nodos no compartidos), que otro
-  hilo está identificando.
+La app nativa usa las mismas funciones de Pages que la web (`/api/...`), ahora con
+URL absoluta y la sesión en un encabezado:
+- `src/beta/red.ts`: todas las llamadas pasan por `pedirBeta`. En web va al mismo dominio
+  con la cookie; en nativo a `EXPO_PUBLIC_BETA_URL` (por omisión `https://systecad.yskrow.com`)
+  con `Authorization: Bearer <sesión>`.
+- Entrar: `src/beta/EntrarApp.tsx` con `@react-native-google-signin/google-signin`
+  (librería nativa: pide APK nuevo). El ID token se pide para el cliente web de la beta
+  y se cambia en `POST /api/sesion-app` por una sesión firmada de 30 días, que la app
+  guarda en su `localStorage` (SQLite). Los términos se aceptan en la misma pantalla.
+- En Pages, la puerta y `quien()` aceptan esa sesión en `Bearer` además de la cookie;
+  con `Bearer` no se pide `Origin` (la app no lo manda y otro sitio no puede poner el encabezado).
+- Turnstile solo está en el feedback web; en nativo queda pendiente.
+- Google Cloud: un cliente OAuth de Android por paquete con la huella SHA-1 de la llave
+  del APK (ver `docs/beta/configuracion.md`, paso 4.5).
 
 ## Fase 3 — Reemplazar lo que solo existe en web
 | Hoy (web) | En nativo |

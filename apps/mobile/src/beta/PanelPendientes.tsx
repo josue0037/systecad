@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CloudOff, RefreshCw, X } from "lucide-react-native";
 import { confirmar } from "../lib/confirm";
+import { pedirEntrada } from "./red";
 import { nombreEnvio, textoEstado, versionDe, type EnvioPendiente } from "./cola";
 
 const fecha = (iso: string) => {
@@ -78,7 +79,7 @@ export default function PanelPendientes({ visible, cola, enLinea, acciones, onRe
                 {e.estado === "error" ? <TouchableOpacity onPress={() => void acciones.onMandarAsi(e)} accessibilityRole="button" style={styles.secundario}>
                   <Text style={styles.textoAzul}>Intentar otra vez</Text>
                 </TouchableOpacity> : null}
-                {e.estado === "sesion" ? <TouchableOpacity onPress={() => { if (typeof location !== "undefined") location.assign("/entrar"); }} accessibilityRole="button" style={styles.principal}>
+                {e.estado === "sesion" ? <TouchableOpacity onPress={() => pedirEntrada()} accessibilityRole="button" style={styles.principal}>
                   <Text style={styles.textoBlanco}>Entrar otra vez</Text>
                 </TouchableOpacity> : null}
                 <TouchableOpacity onPress={() => { if (confirmar("¿Quitar esto de la cola? No se mandará.")) void acciones.onDescartar(e); }} accessibilityRole="button" style={styles.secundario}
