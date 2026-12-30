@@ -44,8 +44,12 @@ jobs:
           LLAVE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
           LLAVE_CLAVE: ${{ secrets.APK_KEYSTORE_PASSWORD }}
         run: |
+          # sin saltos de línea ni espacios que se cuelen al pegar los secretos
+          LLAVE_CLAVE=$(printf '%s' "$LLAVE_CLAVE" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+          LLAVE_BASE64=$(printf '%s' "$LLAVE_BASE64" | tr -d ' \t\r\n')
           if [ -n "$LLAVE_BASE64" ] && [ -n "$LLAVE_CLAVE" ]; then
-            echo "$LLAVE_BASE64" | base64 -d > "$RUNNER_TEMP/systecad.jks"
+            echo "::add-mask::$LLAVE_CLAVE"
+            printf '%s' "$LLAVE_BASE64" | base64 -d > "$RUNNER_TEMP/systecad.jks"
             echo "APK_KEYSTORE_PASSWORD=$LLAVE_CLAVE" >> "$GITHUB_ENV"
             echo "FIRMA=oficial" >> "$GITHUB_ENV"
           else
