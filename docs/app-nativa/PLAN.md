@@ -36,7 +36,7 @@ El proyecto se crea en la cuenta dueña del token (`yaelsrc`). Todo se hace desd
 La app nativa usa las mismas funciones de Pages que la web (`/api/...`), ahora con
 URL absoluta y la sesión en un encabezado:
 - `src/beta/red.ts`: todas las llamadas pasan por `pedirBeta`. En web va al mismo dominio
-  con la cookie; en nativo a `EXPO_PUBLIC_BETA_URL` (por omisión `https://systecad.yskrow.com`)
+  con la cookie; en nativo a `EXPO_PUBLIC_BETA_URL` (por omisión `https://systecad.pages.dev`, porque `systecad.yskrow.com` no tiene DNS público)
   con `Authorization: Bearer <sesión>`.
 - Entrar: `src/beta/EntrarApp.tsx` con `@react-native-google-signin/google-signin`
   (librería nativa: pide APK nuevo). El ID token se pide para el cliente web de la beta
