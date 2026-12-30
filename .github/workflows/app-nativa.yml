@@ -91,8 +91,18 @@ jobs:
           LLAVE: ${{ secrets.APK_KEYSTORE_BASE64 }}
           CLAVE: ${{ secrets.APK_KEYSTORE_PASSWORD }}
         run: |
+          # Al pegar un secreto es fácil que se cuele un salto de línea o un espacio al final
+          # (APK_KEYSTORE_PASSWORD.txt termina en salto de línea): se quitan antes de usarlos.
+          CLAVE=$(printf '%s' "$CLAVE" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+          LLAVE=$(printf '%s' "$LLAVE" | tr -d ' \t\r\n')
           if [ -n "$LLAVE" ] && [ -n "$CLAVE" ]; then
-            echo "$LLAVE" | base64 -d > systecad-apk.jks
+            echo "::add-mask::$CLAVE"
+            printf '%s' "$LLAVE" | base64 -d > systecad-apk.jks
+            # se revisa aquí y no a los 7 minutos de compilar en EAS
+            if ! keytool -list -keystore systecad-apk.jks -alias systecad -storepass "$CLAVE" > /dev/null 2>&1; then
+              echo "::error::La llave no abre con APK_KEYSTORE_PASSWORD o no tiene el alias systecad. Vuelve a pegar los dos secretos desde apk-llave/ (sin espacios extra)."
+              exit 1
+            fi
           elif [ "${{ inputs.perfil }}" = preview ]; then
             CLAVE=$(openssl rand -hex 16)
             echo "::add-mask::$CLAVE"
