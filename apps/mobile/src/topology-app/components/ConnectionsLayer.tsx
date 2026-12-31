@@ -1,6 +1,6 @@
 import React, { useRef, type MutableRefObject } from "react";
 import { View, StyleSheet, PanResponder, GestureResponderEvent, Animated } from "react-native";
-import { Path, Defs, Marker, Circle, Text as SvgText } from "react-native-svg";
+import { Path, Circle, Text as SvgText } from "react-native-svg";
 import SvgLienzo from "./SvgLienzo";
 import { useLocatePulse } from "../utils/useLocatePulse";
 import { grosorEnPantalla } from "../utils/nivelDetalle";
@@ -43,6 +43,24 @@ interface Props {
 
 
 const ANCHOR = { x: 40, y: 30 };
+
+/** Flecha al final del cable, dibujada como triángulo propio. Antes era un <Marker> con
+ *  orient="auto": en Android, react-native-svg calcula su ángulo con el tramo anterior y,
+ *  si el trazo tiene tramos de largo cero (dos puntos iguales, o un cable cuyos extremos
+ *  coinciden), lee un punto nulo y la app se cierra (NullPointerException en
+ *  RNSVGMarkerPosition.SlopeAngleRadians). Aquí el ángulo sale del último tramo con largo. */
+export function puntaFlecha(puntos: NodePos[], g = 1): string | null {
+  const fin = puntos[puntos.length - 1];
+  if (!fin) return null;
+  for (let i = puntos.length - 2; i >= 0; i--) {
+    const dx = fin.x - puntos[i].x, dy = fin.y - puntos[i].y, largo = Math.hypot(dx, dy);
+    if (!(largo > 0.01) || !Number.isFinite(largo)) continue;
+    const ux = dx / largo, uy = dy / largo, base = { x: fin.x - 8 * g * ux, y: fin.y - 8 * g * uy };
+    const r = (n: number) => Math.round(n * 100) / 100;
+    return `M ${r(base.x - 4 * g * uy)},${r(base.y + 4 * g * ux)} L ${r(fin.x)},${r(fin.y)} L ${r(base.x + 4 * g * uy)},${r(base.y - 4 * g * ux)} Z`;
+  }
+  return null;
+}
 const HIT = 14; // grosor del área táctil alrededor del trazo
 const TAP_MOVE = 8; // si el dedo se mueve menos que esto, es un tap
 /** Trazo de resaltado de una conexión: pinta de nuevo el recorrido en azul,
@@ -120,7 +138,7 @@ export default function ConnectionsLayer({
 
   // --- geometría derivada: extremos, ruta en ángulo recto y puntos para el toque ---
   const lines: { connectionId: string; pts: NodePos[] }[] = [];
-  const art: { c: Connection; d: string; color: string; aviso: boolean; bloqueo: boolean; polo?: { x: number; y: number; signo: string };
+  const art: { c: Connection; d: string; punta: string | null; color: string; aviso: boolean; bloqueo: boolean; polo?: { x: number; y: number; signo: string };
     estado?: SituacionCable; medio?: NodePos }[] = [];
   const trazos: { c: Connection; A: NodePos; B: NodePos; color: string; aviso: boolean; bloqueo: boolean; signo?: string }[] = [];
   for (const c of connections) {
@@ -147,7 +165,7 @@ export default function ConnectionsLayer({
     const estado = situacion?.(c);
     // el +/− se corre a un lado cuando a la mitad va la marca del estado
     const polo = signo && medio ? { x: estado && estado !== 'puerto-roto' ? medio.x + 20 * g : medio.x, y: medio.y, signo } : undefined;
-    art.push({ c, d: trazoRuta(rutas[i].puntos), color, aviso, bloqueo, polo, estado, medio });
+    art.push({ c, d: trazoRuta(rutas[i].puntos), punta: puntaFlecha(rutas[i].puntos, g), color, aviso, bloqueo, polo, estado, medio });
     lines.push({ connectionId: c.id, pts });
   });
   const linesRef = useRef(lines);
@@ -187,24 +205,7 @@ export default function ConnectionsLayer({
   return (
     <View style={StyleSheet.absoluteFill}>
       <SvgLienzo width={width} height={height}>
-        <Defs>
-          {art.map(({ c, color }) => (
-            <Marker
-              key={`arrow-${c.id}`}
-              id={`arrow-${c.id}`}
-              markerUnits="userSpaceOnUse"
-              markerWidth={12 * g}
-              markerHeight={12 * g}
-              viewBox="0 0 12 12"
-              refX={10}
-              refY={6}
-              orient="auto"
-            >
-              <Path d="M2,2 L10,6 L2,10 Z" fill={color} />
-            </Marker>
-          ))}
-        </Defs>
-{art.map(({ c, d, color, aviso, bloqueo, polo, estado, medio }) => {
+{art.map(({ c, d, punta, color, aviso, bloqueo, polo, estado, medio }) => {
           // marcado o retirado: punteado con su color real; deshabilitado y retirado, además, tenue
           const fuera = estado === 'no-funciona' || estado === 'deshabilitado' || estado === 'retirado';
           const halo = realce?.(c);
@@ -219,8 +220,8 @@ export default function ConnectionsLayer({
             strokeOpacity={estado === 'deshabilitado' || estado === 'retirado' ? 0.5 : 1}
             strokeLinecap="round"
             strokeLinejoin="round"
-            markerEnd={`url(#arrow-${c.id})`}
           />
+          {punta && <Path d={punta} fill={color} fillOpacity={estado === 'deshabilitado' || estado === 'retirado' ? 0.5 : 1} />}
           {aviso && <Path d={d} fill="none" stroke="#D97706" strokeWidth={1.5 * g} strokeDasharray={`${7 * g} ${5 * g}`} />}
           {(estado === 'no-funciona' || estado === 'puerto-roto') && <Path d={d} fill="none" stroke="#DC2626" strokeWidth={1.5 * g} strokeDasharray={`${3 * g} ${9 * g}`} />}
           {fuera && medio && <React.Fragment>
