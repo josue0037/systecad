@@ -4,6 +4,7 @@
 // la prueba fotos-nativas.test.ts avisa si falta alguna.
 import type { ImageSourcePropType } from "react-native";
 import { BASE_BETA, tokenApp } from "./sesionApp";
+import { archivoLocal } from "./fotosLocales";
 
 export const FOTOS_EMPAQUETADAS: Record<string, number> = {
   "/catalogo-beta/fotos/antena-plato-25dbi-c060900d021a.webp": require("../../public/catalogo-beta/fotos/antena-plato-25dbi-c060900d021a.webp"),
@@ -69,6 +70,9 @@ export function fuenteImagen(uri: string): ImageSourcePropType {
   if (empaquetada !== undefined) return empaquetada;
   // fotos guardadas en el servidor (lienzo de Práctica): se piden al sitio de la beta con la sesión de la app
   if (uri.startsWith("/api/")) {
+    // ya descargada (Mis nodos baja las fotos de los nodos compartidos): se ve sin internet
+    const local = archivoLocal(uri);
+    if (local) return { uri: local };
     const t = tokenApp();
     return { uri: `${BASE_BETA}${uri}`, headers: t ? { authorization: `Bearer ${t}` } : undefined };
   }

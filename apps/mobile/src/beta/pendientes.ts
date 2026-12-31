@@ -2,9 +2,11 @@
 // internet, mandarlo al volver la red y guardar copias de los nodos
 // compartidos para abrirlos sin señal.
 import { fusionarNodos } from "@compuzells/core";
-import { leerCompartido, leerVersionCompartida, listarAvisos, listarPropuestas, pedirJson, type NodoCompartidoResumen, type Respuesta, type VersionCompartida } from "./api";
+import { leerCompartido, leerFoto, leerVersionCompartida, listarAvisos, listarPropuestas, pedirJson, type NodoCompartidoResumen, type Respuesta, type VersionCompartida } from "./api";
 import { conNuevo, decidir, nuevoIdEnvio, type CuerpoAviso, type CuerpoPropuesta, type EnvioPendiente } from "./cola";
-import { guardarEnCola, hayRed, leerCopia, listarCola, quitarDeCola } from "./sinConexion";
+import { guardarCopia, guardarEnCola, hayRed, leerCopia, listarCola, quitarDeCola } from "./sinConexion";
+import type { AvanceDescarga, EstadoDescarga } from "./descarga";
+import { fotosDeNodo, guardarFotoLocal, pedirAlmacenamientoPersistente } from "../plataforma/fotosLocales";
 import { marcarPropuestaEnviada, reemplazarBorrador } from "./sesion";
 
 const rutaNodo = (nodo: string) => `/api/nodos/${encodeURIComponent(nodo)}`;
@@ -88,19 +90,62 @@ export async function rehacerSobreActual(e: EnvioPendiente & { tipo: "propuesta"
   return { conflictos: f.conflictos, version: actual.datos.version.numero };
 }
 
+
+const RUTA_ESTADO = "estado-descarga";
+
+export async function leerEstadoDescarga(): Promise<EstadoDescarga> {
+  const c = await leerCopia<EstadoDescarga>(RUTA_ESTADO);
+  return c?.datos && typeof c.datos === "object" ? { versiones: c.datos.versiones ?? {}, fecha: c.datos.fecha ?? null } : { versiones: {}, fecha: null };
+}
+
+let descargando: Promise<AvanceDescarga> | null = null;
+
 /**
- * Con internet, deja guardada la última versión de cada nodo compartido (y sus
- * reportes y solicitudes) para poder abrirlos en la torre sin señal.
+ * Con internet, deja en el dispositivo la última versión de cada nodo
+ * compartido con sus fotos, reportes y solicitudes, para abrirlos en la torre
+ * sin señal. Solo baja de nuevo un nodo si su versión cambió; las fotos que ya
+ * están no se vuelven a pedir. Funciona igual en la app, el navegador del
+ * teléfono y el de escritorio.
  */
-export async function guardarCopiasCompartidos(nodos: NodoCompartidoResumen[]): Promise<void> {
-  for (const n of nodos) {
-    if (!hayRed()) return;
-    const copia = await leerCopia<VersionCompartida>(rutaNodo(n.id));
-    if (copia?.datos.version?.numero !== n.version) {
-      const r = await leerCompartido(n.id);
-      if (!r.ok || r.copia) return;
+export function guardarCopiasCompartidos(nodos: NodoCompartidoResumen[], alAvanzar?: (a: AvanceDescarga) => void): Promise<AvanceDescarga> {
+  if (descargando) return descargando;
+  descargando = (async () => {
+    const avance: AvanceDescarga = { hechos: 0, total: nodos.length, fotos: 0, fallidas: 0, sinRed: false };
+    const estado = await leerEstadoDescarga();
+    const vigentes = new Set(nodos.map(n => n.id));
+    // lo que ya no está en la lista (archivado o sin acceso) deja de contarse como guardado
+    for (const id of Object.keys(estado.versiones)) if (!vigentes.has(id)) delete estado.versiones[id];
+    void pedirAlmacenamientoPersistente();
+    alAvanzar?.({ ...avance });
+    for (const n of nodos) {
+      if (!hayRed()) { avance.sinRed = true; break; }
+      let datos: string | null = null;
+      const copia = await leerCopia<VersionCompartida>(rutaNodo(n.id));
+      if (copia?.datos.version?.numero === n.version) datos = copia.datos.version.datos;
+      else {
+        const r = await leerCompartido(n.id);
+        if (!r.ok || r.copia) { avance.sinRed = true; break; }
+        datos = r.datos.version.datos;
+      }
+      const [avisos, propuestas] = await Promise.all([listarAvisos(n.id), listarPropuestas(n.id)]);
+      const fotosServidor = [
+        ...(avisos.ok ? avisos.datos.avisos.flatMap(a => a.fotos) : []),
+        ...(propuestas.ok ? propuestas.datos.propuestas.flatMap(p => p.fotos) : []),
+      ];
+      let completo = true;
+      for (const ruta of datos ? fotosDeNodo(datos) : []) {
+        if (await guardarFotoLocal(ruta)) avance.fotos++; else { avance.fallidas++; completo = false; }
+      }
+      for (const id of fotosServidor) {
+        if (await leerFoto(id)) avance.fotos++; else { avance.fallidas++; completo = false; }
+      }
+      if (completo) estado.versiones[n.id] = n.version;
+      avance.hechos++;
+      alAvanzar?.({ ...avance });
     }
-    await listarAvisos(n.id);
-    await listarPropuestas(n.id);
-  }
+    if (!avance.sinRed) estado.fecha = new Date().toISOString();
+    await guardarCopia(RUTA_ESTADO, estado);
+    return avance;
+  })().finally(() => { descargando = null; });
+  return descargando;
 }

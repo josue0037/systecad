@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import type { EnvioPendiente } from "./cola";
 import { kvLocal } from "../plataforma/kv";
+import { borrarFotosLocales } from "../plataforma/fotosLocales";
 
 // En la app nativa no hay IndexedDB: copias y cola van al almacén de SQLite (kvLocal),
 // con un prefijo por tabla.
@@ -156,6 +157,7 @@ export function registrarCopiaApp(): void {
  * cerrada no deja nada visible en el dispositivo.
  */
 export async function borrarTodoSinConexion(): Promise<void> {
+  await borrarFotosLocales();
   try {
     const regs = await navigator.serviceWorker?.getRegistrations?.() ?? [];
     await Promise.all(regs.map(r => r.unregister()));
