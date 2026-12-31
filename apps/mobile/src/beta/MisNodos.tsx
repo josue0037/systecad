@@ -4,7 +4,8 @@ import { Archive, ArchiveRestore, ChevronDown, ChevronUp, Download, FilePlus2, F
 import type { ResumenNodo } from "./nodos";
 import { listarCompartidos, recuperarNodo, type NodoArchivado, type NodoCompartidoResumen } from "./api";
 import { ModalArchivar } from "./ArchivarNodo";
-import { guardarCopiasCompartidos } from "./pendientes";
+import { guardarCopiasCompartidos, leerEstadoDescarga } from "./pendientes";
+import { textoDescarga, type AvanceDescarga, type EstadoDescarga } from "./descarga";
 import { confirmar } from "../lib/confirm";
 import { almacenNodos, borrarNodo, crearNodo, renombrarNodo } from "./sesion";
 
@@ -58,17 +59,26 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
   const [sinServidor, setSinServidor] = useState(false);
   // sin internet: la lista es la copia guardada en esta fecha
   const [copia, setCopia] = useState<string | null>(null);
+  // qué nodos compartidos ya están en este dispositivo y cómo va la descarga
+  const [guardados, setGuardados] = useState<EstadoDescarga>({ versiones: {}, fecha: null });
+  const [avance, setAvance] = useState<AvanceDescarga | null>(null);
+  const descargar = useCallback(async (nodos: NodoCompartidoResumen[]) => {
+    const fin = await guardarCopiasCompartidos(nodos, a => setAvance(a));
+    setGuardados(await leerEstadoDescarga());
+    setAvance(fin.hechos === fin.total && !fin.fallidas ? null : fin);
+  }, []);
+  useEffect(() => { void leerEstadoDescarga().then(setGuardados); }, [version]);
   const leerCompartidos = useCallback(() => {
     setErrorCompartidos(null);
     listarCompartidos().then(r => {
       if (r.ok) {
         setCompartidos(r.datos.nodos); setArchivados(r.datos.archivados ?? []); setSinServidor(false); setCopia(r.copia ?? null);
         // con internet se guarda la última versión de cada nodo para abrirlo en la torre sin señal
-        if (!r.copia) void guardarCopiasCompartidos(r.datos.nodos);
+        if (!r.copia) void descargar(r.datos.nodos);
       }
       else { setCompartidos([]); setSinServidor(!!r.sinServidor); setErrorCompartidos(r.sinRed ? "Sin internet, y este dispositivo todavía no tiene copia de los nodos compartidos. Ábrelos una vez con señal para guardarlos." : r.mensaje); }
     });
-  }, []);
+  }, [descargar]);
   useEffect(leerCompartidos, [leerCompartidos, version]);
   const compartir = async (id: string) => { if (await onCompartir(id)) leerCompartidos(); };
   const recuperar = async (a: NodoArchivado) => {
@@ -125,7 +135,15 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
             <RefreshCw size={15} color="#1D4ED8" />
           </TouchableOpacity>
         </View>
-        <Text style={styles.nota}>La versión oficial de cada nodo, la misma para todos los técnicos. Se abre solo para ver. Con internet se guarda una copia en este dispositivo para verla sin señal.</Text>
+        <Text style={styles.nota}>La versión oficial de cada nodo, la misma para todos los técnicos. Se abre solo para ver. Con internet se descargan a este dispositivo, con sus fotos, para abrirlos sin señal; solo se vuelve a bajar lo que cambió.</Text>
+        {compartidos && compartidos.length && !errorCompartidos ? <View style={styles.descarga} testID="compartidos-descarga">
+          <Text style={[styles.nota, { flex: 1 }]} testID="compartidos-descarga-estado">{textoDescarga(compartidos, guardados, avance)}</Text>
+          {copia || (avance && avance.hechos < avance.total && !avance.sinRed) ? null
+            : <TouchableOpacity onPress={() => void descargar(compartidos)} style={styles.boton} accessibilityRole="button" testID="compartidos-descargar"
+              accessibilityLabel="Descargar los nodos compartidos a este dispositivo">
+              <Download size={15} color="#1D4ED8" /><Text style={styles.textoAzul}>Descargar</Text>
+            </TouchableOpacity>}
+        </View> : null}
         {copia ? <Text style={styles.copia} testID="compartidos-copia">Sin internet: ves la copia guardada el {fecha(copia)}. Puedes abrirlos, reportar y pedir cambios; se mandan al volver la señal.</Text> : null}
         {compartidos === null ? <Text style={styles.nota}>Leyendo…</Text>
           : errorCompartidos ? <Text style={styles.peligroTexto} testID="compartidos-error">{errorCompartidos}</Text>
@@ -136,6 +154,8 @@ export default function MisNodos({ version, abierto, onAbrir, onPractica, onImpo
               <Text style={styles.nombre} numberOfLines={1}>{c.nombre}</Text>
               <Text style={styles.insigniaVersion}>v{c.version}</Text>
               {c.visibilidad === "restringido" ? <Text style={styles.insignia}>Restringido</Text> : null}
+              {guardados.versiones[c.id] === c.version ? <Text style={styles.insigniaGuardado} testID={`compartido-guardado-${c.nombre}`}>En este dispositivo</Text>
+                : guardados.versiones[c.id] ? <Text style={styles.insignia}>Copia de v{guardados.versiones[c.id]}</Text> : null}
               {c.pendientes ? <Text style={styles.insigniaPendiente} testID={`compartido-pendientes-${c.nombre}`}>
                 {validador ? `${c.pendientes} por revisar` : c.pendientes === 1 ? "Tu solicitud en revisión" : `${c.pendientes} solicitudes tuyas en revisión`}</Text> : null}
             </View>
@@ -272,5 +292,7 @@ const styles = StyleSheet.create({
   insigniaPendiente: { fontSize: 11, fontWeight: "800", color: "#92400E", backgroundColor: "#FEF3C7", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   insigniaVersion: { fontSize: 11, fontWeight: "800", color: "#115E59", backgroundColor: "#CCFBF1", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   copia: { fontSize: 12, color: "#92400E", backgroundColor: "#FEF3C7", padding: 8, borderRadius: 8 },
+  descarga: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
+  insigniaGuardado: { fontSize: 11, fontWeight: "800", color: "#166534", backgroundColor: "#DCFCE7", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   botonCompartido: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 8, backgroundColor: "#115E59" },
 });
